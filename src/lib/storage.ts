@@ -1,0 +1,352 @@
+import type {
+  Account,
+  Address,
+  AppState,
+  CartLine,
+  Credential,
+  Order,
+  OrderLine,
+  Pet,
+  PetData,
+  Tracker,
+  UserData,
+} from '../types'
+import { EMPTY_ADDRESS } from './address'
+import { cardId } from './idCard'
+import { normalizeUsername, USERNAME_PATTERN } from './username'
+
+export const STORAGE_KEY = 'pawtrack1'
+export const TAB_KEY = 'pawtrack.tab'
+export const SESSION_KEY = 'pawtrack.session'
+// Set once this browser installs the app, so the public homepage can offer
+// “Open app” where the related-apps query cannot answer.
+export const INSTALLED_KEY = 'petlyfe.installed'
+
+/** A profile before a name or birthday has been added. */
+export const DEFAULT_PET: Pet = {
+  name: '',
+  emoji: 'dog',
+  gender: '',
+  birthday: '',
+}
+
+/** A blank pet: the name and birthday are still to come, and its history is empty. */
+export function emptyPetSlot(id: string): PetData {
+  return {
+    id,
+    pet: { ...DEFAULT_PET },
+    vax: [],
+    rec: [],
+    files: [],
+    log: [],
+    food: { prices: {} },
+    lost: {},
+    sym: [],
+    tracker: null,
+  }
+}
+
+const starter = emptyPetSlot('pet-1')
+
+/**
+ * Everything that belongs to one account. Accounts themselves live on the store.
+ * A new account starts blank: the screens show a first-run prompt until a pet
+ * profile exists, rather than borrowing someone else's pet.
+ */
+export const DEFAULT_USER_DATA: UserData = {
+  pet: starter.pet,
+  pets: [starter],
+  active: starter.id,
+  vax: starter.vax,
+  files: starter.files,
+  acct: {
+    owner: '',
+    email: '',
+    phone: '',
+    username: '',
+    address: { ...EMPTY_ADDRESS },
+    theme: 'auto',
+    alerts: true,
+    geofence: true,
+    reminders: true,
+  },
+  rec: starter.rec,
+  log: starter.log,
+  exp: [],
+  places: [],
+  dir: [],
+  sym: starter.sym,
+  extra: {},
+  lost: starter.lost,
+  food: starter.food,
+  market: [],
+  listings: [],
+  cart: [],
+  orders: [],
+  tracker: starter.tracker,
+}
+
+/**
+ * The fields that belong to one pet. Building the slot, folding it back and
+ * making it active all use this one list, so a new pet field is declared once.
+ */
+const petFieldsOf = (data: UserData | PetData) => ({
+  pet: data.pet,
+  vax: data.vax,
+  rec: data.rec,
+  files: data.files,
+  log: data.log,
+  food: data.food,
+  lost: data.lost,
+  sym: data.sym,
+  tracker: data.tracker,
+})
+
+type PetField = keyof ReturnType<typeof petFieldsOf>
+
+/** The saved shape: every pet in `pets`, and none of the active pet's mirror fields. */
+export type StoredUserData = Omit<UserData, PetField>
+
+/** The persisted shape: credentials plus one data bucket per account email. */
+export type Stored = {
+  users: Credential[]
+  data: Record<string, StoredUserData>
+  /** Legacy single-pet data waiting for the first account to claim it. */
+  carry?: StoredUserData
+}
+
+/** Saved pets from before card numbers existed get one made once and then keep it. */
+function withCardNo(pet: Pet): Pet {
+  if (pet.cardNo || !pet.name.trim() || !pet.birthday) return pet
+  return { ...pet, cardNo: cardId(pet) }
+}
+
+const arr = <T,>(value: T[] | undefined, fallback: T[] = []): T[] =>
+  Array.isArray(value) ? value : fallback
+
+/** Addresses were one free-text line before they became delivery fields. */
+function withAddress(value: unknown, legacy = ''): Address {
+  const part = (v: unknown, fallback = ''): string =>
+    (typeof v === 'string' ? v : fallback).trim()
+  if (!value || typeof value === 'string') {
+    return { ...EMPTY_ADDRESS, street: part(value, legacy) }
+  }
+  const saved = value as Partial<Address>
+  return {
+    street: part(saved.street, legacy),
+    suburb: part(saved.suburb),
+    city: part(saved.city),
+    province: part(saved.province),
+    postal: part(saved.postal),
+  }
+}
+
+/** A saved cart is kept only while every line still names a product and a colour. */
+function withCart(value: unknown): CartLine[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item): CartLine[] => {
+    if (!item || typeof item !== 'object') return []
+    const line = item as Partial<CartLine>
+    const qty = Number(line.qty)
+    if (
+      typeof line.id !== 'string' ||
+      typeof line.product !== 'string' ||
+      typeof line.colour !== 'string' ||
+      !Number.isFinite(qty) ||
+      qty < 1
+    ) {
+      return []
+    }
+    return [{ id: line.id, product: line.product, colour: line.colour, qty: Math.min(9, Math.round(qty)) }]
+  })
+}
+
+const text = (value: unknown): string => (typeof value === 'string' ? value : '')
+
+/**
+ * An activation is kept only while it names a real moment and the order it came
+ * from; anything half-written means tracking starts switched off.
+ */
+function withTracker(value: unknown): Tracker | null {
+  if (!value || typeof value !== 'object') return null
+  const saved = value as Partial<Tracker>
+  if (typeof saved.activated !== 'string' || typeof saved.order !== 'string') return null
+  if (Number.isNaN(new Date(saved.activated).getTime())) return null
+  return { activated: saved.activated, colour: text(saved.colour), order: saved.order }
+}
+
+/** Orders are rebuilt field by field so a half-written save cannot crash the Shop. */
+function withOrders(value: unknown): Order[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item): Order[] => {
+    if (!item || typeof item !== 'object') return []
+    const order = item as Partial<Order>
+    if (typeof order.id !== 'string' || typeof order.no !== 'string' || typeof order.placed !== 'string') {
+      return []
+    }
+    const lines = (Array.isArray(order.lines) ? order.lines : []).flatMap(
+      (entry): OrderLine[] => {
+        if (!entry || typeof entry !== 'object') return []
+        const line = entry as Partial<OrderLine>
+        const qty = Number(line.qty)
+        if (typeof line.name !== 'string' || typeof line.colour !== 'string') return []
+        if (!Number.isFinite(qty) || qty < 1) return []
+        return [
+          {
+            product: text(line.product),
+            name: line.name,
+            colour: line.colour,
+            qty: Math.round(qty),
+          },
+        ]
+      },
+    )
+    if (lines.length === 0) return []
+    return [
+      {
+        id: order.id,
+        no: order.no,
+        placed: order.placed,
+        status: order.status === 'cancelled' ? 'cancelled' : 'reserved',
+        lines,
+        address: withAddress(order.address),
+        contact: {
+          name: text(order.contact?.name),
+          email: text(order.contact?.email),
+          phone: text(order.contact?.phone),
+        },
+        note: text(order.note),
+      },
+    ]
+  })
+}
+
+/** Handles are lowercase and must pass the rule; anything else never loads. */
+function withUsername(acct: Account): Account {
+  const username = normalizeUsername(acct.username ?? '')
+  return { ...acct, username: USERNAME_PATTERN.test(username) ? username : '' }
+}
+
+/** One pet rebuilt field by field, whether it came from a slot or from pre-multi-pet data. */
+function withPetSlot(value: unknown, index: number): PetData {
+  const slot = (value && typeof value === 'object' ? value : {}) as Partial<PetData>
+  return {
+    id: slot.id || 'pet-' + (index + 1),
+    pet: withCardNo({ ...DEFAULT_PET, ...(slot.pet ?? {}) }),
+    vax: arr(slot.vax),
+    rec: arr(slot.rec),
+    files: arr(slot.files),
+    log: arr(slot.log),
+    food: { prices: {}, ...(slot.food ?? {}) },
+    lost: slot.lost ?? {},
+    sym: arr(slot.sym),
+    tracker: withTracker(slot.tracker),
+  }
+}
+
+/**
+ * Accounts saved before multiple pets had their one pet's fields at the top
+ * level. Those fields become the `pet-1` slot on the way in, so nothing has to
+ * be rewritten on disk and the same code path serves old and new saves.
+ */
+export function normalizeUserData(raw: unknown): UserData {
+  const saved = (raw && typeof raw === 'object' ? raw : {}) as Partial<UserData>
+  const savedAcct = saved.acct as (Partial<Account> & { address?: unknown }) | undefined
+  // Before the address moved to Account it was saved on the pet.
+  const legacyHome = (saved.pet as { home?: string } | undefined)?.home
+  const savedSlots = Array.isArray(saved.pets) ? saved.pets : []
+  const list = savedSlots.length ? savedSlots : [saved]
+  const pets = list.map((slot, index) => withPetSlot(slot, index))
+  const active =
+    typeof saved.active === 'string' && pets.some((slot) => slot.id === saved.active)
+      ? saved.active
+      : pets[0].id
+  const current = pets.find((slot) => slot.id === active) ?? pets[0]
+
+  return {
+    pet: current.pet,
+    pets,
+    active,
+    vax: current.vax,
+    files: current.files,
+    acct: withUsername({
+      ...DEFAULT_USER_DATA.acct,
+      ...(savedAcct ?? {}),
+      address: withAddress(savedAcct?.address, legacyHome ?? ''),
+    }),
+    rec: current.rec,
+    log: current.log,
+    exp: arr(saved.exp),
+    places: arr(saved.places),
+    dir: arr(saved.dir),
+    sym: current.sym,
+    extra: saved.extra ?? {},
+    lost: current.lost,
+    food: current.food,
+    market: arr(saved.market),
+    listings: arr(saved.listings),
+    cart: withCart(saved.cart),
+    orders: withOrders(saved.orders),
+    tracker: current.tracker,
+  }
+}
+
+/** Copy the active pet's fields back into its slot, so the swap survives a save. */
+export function foldPet(data: UserData): UserData {
+  const slot = data.pets.find((item) => item.id === data.active)
+  if (slot) Object.assign(slot, petFieldsOf(data))
+  return data
+}
+
+/**
+ * The saved copy: every pet folded into `pets`, with the active pet stored once.
+ * Storing the mirror too would double every photo and attachment in the browser.
+ */
+export function storedUserData(data: UserData): StoredUserData {
+  const saved: Record<string, unknown> = { ...foldPet(data) }
+  for (const key of Object.keys(petFieldsOf(data))) delete saved[key]
+  return saved as unknown as StoredUserData
+}
+
+/** Make one pet's stored fields the ones the screens read. */
+export function loadPet(data: UserData, id: string): UserData {
+  const slot = data.pets.find((item) => item.id === id)
+  if (!slot) return data
+  data.active = slot.id
+  Object.assign(data, petFieldsOf(slot))
+  return data
+}
+
+export function loadStore(): Stored {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY)
+    if (!raw) return { users: [], data: {} }
+
+    const parsed = JSON.parse(raw) as Partial<Stored> & Partial<AppState>
+    if (parsed.data && typeof parsed.data === 'object') {
+      return { users: arr(parsed.users), data: parsed.data }
+    }
+
+    // Older layout: one shared data set alongside the accounts. Hand it to the
+    // first account, or hold it until the first account is created. Write the
+    // converted layout back at once so later saves cannot drop it.
+    const { users, ...rest } = parsed
+    const legacy = normalizeUserData(rest)
+    const list = arr(users as Credential[] | undefined)
+    const converted: Stored = list.length
+      ? { users: list, data: { [list[0].email]: storedUserData(legacy) } }
+      : { users: [], data: {}, carry: storedUserData(legacy) }
+    saveStore(converted)
+    return converted
+  } catch {
+    return { users: [], data: {} }
+  }
+}
+
+export function saveStore(store: Stored): void {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store))
+  } catch {
+    /* storage full or unavailable: keep the in-memory session */
+  }
+}

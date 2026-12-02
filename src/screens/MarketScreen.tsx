@@ -1,0 +1,533 @@
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from 'react'
+import { Button } from '../components/ui/Button'
+import { Card } from '../components/ui/Card'
+import { Empty } from '../components/ui/Empty'
+import { Field, Input } from '../components/ui/Field'
+import { Note, Tag } from '../components/ui/Tag'
+import { useToast } from '../components/ui/Toast'
+import { formText } from '../lib/file'
+import { fmt, wa } from '../lib/format'
+import { Icon } from '../lib/icons'
+import { approvedProviders, providerWhatsApp, type MarketProvider } from '../lib/market'
+import { usePet } from '../store/PetStore'
+import type { MarketListing, MarketSuggestion } from '../types'
+import { ProviderListingForm } from './market/ProviderListingForm'
+
+const LISTING_STATUS: Record<MarketListing['status'], string> = {
+  pending: 'Awaiting approval',
+  approved: 'Approved',
+  rejected: 'Not approved',
+}
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join('')
+    .toUpperCase()
+
+/** Everything an approved groomer sent, shown in full rather than as a card summary. */
+function ProviderProfile({ provider, onBack }: { provider: MarketProvider; onBack: () => void }) {
+  const { listing } = provider
+  const facts = [
+    { label: 'Areas', value: listing.areas },
+    { label: 'Services', value: listing.services },
+    {
+      label: 'Experience',
+      value: listing.experience ? listing.experience + ' years grooming' : '',
+    },
+    { label: 'Insurance', value: listing.insurance },
+    { label: 'Qualification', value: listing.qualification },
+    { label: 'Van and equipment', value: listing.vehicle },
+  ].filter((fact) => fact.value)
+
+  return (
+    <Card className="market-profile">
+      <button type="button" className="link-btn market-back" onClick={onBack}>
+        ← All groomers
+      </button>
+      {listing.cover?.data && (
+        <img
+          className="market-profile-cover"
+          src={listing.cover.data}
+          alt={'A photo from ' + listing.business}
+        />
+      )}
+      <div className="market-profile-head">
+        {listing.logo?.data ? (
+          <img
+            className="market-avatar logo"
+            src={listing.logo.data}
+            alt={listing.business + ' logo'}
+          />
+        ) : (
+          <span className="market-avatar" aria-hidden="true">
+            {initials(listing.business)}
+          </span>
+        )}
+        <div className="market-profile-id">
+          <b className="market-profile-name">{listing.business}</b>
+          <span className="market-profile-area">
+            <Icon name="map" size={11} />
+            {listing.areas || 'Mobile grooming'}
+          </span>
+        </div>
+      </div>
+      <a
+        className="btn market-book"
+        href={providerWhatsApp(listing)}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Icon name="comment" size={15} />
+        Book on WhatsApp
+      </a>
+      {facts.length > 0 && (
+        <div className="market-profile-facts">
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <span className="k">{fact.label}</span>
+              <span className="v">{fact.value}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {listing.about && <p className="market-profile-about">{listing.about}</p>}
+      {!!listing.gallery?.length && (
+        <div className="market-profile-gallery">
+          {listing.gallery.map((photo, index) =>
+            photo?.data ? (
+              <img
+                key={index}
+                src={photo.data}
+                alt={listing.business + ' photo ' + (index + 1)}
+              />
+            ) : null,
+          )}
+        </div>
+      )}
+    </Card>
+  )
+}
+
+export function MarketScreen() {
+  const { state, session, update } = usePet()
+  const { notify } = useToast()
+  const [providers, setProviders] = useState(() => approvedProviders(session))
+  /** The provider whose full profile is open, by listing key. */
+  const [openKey, setOpenKey] = useState<string | null>(null)
+  const [showForm, setShowForm] = useState(false)
+  const [showListing, setShowListing] = useState(false)
+  const [headerHeight, setHeaderHeight] = useState(0)
+  const formRef = useRef<HTMLDivElement>(null)
+  const suggestions = state.market
+  const listing = state.listings[0]
+  const where = [state.acct.address.suburb, state.acct.address.city].filter(Boolean).join(', ')
+  const openProvider = providers.find((entry) => entry.key === openKey) ?? null
+
+  // A decision made in the admin console in another tab lands in the store, so
+  // re-read the approved listings when this tab comes back into view.
+  useEffect(() => {
+    const sync = () => setProviders(approvedProviders(session))
+    window.addEventListener('storage', sync)
+    window.addEventListener('focus', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      window.removeEventListener('storage', sync)
+      window.removeEventListener('focus', sync)
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [session])
+
+  // The cover runs up behind the sticky app bar, so it needs the bar's height.
+  useLayoutEffect(() => {
+    const header = document.querySelector('header')
+    if (!header) return
+    const sync = () => setHeaderHeight(header.getBoundingClientRect().height)
+    sync()
+    const observer = new ResizeObserver(sync)
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [])
+
+  // Opening the suggestion form should bring it into view, not leave it below the fold.
+  useEffect(() => {
+    if (!showForm) return
+    formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    formRef.current?.querySelector('input')?.focus({ preventScroll: true })
+  }, [showForm])
+
+  // A profile replaces the hero, so start it at the top instead of mid-page.
+  const openProfile = (key: string) => {
+    setOpenKey(key)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const share = (text: string) =>
+    window.open(wa(text), '_blank', 'noopener,noreferrer')
+
+  const invite = () => {
+    const place = where || 'your area'
+    share(
+      `Hi! I’m using PetLyfe, a market built for independent mobile groomers. We list mobile grooming only, so every groom happens at the pet’s home. Would you like your business listed in ${place}? In the app, open Market → “Are you a mobile groomer? Ask to be listed” and send your details. PetLyfe checks every listing before it goes live.`,
+    )
+  }
+
+  const suggest = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const name = formText(data, 'name')
+    if (!name) {
+      notify('Add the business name')
+      return
+    }
+    update((draft) => {
+      draft.market.push({
+        id: Date.now(),
+        name,
+        area: where,
+        contact: formText(data, 'contact'),
+        note: formText(data, 'note'),
+      })
+    })
+    form.reset()
+    setShowForm(false)
+    notify('Suggestion added')
+  }
+
+  const remove = (item: MarketSuggestion) => {
+    const index = suggestions.findIndex((entry) => entry.id === item.id)
+    update((draft) => {
+      draft.market = draft.market.filter((entry) => entry.id !== item.id)
+    })
+    notify('Suggestion removed', {
+      label: 'Undo',
+      run: () =>
+        update((draft) => {
+          if (!draft.market.some((entry) => entry.id === item.id)) {
+            draft.market.splice(index, 0, item)
+          }
+        }),
+    })
+  }
+
+  const withdraw = (item: MarketListing) => {
+    update((draft) => {
+      draft.listings = draft.listings.filter((entry) => entry.id !== item.id)
+    })
+    notify('Listing request withdrawn', {
+      label: 'Undo',
+      run: () =>
+        update((draft) => {
+          if (!draft.listings.some((entry) => entry.id === item.id)) {
+            draft.listings.unshift(item)
+          }
+        }),
+    })
+  }
+
+  return (
+    <>
+      {!openProvider && (
+      <Card
+        className="market-cover"
+        style={headerHeight ? ({ '--market-head': `${headerHeight}px` } as CSSProperties) : undefined}
+      >
+        <img
+          className="market-hero"
+          src="/home/pet-groomer.png"
+          alt="A mobile groomer brushing a dog beside the grooming van"
+          width={960}
+          height={702}
+        />
+        <div className="market-cover-body">
+          <div className="market-eyebrow-row">
+            <span className="market-eyebrow">Market</span>
+            {where && (
+              <span className="market-where">
+                <Icon name="map" size={11} />
+                {where}
+              </span>
+            )}
+          </div>
+          <b className="market-headline">Mobile grooming, from independent groomers</b>
+          <Note>
+            Every groom happens at home — calmer for your pet, and you can watch the care. Each
+            groomer runs their own business and sets their own prices.
+          </Note>
+          <Button className="market-cta" type="button" onClick={() => setShowForm(true)}>
+            <Icon name="sparkle" size={14} />
+            Suggest a groomer
+          </Button>
+        </div>
+      </Card>
+      )}
+
+      {openProvider && (
+        <ProviderProfile provider={openProvider} onBack={() => setOpenKey(null)} />
+      )}
+
+      {!openProvider && (
+        <Card className="market-list">
+          <div className="row">
+            <div className="k with-ic">
+              <Icon name="users" size={12} />
+              Groomers in the Market
+            </div>
+            {providers.length > 0 && <Tag>{providers.length}</Tag>}
+          </div>
+
+          {providers.length === 0 ? (
+            <div className="market-empty">
+              <Empty
+                icon="users"
+                title="No groomers listed yet"
+                hint="PetLyfe checks every mobile groomer before a listing goes live. Know one nearby? Suggest them and we’ll invite them to join."
+              />
+              <Button variant="ghost" type="button" onClick={() => setShowForm(true)}>
+                Suggest a groomer
+              </Button>
+            </div>
+          ) : (
+            providers.map(({ key, listing: groomer }) => (
+              <div className="market-provider-card" key={key}>
+                <button
+                  type="button"
+                  className="market-provider-open"
+                  onClick={() => openProfile(key)}
+                  aria-label={'Open ' + groomer.business + ' profile'}
+                >
+                  {groomer.cover?.data ? (
+                    <img
+                      className="market-provider-cover"
+                      src={groomer.cover.data}
+                      alt={'A photo from ' + groomer.business}
+                    />
+                  ) : (
+                    <span className="market-provider-cover fallback" aria-hidden="true">
+                      <Icon name="shop" size={26} />
+                    </span>
+                  )}
+                  <span className="market-provider-badge">
+                    <Icon name="check" size={10} />
+                    Checked by PetLyfe
+                  </span>
+                  <span className="market-provider-id">
+                    {groomer.logo?.data ? (
+                      <img
+                        className="market-avatar logo"
+                        src={groomer.logo.data}
+                        alt={groomer.business + ' logo'}
+                      />
+                    ) : (
+                      <span className="market-avatar" aria-hidden="true">
+                        {initials(groomer.business)}
+                      </span>
+                    )}
+                    <b>{groomer.business}</b>
+                  </span>
+                </button>
+
+                {(groomer.areas || groomer.services) && (
+                  <div className="market-facts-line">
+                    {groomer.areas && (
+                      <Tag>
+                        <Icon name="map" size={10} />
+                        {groomer.areas}
+                      </Tag>
+                    )}
+                    {groomer.services && <Tag>{groomer.services}</Tag>}
+                  </div>
+                )}
+
+                <div className="market-provider-actions">
+                  <Button variant="ghost" type="button" onClick={() => openProfile(key)}>
+                    View profile
+                  </Button>
+                  <a
+                    className="btn market-provider-book"
+                    href={providerWhatsApp(groomer)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={'Message ' + groomer.business + ' on WhatsApp'}
+                  >
+                    <Icon name="comment" size={14} />
+                    WhatsApp
+                  </a>
+                </div>
+              </div>
+            ))
+          )}
+        </Card>
+      )}
+
+      {showForm && (
+        <div ref={formRef}>
+          <Card className="market-suggest">
+            <div className="row">
+              <div className="k with-ic">
+                <Icon name="sparkle" size={12} />
+                Suggest a groomer
+              </div>
+              <button
+                type="button"
+                className="market-close"
+                aria-label="Close the suggestion form"
+                onClick={() => setShowForm(false)}
+              >
+                ✕
+              </button>
+            </div>
+            <Note>
+              PetLyfe passes the details to the groomer and checks the business before anything is
+              listed. You can also send the invite yourself.
+            </Note>
+            <form onSubmit={suggest}>
+              <Field label="Business name">
+                <Input name="name" placeholder="e.g. Paws on Wheels" />
+              </Field>
+              <Field label="Contact (phone or email)">
+                <Input name="contact" placeholder="So PetLyfe can follow up" />
+              </Field>
+              <Field label="Why you recommend them">
+                <Input name="note" placeholder="Optional" />
+              </Field>
+              <div className="cart-actions">
+                <Button variant="ghost" type="button" onClick={() => setShowForm(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit">Add suggestion</Button>
+              </div>
+              <button type="button" className="link-btn market-wa" onClick={invite}>
+                Send the invite on WhatsApp instead
+              </button>
+            </form>
+          </Card>
+        </div>
+      )}
+
+      <Card className="market-list">
+        <div className="row">
+          <div className="k with-ic">
+            <Icon name="paw" size={12} />
+            Groomers you suggested
+          </div>
+          {suggestions.length > 0 && <Tag>{suggestions.length}</Tag>}
+        </div>
+        {suggestions.length === 0 ? (
+          <Note>
+            None yet. Suggest a mobile groomer you trust and they appear here while PetLyfe follows
+            up.
+          </Note>
+        ) : (
+          suggestions.map((item) => (
+            <div className="market-item" key={item.id}>
+              <span className="market-avatar" aria-hidden="true">
+                {initials(item.name)}
+              </span>
+              <div className="market-item-body">
+                <div className="market-item-head">
+                  <b>{item.name}</b>
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    aria-label={'Remove ' + item.name}
+                    onClick={() => remove(item)}
+                  >
+                    <Icon name="trash" size={15} />
+                  </Button>
+                </div>
+                <Note>
+                  {[item.area, item.contact].filter(Boolean).join(' · ')}
+                  {item.note ? ' — ' + item.note : ''}
+                </Note>
+              </div>
+            </div>
+          ))
+        )}
+      </Card>
+
+      {showListing ? (
+        <ProviderListingForm
+          place={where}
+          previous={listing?.status === 'rejected' ? listing : undefined}
+          onCancel={() => setShowListing(false)}
+          onSubmitted={() => setShowListing(false)}
+        />
+      ) : listing ? (
+        <Card className="market-listing">
+          <div className="row">
+            <div className="k">Your Market listing</div>
+            <Tag>{LISTING_STATUS[listing.status]}</Tag>
+          </div>
+          <b>{listing.business}</b>
+          <Note>
+            {[listing.areas, listing.insurance].filter(Boolean).join(' · ')} · sent{' '}
+            {fmt(listing.submitted)}
+          </Note>
+          {listing.status === 'pending' && (
+            <>
+              <Note>
+                PetLyfe reviews the business and any proof before it appears in the Market, then
+                replies to {listing.email}. Nothing is published until it is approved.
+              </Note>
+              <Button variant="ghost" type="button" onClick={() => withdraw(listing)}>
+                Withdraw request
+              </Button>
+            </>
+          )}
+          {listing.status === 'approved' && (
+            <Note>
+              Approved by PetLyfe. We reply to {listing.email} when the listing goes live.
+            </Note>
+          )}
+          {listing.status === 'rejected' && (
+            <>
+              {listing.declineReason && (
+                <div className="market-decline">
+                  <b>Why PetLyfe declined this</b>
+                  <span>{listing.declineReason}</span>
+                </div>
+              )}
+              <Note>
+                Your details and photos are kept, so you only change what needs fixing and send it
+                again. PetLyfe also replies to {listing.email}.
+              </Note>
+              <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
+                Send details again
+              </Button>
+            </>
+          )}
+        </Card>
+      ) : (
+        <Card className="market-owner">
+          <div className="k with-ic">
+            <Icon name="shop" size={12} />
+            Are you a mobile groomer?
+          </div>
+          <Note>
+            Ask to be listed. Mobile grooming only — PetLyfe checks the business and any proof
+            before it goes live, and there is no fee to apply.
+          </Note>
+          <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
+            Ask to be listed
+          </Button>
+        </Card>
+      )}
+      <p className="demo">
+        Suggestions and listing requests go to the PetLyfe team for review. Demo data stays on this
+        device until review goes live.
+      </p>
+    </>
+  )
+}

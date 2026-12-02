@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cookies &amp; storage — PetLyfe</title>
+  <meta name="description" content="PetLyfe sets no cookies. This page lists every local storage key the app uses, the offline cache, and how to clear them.">
+  <meta name="theme-color" content="#F7F7F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12140F" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/icons/petlyfe-icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/petlyfe-icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/legal.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/home.html" aria-label="PetLyfe home">
+        <img class="lt" src="/brand/petlyfe-light.svg" alt="PetLyfe" width="148" height="27">
+        <img class="dk" src="/brand/petlyfe-dark.svg" alt="" aria-hidden="true" width="148" height="27">
+      </a>
+      <nav class="legal-nav" aria-label="Legal">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/cookies.html" aria-current="page">Cookies</a>
+        <a class="back" href="/home.html">Back to PetLyfe</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <span class="kicker">Legal</span>
+      <h1>Cookies &amp; storage</h1>
+      <p class="meta">Last updated 19 November 2026</p>
+      <p class="intro">PetLyfe does not set cookies. It does keep your records in your browser’s local storage so the app works offline — this page lists exactly what is kept and how to remove it.</p>
+
+      <div class="doc">
+        <p class="callout"><strong>No cookies, no tracking.</strong> We do not set first-party or third-party cookies, and we do not run analytics or advertising scripts. Everything below is browser storage that stays on your device.</p>
+
+        <h2>What is in local storage</h2>
+        <p>Local storage is a small key/value store that belongs to this site in this browser. PetLyfe uses it for the app itself:</p>
+        <ul class="keys">
+          <li><code>pawtrack1</code> — your accounts and every pet record: profile, vaccinations, visits, files, costs, provider listings, shop cart and shop orders.</li>
+          <li><code>pawtrack.session</code> — which local account is currently signed in.</li>
+          <li><code>pawtrack.tab</code> — the last screen you had open, so the app returns there.</li>
+          <li><code>pawtrack.community.v1</code> — the estate community posts you see and create.</li>
+          <li><code>pawtrack.waitlist</code> — shop waitlist entries you add.</li>
+          <li><code>petlyfe.installed</code> — remembers that this browser installed the app, so the homepage can offer “Open app”.</li>
+        </ul>
+        <p>There are no advertising identifiers, no analytics identifiers and no cross-site identifiers in that list.</p>
+
+        <h2>The offline cache</h2>
+        <p>When you install PetLyfe or open the production app, a service worker stores the app shell and its files so the records, identity card and lost-pet poster keep working without a signal. This is a browser cache tied to this site — not a cookie — and it can be removed with the rest of the site’s data.</p>
+
+        <h2>Third-party requests</h2>
+        <p>Some features load resources from other services. Those requests are ordinary web requests and are governed by those providers’ own policies:</p>
+        <ul>
+          <li><strong>Google Fonts</strong> serves the typefaces used on this site.</li>
+          <li><strong>OpenStreetMap</strong> serves the map tiles in the places view.</li>
+          <li><strong>WhatsApp</strong> opens only when you choose to share a message or contact a provider.</li>
+        </ul>
+        <p>We do not receive or store anything those services collect.</p>
+
+        <h2>How to clear it</h2>
+        <p>Use your browser’s site-data settings for this site — for example “Clear cookies and site data” in Chrome, or “Manage website data” in Safari. Removing the data deletes your local account and every pet record with it, and we cannot restore them. Export any identity cards or lost-pet posters you want to keep first.</p>
+        <p>To remove only the app-installed flag, clear this site’s local storage; to keep your records but stop the offline cache, unregister the service worker in your browser’s developer tools or clear only cached files.</p>
+
+        <h2>Changes</h2>
+        <p>If a future feature adds a cookie or a new storage key, this page will list it before or when it ships, and the date above will change.</p>
+
+        <h2>Contact</h2>
+        <p>Questions about storage or this page: <strong>Buntu Hosting (Pty) Ltd</strong>, Gauteng, South Africa. Support contact details will be published in the site footer.</p>
+        <!-- TODO(owner): add the real support/legal email and phone number here and in the site footer -->
+      </div>
+    </div>
+  </main>
+
+  <footer class="page-foot">
+    <div class="wrap">
+      <p>© 2026 Buntu Hosting (Pty) Ltd. PetLyf is a brand of Buntu Hosting (Pty) Ltd.</p>
+      <nav aria-label="Legal pages">
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/cookies.html">Cookies &amp; storage</a>
+        <a href="/home.html">PetLyfe home</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

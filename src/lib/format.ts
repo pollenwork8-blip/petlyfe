@@ -1,0 +1,55 @@
+const DASH = '—'
+
+export const fmt = (d?: string): string =>
+  d
+    ? new Date(d + 'T00:00:00').toLocaleDateString(undefined, {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      })
+    : DASH
+
+export const ymd = (d: Date): string =>
+  d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+
+export const today = (): string => ymd(new Date())
+
+export const dleft = (d: string): number =>
+  Math.round((new Date(d + 'T00:00:00').getTime() - new Date(today() + 'T00:00:00').getTime()) / 864e5)
+
+export function age(birthday: string): string {
+  const n = new Date()
+  const d = new Date(birthday + 'T00:00:00')
+  let m = (n.getFullYear() - d.getFullYear()) * 12 + n.getMonth() - d.getMonth()
+  if (n.getDate() < d.getDate()) m--
+  const y = Math.floor(m / 12)
+  m %= 12
+  return (y ? y + ' yr ' : '') + m + ' mo'
+}
+
+export function bdayIn(birthday: string): number {
+  const n = new Date()
+  n.setHours(0, 0, 0, 0)
+  const d = new Date(birthday + 'T00:00:00')
+  let x = new Date(n.getFullYear(), d.getMonth(), d.getDate())
+  if (x < n) x = new Date(n.getFullYear() + 1, d.getMonth(), d.getDate())
+  return Math.round((x.getTime() - n.getTime()) / 864e5)
+}
+
+export const wa = (text: string): string => 'https://wa.me/?text=' + encodeURIComponent(text)
+
+export const waNum = (phone: string): string => {
+  const p = phone.replace(/[^0-9]/g, '')
+  return p.startsWith('0') ? '27' + p.slice(1) : p
+}
+
+export function timeAgo(iso: string): string {
+  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return minutes + ' min ago'
+  const hours = Math.round(minutes / 60)
+  if (hours < 24) return hours + ' h ago'
+  const days = Math.round(hours / 24)
+  if (days < 7) return days + ' d ago'
+  return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+}

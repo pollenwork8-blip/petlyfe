@@ -1,0 +1,246 @@
+import { Suspense, lazy, useEffect, useState } from 'react'
+import { Header } from './components/layout/Header'
+import { Nav } from './components/layout/Nav'
+import { PetSwitcher } from './components/layout/PetSwitcher'
+import { SubTabs } from './components/layout/SubTabs'
+import { AuthScreen } from './screens/AuthScreen'
+import { MapScreen } from './screens/MapScreen'
+import { TAB_KEY } from './lib/storage'
+import { isTrackerActive } from './lib/tracker'
+import { usePet } from './store/PetStore'
+import type { AppState, Group, Tab } from './types'
+
+// One list of screen modules: it feeds the lazy imports, the idle prefetch and
+// the valid-tab check, so a new screen is added in exactly one place.
+const MODULES = {
+  profile: () => import('./screens/ProfileScreen'),
+  vax: () => import('./screens/VaccinesScreen'),
+  wallet: () => import('./screens/RecordsScreen'),
+  files: () => import('./screens/PetFilesScreen'),
+  safety: () => import('./screens/SafetyScreen'),
+  market: () => import('./screens/MarketScreen'),
+  neighbourhood: () => import('./screens/NeighbourhoodScreen'),
+  shop: () => import('./screens/ShopScreen'),
+  budget: () => import('./screens/BudgetScreen'),
+  settings: () => import('./screens/AccountScreen'),
+} as const
+
+// The map is the landing screen, so it stays in the entry bundle.
+const ProfileScreen = lazy(() =>
+  MODULES.profile().then((m) => ({ default: m.ProfileScreen })),
+)
+const VaccinesScreen = lazy(() =>
+  MODULES.vax().then((m) => ({ default: m.VaccinesScreen })),
+)
+const RecordsScreen = lazy(() =>
+  MODULES.wallet().then((m) => ({ default: m.RecordsScreen })),
+)
+const PetFilesScreen = lazy(() =>
+  MODULES.files().then((m) => ({ default: m.PetFilesScreen })),
+)
+const SafetyScreen = lazy(() =>
+  MODULES.safety().then((m) => ({ default: m.SafetyScreen })),
+)
+const MarketScreen = lazy(() =>
+  MODULES.market().then((m) => ({ default: m.MarketScreen })),
+)
+const NeighbourhoodScreen = lazy(() =>
+  MODULES.neighbourhood().then((m) => ({ default: m.NeighbourhoodScreen })),
+)
+const ShopScreen = lazy(() => MODULES.shop().then((m) => ({ default: m.ShopScreen })))
+const BudgetScreen = lazy(() => MODULES.budget().then((m) => ({ default: m.BudgetScreen })))
+const AccountScreen = lazy(() =>
+  MODULES.settings().then((m) => ({ default: m.AccountScreen })),
+)
+
+const TABS: Tab[] = ['activity', ...(Object.keys(MODULES) as Tab[])]
+
+function ScreenSkeleton() {
+  return (
+    <div className="screen-skeleton" aria-hidden="true">
+      <div className="sk sk-card" />
+      <div className="sk sk-line" />
+      <div className="sk sk-card" />
+    </div>
+  )
+}
+
+type Section = { tab: Tab; label: string }
+
+// A tab's label and its bottom-nav group live here. Screens in no group
+// (budget, settings) open from header shortcuts or body links, so no
+// bottom-nav item lights up.
+const SECTIONS: Record<Group, Section[]> = {
+  activity: [{ tab: 'activity', label: 'Activity' }],
+  pet: [
+    { tab: 'profile', label: 'Profile' },
+    { tab: 'vax', label: 'Vaccines' },
+    { tab: 'wallet', label: 'Records' },
+    { tab: 'files', label: 'Files' },
+  ],
+  shop: [{ tab: 'shop', label: 'Shop' }],
+  market: [{ tab: 'market', label: 'Market' }],
+  neighbourhood: [{ tab: 'neighbourhood', label: 'Friends' }],
+}
+
+// These screens show one pet at a time, so the switcher sits above them.
+const PET_TABS: Tab[] = ['activity', 'profile', 'vax', 'wallet', 'files', 'safety']
+
+// Saved tab ids survive renames: "map" became Activity, and Vet now lives on Safety.
+// "vet" and the retired "safety" tab now land on the Market.
+const LEGACY_TABS: Record<string, Tab> = { map: 'activity', vet: 'market', safety: 'market' }
+
+function loadTab(state: AppState): Tab {
+  // Activity is the tracker's screen. Until one is activated it has nothing to
+  // show that works today, so those accounts open on the pet's profile instead.
+  const tracked = isTrackerActive(state.tracker)
+  const home: Tab = tracked ? 'activity' : 'profile'
+  try {
+    const saved = localStorage.getItem(TAB_KEY)
+    const id = saved ? (LEGACY_TABS[saved] ?? saved) : null
+    if (id && TABS.includes(id as Tab)) {
+      if (id === 'activity' && !tracked) return home
+      return id as Tab
+    }
+  } catch {
+    /* storage unavailable: start on a screen that works today */
+  }
+  return home
+}
+
+function groupOf(tab: Tab): Group | null {
+  for (const group of Object.keys(SECTIONS) as Group[]) {
+    if (SECTIONS[group].some((section) => section.tab === tab)) return group
+  }
+  return null
+}
+
+export function App() {
+  const { state, session, signOut } = usePet()
+  const [tab, setTab] = useState<Tab>(() => loadTab(state))
+  // The last sub-tab visited in each group, so tapping a bottom-nav item returns
+  // you to where you were (Vaccines, Records, …) instead of resetting to Profile.
+  const [recent, setRecent] = useState<Partial<Record<Group, Tab>>>({})
+  // Set when another screen opens Safety at a particular section.
+  const [safetyTarget, setSafetyTarget] = useState<string | null>(null)
+  const group = groupOf(tab)
+  const sections = group ? SECTIONS[group] : []
+
+  useEffect(() => {
+    if (!safetyTarget) window.scrollTo(0, 0)
+    try {
+      localStorage.setItem(TAB_KEY, tab)
+    } catch {
+      /* storage unavailable: navigation still works for this session */
+    }
+    if (group) setRecent((prev) => (prev[group] === tab ? prev : { ...prev, [group]: tab }))
+  }, [tab, group])
+
+  function goToGroup(next: Group) {
+    const target = recent[next] ?? SECTIONS[next][0].tab
+    // Re-tapping the tab you are already on scrolls back to the top.
+    if (target === tab) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    setTab(target)
+  }
+
+  // Warm the other screens once the app has settled, so the first visit to each
+  // one is instant instead of waiting on a chunk request.
+  useEffect(() => {
+    type Connection = { saveData?: boolean; effectiveType?: string }
+    const connection = (navigator as Navigator & { connection?: Connection }).connection
+    if (!session) return
+    if (connection?.saveData || /2g|3g/.test(connection?.effectiveType ?? '')) return
+
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      if (cancelled) return
+      for (const load of Object.values(MODULES)) void load()
+    }, 1800)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [session])
+
+  // The store only restores a session whose account still exists on this device.
+  const signedIn = session
+
+  if (!signedIn) {
+    return (
+      <div className="app auth-shell">
+        <main>
+          <AuthScreen />
+        </main>
+      </div>
+    )
+  }
+
+  return (
+    <>
+      <div className="app">
+        <Header
+          active={tab}
+          onOpenProfile={() => setTab('profile')}
+          onOpenBudget={() => setTab('budget')}
+          onOpenAccount={() => setTab('settings')}
+        />
+        <main>
+          {PET_TABS.includes(tab) && <PetSwitcher />}
+          {sections.length > 1 && <SubTabs items={sections} value={tab} onChange={setTab} />}
+          <Suspense fallback={<ScreenSkeleton />}>
+            {/* Switching pets remounts the screen so a half-filled form never
+                carries one pet's values into another's. */}
+            <div className="screen" key={tab + state.active}>
+              {tab === 'activity' && (
+                <MapScreen
+                  onOpenProfile={() => setTab('profile')}
+                  onOpenShop={() => setTab('shop')}
+                />
+              )}
+              {tab === 'profile' && (
+                <ProfileScreen
+                  onOpenLostAlert={() => {
+                    setSafetyTarget('safety-alert')
+                    setTab('safety')
+                  }}
+                />
+              )}
+              {tab === 'vax' && <VaccinesScreen />}
+              {tab === 'wallet' && (
+                <RecordsScreen
+                  onOpenSafety={() => setTab('safety')}
+                  onOpenProfile={() => setTab('profile')}
+                />
+              )}
+              {tab === 'files' && <PetFilesScreen />}
+              {tab === 'safety' && (
+                <SafetyScreen
+                  onOpenProfile={() => setTab('profile')}
+                  target={safetyTarget}
+                  onTargetDone={() => setSafetyTarget(null)}
+                />
+              )}
+              {tab === 'market' && <MarketScreen />}
+              {tab === 'neighbourhood' && <NeighbourhoodScreen />}
+              {tab === 'shop' && <ShopScreen />}
+              {tab === 'budget' && <BudgetScreen />}
+              {tab === 'settings' && (
+            <AccountScreen
+              email={signedIn}
+              onSignOut={() => {
+                signOut()
+                setTab('profile')
+              }}
+            />
+          )}
+            </div>
+          </Suspense>
+        </main>
+      </div>
+      <Nav active={group} onSelect={goToGroup} />
+    </>
+  )
+}

@@ -1,0 +1,272 @@
+/* Shared styles for the legal pages. Kept separate so privacy, terms and
+   cookies stay identical without copying a screen of CSS into each file. */
+:root {
+  --bg: #F7F7F2;
+  --bg-2: #F1F2EC;
+  --surface: #FFFFFF;
+  --surface-2: #F1F4EE;
+  --ink: #292D29;
+  --muted: #5F665D;
+  --line: rgba(41, 45, 41, .12);
+  --line-strong: rgba(41, 45, 41, .18);
+  --brand: #145C42;
+  --yellow: #C8F39A;
+  --mint: #E5EDDF;
+  --font-head: "Bricolage Grotesque", "Manrope", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12140F;
+    --bg-2: #171A14;
+    --surface: #1A1D18;
+    --surface-2: #20241D;
+    --ink: #F2F5EE;
+    --muted: #A6ADA0;
+    --line: rgba(242, 245, 238, .10);
+    --line-strong: rgba(242, 245, 238, .18);
+    --brand: #C8F39A;
+    --mint: #1F2A22;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box }
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; height: auto; display: block }
+a { color: inherit }
+::selection { background: var(--yellow); color: #292D29 }
+
+.wrap {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 26px;
+}
+
+/* ---------- top bar ---------- */
+.top {
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.top .wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 70px;
+}
+
+.brand { display: inline-flex; align-items: center; flex: none; text-decoration: none }
+.brand img { height: 30px; width: auto }
+.brand .dk { display: none }
+
+@media (prefers-color-scheme: dark) {
+  .brand .lt { display: none }
+  .brand .dk { display: block }
+}
+
+.legal-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.legal-nav a {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 8px 11px;
+  border-radius: 999px;
+}
+
+.legal-nav a:hover { color: var(--ink); background: var(--surface) }
+
+.legal-nav a[aria-current="page"] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.legal-nav .back { margin-left: 6px; background: var(--brand); color: #fff }
+.legal-nav .back:hover { background: var(--brand); color: #fff }
+
+@media (prefers-color-scheme: dark) {
+  .legal-nav .back, .legal-nav .back:hover { color: #16200F }
+}
+
+@media (max-width: 620px) {
+  .top .wrap { padding: 0 18px; gap: 10px; min-height: 62px }
+  .brand img { height: 24px }
+  .legal-nav a { font-size: 12.5px; padding: 7px 8px }
+  .legal-nav .back { display: none }
+}
+
+/* ---------- document ---------- */
+main { padding: clamp(34px, 5vw, 62px) 0 clamp(34px, 5vw, 56px) }
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.kicker::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--yellow) 26%, transparent);
+}
+
+h1 {
+  font-family: var(--font-head);
+  font-size: clamp(32px, 4.6vw, 46px);
+  font-weight: 800;
+  letter-spacing: -.025em;
+  line-height: 1.04;
+  margin: 14px 0 0;
+}
+
+.meta {
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.intro {
+  margin-top: 18px;
+  font-size: clamp(16px, 1.6vw, 17.5px);
+  line-height: 1.62;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+.doc {
+  margin-top: clamp(24px, 3vw, 34px);
+  font-size: 15.5px;
+  line-height: 1.7;
+}
+
+.doc h2 {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+  margin: 34px 0 10px;
+}
+
+.doc h2:first-child { margin-top: 0 }
+.doc h3 { font-size: 15.5px; margin: 20px 0 6px }
+
+.doc p { margin: 0 0 12px; color: var(--muted) }
+.doc strong { color: var(--ink); font-weight: 700 }
+
+.doc ul, .doc ol { margin: 0 0 14px; padding-left: 20px; color: var(--muted) }
+.doc li { margin-bottom: 7px }
+.doc li::marker { color: var(--brand) }
+
+.doc a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.doc a:hover { text-decoration-thickness: 2px }
+
+.callout {
+  margin: 20px 0 4px;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--brand);
+  border-radius: 14px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.callout strong { color: var(--ink) }
+
+.keys { list-style: none; padding: 0; margin: 0 0 16px; display: grid; gap: 8px }
+.keys li {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.keys code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  color: var(--ink);
+  background: var(--surface-2);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+/* ---------- footer ---------- */
+.page-foot {
+  border-top: 1px solid var(--line);
+  padding: 22px 0 34px;
+}
+
+.page-foot .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.page-foot p { margin: 0; font-size: 12.5px; color: var(--muted) }
+.page-foot nav { display: flex; flex-wrap: wrap; gap: 6px 16px }
+
+.page-foot a {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.page-foot a:hover { color: var(--brand) }
+
+@media (max-width: 520px) {
+  .wrap { padding: 0 18px }
+  .page-foot .wrap { flex-direction: column; align-items: flex-start }
+}

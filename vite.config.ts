@@ -1,0 +1,85 @@
+import { defineConfig, type Plugin } from 'vite'
+import react from '@vitejs/plugin-react'
+import manifest from './webmanifest.json'
+
+const MANIFEST_PATH = '/manifest.webmanifest'
+// The project has no @types/node: declare the one Node global this config reads.
+declare const process: { env: Record<string, string | undefined> }
+
+// Chrome's desktop getInstalledRelatedApps() only matches a related app whose
+// `id` parses as an absolute URL equal to the installed app's manifest id; a
+// relative id is silently skipped. The manifest cannot know its origin, so the
+// id is filled in per request in dev/preview and at build time from APP_ORIGIN.
+// Without an origin the entry keeps its `url`, which is all Android needs, and
+// the homepage falls back to its install instructions.
+function manifestOrigin(): Plugin {
+  const buildOrigin = (process.env.APP_ORIGIN ?? '').replace(/\/+$/, '')
+
+  const render = (origin: string) =>
+    `${JSON.stringify(
+      {
+        ...manifest,
+        related_applications: (manifest.related_applications ?? []).map((app) =>
+          app.platform === 'webapp' && origin ? { ...app, id: `${origin}/` } : app,
+        ),
+      },
+      null,
+      2,
+    )}\n`
+
+  const serve = (req: unknown, res: unknown, next: () => void) => {
+    const request = req as {
+      method?: string
+      url?: string
+      headers: Record<string, string | string[] | undefined>
+    }
+    const response = res as {
+      setHeader(name: string, value: string): void
+      end(body?: string): void
+    }
+    const host = request.headers.host
+    if ((request.url ?? '').split('?')[0] !== MANIFEST_PATH || typeof host !== 'string') {
+      return next()
+    }
+    const forwarded = String(request.headers['x-forwarded-proto'] ?? '')
+      .split(',')[0]
+      .trim()
+    const loopback = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)
+    response.setHeader('Content-Type', 'application/manifest+json')
+    response.setHeader('Cache-Control', 'no-store')
+    const body = render(`${forwarded || (loopback ? 'http' : 'https')}://${host}`)
+    response.end(request.method === 'HEAD' ? undefined : body)
+  }
+
+  return {
+    name: 'petlyfe-manifest-origin',
+    configureServer(server) {
+      server.middlewares.use(serve)
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(serve)
+    },
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'manifest.webmanifest',
+        source: render(buildOrigin),
+      })
+    },
+  }
+}
+
+// The admin review console has no sign-in yet, so it is only built when asked for:
+// `npm run build:admin`. A normal production build emits the customer app alone.
+export default defineConfig(({ mode }) => {
+  const input: Record<string, string> =
+    mode === 'admin'
+      ? { main: 'index.html', admin: 'admin.html' }
+      : { main: 'index.html' }
+
+  return {
+    plugins: [react(), manifestOrigin()],
+    server: { host: '0.0.0.0', port: 3000, strictPort: true },
+    build: { rollupOptions: { input } },
+  }
+})

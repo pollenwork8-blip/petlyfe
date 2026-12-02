@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F7F7F2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12140F" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/brand/petlyfe-icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icons/petlyfe-icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/petlyfe-icon-180.png">
+  <!-- iOS reads these rather than the manifest; without them a home-screen
+       install opens in a Safari tab instead of full-screen. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="PetLyfe">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>PetLyfe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <!-- font CSS is fetched at low priority so it never blocks the first paint -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Manrope:wght@400;500;600;700;800&display=swap" onload="this.rel='stylesheet'">
+  <noscript>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Manrope:wght@400;500;600;700;800&display=swap">
+  </noscript>
+  <style>
+    html{background:#F7F7F2}
+    body{margin:0}
+    @media (prefers-color-scheme:dark){html{background:#12140F}}
+    #boot{position:fixed;inset:0;display:grid;place-items:center}
+    #boot img{width:148px;height:auto;opacity:.92;animation:boot-pulse 1.3s ease-in-out infinite}
+    #boot img.logo-dark{display:none}
+    @keyframes boot-pulse{50%{opacity:.4}}
+    @media (prefers-color-scheme:dark){#boot img.logo-light{display:none}#boot img.logo-dark{display:block}}
+    @media (prefers-reduced-motion:reduce){#boot img{animation:none}}
+  </style>
+</head>
+<body>
+  <div id="root"><div id="boot" aria-hidden="true"><img class="logo-light" src="/brand/petlyfe-light.svg" alt="" width="203" height="37"><img class="logo-dark" src="/brand/petlyfe-dark.svg" alt="" width="203" height="37"></div></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

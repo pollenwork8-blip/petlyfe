@@ -1,0 +1,6 @@
+node_modules
+dist
+# Screenshots captured during UI checks, not part of the app
+artifacts/
+*.local
+/freebuff-sites-build/

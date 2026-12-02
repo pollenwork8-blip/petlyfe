@@ -1,0 +1,258 @@
+export type FileData = { name: string; type: string; data: string } | null
+
+export type Pet = {
+  name: string
+  emoji: string
+  gender: string
+  breed?: string
+  birthday: string
+  microchip?: string
+  cardNo?: string
+  photo?: FileData
+}
+
+export type Vax = { id: number; name: string; date: string; next: string; file: FileData }
+
+export type Theme = 'auto' | 'light' | 'dark'
+
+/** Delivery-ready home address for the account. */
+export type Address = {
+  street: string
+  suburb: string
+  city: string
+  province: string
+  postal: string
+}
+
+/** One line in the shop cart: a product in one colourway. */
+export type CartLine = { id: string; product: string; colour: string; qty: number }
+
+/** A cart line frozen into an order, while pricing is still to be set. */
+export type OrderLine = { product: string; name: string; colour: string; qty: number }
+
+/**
+ * A reservation made while the shop still took them. It stays on this device;
+ * nothing is sent anywhere, and nothing new is created now pricing is unset.
+ */
+export type Order = {
+  id: string
+  /** The number shown to the person, e.g. PL-2026-1001. */
+  no: string
+  /** ISO timestamp of when it was placed. */
+  placed: string
+  status: 'reserved' | 'cancelled'
+  lines: OrderLine[]
+  address: Address
+  contact: { name: string; email: string; phone: string }
+  note: string
+}
+
+/**
+ * The account's own tracker, recorded once it is activated. The tracking screens
+ * stay off until this exists: a reservation alone does not switch them on.
+ */
+export type Tracker = {
+  /** ISO timestamp of the activation — the moment tracking started. */
+  activated: string
+  /** The colour the tracker was reserved in. */
+  colour: string
+  /** The order that supplied it, so cancelling that order can switch it off again. */
+  order: string
+}
+
+export type Account = {
+  owner: string
+  email: string
+  phone: string
+  /** Pet Friends handle. Chosen once and never edited. */
+  username: string
+  /** Where the person lives; places them in their estate group, prints on the ID card and
+   * will fill in shop deliveries. */
+  address: Address
+  theme: Theme
+  alerts: boolean
+  geofence: boolean
+  reminders: boolean
+}
+
+export type HealthRecord = {
+  id: number
+  type: string
+  date: string
+  next: string
+  batch: string
+  wt: string
+  notes: string
+  file: FileData
+}
+
+export type Credential = { name: string; email: string; salt: string; hash: string; created: string }
+
+export type PetFile = {
+  id: number
+  title: string
+  type: string
+  ref: string
+  notes: string
+  added: string
+  file: FileData
+}
+
+export type LogEntry = { t: string; who: string; what: string }
+
+export type Expense = { id: number; cat: string; amt: number; date: string; note: string }
+
+export type Place = { id: number; name: string; type: string; note: string }
+
+export type Contact = { id: number; name: string; type: string; phone: string }
+
+export type Extra = { vet?: string; vp?: string; ec?: string; ep?: string }
+
+export type Lost = { last?: string; reward?: string; phone?: string; pin?: string }
+
+/** A local supplier a pet owner has suggested for the Market. */
+export type MarketSuggestion = {
+  id: number
+  name: string
+  area: string
+  contact: string
+  note: string
+}
+
+/** A service provider's application for a Market listing, held for owner approval. */
+export type MarketListing = {
+  id: number
+  business: string
+  owner: string
+  phone: string
+  email: string
+  /** Suburbs or towns the provider travels to. */
+  areas: string
+  services: string
+  experience: string
+  insurance: string
+  qualification: string
+  vehicle: string
+  about: string
+  /** Business logo, shown on the Market card. */
+  logo?: FileData
+  /** Wide cover photo for the top of the listing. */
+  cover?: FileData
+  /** Extra photos of the business, up to four. */
+  gallery?: FileData[]
+  /** Optional proof of qualification or insurance, read locally. */
+  proof: FileData
+  /** The account that sent the application, for matching it to a review. */
+  submittedBy: string
+  submitted: string
+  /** A short note from PetLyfe saying why an application was declined. */
+  declineReason?: string
+  status: 'pending' | 'approved' | 'rejected'
+}
+
+export type Food = { brand?: string; kg?: string; g?: string; start?: string; prices: Record<string, string> }
+
+/** Everything that belongs to one pet: its profile and its own history. */
+export type PetData = {
+  /** Stable id for switching; the first pet from a single-pet account keeps "pet-1". */
+  id: string
+  pet: Pet
+  vax: Vax[]
+  rec: HealthRecord[]
+  files: PetFile[]
+  log: LogEntry[]
+  food: Food
+  lost: Lost
+  /** Symptom-checker selection for this pet. */
+  sym: number[]
+  /** Null until a tracker is activated for this pet on this device. */
+  tracker: Tracker | null
+}
+
+/**
+ * Everything that belongs to one account.
+ *
+ * `pets` holds every pet on the account. The pet whose id is `active` is also
+ * mirrored in `pet`, `vax`, `rec`, `files`, `log`, `food`, `lost`, `sym` and
+ * `tracker`, so screens read one pet without knowing about the others. The
+ * store copies those fields back into the slot before every save.
+ */
+export type UserData = {
+  pet: Pet
+  pets: PetData[]
+  active: string
+  vax: Vax[]
+  files: PetFile[]
+  acct: Account
+  rec: HealthRecord[]
+  log: LogEntry[]
+  exp: Expense[]
+  places: Place[]
+  dir: Contact[]
+  sym: number[]
+  extra: Extra
+  lost: Lost
+  food: Food
+  market: MarketSuggestion[]
+  listings: MarketListing[]
+  cart: CartLine[]
+  orders: Order[]
+  /** The active pet's tracker; null until one is activated on this device. */
+  tracker: Tracker | null
+}
+
+export type AppState = UserData & { users: Credential[] }
+
+/** An estate forum: shared by everyone who lives there, kept on this device. */
+export type ForumMember = { email: string; name: string; address: string; joined: string }
+
+export type ForumReply = { id: string; author: string; email: string; text: string; t: string }
+
+export type ForumPost = {
+  id: string
+  author: string
+  email: string
+  text: string
+  photo?: FileData
+  t: string
+  replies: ForumReply[]
+  /** Emails of the members who liked the post. */
+  likes: string[]
+}
+
+export type Forum = {
+  id: string
+  name: string
+  estate: string
+  address: string
+  created: string
+  createdBy: { email: string; name: string }
+  members: ForumMember[]
+  posts: ForumPost[]
+}
+
+export type PlaceReview = {
+  id: string
+  placeId: string
+  rating: number
+  text: string
+  author: string
+  email: string
+  t: string
+}
+
+export type Tab =
+  | 'activity'
+  | 'profile'
+  | 'vax'
+  | 'wallet'
+  | 'files'
+  | 'safety'
+  | 'market'
+  | 'neighbourhood'
+  | 'budget'
+  | 'settings'
+  | 'shop'
+
+export type Group = 'activity' | 'pet' | 'shop' | 'market' | 'neighbourhood'
+
