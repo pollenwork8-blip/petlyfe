@@ -33,19 +33,20 @@ type DogPlace = {
   province: string
   lat: number
   lon: number
+  /** Google Maps link for the venue, resolved once from its Google place id. */
   href: string
   /** Featured photo for the card and place panel. Without one the map preview shows instead. */
   photo?: string
 }
 
 const DOG_FRIENDLY_PLACES: DogPlace[] = [
-  { id: 'walkhaven-dog-park', name: 'Walkhaven Dog Park', town: 'Krugersdorp', province: 'Gauteng', lat: -25.9946734, lon: 27.8645477, href: 'https://maps.app.goo.gl/5fJkQfWB9BGeQZ5A6', photo: '/places/walkhaven-dog-park.jpg' },
-  { id: 'genius-dog-park', name: 'geniUS Dog Park', town: 'Randburg', province: 'Gauteng', lat: -26.1277207, lon: 28.0136236, href: 'https://maps.app.goo.gl/iSD5S2hGvjpPRqbd9', photo: '/places/genius-dog-park.jpg' },
-  { id: 'the-wilds', name: 'The Wilds Nature Reserve', town: 'Johannesburg', province: 'Gauteng', lat: -26.1735588, lon: 28.0520312, href: 'https://maps.app.goo.gl/7AVYj2CcKP3ZhpgV7', photo: '/places/the-wilds.jpg' },
-  { id: 'james-ethel-gray-park', name: 'James & Ethel Gray Park', town: 'Johannesburg', province: 'Gauteng', lat: -26.1375066, lon: 28.0597573, href: 'https://maps.app.goo.gl/3JQ9GAeTsmEAhQSx7', photo: '/places/james-ethel-gray-park.jpg' },
-  { id: 'delta-park', name: 'Delta Park', town: 'Randburg', province: 'Gauteng', lat: -26.1250142, lon: 28.0036264, href: 'https://maps.app.goo.gl/z81ntvAjt4QEWK3r5', photo: '/places/delta-park.jpg' },
+  { id: 'walkhaven-dog-park', name: 'Walkhaven Dog Park', town: 'Krugersdorp', province: 'Gauteng', lat: -25.9946734, lon: 27.8645477, href: 'https://maps.google.com/?cid=6742459018690802493', photo: '/places/walkhaven-dog-park.jpg' },
+  { id: 'genius-dog-park', name: 'geniUS Dog Park', town: 'Randburg', province: 'Gauteng', lat: -26.1277207, lon: 28.0136236, href: 'https://maps.google.com/?cid=14956434541766292726', photo: '/places/genius-dog-park.jpg' },
+  { id: 'the-wilds', name: 'The Wilds Nature Reserve', town: 'Johannesburg', province: 'Gauteng', lat: -26.1735588, lon: 28.0520312, href: 'https://maps.google.com/?cid=16387403938228579441', photo: '/places/the-wilds.jpg' },
+  { id: 'james-ethel-gray-park', name: 'James & Ethel Gray Park', town: 'Johannesburg', province: 'Gauteng', lat: -26.1375066, lon: 28.0597573, href: 'https://maps.google.com/?cid=9358161848646599944', photo: '/places/james-ethel-gray-park.jpg' },
+  { id: 'delta-park', name: 'Delta Park', town: 'Randburg', province: 'Gauteng', lat: -26.1250142, lon: 28.0036264, href: 'https://maps.google.com/?cid=12409935074075654633', photo: '/places/delta-park.jpg' },
   // No photo yet, so this one keeps the map preview.
-  { id: 'vitozol-dog-park', name: 'Vitozol Dog Park', town: 'Roodepoort', province: 'Gauteng', lat: -26.0574166, lon: 27.9387863, href: 'https://maps.app.goo.gl/4zxd89koAVr9Y7nY7' },
+  { id: 'vitozol-dog-park', name: 'Vitozol Dog Park', town: 'Roodepoort', province: 'Gauteng', lat: -26.0574166, lon: 27.9387863, href: 'https://maps.google.com/?cid=4498412251577009957' },
 ]
 
 /**
