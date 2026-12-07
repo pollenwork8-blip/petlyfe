@@ -12,19 +12,19 @@ import { joinWaitlist, readWaitlist, type WaitlistEntry } from '../lib/waitlist'
 import { usePet } from '../store/PetStore'
 import { ShopOrders } from './shop/ShopOrders'
 
-const TRACKER_SHOT = '/home/tracker.png'
+const TRACKER_SHOT = '/home/tracker.webp'
 
 const SHOTS = [
   {
     src: TRACKER_SHOT,
-    alt: 'The PetLyf 4G GPS tracker with its charging cable',
+    alt: 'The PetLyfe 4G GPS tracker with its charging cable',
   },
   {
-    src: '/home/device-dog.png',
+    src: '/home/device-dog.webp',
     alt: 'The tracker fitted to a lime collar on a dog',
   },
   {
-    src: '/home/device-colours.png',
+    src: '/home/device-colours.webp',
     alt: 'The tracker in six collar colours',
   },
 ]

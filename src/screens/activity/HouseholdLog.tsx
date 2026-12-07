@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Card } from '../../components/ui/Card'
 import { SectionTitle } from '../../components/ui/SectionTitle'
 import { Note } from '../../components/ui/Tag'
@@ -31,9 +32,14 @@ export function HouseholdLog() {
   const { state, update } = usePet()
   const { notify } = useToast()
   const who = state.acct.owner.trim() || 'You'
+  // The tile that was just tapped, so every tap replays the press animation
+  // even when that kind was already logged today.
+  const [popped, setPopped] = useState('')
 
   const logNow = (what: string) => {
     const entry: LogEntry = { t: new Date().toISOString(), who, what }
+    setPopped(what)
+    window.setTimeout(() => setPopped((current) => (current === what ? '' : current)), 500)
     update((draft) => {
       draft.log.unshift(entry)
       draft.log = draft.log.slice(0, 30)
@@ -89,7 +95,9 @@ export function HouseholdLog() {
               <button
                 key={item.what}
                 type="button"
-                className={`tap-btn tap-${item.tone}${done ? ' is-logged' : ''}`}
+                className={`tap-btn tap-${item.tone}${done ? ' is-logged' : ''}${
+                  popped === item.what ? ' is-pop' : ''
+                }`}
                 onClick={() => logNow(item.what)}
                 aria-label={
                   done
@@ -98,17 +106,17 @@ export function HouseholdLog() {
                 }
               >
                 <span className="tap-ic" aria-hidden="true">
-                  <Icon name={item.icon} size={19} />
+                  <Icon name={item.icon} size={16} />
                 </span>
                 <span className="tap-plus" aria-hidden="true">
                   {done ? '✓' : '+'}
                 </span>
                 <b>{done ? 'Logged' : item.label}</b>
-                <em>{done ? 'Added to log' : 'Tap to log'}</em>
               </button>
             )
           })}
         </div>
+        <p className="tap-hint">Ticks stay filled until midnight.</p>
         <Note>Logs it as {who}. Change your name in Account if that’s not you.</Note>
       </Card>
     </>

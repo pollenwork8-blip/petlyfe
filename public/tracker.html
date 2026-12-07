@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>PetLyf 4G GPS Tracker — launching March | PetLyfe</title>
-  <meta name="description" content="The PetLyf 4G GPS tracker launches in March: a collar-mounted 4G GPS module for live location, safe-zone alerts, location history and battery status in the PetLyf app. Join the waitlist for launch news.">
+  <title>PetLyfe 4G GPS Tracker — launching March | PetLyfe</title>
+  <meta name="description" content="The PetLyfe 4G GPS tracker launches in March: a collar-mounted 4G GPS module for live location, safe-zone alerts, location history and battery status in the PetLyfe app. Join the waitlist for launch news.">
   <meta name="theme-color" content="#F7F7F2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#12140F" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/icons/petlyfe-icon-32.png" sizes="32x32" type="image/png">
@@ -23,6 +23,8 @@
       --brand:#145C42; --brand-ink:#0E4430;
       --mint:#E5EDDF; --butter:#EDF7E1;
       --yellow:#C8F39A; --yellow-deep:#7FBF55;
+      /* how far each panel's curved top laps over the one above it */
+      --seam:clamp(14px,2vw,28px);
       --shadow-sm:0 1px 2px rgba(20,30,20,.05), 0 8px 20px -14px rgba(20,30,20,.30);
       --shadow:0 2px 4px rgba(20,30,20,.05), 0 22px 50px -28px rgba(20,30,20,.40);
       --shadow-lg:0 6px 14px rgba(20,30,20,.06), 0 48px 90px -40px rgba(20,30,20,.45);
@@ -47,7 +49,10 @@
 
     /* ---------- base ---------- */
     *{box-sizing:border-box}
-    html{scroll-behavior:smooth}
+    /* The menu locks page scrolling by hiding the body's overflow, which removes
+       a classic scrollbar; keeping its gutter reserved means the fixed bar and
+       centred content stay put instead of widening by 15px. */
+    html{scroll-behavior:smooth;scrollbar-gutter:stable}
     @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} }
     body{
       margin:0; background:var(--bg); color:var(--ink);
@@ -68,19 +73,31 @@
     p{margin:0}
     .lede{font-size:clamp(16px,1.45vw,18.5px);line-height:1.62;color:var(--muted)}
     .mark{
-      display:inline-block;
-      background-image:linear-gradient(180deg,transparent 58%,var(--yellow) 58%,var(--yellow) 94%,transparent 94%);
-      padding:0 .06em;border-radius:2px;
+      /* Emphasis as the app does it: the accent colour on the phrase, not a
+         marker band. inline-block + nowrap keep it on one line so it never
+         splits when a narrow line rebalances. */
+      display:inline-block;white-space:nowrap;color:var(--brand);padding:0;
     }
+    /* on dark the accent is lime and would shout in a headline, so the phrase
+       keeps the ink and only an underline carries the accent */
     @media (prefers-color-scheme:dark){
-      .mark{background-image:none;box-shadow:inset 0 -.16em 0 var(--yellow)}
+      .mark{color:inherit;box-shadow:inset 0 -.16em 0 var(--yellow)}
     }
+    /* this phrase is longer than the homepage's, so let it wrap inside the box
+       on the narrowest phones instead of running past the screen edge */
+    @media (max-width:400px){ .mark{white-space:normal} }
     .kicker{
       display:inline-flex;align-items:center;gap:9px;
       font-size:12px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);
     }
     .kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 4px color-mix(in srgb,var(--yellow) 26%,transparent)}
-    .section{padding:clamp(56px,7vw,104px) 0}
+    /* Panels curve up over the panel before them, as on the homepage, so both
+       pages share the same soft sheet seams. */
+    .section{padding:clamp(56px,7vw,104px) 0;background:var(--bg);
+      border-radius:clamp(26px,3.6vw,54px) clamp(26px,3.6vw,54px) 0 0;
+      margin-top:calc(-1 * var(--seam));
+      box-shadow:0 -26px 42px -34px rgba(20,30,20,.45)}
+    .section:nth-of-type(even){background:color-mix(in srgb,var(--mint) 58%,var(--bg))}
     section[id]{scroll-margin-top:96px}
     .section-head{max-width:750px;margin-bottom:clamp(26px,3.4vw,44px)}
     .section-head h2{margin-top:16px}
@@ -104,24 +121,36 @@
     @media (prefers-color-scheme:dark){ .nav-links a.btn-solid,.nav-links a.btn-solid:hover{color:#16200F;background:var(--yellow)} }
     .menu-btn{display:none;align-items:center;justify-content:center;flex-direction:column;gap:4px;
       width:44px;height:44px;padding:0;border-radius:13px;background:var(--surface);
-      border:1px solid var(--line-strong);color:var(--ink);cursor:pointer;flex:none}
+      border:1px solid var(--line-strong);color:var(--ink);cursor:pointer;flex:none;
+      transition:transform .12s ease,background-color .12s ease}
     .menu-btn span{display:block;width:18px;height:2px;border-radius:2px;background:currentColor}
-    .menu-btn:active{background:var(--surface-2)}
+    .menu-btn:active{transform:scale(.94);background:color-mix(in srgb,currentColor 18%,transparent)}
     @media (max-width:960px){
       .nav-links a.opt,.nav-links .btn-solid{display:none}
       .menu-btn{display:flex}
     }
 
     /* ---------- full-screen menu ---------- */
-    .menu{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;gap:clamp(18px,3.4vh,30px);
+    /* The panel stays mounted and fades both ways, so opening and closing read
+       as one movement instead of it appearing and vanishing. While it is shut it
+       is invisible and untouchable, and its links are out of the tab order. */
+    .menu{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;gap:clamp(18px,3.4vh,30px);
       padding:max(16px,env(safe-area-inset-top)) 26px max(26px,env(safe-area-inset-bottom));
-      background:var(--bg);overflow-y:auto}
-    .menu.open{display:flex;animation:menuIn .18s ease}
-    @keyframes menuIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-    @media (prefers-reduced-motion:reduce){ .menu.open{animation:none} }
+      background:var(--bg);overflow-y:auto;
+      opacity:0;visibility:hidden;transform:translateY(-6px);
+      transition:opacity .16s ease,transform .16s ease,visibility 0s linear .16s}
+    .menu.open{opacity:1;visibility:visible;transform:none;
+      transition:opacity .16s ease,transform .16s ease,visibility 0s}
     .menu-top{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px}
     .menu-close{width:44px;height:44px;padding:0;border-radius:13px;background:var(--surface);
-      border:1px solid var(--line-strong);color:var(--ink);font-size:22px;line-height:1;cursor:pointer}
+      border:1px solid var(--line-strong);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;
+      transition:transform .12s ease,background-color .12s ease}
+    .menu-close:active{transform:scale(.92);background:var(--surface-2)}
+    /* One switch for the menu's motion, rather than a rule beside each piece. */
+    @media (prefers-reduced-motion:reduce){
+      .menu-btn,.menu-close,.menu,.menu.open{transition:none}
+      .menu-btn:active,.menu-close:active{transform:none}
+    }
     .menu-links{display:flex;flex-direction:column;border-top:1px solid var(--line)}
     .menu-links a{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:17px 2px;
       text-decoration:none;border-bottom:1px solid var(--line);font-family:var(--font-head);
@@ -220,7 +249,7 @@
     /* ---------- spec strip ---------- */
     .specs{border-block:1px solid var(--line);background:color-mix(in srgb,var(--surface) 55%,transparent)}
     .specs-grid{display:grid;grid-template-columns:repeat(4,1fr)}
-    .spec{min-width:0;padding:22px 24px;border-left:1px solid var(--line)}
+    .spec{min-width:0;padding:22px 24px calc(22px + var(--seam));border-left:1px solid var(--line)}
     .spec:first-child{border-left:0}
     .spec b{display:flex;align-items:center;gap:8px;font-family:var(--font-head);font-size:15px;letter-spacing:-.02em}
     .spec svg{width:17px;height:17px;fill:none;stroke:var(--brand);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -230,7 +259,7 @@
       .spec:nth-child(3){border-left:0}
       .spec:nth-child(n+3){border-top:1px solid var(--line)}
     }
-    @media (max-width:400px){ .spec{padding:18px 16px} }
+    @media (max-width:400px){ .spec{padding:18px 16px calc(18px + var(--seam))} }
     @media (max-width:360px){
       .specs-grid{grid-template-columns:1fr}
       .spec{border-left:0;border-top:1px solid var(--line)}
@@ -414,7 +443,10 @@
     }
 
     /* ---------- footer ---------- */
-    footer{border-top:1px solid var(--line);padding:clamp(30px,4vw,46px) 0 26px;margin-top:clamp(24px,4vw,44px)}
+    footer{padding:clamp(30px,4vw,46px) 0 26px;margin-top:calc(-1 * var(--seam));
+      background:var(--bg);border:0;
+      border-radius:clamp(26px,3.6vw,54px) clamp(26px,3.6vw,54px) 0 0;
+      box-shadow:0 -26px 42px -34px rgba(20,30,20,.45)}
     .foot-top{display:grid;grid-template-columns:1fr 2.2fr;gap:clamp(26px,4vw,60px);
       padding-bottom:clamp(24px,3vw,34px)}
     .foot-brand img{height:22px;width:auto}
@@ -494,7 +526,7 @@
         <div>
           <span class="status-tag"><span class="status-dot" aria-hidden="true"></span>Launching March</span>
           <h1>Small on the collar. <span class="mark">Big peace of mind.</span></h1>
-          <p class="lede">The PetLyf tracker is a 4G GPS module for the collar — launching in March, connected to the app that already keeps your pet’s records, identity card and lost-pet poster.</p>
+          <p class="lede">The PetLyfe tracker is a 4G GPS module for the collar — launching in March, connected to the app that already keeps your pet’s records, identity card and lost-pet poster.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#waitlist">Join the waitlist</a>
             <a class="btn btn-ghost" href="/home.html#product">Explore the app</a>
@@ -502,13 +534,13 @@
           <ul class="hero-meta">
             <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>4G LTE + GPS</li>
             <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Collar-mounted</li>
-            <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Built into the PetLyf app</li>
+            <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Built into the PetLyfe app</li>
           </ul>
         </div>
 
         <div class="p-stage">
-          <img src="/home/tracker.png" width="976" height="682" fetchpriority="high" decoding="async"
-            alt="The lime PetLyf 4G GPS tracker with its charging cable">
+          <img src="/home/tracker.webp" width="976" height="682" fetchpriority="high" decoding="async"
+            alt="The lime PetLyfe 4G GPS tracker with its charging cable">
           <span class="p-chip c1"><svg viewBox="0 0 24 24"><path d="M12 21s6.5-6 6.5-10.5a6.5 6.5 0 1 0-13 0C5.5 15 12 21 12 21Z"/><circle cx="12" cy="10.4" r="2.4"/></svg>Live location</span>
           <span class="p-chip c2"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.3-3 7.3-7 9-4-1.7-7-4.7-7-9V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg>Safe-zone alerts</span>
           <span class="p-chip c3"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M21 10v4"/><path d="M6 10v4"/></svg>Battery status</span>
@@ -530,7 +562,7 @@
         </div>
         <div class="spec">
           <b><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M8 21h8"/><path d="M12 18v3"/></svg>App-connected</b>
-          <span>PetLyf, or Tuya Smart. Sits beside your pet’s records.</span>
+          <span>PetLyfe, or Tuya Smart. Sits beside your pet’s records.</span>
         </div>
         <div class="spec">
           <b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Launching March</b>
@@ -552,7 +584,7 @@
           <article class="feature">
             <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg></div>
             <h3>Live location</h3>
-            <p>Open the app and see where your pet is on the map. The tracker reports its position to PetLyf over 4G.</p>
+            <p>Open the app and see where your pet is on the map. The tracker reports its position to PetLyfe over 4G.</p>
             <span class="planned">At launch</span>
           </article>
 
@@ -582,7 +614,7 @@
     </section>
 
     <!-- hardware capabilities -->
-    <section class="section" id="hardware" style="padding-top:0">
+    <section class="section" id="hardware">
       <div class="wrap">
         <div class="section-head">
           <span class="kicker">The module</span>
@@ -633,7 +665,7 @@
           </div>
           <div class="hw">
             <div class="ic"><svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><circle cx="10" cy="8" r="1"/><circle cx="14" cy="8" r="1"/><circle cx="10" cy="12" r="1"/><circle cx="14" cy="12" r="1"/><path d="M10 17h4"/></svg></div>
-            <div><b>Tuya Smart app control</b><span>Also pairs with the Tuya Smart app, alongside PetLyf — whichever you already keep on your phone.</span></div>
+            <div><b>Tuya Smart app control</b><span>Also pairs with the Tuya Smart app, alongside PetLyfe — whichever you already keep on your phone.</span></div>
           </div>
           <div class="hw">
             <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.3-3 7.3-7 9-4-1.7-7-4.7-7-9V6l7-3Z"/><path d="M9.5 12.2 11.4 14l3.4-3.6"/></svg></div>
@@ -644,12 +676,12 @@
             <div><b>CE, FCC and RoHS certified</b><span>Certified for sale in the EU and the US, and compliant with the RoHS materials rules.</span></div>
           </div>
         </div>
-        <p class="feature-note">Full capability list for the module. Which of these are enabled in the PetLyf app at launch — and anything that is an optional extra — is confirmed before March.</p>
+        <p class="feature-note">Full capability list for the module. Which of these are enabled in the PetLyfe app at launch — and anything that is an optional extra — is confirmed before March.</p>
       </div>
     </section>
 
     <!-- waitlist -->
-    <section class="section" id="waitlist" style="padding-top:0">
+    <section class="section" id="waitlist">
       <div class="wrap">
         <div class="wait-panel">
           <div>
@@ -682,7 +714,7 @@
     </section>
 
     <!-- how it works -->
-    <section class="section" style="padding-top:0">
+    <section class="section">
       <div class="wrap">
         <div class="how">
           <div>
@@ -712,8 +744,8 @@
           </div>
 
           <figure class="how-stage" style="margin:0">
-            <img src="/home/device-dog.png" width="900" height="797" loading="lazy" decoding="async"
-              alt="A Weimaraner wearing the lime PetLyf tracker collar">
+            <img src="/home/device-dog.webp" width="900" height="797" loading="lazy" decoding="async"
+              alt="A Weimaraner wearing the lime PetLyfe tracker collar">
             <figcaption><span>Shown on a lime strap</span><b>Launching March</b></figcaption>
           </figure>
         </div>
@@ -721,12 +753,12 @@
     </section>
 
     <!-- fit and colours -->
-    <section class="section" id="fit" style="padding-top:0">
+    <section class="section" id="fit">
       <div class="wrap">
         <div class="fit">
           <div class="fit-stage">
-            <img src="/home/device-colours.png" width="860" height="870" loading="lazy" decoding="async"
-              alt="The PetLyf tracker shown in six collar colourways: sand, orange, sage, forest, rose and lime">
+            <img src="/home/device-colours.webp" width="860" height="870" loading="lazy" decoding="async"
+              alt="The PetLyfe tracker shown in six collar colourways: sand, orange, sage, forest, rose and lime">
           </div>
           <div>
             <span class="kicker">Fit &amp; colours</span>
@@ -747,13 +779,13 @@
     </section>
 
     <!-- app panel -->
-    <section class="section" style="padding-top:0">
+    <section class="section">
       <div class="wrap">
         <div class="app-panel">
           <div>
             <span class="kicker">Already in the app</span>
             <h2>The tracker is the new part. The safety net already exists.</h2>
-            <p>PetLyf keeps the details a finder, sitter or vet would ask for — right on your device, whether or not the tracker is connected.</p>
+            <p>PetLyfe keeps the details a finder, sitter or vet would ask for — right in the app, whether or not the tracker is connected.</p>
             <ul class="app-list">
               <li>
                 <span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9.5h18"/><path d="M6.5 13.5h5"/></svg></span>
@@ -770,11 +802,11 @@
             </ul>
             <div class="actions">
               <a class="btn btn-primary" href="/">Open the app</a>
-              <a class="btn btn-ghost" href="/home.html#product">See app features</a>
+              <a class="btn btn-ghost" href="/home.html#product">Explore the app</a>
             </div>
           </div>
           <div class="app-art">
-            <img src="/home/pet-id.png" width="1000" height="1000" loading="lazy" decoding="async"
+            <img src="/home/pet-id.webp" width="1000" height="1000" loading="lazy" decoding="async"
               alt="Pet ID badge illustration">
             <span>Works today</span>
           </div>
@@ -783,7 +815,7 @@
     </section>
 
     <!-- status -->
-    <section class="section" id="status" style="padding-top:0">
+    <section class="section" id="status">
       <div class="wrap">
         <div class="status-panel">
           <div class="status-head">
@@ -797,7 +829,7 @@
           <div class="status-grid">
             <div class="status-card">
               <b><svg viewBox="0 0 24 24"><path d="M14 6l4 4"/><path d="M3 21l1-4 9.5-9.5a3 3 0 0 1 4 4L8 21H3Z"/></svg>Before launch</b>
-              <p>Collar fit, 4G and GPS reporting, and pairing the tracker with the PetLyf app.</p>
+              <p>Collar fit, 4G and GPS reporting, and pairing the tracker with the PetLyfe app.</p>
             </div>
             <div class="status-card">
               <b><svg viewBox="0 0 24 24"><path d="M20.5 13.5 13.5 20.5a2 2 0 0 1-2.8 0L3 12.8V4h8.8l8.7 8.7a1.5 1.5 0 0 1 0 2.1Z"/><circle cx="7.6" cy="7.6" r="1.4"/></svg>Pricing</b>
@@ -805,7 +837,7 @@
             </div>
             <div class="status-card now">
               <b><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Ready today</b>
-              <p>The PetLyf app: records, identity card, lost-pet poster and reminders on your device.</p>
+              <p>The PetLyfe app: records, identity card, lost-pet poster and reminders, on your phone and offline.</p>
             </div>
           </div>
         </div>
@@ -813,7 +845,7 @@
     </section>
 
     <!-- faq -->
-    <section class="section" id="faq" style="padding-top:0">
+    <section class="section" id="faq">
       <div class="wrap">
         <div class="section-head" style="margin-left:auto;margin-right:auto;text-align:center">
           <span class="kicker">Questions</span>
@@ -826,7 +858,7 @@
           </details>
           <details>
             <summary>What will the tracker do?</summary>
-            <p>It brings live location, safe-zone alerts, location history and battery status into the PetLyf app, alongside your pet’s records. The module itself also does 4G LTE GPS with GPS, WiFi, AGPS and LBS positioning, electronic fence alerts, sound and vibration alerts, optional pulse training, voice recording, one-click search, route history playback, an electronic name tag and Tuya Smart app control — and it’s IP66 waterproof and CE, FCC and RoHS certified.</p>
+            <p>It brings live location, safe-zone alerts, location history and battery status into the PetLyfe app, alongside your pet’s records. The module itself also does 4G LTE GPS with GPS, WiFi, AGPS and LBS positioning, electronic fence alerts, sound and vibration alerts, optional pulse training, voice recording, one-click search, route history playback, an electronic name tag and Tuya Smart app control — and it’s IP66 waterproof and CE, FCC and RoHS certified.</p>
           </details>
           <details>
             <summary>Will it need a subscription?</summary>
@@ -837,19 +869,19 @@
             <p>The tracker is a collar-mounted module that sits in the strap. Exact sizing, materials and strap compatibility are confirmed before the March launch.</p>
           </details>
           <details>
-            <summary>Do I need the tracker to use PetLyf?</summary>
-            <p>No. The app works today without it: records, the identity card, the lost-pet poster and reminders all live on your device. The tracker is a separate product that connects to that same app.</p>
+            <summary>Do I need the tracker to use PetLyfe?</summary>
+            <p>No. The app works today without it: records, the identity card, the lost-pet poster and reminders all work with or without a signal. The tracker is a separate product that connects to that same app.</p>
           </details>
           <details>
             <summary>Where will my pet’s location data go?</summary>
-            <p>The app stores records on your device today. The tracker needs a mobile connection to report location; what is sent, and where, is explained before it ships.</p>
+            <p>The app saves records to your account today, with a copy on your device for when there is no signal. The tracker needs a mobile connection to report location; what is sent, and where, is explained before it ships.</p>
           </details>
         </div>
       </div>
     </section>
 
     <!-- final cta -->
-    <section class="section" style="padding-top:0">
+    <section class="section">
       <div class="wrap">
         <div class="cta-band">
           <div>
@@ -860,7 +892,7 @@
               <a class="btn btn-ghost" href="/home.html">Back to PetLyfe</a>
             </div>
           </div>
-          <img class="cta-fig" src="/home/cares-walk.png" width="1000" height="1000" loading="lazy" decoding="async" alt="" aria-hidden="true">
+          <img class="cta-fig" src="/home/cares-walk.webp" width="1000" height="1000" loading="lazy" decoding="async" alt="" aria-hidden="true">
         </div>
       </div>
     </section>
@@ -870,10 +902,10 @@
     <div class="wrap">
       <div class="foot-top">
         <div class="foot-brand">
-          <img class="lt" src="/brand/petlyfe-light.svg" alt="PetLyf" width="121" height="22">
+          <img class="lt" src="/brand/petlyfe-light.svg" alt="PetLyfe" width="121" height="22">
           <img class="dk" src="/brand/petlyfe-dark.svg" alt="" aria-hidden="true" width="121" height="22">
-          <p class="foot-tag">Know where they are. Keep them safe.</p>
-          <p class="foot-blurb">PetLyf is a South African pet-tracking and pet-care brand, built and run by Buntu Hosting (Pty) Ltd.</p>
+          <p class="foot-tag">Feel connected with your Pet. Get on PetLyfe</p>
+          <p class="foot-blurb">PetLyfe is a South African pet-tracking and pet-care brand, built and run by PetLyfe Group (Pty) Ltd.</p>
         </div>
         <nav class="foot-cols" aria-label="Footer">
           <div>
@@ -886,8 +918,7 @@
             <a href="#faq">FAQ</a>
           </div>
           <div>
-            <h4>PetLyf app</h4>
-            <a href="/home.html#product">What’s inside</a>
+            <h4>The app</h4>
             <a href="/home.html#how">How it works</a>
             <a href="/home.html#cares">PetLyfe Cares</a>
             <a href="/home.html#privacy">Privacy &amp; data</a>
@@ -895,7 +926,7 @@
           </div>
           <div>
             <h4>Company</h4>
-            <span>Buntu Hosting (Pty) Ltd</span>
+            <span>PetLyfe Group (Pty) Ltd</span>
             <span>Gauteng, South Africa</span>
             <!-- TODO(owner): add the real support email and phone number, then link them here -->
           </div>
@@ -908,8 +939,8 @@
         </nav>
       </div>
       <div class="foot-bottom">
-        <p>© 2026 Buntu Hosting (Pty) Ltd. All rights reserved.</p>
-        <p>PetLyf is a brand of Buntu Hosting (Pty) Ltd.</p>
+        <p>© 2026 PetLyfe Group (Pty) Ltd. All rights reserved.</p>
+        <p>PetLyfe is a trading name of PetLyfe Group (Pty) Ltd.</p>
       </div>
     </div>
   </footer>
@@ -948,15 +979,35 @@
       if (innerWidth > 960 && menu.classList.contains('open')) setMenu(false)
     })
 
-    // Waitlist: this page has no server, so an address is kept where the app
-    // keeps it — localStorage, under the same key — and the confirmation says
-    // exactly that instead of implying something was sent anywhere.
+    // Waitlist: the address is kept on this device, under the key the app reads,
+    // and posted to the PetLyfe database where the launch list is compiled.
     const waitForm = document.getElementById('waitForm')
     const waitRow = document.getElementById('waitRow')
     const waitField = document.getElementById('waitEmail')
     const waitStatus = document.getElementById('waitStatus')
     const WAIT_KEY = 'pawtrack.waitlist'
+    const WAIT_URL = 'https://zlcmtkxebwpalrybwrik.supabase.co'
+    const WAIT_ANON = 'sb_publishable_M_vFzcsbmt8wEzb7uEQJ8A_-Is6kptO'
     const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+    // Fire-and-forget: a duplicate address or a lost signal never blocks the
+    // confirmation, and the table only accepts inserts, never reads.
+    const postWaitlist = async (email) => {
+      try {
+        await fetch(WAIT_URL + '/rest/v1/waitlist', {
+          method: 'POST',
+          headers: {
+            apikey: WAIT_ANON,
+            Authorization: 'Bearer ' + WAIT_ANON,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal',
+          },
+          body: JSON.stringify({ email: email, colour: 'Lime' }),
+        })
+      } catch (error) {
+        /* offline: the local entry still holds the address */
+      }
+    }
 
     const readWaitlist = () => {
       try {
@@ -981,17 +1032,16 @@
         const address = typeof entry === 'string' ? entry : entry && entry.email
         return address !== email
       })
-      let saved = true
       try {
         localStorage.setItem(WAIT_KEY, JSON.stringify([...kept, { email: email, colour: 'Lime' }]))
       } catch (error) {
-        saved = false
+        /* storage blocked: the database entry below still records the address */
       }
       waitStatus.classList.remove('bad')
-      waitStatus.textContent = saved
-        ? 'You’re on the waitlist, ' + email + '. It’s saved on this device, with the app’s waitlist.'
-        : 'You’re on the waitlist for this visit, ' + email + '. This browser blocked storage, so it won’t be kept.'
+      waitStatus.textContent =
+        'You’re on the waitlist, ' + email + '. We’ll email you when the tracker launches.'
       waitRow.hidden = true
+      void postWaitlist(email)
     })
   </script>
 </body>

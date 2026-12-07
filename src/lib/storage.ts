@@ -111,8 +111,25 @@ export type StoredUserData = Omit<UserData, PetField>
 export type Stored = {
   users: Credential[]
   data: Record<string, StoredUserData>
+  /**
+   * When each account's local copy was last saved. The cloud copy carries the
+   * same stamp, and the newer of the two is the one that survives, so a device
+   * that was offline cannot push yesterday's records over today's.
+   */
+  stamps?: Record<string, string>
   /** Legacy single-pet data waiting for the first account to claim it. */
   carry?: StoredUserData
+}
+
+/** The moment this account's local copy was last saved, or null if unknown. */
+export function savedAt(store: Stored, email: string): string | null {
+  const at = store.stamps?.[email]
+  return typeof at === 'string' && at ? at : null
+}
+
+/** Record when the local copy was saved, so it can be compared with the cloud. */
+export function markSaved(store: Stored, email: string, at: string): void {
+  store.stamps = { ...(store.stamps ?? {}), [email]: at }
 }
 
 /** Saved pets from before card numbers existed get one made once and then keep it. */
@@ -324,7 +341,7 @@ export function loadStore(): Stored {
 
     const parsed = JSON.parse(raw) as Partial<Stored> & Partial<AppState>
     if (parsed.data && typeof parsed.data === 'object') {
-      return { users: arr(parsed.users), data: parsed.data }
+      return { users: arr(parsed.users), data: parsed.data, stamps: parsed.stamps }
     }
 
     // Older layout: one shared data set alongside the accounts. Hand it to the

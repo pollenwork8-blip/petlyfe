@@ -34,17 +34,18 @@
     <div class="wrap">
       <span class="kicker">Legal</span>
       <h1>Cookies &amp; storage</h1>
-      <p class="meta">Last updated 19 November 2026</p>
-      <p class="intro">PetLyfe does not set cookies. It does keep your records in your browser’s local storage so the app works offline — this page lists exactly what is kept and how to remove it.</p>
+      <p class="meta">Last updated 4 December 2026</p>
+      <p class="intro">PetLyfe does not set cookies. It keeps a copy of your records and your signed-in session in your browser’s local storage so the app works offline — this page lists exactly what is kept and how to remove it.</p>
 
       <div class="doc">
-        <p class="callout"><strong>No cookies, no tracking.</strong> We do not set first-party or third-party cookies, and we do not run analytics or advertising scripts. Everything below is browser storage that stays on your device.</p>
+        <p class="callout"><strong>No cookies, no tracking.</strong> We do not set first-party or third-party cookies, and we do not run analytics or advertising scripts. Everything below is browser storage on this device; your records are also saved to your PetLyfe account, and the last section explains how to remove that.</p>
 
         <h2>What is in local storage</h2>
         <p>Local storage is a small key/value store that belongs to this site in this browser. PetLyfe uses it for the app itself:</p>
         <ul class="keys">
           <li><code>pawtrack1</code> — your accounts and every pet record: profile, vaccinations, visits, files, costs, provider listings, shop cart and shop orders.</li>
-          <li><code>pawtrack.session</code> — which local account is currently signed in.</li>
+          <li><code>pawtrack.session</code> — which account is currently signed in.</li>
+          <li><code>sb-zlcmtkxebwpalrybwrik-auth-token</code> — the session issued by Supabase when you sign in, so you are not asked for your password on every visit. It holds a token, not your password.</li>
           <li><code>pawtrack.tab</code> — the last screen you had open, so the app returns there.</li>
           <li><code>pawtrack.community.v1</code> — the estate community posts you see and create.</li>
           <li><code>pawtrack.waitlist</code> — shop waitlist entries you add.</li>
@@ -65,14 +66,14 @@
         <p>We do not receive or store anything those services collect.</p>
 
         <h2>How to clear it</h2>
-        <p>Use your browser’s site-data settings for this site — for example “Clear cookies and site data” in Chrome, or “Manage website data” in Safari. Removing the data deletes your local account and every pet record with it, and we cannot restore them. Export any identity cards or lost-pet posters you want to keep first.</p>
+        <p>Use your browser’s site-data settings for this site — for example “Clear cookies and site data” in Chrome, or “Manage website data” in Safari. Removing the data signs you out and deletes the copy of your records held in this browser; your account and records stay in the PetLyfe database and load again when you sign in. Export any identity cards or lost-pet posters you want to keep first.</p>
         <p>To remove only the app-installed flag, clear this site’s local storage; to keep your records but stop the offline cache, unregister the service worker in your browser’s developer tools or clear only cached files.</p>
 
         <h2>Changes</h2>
         <p>If a future feature adds a cookie or a new storage key, this page will list it before or when it ships, and the date above will change.</p>
 
         <h2>Contact</h2>
-        <p>Questions about storage or this page: <strong>Buntu Hosting (Pty) Ltd</strong>, Gauteng, South Africa. Support contact details will be published in the site footer.</p>
+        <p>Questions about storage or this page: <strong>PetLyfe Group (Pty) Ltd</strong>, Gauteng, South Africa. Support contact details will be published in the site footer.</p>
         <!-- TODO(owner): add the real support/legal email and phone number here and in the site footer -->
       </div>
     </div>
@@ -80,7 +81,7 @@
 
   <footer class="page-foot">
     <div class="wrap">
-      <p>© 2026 Buntu Hosting (Pty) Ltd. PetLyf is a brand of Buntu Hosting (Pty) Ltd.</p>
+      <p>© 2026 PetLyfe Group (Pty) Ltd. All rights reserved.</p>
       <nav aria-label="Legal pages">
         <a href="/privacy.html">Privacy</a>
         <a href="/terms.html">Terms</a>

@@ -1,3 +1,4 @@
+import { joinCloudWaitlist } from './cloud'
 import { DEFAULT_COLOUR, TRACKER } from './shop'
 
 /**
@@ -42,5 +43,6 @@ export function joinWaitlist(email: string, colour: string): WaitlistEntry {
   const entry = { email: email.trim().toLowerCase(), colour }
   const list = readWaitlist().filter((item) => item.email !== entry.email)
   saveWaitlist([...list, entry])
+  void joinCloudWaitlist(entry.email, entry.colour)
   return entry
 }

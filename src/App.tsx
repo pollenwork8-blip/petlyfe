@@ -5,6 +5,8 @@ import { PetSwitcher } from './components/layout/PetSwitcher'
 import { SubTabs } from './components/layout/SubTabs'
 import { AuthScreen } from './screens/AuthScreen'
 import { MapScreen } from './screens/MapScreen'
+import { ResetPasswordScreen } from './screens/ResetPasswordScreen'
+import { isRecoveryLink } from './lib/auth'
 import { TAB_KEY } from './lib/storage'
 import { isTrackerActive } from './lib/tracker'
 import { usePet } from './store/PetStore'
@@ -96,7 +98,9 @@ function loadTab(state: AppState): Tab {
   const tracked = isTrackerActive(state.tracker)
   const home: Tab = tracked ? 'activity' : 'profile'
   try {
-    const saved = localStorage.getItem(TAB_KEY)
+    // Marketing links can name a screen, e.g. /?tab=shop from the waitlist.
+    const requested = new URLSearchParams(window.location.search).get('tab')
+    const saved = requested ?? localStorage.getItem(TAB_KEY)
     const id = saved ? (LEGACY_TABS[saved] ?? saved) : null
     if (id && TABS.includes(id as Tab)) {
       if (id === 'activity' && !tracked) return home
@@ -118,6 +122,9 @@ function groupOf(tab: Tab): Group | null {
 export function App() {
   const { state, session, signOut } = usePet()
   const [tab, setTab] = useState<Tab>(() => loadTab(state))
+  // Read before Supabase consumes the link's tokens: only a reset link needs
+  // the extra step, a confirmation link goes straight into the app.
+  const [recovering, setRecovering] = useState(() => isRecoveryLink())
   // The last sub-tab visited in each group, so tapping a bottom-nav item returns
   // you to where you were (Vaccines, Records, …) instead of resetting to Profile.
   const [recent, setRecent] = useState<Partial<Record<Group, Tab>>>({})
@@ -167,6 +174,18 @@ export function App() {
 
   // The store only restores a session whose account still exists on this device.
   const signedIn = session
+
+  // A reset link signs the account in first; the new password is asked for
+  // once, before the records open.
+  if (recovering) {
+    return (
+      <div className="app auth-shell">
+        <main>
+          <ResetPasswordScreen onDone={() => setRecovering(false)} />
+        </main>
+      </div>
+    )
+  }
 
   if (!signedIn) {
     return (

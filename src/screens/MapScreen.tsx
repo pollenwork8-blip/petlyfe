@@ -373,11 +373,11 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
               {/* Before a colour is reserved the shot shows it worn; once one is,
                   the cut-out is filtered to that colour so the picture matches. */}
               <img
-                src={order ? '/home/tracker.png' : '/home/device-dog.png'}
+                src={order ? '/home/tracker.webp' : '/home/device-dog.webp'}
                 alt={
                   order
-                    ? `PetLyf 4G tracker in ${reservedColour}`
-                    : 'A dog wearing the PetLyf tracker collar'
+                    ? `PetLyfe 4G tracker in ${reservedColour}`
+                    : 'A dog wearing the PetLyfe tracker collar'
                 }
                 loading="lazy"
                 decoding="async"
@@ -385,7 +385,7 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
               />
             </div>
             <div className="upsell-copy">
-              <div className="k">PetLyf 4G tracker</div>
+              <div className="k">PetLyfe 4G tracker</div>
               <div className="upsell-title">
                 {order ? 'Activate your tracker' : 'Tracking comes with the tracker'}
               </div>

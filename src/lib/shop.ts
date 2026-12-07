@@ -1,7 +1,7 @@
 import type { Order } from '../types'
 
 /**
- * The one thing PetLyf sells directly today: the 4G GPS tracker. It has no price
+ * The one thing PetLyfe sells directly today: the 4G GPS tracker. It has no price
  * yet — pricing is confirmed before launch, so the shop only joins the waitlist.
  */
 export type ShopProduct = {
@@ -13,7 +13,7 @@ export type ShopProduct = {
 
 export const TRACKER: ShopProduct = {
   id: 'tracker',
-  name: 'PetLyf 4G GPS tracker',
+  name: 'PetLyfe 4G GPS tracker',
   sub: 'Collar-mounted · 4G + GPS · built for this app',
   // The product photos are of the lime device, so the other colourways are shown
   // by shifting that photo. The filters are tuned by eye against each swatch:

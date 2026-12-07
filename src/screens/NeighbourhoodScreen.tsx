@@ -69,6 +69,7 @@ export function NeighbourhoodScreen() {
   const [drafts, setDrafts] = useState<Record<string, string>>({})
   const [usernameDraft, setUsernameDraft] = useState('')
   const [usernameError, setUsernameError] = useState<string | null>(null)
+  const [claiming, setClaiming] = useState(false)
 
   const homeAddress = formatAddress(state.acct.address)
   const addressReady = Boolean(homeAddress)
@@ -223,16 +224,20 @@ export function NeighbourhoodScreen() {
     removeForumReply(myForum.id, postId, replyId)
   }
 
-  const claim = (event: FormEvent<HTMLFormElement>) => {
+  const claim = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    const result = claimUsername(usernameDraft)
+    setClaiming(true)
+    const result = await claimUsername(usernameDraft)
+    setClaiming(false)
     if (!result.ok) {
       setUsernameError(
         result.reason === 'taken'
-          ? 'That username is already taken on this device.'
+          ? 'That username is already taken.'
           : result.reason === 'locked'
             ? 'Your username is already set and can’t be changed.'
-            : 'That username isn’t valid — check the rules below.',
+            : result.reason === 'offline'
+              ? 'Connect to the internet to reserve this username on every device.'
+              : 'That username isn’t valid — check the rules below.',
       )
       return
     }
@@ -277,8 +282,8 @@ export function NeighbourhoodScreen() {
           </p>
         )}
         <div style={{ marginTop: 8 }}>
-          <Button type="submit" disabled={usernameDraft.length < 3}>
-            Claim @{usernameDraft || 'username'}
+          <Button type="submit" disabled={usernameDraft.length < 3 || claiming}>
+            {claiming ? 'Reserving…' : `Claim @${usernameDraft || 'username'}`}
           </Button>
         </div>
         <Note>{USERNAME_HINT}</Note>
@@ -291,7 +296,7 @@ export function NeighbourhoodScreen() {
       <>
         <section className="fb-head">
           <div className="fb-cover">
-            <img src="/home/hero.jpg" alt="" aria-hidden="true" />
+            <img src="/home/hero-poster.webp" alt="" aria-hidden="true" />
           </div>
           <div className="fb-body">
             <h2>Find your neighbourhood group</h2>

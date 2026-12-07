@@ -9,33 +9,54 @@ import {
   type ReactNode,
 } from 'react'
 import type { AppState, Credential } from '../types'
-import { readSession, writeSession } from '../lib/auth'
+import { clearAuthHash, cloudSignOut, cloudUser, readSession, writeSession } from '../lib/auth'
+import {
+  claimHandle,
+  flushPush,
+  forgetOwner,
+  pullData,
+  pushData,
+  queuePush,
+  type CloudCopy,
+} from '../lib/cloud'
+import { today } from '../lib/format'
 import { normalizeUsername, USERNAME_PATTERN } from '../lib/username'
 import {
   DEFAULT_USER_DATA,
   emptyPetSlot,
   loadPet,
   loadStore,
+  markSaved,
   normalizeUserData,
   saveStore,
+  savedAt,
   storedUserData,
   type Stored,
 } from '../lib/storage'
 
 type ClaimResult =
   | { ok: true; username: string }
-  | { ok: false; reason: 'invalid' | 'taken' | 'locked' }
+  | { ok: false; reason: 'invalid' | 'taken' | 'locked' | 'offline' }
 
 type PetStore = {
   state: AppState
   session: string | null
   update: (mutate: (draft: AppState) => void) => void
   createUser: (credential: Credential) => void
-  signIn: (email: string) => void
+  /**
+   * Open an account on this device. The cloud password check just passed, so the
+   * offline copy is refreshed with it; a link-created account has no offline
+   * password until the first sign-in.
+   */
+  signIn: (email: string, credential?: { salt: string; hash: string }) => void
   signOut: () => void
-  setPassword: (email: string, salt: string, hash: string) => void
-  /** Pet Friends handles are claimed once; there is no release or edit. */
-  claimUsername: (username: string) => ClaimResult
+  /**
+   * Open the app on the account a confirmation or reset link signed in at
+   * Supabase, making the local account if this device has never held it.
+   */
+  openCloud: (credential?: { salt: string; hash: string; name?: string }) => Promise<boolean>
+  /** Pet Friends handles are claimed once, at the account; there is no release. */
+  claimUsername: (username: string) => Promise<ClaimResult>
   /** Show one of the account's other pets. */
   switchPet: (id: string) => void
   /** Add a blank pet and switch to it, ready to be filled in. */
@@ -61,6 +82,108 @@ export function PetProvider({ children }: { children: ReactNode }) {
     return { users: current.users, ...normalizeUserData(data) }
   })
 
+  /** Take the cloud copy as this device's copy, stamp and all. */
+  const adopt = useCallback((current: Stored, email: string, copy: CloudCopy) => {
+    current.data[email] = copy.data
+    markSaved(current, email, copy.savedAt)
+    saveStore(current)
+    if (readSession() === email) {
+      setState({ users: [...current.users], ...normalizeUserData(copy.data) })
+    }
+  }, [])
+
+  /**
+   * The two copies meet here — on sign-in, on reload, and after a save the
+   * cloud refused — and the newer save wins. That means another device's later
+   * edit replaces an older copy on this one, and this device's offline edits
+   * still go up when they are the newer of the two.
+   */
+  const reconcile = useCallback(
+    async (email: string) => {
+      forgetOwner()
+      const startedAt = savedAt(store.current as Stored, email)
+      const cloud = await pullData()
+      const current = store.current as Stored
+      // An edit landed while the cloud was being read: let that save decide.
+      if (savedAt(current, email) !== startedAt) return
+
+      const localAt = savedAt(current, email)
+      if (!cloud) {
+        const local = current.data[email]
+        if (!local) return
+        const at = localAt ?? new Date().toISOString()
+        markSaved(current, email, at)
+        saveStore(current)
+        void pushData(email, local, at)
+        return
+      }
+
+      const cloudAt = new Date(cloud.savedAt).getTime()
+      if (!localAt || cloudAt > new Date(localAt).getTime()) {
+        adopt(current, email, cloud)
+        return
+      }
+      if (new Date(localAt).getTime() > cloudAt) {
+        void pushData(email, current.data[email], localAt)
+      }
+    },
+    [adopt],
+  )
+
+  // A reload asks the cloud first, so a later save from another device is what
+  // the screens open with rather than being overwritten by this older copy.
+  useEffect(() => {
+    if (session) void reconcile(session)
+  }, [reconcile, session])
+
+  /**
+   * Carry a cloud session into this browser: a confirmed email link, a reset
+   * link, or a sign-in that happened before the app loaded. The record itself
+   * is pulled by the reconcile that follows the session change.
+   */
+  const openCloud = useCallback(
+    async (credential?: { salt: string; hash: string; name?: string }): Promise<boolean> => {
+      const user = await cloudUser()
+      if (!user) {
+        clearAuthHash()
+        return false
+      }
+      const current = store.current as Stored
+      const known = current.users.find((item) => item.email === user.email)
+      if (known) {
+        // A reset link is the one moment the app holds the new password.
+        if (credential) {
+          known.salt = credential.salt
+          known.hash = credential.hash
+        }
+      } else {
+        current.users.push({
+          name: credential?.name || user.name || user.email.split('@')[0],
+          email: user.email,
+          salt: credential?.salt ?? '',
+          hash: credential?.hash ?? '',
+          created: today(),
+        })
+      }
+      if (!current.data[user.email]) {
+        current.data[user.email] = storedUserData(normalizeUserData(DEFAULT_USER_DATA))
+      }
+      saveStore(current)
+      writeSession(user.email)
+      setSession(user.email)
+      setState({ users: [...current.users], ...normalizeUserData(current.data[user.email]) })
+      clearAuthHash()
+      return true
+    },
+    [],
+  )
+
+  // Landing back from a confirmation or reset link: open on the account rather
+  // than showing the sign-in form again.
+  useEffect(() => {
+    void openCloud()
+  }, [openCloud])
+
   const persist = useCallback(
     (next: AppState) => {
       const current = store.current as Stored
@@ -71,10 +194,18 @@ export function PetProvider({ children }: { children: ReactNode }) {
         const claimed = current.data[session]?.acct.username
         if (claimed) data.acct = { ...data.acct, username: claimed }
         current.data[session] = storedUserData(data)
+        const at = new Date().toISOString()
+        markSaved(current, session, at)
+        saveStore(current)
+        queuePush(session, current.data[session], at, (result) => {
+          // The cloud holds a later save: take it instead of losing the race.
+          if (result === 'stale') void reconcile(session)
+        })
+        return
       }
       saveStore(current)
     },
-    [session],
+    [reconcile, session],
   )
 
   const update = useCallback(
@@ -108,8 +239,14 @@ export function PetProvider({ children }: { children: ReactNode }) {
     setState({ users: [...current.users], ...data })
   }, [])
 
-  const signIn = useCallback((email: string) => {
+  const signIn = useCallback((email: string, credential?: { salt: string; hash: string }) => {
     const current = store.current as Stored
+    if (credential) {
+      current.users = current.users.map((user) =>
+        user.email === email ? { ...user, ...credential } : user,
+      )
+      saveStore(current)
+    }
     writeSession(email)
     setSession(email)
     setState({ users: [...current.users], ...normalizeUserData(current.data[email]) })
@@ -119,20 +256,25 @@ export function PetProvider({ children }: { children: ReactNode }) {
     writeSession(null)
     setSession(null)
     setState({ users: [...(store.current as Stored).users], ...normalizeUserData(DEFAULT_USER_DATA) })
+    forgetOwner()
+    void cloudSignOut()
   }, [])
 
   const claimUsername = useCallback(
-    (raw: string): ClaimResult => {
+    async (raw: string): Promise<ClaimResult> => {
       const current = store.current as Stored
       const mine = session ? current.data[session] : undefined
       if (!mine) return { ok: false, reason: 'invalid' }
       if (mine.acct.username) return { ok: false, reason: 'locked' }
       const username = normalizeUsername(raw)
       if (!USERNAME_PATTERN.test(username)) return { ok: false, reason: 'invalid' }
-      const taken = Object.entries(current.data).some(
-        ([email, data]) => email !== session && data.acct.username === username,
-      )
-      if (taken) return { ok: false, reason: 'taken' }
+
+      // The account decides, so the same handle cannot be taken on two devices
+      // at once. A handle is only worth reserving if the account is reachable.
+      const claimed = await claimHandle(username)
+      if (claimed === 'failed' || claimed === 'signed-out') return { ok: false, reason: 'offline' }
+      if (claimed !== 'claimed') return { ok: false, reason: claimed }
+
       update((draft) => {
         draft.acct.username = username
       })
@@ -160,13 +302,11 @@ export function PetProvider({ children }: { children: ReactNode }) {
     })
   }, [update])
 
-  const setPassword = useCallback((email: string, salt: string, hash: string) => {
-    const current = store.current as Stored
-    current.users = current.users.map((user) =>
-      user.email === email ? { ...user, salt, hash } : user,
-    )
-    saveStore(current)
-    setState((prev) => ({ ...prev, users: [...current.users] }))
+  // A save made in the last second of a visit still reaches the cloud.
+  useEffect(() => {
+    const send = () => void flushPush()
+    window.addEventListener('pagehide', send)
+    return () => window.removeEventListener('pagehide', send)
   }, [])
 
   useEffect(() => {
@@ -183,7 +323,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
       createUser,
       signIn,
       signOut,
-      setPassword,
+      openCloud,
       claimUsername,
       switchPet,
       addPet,
@@ -195,7 +335,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
       createUser,
       signIn,
       signOut,
-      setPassword,
+      openCloud,
       claimUsername,
       switchPet,
       addPet,

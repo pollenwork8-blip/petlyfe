@@ -1,3 +1,4 @@
+import { supabase } from './supabase'
 import { SESSION_KEY } from './storage'
 
 const encoder = new TextEncoder()
@@ -11,7 +12,10 @@ export function newSalt(): string {
   return toHex(bytes)
 }
 
-/** Salted SHA-256. Enough to keep the password out of plain sight in local storage. */
+/**
+ * Salted SHA-256. The cloud account is the real password store now; this copy
+ * is only checked when the app is opened without a signal.
+ */
 export async function hashPassword(password: string, salt: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', encoder.encode(salt + ':' + password))
   return toHex(new Uint8Array(digest))
@@ -21,6 +25,10 @@ export const normaliseEmail = (email: string): string => email.trim().toLowerCas
 
 export const isEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)
 
+/**
+ * The signed-in account's email, mirrored locally so a reload opens the same
+ * screen at once while the cloud session is checked in the background.
+ */
 export function readSession(): string | null {
   try {
     return localStorage.getItem(SESSION_KEY)
@@ -36,4 +44,133 @@ export function writeSession(email: string | null): void {
   } catch {
     /* storage unavailable: session lasts for this page view */
   }
+}
+
+/** Returned when the request never reached Supabase, so the local check applies. */
+export const OFFLINE = 'offline'
+
+export type CloudOutcome =
+  | { ok: true; needsConfirmation?: boolean }
+  | { ok: false; message: string; offline?: boolean }
+
+function failed(error: { message?: string; status?: number } | null): CloudOutcome {
+  const message = error?.message ?? ''
+  if (error?.status === 0 || /failed to fetch|networkerror|load failed|timed out/i.test(message)) {
+    return { ok: false, message: OFFLINE, offline: true }
+  }
+  if (/invalid login credentials/i.test(message)) {
+    return { ok: false, message: 'That email and password do not match.' }
+  }
+  if (/email not confirmed/i.test(message)) {
+    return {
+      ok: false,
+      message: 'Confirm your email first — open the link we sent you, then sign in.',
+    }
+  }
+  if (/already registered|already been registered/i.test(message)) {
+    return { ok: false, message: 'That email already has an account. Sign in instead.' }
+  }
+  if (/rate limit|too many|email rate/i.test(message)) {
+    return { ok: false, message: 'Too many attempts just now. Wait a minute, then try again.' }
+  }
+  return { ok: false, message: 'PetLyfe could not be reached. Check your connection and try again.' }
+}
+
+/** The account behind the cloud session, if this browser holds one. */
+export async function cloudUser(): Promise<{ email: string; name: string } | null> {
+  try {
+    const { data } = await supabase.auth.getSession()
+    const user = data.session?.user
+    if (!user?.email) return null
+    const name = user.user_metadata?.name
+    return { email: normaliseEmail(user.email), name: typeof name === 'string' ? name : '' }
+  } catch {
+    return null
+  }
+}
+
+/**
+ * A confirmation or reset link signs the account in at Supabase before the app
+ * sees the page. Both carry their tokens in the address bar, so the app can
+ * open on the account instead of asking for the password again.
+ */
+export function isRecoveryLink(): boolean {
+  const parts = [window.location.hash.replace(/^#/, ''), window.location.search.replace(/^\?/, '')]
+  return parts.some((part) => new URLSearchParams(part).get('type') === 'recovery')
+}
+
+/** An expired or already-used link reports itself in the address bar too. */
+export function linkError(): string | null {
+  const parts = [window.location.hash.replace(/^#/, ''), window.location.search.replace(/^\?/, '')]
+  const description = parts
+    .map((part) => new URLSearchParams(part).get('error_description'))
+    .find((value): value is string => Boolean(value))
+  if (!description) return null
+  const text = description.replace(/\+/g, ' ')
+  if (/expired|invalid/i.test(text)) {
+    return 'That link has expired. Request a new one and open it soon after it arrives.'
+  }
+  return 'That link could not be used. Request a new one from the sign-in screen.'
+}
+
+/** Drop the tokens a link left in the address bar once they are in use. */
+export function clearAuthHash(): void {
+  if (!window.location.hash) return
+  try {
+    history.replaceState(null, '', window.location.pathname + window.location.search)
+  } catch {
+    /* history unavailable: the app still works, the tokens just stay in the URL */
+  }
+}
+
+/** Create the account, or report that the confirmation email has to be opened first. */
+export async function cloudSignUp(
+  email: string,
+  password: string,
+  name: string,
+): Promise<CloudOutcome> {
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { name },
+      // The link has to come back to this app, not to the Supabase project page.
+      emailRedirectTo: window.location.origin,
+    },
+  })
+  if (error) return failed(error)
+  return data.session ? { ok: true } : { ok: true, needsConfirmation: true }
+}
+
+export async function cloudSignIn(email: string, password: string): Promise<CloudOutcome> {
+  const { error } = await supabase.auth.signInWithPassword({ email, password })
+  if (error) return failed(error)
+  return { ok: true }
+}
+
+export async function cloudSignOut(): Promise<void> {
+  try {
+    await supabase.auth.signOut()
+  } catch {
+    /* already signed out, or offline: the local session is cleared either way */
+  }
+}
+
+/** Set the password on the account a recovery link signed in. */
+export async function cloudSetPassword(password: string): Promise<CloudOutcome> {
+  const { error } = await supabase.auth.updateUser({ password })
+  if (error) return failed(error)
+  return { ok: true }
+}
+
+/**
+ * A reset link by email. The form used to rewrite the local hash; a password
+ * that works on every device has to be changed at the account, not on one.
+ */
+export async function cloudResetPassword(email: string): Promise<CloudOutcome> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: window.location.origin,
+  })
+  if (error) return failed(error)
+  return { ok: true }
 }

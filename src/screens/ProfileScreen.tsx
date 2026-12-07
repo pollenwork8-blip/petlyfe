@@ -2,11 +2,13 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Field, Input, Select } from '../components/ui/Field'
+import { BreedPicker } from '../components/ui/BreedPicker'
 import { IdCard } from '../components/ui/IdCard'
 import { Note } from '../components/ui/Tag'
 import { PetAvatar } from '../components/ui/PetAvatar'
 import { PetIcon } from '../components/ui/PetIcon'
 import { PET_TYPES, petTypeOf } from '../lib/petTypes'
+import { breedGroups, isKnownBreed } from '../lib/breeds'
 import { useToast } from '../components/ui/Toast'
 import { Icon } from '../lib/icons'
 import { age, bdayIn, fmt } from '../lib/format'
@@ -105,6 +107,17 @@ export function ProfileScreen({ onOpenLostAlert }: ProfileScreenProps) {
     ) : null
 
   if (editing) {
+    // A saved breed that predates the list (free text, or a mix) stays selectable
+    // under "Saved", so editing a profile never quietly drops it.
+    const savedBreed = (pet.breed ?? '').trim()
+    const choices = breedGroups(type)
+    const breedChoices =
+      !choices.length
+        ? []
+        : savedBreed && !isKnownBreed(savedBreed)
+          ? [{ label: 'Saved', breeds: [savedBreed] }, ...choices]
+          : choices
+
     const save = (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault()
       const data = new FormData(event.currentTarget)
@@ -173,7 +186,11 @@ export function ProfileScreen({ onOpenLostAlert }: ProfileScreenProps) {
             <Select name="gender" defaultValue={pet.gender} options={GENDERS} />
           </Field>
           <Field label="Breed">
-            <Input name="breed" defaultValue={pet.breed ?? ''} placeholder="Golden Retriever" />
+            {breedChoices.length ? (
+              <BreedPicker key={type} name="breed" defaultValue={savedBreed} groups={breedChoices} />
+            ) : (
+              <Input name="breed" defaultValue={savedBreed} placeholder="Breed" />
+            )}
           </Field>
           <Field label="Microchip no.">
             <Input

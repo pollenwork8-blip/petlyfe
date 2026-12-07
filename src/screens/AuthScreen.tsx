@@ -3,7 +3,16 @@ import { Button } from '../components/ui/Button'
 import { Field, Input } from '../components/ui/Field'
 import { Logo } from '../components/ui/Logo'
 import { useToast } from '../components/ui/Toast'
-import { hashPassword, isEmail, newSalt, normaliseEmail } from '../lib/auth'
+import {
+  cloudResetPassword,
+  cloudSignIn,
+  cloudSignUp,
+  hashPassword,
+  isEmail,
+  newSalt,
+  linkError,
+  normaliseEmail,
+} from '../lib/auth'
 import { formText } from '../lib/file'
 import { today } from '../lib/format'
 import { usePet } from '../store/PetStore'
@@ -18,11 +27,20 @@ function initialMode(hasAccounts: boolean): Mode {
   return hasAccounts ? 'login' : 'signup'
 }
 
+// A local account keeps the password check working without a signal; the cloud
+// account is what makes the same records open on another device.
+async function localCredential(password: string) {
+  const salt = newSalt()
+  return { salt, hash: await hashPassword(password, salt) }
+}
+
 export function AuthScreen() {
-  const { state, createUser, signIn, setPassword } = usePet()
+  const { state, createUser, signIn } = usePet()
   const { notify } = useToast()
   const [mode, setMode] = useState<Mode>(() => initialMode(state.users.length > 0))
-  const [error, setError] = useState<string | null>(null)
+  // An expired confirmation or reset link says so in the address bar.
+  const [error, setError] = useState<string | null>(() => linkError())
+  const [notice, setNotice] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -32,17 +50,33 @@ export function AuthScreen() {
     const password = String(data.get('password') ?? '')
     const confirm = String(data.get('confirm') ?? '')
     setError(null)
+    setNotice(null)
 
     if (!isEmail(email)) {
       setError('Enter a valid email address.')
       return
     }
+
+    const user = state.users.find((item) => item.email === email)
+
+    if (mode === 'reset') {
+      setBusy(true)
+      const cloud = await cloudResetPassword(email)
+      setBusy(false)
+      if (cloud.ok) {
+        setNotice(`If ${email} has an account, a reset link is on its way.`)
+        return
+      }
+      if (cloud.offline) {
+        setError('No connection. Sign in with your password, then reset it when you are back online.')
+        return
+      }
+      setError(cloud.message)
+      return
+    }
+
     if (password.length < 8) {
-      setError(
-        mode === 'reset'
-          ? 'Use at least 8 characters for the new password.'
-          : 'Use at least 8 characters for the password.',
-      )
+      setError('Use at least 8 characters for the password.')
       return
     }
 
@@ -56,55 +90,85 @@ export function AuthScreen() {
         setError('The passwords do not match.')
         return
       }
-      if (state.users.some((user) => user.email === email)) {
-        setError('That email already has an account here. Sign in instead.')
+
+      setBusy(true)
+      const cloud = await cloudSignUp(email, password, name)
+      if (cloud.ok && cloud.needsConfirmation) {
+        setBusy(false)
+        setMode('login')
+        setNotice(
+          `Almost there — open the link we sent to ${email}. It opens PetLyfe on your account.`,
+        )
+        return
+      }
+      if (!cloud.ok && !cloud.offline) {
+        setBusy(false)
+        setError(cloud.message)
         return
       }
 
-      setBusy(true)
-      const salt = newSalt()
-      const hash = await hashPassword(password, salt)
-      createUser({ name, email, salt, hash, created: today() })
+      const credential = await localCredential(password)
       setBusy(false)
-      notify('Welcome to PetLyfe')
-      return
-    }
-
-    const user = state.users.find((item) => item.email === email)
-    if (!user) {
-      setError('No account for that email on this device.')
-      return
-    }
-
-    if (mode === 'reset') {
-      if (confirm !== password) {
-        setError('The new passwords do not match.')
-        return
-      }
-      setBusy(true)
-      const salt = newSalt()
-      const hash = await hashPassword(password, salt)
-      setPassword(email, salt, hash)
-      setBusy(false)
-      signIn(email)
-      notify('Password updated — pet data kept')
+      createUser({ name, email, ...credential, created: today() })
+      notify(cloud.ok ? 'Welcome to PetLyfe' : 'Account kept on this device until you are back online')
       return
     }
 
     setBusy(true)
-    const hash = await hashPassword(password, user.salt)
-    setBusy(false)
-    if (hash !== user.hash) {
-      setError('That password does not match.')
+    const cloud = await cloudSignIn(email, password)
+
+    if (cloud.ok) {
+      // The password just worked at the account, so this device's offline copy
+      // is made or refreshed with it — including a password changed elsewhere.
+      const credential = await localCredential(password)
+      setBusy(false)
+      if (user) {
+        signIn(email, credential)
+        notify('Signed in')
+        return
+      }
+      // First visit to this device for an account that already lives in the
+      // cloud: make the local entry, then load the saved record.
+      createUser({ name: email.split('@')[0], email, ...credential, created: today() })
+      notify('Signed in — loading your records')
       return
     }
-    signIn(email)
-    notify('Signed in')
+
+    // Offline, or no project configured: fall back to this device's copy.
+    if (cloud.offline) {
+      if (!user) {
+        setBusy(false)
+        setError('No account for that email on this device. Sign in once while online to add it.')
+        return
+      }
+      // An account first opened from a confirmation or reset link has no
+      // offline password yet, which is not the same as a wrong one.
+      if (!user.salt || !user.hash) {
+        setBusy(false)
+        setError(
+          'This device has no saved password for that account yet. Sign in once while online, and offline sign-in starts working.',
+        )
+        return
+      }
+      const hash = await hashPassword(password, user.salt)
+      setBusy(false)
+      if (hash !== user.hash) {
+        setError('That password does not match.')
+        return
+      }
+      signIn(email)
+      notify('Signed in — offline copy')
+      return
+    }
+
+    setBusy(false)
+    setError(cloud.message)
   }
 
   const switchMode = (next: Mode) => {
     setMode(next)
     setError(null)
+    setNotice(null)
   }
 
   const heading =
@@ -115,9 +179,9 @@ export function AuthScreen() {
         : 'Welcome back'
   const subheading =
     mode === 'reset'
-      ? 'Choose a new password for this device.'
+      ? 'We will email you a link to set a new password.'
       : mode === 'signup'
-        ? 'One account, one pet record — kept on this device.'
+        ? 'One account, one pet record — synced to every device you sign in to.'
         : 'Sign in to your pet’s records.'
   const switchLabel =
     mode === 'signup' ? 'Sign in' : mode === 'reset' ? 'Back to sign in' : 'Create an account'
@@ -145,17 +209,6 @@ export function AuthScreen() {
                 autoFocus
               />
             </Field>
-            <Field label="New password">
-              <Input
-                name="password"
-                type="password"
-                autoComplete="new-password"
-                placeholder="At least 8 characters"
-              />
-            </Field>
-            <Field label="Confirm new password">
-              <Input name="confirm" type="password" autoComplete="new-password" />
-            </Field>
 
             {error && (
               <p className="auth-error" role="alert">
@@ -163,8 +216,14 @@ export function AuthScreen() {
               </p>
             )}
 
+            {notice && (
+              <p className="auth-notice" role="status">
+                {notice}
+              </p>
+            )}
+
             <Button className="auth-submit" type="submit" disabled={busy}>
-              {busy ? 'Saving…' : 'Set new password'}
+              {busy ? 'Sending…' : 'Send reset link'}
             </Button>
           </form>
         ) : (
@@ -202,6 +261,12 @@ export function AuthScreen() {
               </p>
             )}
 
+            {notice && (
+              <p className="auth-notice" role="status">
+                {notice}
+              </p>
+            )}
+
             <Button className="auth-submit" type="submit" disabled={busy}>
               {busy ? 'Please wait…' : mode === 'signup' ? 'Create account' : 'Sign in'}
             </Button>
@@ -229,7 +294,7 @@ export function AuthScreen() {
       </div>
 
       <p className="auth-fine">
-        Local demo — accounts and pet records stay in this browser.
+        Records are saved to your PetLyfe account and stay readable offline on this device.
       </p>
     </div>
   )
