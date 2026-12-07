@@ -235,7 +235,10 @@ function preview(built) {
               <h3>${template.subject}</h3>
               <p class="card-file">emails/${template.area}/${template.file}</p>
             </div>
-            <a class="card-open" href="${template.area}/${template.file}" target="_blank" rel="noopener">Open</a>
+            <div class="card-actions">
+              <button class="card-copy" type="button">Copy HTML</button>
+              <a class="card-open" href="${template.area}/${template.file}" target="_blank" rel="noopener">Open</a>
+            </div>
           </div>
           <div class="stage">
             <div class="frame">
@@ -298,8 +301,13 @@ function preview(built) {
   .card-kicker { margin: 0; font-size: 10.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--acc); }
   .card h3 { margin: 4px 0 0; font-family: var(--head); font-size: 17px; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; }
   .card-file { margin: 5px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; color: var(--mute); }
-  .card-open { flex: none; padding: 6px 11px; border-radius: 999px; background: var(--soft); color: var(--acc); font-size: 11.5px; font-weight: 800; text-decoration: none; }
+  .card-actions { flex: none; display: flex; align-items: center; gap: 6px; }
+  .card-open, .card-copy { padding: 6px 11px; border: 0; border-radius: 999px; font-family: var(--body); font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .card-open { background: var(--soft); color: var(--acc); text-decoration: none; }
+  .card-copy { background: var(--acc); color: #FFFFFF; }
   .card-open:hover { background: var(--acc); color: #FFFFFF; }
+  .card-copy:hover { background: #0F4A35; }
+  .card-copy:focus-visible, .card-open:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
   .stage { padding: 18px 10px; background: #EDF0E7; border-top: 1px solid rgba(20, 30, 20, 0.06); }
   .frame { display: flex; justify-content: center; overflow: hidden; max-width: 100%; margin: 0 auto; }
   .frame iframe { flex: 0 0 auto; width: 600px; height: 760px; border: 0; border-radius: 10px; background: var(--bg); box-shadow: 0 1px 2px rgba(20, 30, 20, 0.06), 0 10px 24px -18px rgba(20, 30, 20, 0.5); transform-origin: top center; }
@@ -327,7 +335,7 @@ function preview(built) {
 <main>
   <div class="intro">
     <h1>Nine emails, one brand.</h1>
-    <p>Every frame is a real viewport, not a screenshot. Switch between 600px and 390px to see the layout a mail client will use — 390px is what turns on each template's own mobile styles. “Open” shows a single template full-window, ready to copy.</p>
+    <p>Every frame is a real viewport, not a screenshot. Switch between 600px and 390px to see the layout a mail client will use — 390px is what turns on each template's own mobile styles. “Copy HTML” puts the whole email on your clipboard, ready to paste into Supabase or Resend; “Open” shows a single template full-window.</p>
   </div>
   ${groups
     .map(
@@ -390,6 +398,32 @@ function preview(built) {
           other.setAttribute('aria-pressed', String(other === button))
         })
         window.setTimeout(fitAll, 80)
+      })
+    })
+
+    const copyText = async (text) => {
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(text); return true } catch (error) { /* fall through to the textarea */ }
+      }
+      const field = document.createElement('textarea')
+      field.value = text
+      field.setAttribute('readonly', '')
+      field.style.position = 'fixed'
+      field.style.top = '-1000px'
+      document.body.appendChild(field)
+      field.select()
+      let copied = false
+      try { copied = document.execCommand('copy') } catch (error) { /* clipboard blocked */ }
+      document.body.removeChild(field)
+      return copied
+    }
+
+    document.querySelectorAll('.card-copy').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const frame = button.closest('.card').querySelector('.frame iframe')
+        const copied = await copyText(frame ? frame.getAttribute('srcdoc') || '' : '')
+        button.textContent = copied ? 'Copied ✓' : 'Copy blocked'
+        window.setTimeout(() => { button.textContent = 'Copy HTML' }, 1800)
       })
     })
   })()

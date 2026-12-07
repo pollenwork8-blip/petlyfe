@@ -70,8 +70,18 @@ function failed(error: { message?: string; status?: number } | null): CloudOutco
   if (/already registered|already been registered/i.test(message)) {
     return { ok: false, message: 'That email already has an account. Sign in instead.' }
   }
-  if (/rate limit|too many|email rate/i.test(message)) {
+  // Supabase's per-address cooldown reads "For security purposes, you can only
+  // request this after 58 seconds" — name the wait instead of hiding it behind
+  // the connection message.
+  const wait = message.match(/request this after\s+(\d+)\s+seconds?/i)
+  if (wait) {
+    return { ok: false, message: `Too many attempts just now. Wait ${wait[1]} seconds, then try again.` }
+  }
+  if (/for security purposes|over_email_send_rate_limit|rate limit|too many|email rate/i.test(message)) {
     return { ok: false, message: 'Too many attempts just now. Wait a minute, then try again.' }
+  }
+  if (/error sending|failed to send|smtp|mailer/i.test(message)) {
+    return { ok: false, message: 'The email could not be sent just now. Try again in a minute.' }
   }
   return { ok: false, message: 'PetLyfe could not be reached. Check your connection and try again.' }
 }
