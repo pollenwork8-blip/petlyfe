@@ -30,6 +30,8 @@ export function AdminConsole() {
   const [eventTitle, setEventTitle] = useState('')
   const [eventDate, setEventDate] = useState('')
   const [eventPlace, setEventPlace] = useState('')
+  /** Why the last publish or removal did not reach the database. */
+  const [eventError, setEventError] = useState('')
 
   const accounts = useMemo(
     () =>
@@ -83,13 +85,23 @@ export function AdminConsole() {
     })
   }
 
-  const publish = (event: FormEvent<HTMLFormElement>) => {
+  const publish = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!eventTitle.trim() || !eventDate) return
-    addEvent({ title: eventTitle, date: eventDate, place: eventPlace })
+    const result = await addEvent({ title: eventTitle, date: eventDate, place: eventPlace })
+    if (!result.ok) {
+      setEventError(result.error)
+      return
+    }
+    setEventError('')
     setEventTitle('')
     setEventDate('')
     setEventPlace('')
+  }
+
+  const unpublish = async (id: string) => {
+    const result = await removeEvent(id)
+    setEventError(result.ok ? '' : result.error)
   }
 
   const FILTERS: { id: Filter; label: string }[] = [
@@ -338,8 +350,15 @@ export function AdminConsole() {
         />
         <button type="submit">Add event</button>
       </form>
+      {eventError ? (
+        <p className="declined-reason">
+          <b>{eventError}</b>
+        </p>
+      ) : (
+        <p className="empty">A published event shows on Friends, under Upcoming events, on every device.</p>
+      )}
       {events.length === 0 ? (
-        <p className="empty">No events yet. An event added here shows under Upcoming events on Activity.</p>
+        <p className="empty">No events yet.</p>
       ) : (
         <div className="table-wrap">
           <table>
@@ -363,7 +382,7 @@ export function AdminConsole() {
                       <button
                         type="button"
                         className="decline"
-                        onClick={() => removeEvent(event.id)}
+                        onClick={() => void unpublish(event.id)}
                       >
                         Remove
                       </button>
