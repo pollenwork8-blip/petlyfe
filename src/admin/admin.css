@@ -392,6 +392,30 @@ h2 {
   color: var(--mute);
 }
 
+.event-form {
+  display: grid;
+  grid-template-columns: 2fr 1fr 2fr auto;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.event-form input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.event-form input:focus {
+  outline: none;
+  border-color: var(--acc);
+  box-shadow: 0 0 0 3px rgba(20, 92, 66, 0.16);
+}
+
 .table-wrap {
   overflow-x: auto;
   border-radius: 12px;
@@ -434,6 +458,10 @@ td a {
 @media (max-width: 720px) {
   .stats {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .event-form {
+    grid-template-columns: 1fr 1fr;
   }
 
   .admin {

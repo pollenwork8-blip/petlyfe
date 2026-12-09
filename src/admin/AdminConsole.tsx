@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { fmt } from '../lib/format'
+import { addEvent, removeEvent, useEvents } from '../lib/events'
 import { loadStore, normalizeUserData, saveStore, type Stored } from '../lib/storage'
 import type { MarketListing } from '../types'
 
@@ -24,6 +25,11 @@ export function AdminConsole() {
   const [filter, setFilter] = useState<Filter>('pending')
   /** Decline reasons being typed, keyed by account and listing. */
   const [reasons, setReasons] = useState<Record<string, string>>({})
+  /** The event being published to the Activity screen. */
+  const events = useEvents()
+  const [eventTitle, setEventTitle] = useState('')
+  const [eventDate, setEventDate] = useState('')
+  const [eventPlace, setEventPlace] = useState('')
 
   const accounts = useMemo(
     () =>
@@ -75,6 +81,15 @@ export function AdminConsole() {
       delete next[email + '-' + id]
       return next
     })
+  }
+
+  const publish = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!eventTitle.trim() || !eventDate) return
+    addEvent({ title: eventTitle, date: eventDate, place: eventPlace })
+    setEventTitle('')
+    setEventDate('')
+    setEventPlace('')
   }
 
   const FILTERS: { id: Filter; label: string }[] = [
@@ -295,6 +310,69 @@ export function AdminConsole() {
             </footer>
           </article>
         ))
+      )}
+
+      <h2>
+        Events <span className="count">{events.length}</span>
+      </h2>
+      <form className="event-form" onSubmit={publish}>
+        <input
+          aria-label="Event title"
+          placeholder="Event"
+          maxLength={60}
+          value={eventTitle}
+          onChange={(event) => setEventTitle(event.target.value)}
+        />
+        <input
+          aria-label="Event date"
+          type="date"
+          value={eventDate}
+          onChange={(event) => setEventDate(event.target.value)}
+        />
+        <input
+          aria-label="Event place"
+          placeholder="Place (optional)"
+          maxLength={60}
+          value={eventPlace}
+          onChange={(event) => setEventPlace(event.target.value)}
+        />
+        <button type="submit">Add event</button>
+      </form>
+      {events.length === 0 ? (
+        <p className="empty">No events yet. An event added here shows under Upcoming events on Activity.</p>
+      ) : (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Event</th>
+                <th>Date</th>
+                <th>Place</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {[...events]
+                .sort((a, b) => a.date.localeCompare(b.date))
+                .map((event) => (
+                  <tr key={event.id}>
+                    <td>{event.title}</td>
+                    <td>{fmt(event.date)}</td>
+                    <td>{event.place || '—'}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="decline"
+                        onClick={() => removeEvent(event.id)}
+                      >
+                        Remove
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <h2>

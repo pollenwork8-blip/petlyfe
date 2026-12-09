@@ -1,10 +1,11 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { FormActions, FormCard } from '../../components/ui/FormCard'
 import { Field, Input, Select } from '../../components/ui/Field'
 import { useToast } from '../../components/ui/Toast'
-import { formFile, formText, readFile } from '../../lib/file'
+import { formText, readImage } from '../../lib/file'
 import { usePet } from '../../store/PetStore'
+import type { FileData } from '../../types'
 
 const RECORD_TYPES = ['Vaccine', 'Rabies', 'Deworming', 'Tick/flea', 'Vet visit', 'Medication']
 
@@ -13,6 +14,13 @@ export function TimelineForm() {
   const { notify } = useToast()
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState(false)
+  const [photo, setPhoto] = useState<FileData>(null)
+
+  const pickPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
+    const image = await readImage(event.target.files?.[0], 1200)
+    if (image) setPhoto(image)
+    event.target.value = ''
+  }
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -27,7 +35,6 @@ export function TimelineForm() {
     }
 
     setBusy(true)
-    const file = await readFile(formFile(data, 'file'))
     update((draft) => {
       draft.rec.push({
         id: Date.now(),
@@ -37,10 +44,11 @@ export function TimelineForm() {
         batch: formText(data, 'batch'),
         wt: formText(data, 'wt'),
         notes: formText(data, 'notes'),
-        file,
+        file: photo,
       })
     })
     form.reset()
+    setPhoto(null)
     setBusy(false)
     setOpen(false)
     notify('Added to the timeline')
@@ -48,7 +56,7 @@ export function TimelineForm() {
 
   return (
     <FormCard
-      title="Scan a booklet or receipt"
+      title="Add a record"
       action="+ Add record"
       open={open}
       onOpen={() => setOpen(true)}
@@ -75,7 +83,38 @@ export function TimelineForm() {
           <Input name="notes" />
         </Field>
         <Field label="Photo">
-          <Input type="file" name="file" accept="image/*" />
+          <div
+            style={{
+              display: 'flex',
+              gap: 8,
+              flexWrap: 'wrap',
+              alignItems: 'center',
+              marginTop: 6,
+            }}
+          >
+            {photo && (
+              <img src={photo.data} alt="Record photo" className="record-thumb" />
+            )}
+            <label className="file-btn">
+              Take a photo
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                hidden
+                onChange={pickPhoto}
+              />
+            </label>
+            <label className="file-btn">
+              Choose photo
+              <input type="file" accept="image/*" hidden onChange={pickPhoto} />
+            </label>
+            {photo && (
+              <Button type="button" variant="ghost" onClick={() => setPhoto(null)}>
+                Remove
+              </Button>
+            )}
+          </div>
         </Field>
         <FormActions onCancel={() => setOpen(false)}>
           <Button type="submit" disabled={busy}>

@@ -18,6 +18,7 @@ import { TRACKER_PRODUCT, activationFor, isTrackerActive, trackerOrder } from '.
 import { useToast } from '../components/ui/Toast'
 import { usePet } from '../store/PetStore'
 import { HouseholdLog } from './activity/HouseholdLog'
+import { UpcomingEvents } from './activity/UpcomingEvents'
 
 const WAYPOINTS = [
   { x: 120, y: 150, n: 'Home' },
@@ -757,6 +758,8 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
           </div>
         )}
       </Card>
+
+      <UpcomingEvents />
     </>
   )
 }
