@@ -17,6 +17,7 @@ import { readImage } from '../../lib/file'
 import { timeAgo } from '../../lib/format'
 import { Icon } from '../../lib/icons'
 import { usePet } from '../../store/PetStore'
+import { UpcomingEvents } from '../activity/UpcomingEvents'
 import type { FileData } from '../../types'
 
 const MAX_POST = 500
@@ -37,6 +38,7 @@ export function FriendsTimeline({ onChooseUsername }: Props) {
   const community = useCommunity()
 
   const email = session ?? ''
+  const myId = community.userId ?? ''
   const username = state.acct.username
   const forum = community.forums.find((item) => item.id === TIMELINE_ID)
   const feed = forum?.posts ?? []
@@ -150,6 +152,8 @@ export function FriendsTimeline({ onChooseUsername }: Props) {
         </Card>
       )}
 
+      <UpcomingEvents />
+
       <div className="fb-feed-head">
         <b>Latest</b>
         <span className="note">
@@ -164,7 +168,7 @@ export function FriendsTimeline({ onChooseUsername }: Props) {
       )}
 
       {feed.map((item) => {
-        const liked = item.likes.includes(email)
+        const liked = item.likes.includes(myId)
         const count = item.replies.length
         return (
           <Card className="fb-post" key={item.id}>
@@ -174,7 +178,7 @@ export function FriendsTimeline({ onChooseUsername }: Props) {
                 <b>{item.author}</b>
                 <span>{timeAgo(item.t)}</span>
               </span>
-              {item.email === email && (
+              {item.email === myId && (
                 <button
                   type="button"
                   className="fb-icon-btn"
@@ -249,7 +253,7 @@ export function FriendsTimeline({ onChooseUsername }: Props) {
                     <div className="fb-bubble">
                       <div className="row" style={{ justifyContent: 'flex-start', gap: 6 }}>
                         <b>{itemReply.author}</b>
-                        {itemReply.email === email && (
+                        {itemReply.email === myId && (
                           <button
                             type="button"
                             className="fb-x"

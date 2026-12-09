@@ -1,14 +1,18 @@
 import { useSyncExternalStore } from 'react'
-import type { FileData, Forum, ForumPost } from '../types'
+import { supabase } from './supabase'
+import type { FileData, Forum, ForumMember, ForumPost, ForumReply } from '../types'
 
 /**
- * Estate forums live outside the per-account data because they belong to an
- * estate, not to one login. On this device every account reads the same list,
- * which is what makes the forums user-powered: one neighbour's post shows up for
- * the next account that signs in. Place reviews and votes are shared through the
- * database instead — see lib/placeReviews.ts.
+ * Friends and estate groups belong to the people who use them, not to one
+ * browser. They live in the PetLyfe database, so a post written on one phone is
+ * there on the next one. Row-level security lets anyone read a feed and lets an
+ * account change only its own rows.
+ *
+ * The last copy is cached in this browser so a feed still opens with no signal.
+ * The cache is never what gets published, and a reload replaces it with what the
+ * database holds.
  */
-export const COMMUNITY_KEY = 'pawtrack.community.v1'
+export const COMMUNITY_KEY = 'pawtrack.community.v2'
 
 /**
  * The one open feed: every account reads and posts to it, with no estate and no
@@ -18,9 +22,52 @@ export const TIMELINE_ID = 'petlyfe-timeline'
 
 export type Community = {
   forums: Forum[]
+  /** The signed-in account's id, or null when there is no cloud session. */
+  userId: string | null
+  /** True once the database has answered at least once. */
+  ready: boolean
 }
 
 export type NewMember = { email: string; name: string; address: string }
+
+type ForumRow = {
+  id: string
+  name: string
+  estate: string
+  address: string
+  is_timeline: boolean
+  created_by_name: string
+  created_at: string
+}
+
+type MemberRow = {
+  forum_id: string
+  user_id: string
+  name: string
+  address: string
+  joined_at: string
+}
+
+type PostRow = {
+  id: string
+  forum_id: string
+  user_id: string | null
+  author: string
+  body: string
+  photo: string | null
+  created_at: string
+}
+
+type LikeRow = { post_id: string; user_id: string }
+
+type ReplyRow = {
+  id: string
+  post_id: string
+  user_id: string | null
+  author: string
+  body: string
+  created_at: string
+}
 
 export const estateKey = (value: string): string =>
   value
@@ -41,207 +88,64 @@ export const findForumByEstate = (forums: Forum[], estate: string): Forum | unde
   })
 }
 
-/** A person can belong to one estate forum, so this finds *their* forum. */
-export const findForumOf = (forums: Forum[], email: string): Forum | undefined =>
-  email ? forums.find((forum) => forum.members.some((member) => member.email === email)) : undefined
+/**
+ * A person can belong to one estate group, so this finds *their* group by their
+ * account id. Member ids are account ids, never addresses, so a changed email
+ * never loses a membership.
+ */
+export const findForumOf = (forums: Forum[], userId: string): Forum | undefined =>
+  userId ? forums.find((forum) => forum.members.some((member) => member.email === userId)) : undefined
 
 const uid = (): string => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
-const daysAgo = (days: number): string => new Date(Date.now() - days * 86400000).toISOString()
 
-/** The open timeline. It is not an estate group, so it has no members. */
-function timelineSeed(): Forum {
-  return {
-    id: TIMELINE_ID,
-    name: 'Friends',
-    estate: 'Everyone',
-    address: '',
-    created: daysAgo(120),
-    createdBy: { email: 'hello@petlyfe.co.za', name: 'PetLyfe' },
-    members: [],
-    posts: [
-      {
-        id: 'tl-habits',
-        author: 'Nomsa Dlamini',
-        email: 'nomsa@example.com',
-        text: 'What is the funniest habit your dog has? Ours sits on the couch like a person and sighs when we talk over her.',
-        t: daysAgo(1),
-        likes: ['thabo@example.com', 'jess@example.com', 'aisha@example.com'],
-        replies: [
-          {
-            id: 'tl-habits-reply',
-            author: 'Jess Naidoo',
-            email: 'jess@example.com',
-            text: 'Mine steals one sock from every load and hides them under the bed.',
-            t: daysAgo(1),
-          },
-        ],
-      },
-      {
-        id: 'tl-walk',
-        author: 'Thabo Mokoena',
-        email: 'thabo@example.com',
-        text: 'Early walk crew: who is up before six? Sharing the quiet route we take so others can join.',
-        t: daysAgo(2),
-        likes: ['lindiwe@example.com'],
-        replies: [],
-      },
-      {
-        id: 'tl-thanks',
-        author: 'Aisha Patel',
-        email: 'aisha@example.com',
-        text: 'Someone on this feed told me to slow down on the leash work. Two weeks later and walks are calm. Thank you, whoever you are.',
-        t: daysAgo(4),
-        likes: ['nomsa@example.com', 'pieter@example.com'],
-        replies: [],
-      },
-    ],
-  }
-}
+const timelineFallback = (): Forum => ({
+  id: TIMELINE_ID,
+  name: 'Friends',
+  estate: 'Everyone',
+  address: '',
+  created: new Date().toISOString(),
+  createdBy: { email: '', name: 'PetLyfe' },
+  members: [],
+  posts: [],
+})
 
-/** Two estate forums so a new device with no neighbours yet is not a ghost town. */
-function seed(): Community {
-  return {
-    forums: [
-      timelineSeed(),
-      {
-        id: 'riverbend-estate',
-        name: 'Riverbend Estate',
-        estate: 'Riverbend Estate, Bryanston',
-        address: 'Riverbend Estate, Bryanston',
-        created: daysAgo(46),
-        createdBy: { email: 'nomsa@example.com', name: 'Nomsa Dlamini' },
-        members: [
-          {
-            email: 'nomsa@example.com',
-            name: 'Nomsa Dlamini',
-            address: '12 Riverbend Way',
-            joined: daysAgo(46),
-          },
-          {
-            email: 'thabo@example.com',
-            name: 'Thabo Mokoena',
-            address: '4 Willow Close',
-            joined: daysAgo(31),
-          },
-          { email: 'jess@example.com', name: 'Jess Naidoo', address: '9 Heron Bend', joined: daysAgo(12) },
-        ],
-        posts: [
-          {
-            id: 'rb-boom-cat',
-            author: 'Nomsa Dlamini',
-            email: 'nomsa@example.com',
-            text: 'Small grey cat sitting by the boom gate since this morning. No collar, very friendly. If she is yours, she is safe on my stoep for now.',
-            t: daysAgo(2),
-            likes: ['thabo@example.com', 'jess@example.com'],
-            replies: [
-              {
-                id: 'rb-boom-cat-reply',
-                author: 'Jess Naidoo',
-                email: 'jess@example.com',
-                text: 'That is the Bakers’ cat from number 18 — I have let them know. Thank you for keeping her in.',
-                t: daysAgo(2),
-              },
-            ],
-          },
-          {
-            id: 'rb-gate',
-            author: 'Thabo Mokoena',
-            email: 'thabo@example.com',
-            text: 'Gate motor is being repaired tomorrow between 9 and 11. The pedestrian gate stays open, so please keep an eye on the dogs near the road.',
-            t: daysAgo(6),
-            likes: ['nomsa@example.com'],
-            replies: [],
-          },
-        ],
-      },
-      {
-        id: 'kloofview-gardens',
-        name: 'Kloofview Gardens',
-        estate: 'Kloofview Gardens, Randburg',
-        address: 'Kloofview Gardens, Randburg',
-        created: daysAgo(88),
-        createdBy: { email: 'lindiwe@example.com', name: 'Lindiwe Khumalo' },
-        members: [
-          {
-            email: 'lindiwe@example.com',
-            name: 'Lindiwe Khumalo',
-            address: '3 Kloofview Terrace',
-            joined: daysAgo(88),
-          },
-          { email: 'pieter@example.com', name: 'Pieter van Wyk', address: '21 Aloe Lane', joined: daysAgo(64) },
-          { email: 'aisha@example.com', name: 'Aisha Patel', address: '8 Fern Walk', joined: daysAgo(27) },
-        ],
-        posts: [
-          {
-            id: 'kg-walk',
-            author: 'Lindiwe Khumalo',
-            email: 'lindiwe@example.com',
-            text: 'Starting a Sunday morning walk group at 6:30 from the communal garden. All dogs welcome, leads on until we reach the park.',
-            t: daysAgo(4),
-            likes: ['pieter@example.com', 'aisha@example.com'],
-            replies: [
-              {
-                id: 'kg-walk-reply',
-                author: 'Pieter van Wyk',
-                email: 'pieter@example.com',
-                text: 'We will be there with our two. Bringing extra water.',
-                t: daysAgo(3),
-              },
-            ],
-          },
-          {
-            id: 'kg-vet',
-            author: 'Aisha Patel',
-            email: 'aisha@example.com',
-            text: 'The mobile vet is in the estate on Thursday. She does microchip checks for free if you book at the office.',
-            t: daysAgo(11),
-            likes: [],
-            replies: [],
-          },
-        ],
-      },
-    ],
-  }
-}
-
-function read(): Community {
+function readCache(): Community {
   try {
     const raw = localStorage.getItem(COMMUNITY_KEY)
-    if (!raw) {
-      const fresh = seed()
-      write(fresh)
-      return fresh
-    }
+    if (!raw) return { forums: [], userId: null, ready: false }
     const parsed = JSON.parse(raw) as Partial<Community>
     const forums = (Array.isArray(parsed.forums) ? parsed.forums : []).map((forum) => ({
       ...forum,
+      members: Array.isArray(forum.members) ? forum.members : [],
       posts: (Array.isArray(forum.posts) ? forum.posts : []).map((post) => ({
         ...post,
         likes: Array.isArray(post.likes) ? post.likes : [],
+        replies: Array.isArray(post.replies) ? post.replies : [],
       })),
     }))
-    // A copy saved before the open feed existed still gets it.
-    if (!forums.some((forum) => forum.id === TIMELINE_ID)) forums.unshift(timelineSeed())
-    return { forums }
+    return { forums, userId: null, ready: false }
   } catch {
-    return { forums: [] }
+    return { forums: [], userId: null, ready: false }
   }
 }
 
-function write(next: Community): void {
+function writeCache(next: Community): void {
   try {
-    localStorage.setItem(COMMUNITY_KEY, JSON.stringify(next))
+    localStorage.setItem(
+      COMMUNITY_KEY,
+      JSON.stringify({ forums: next.forums, userId: next.userId, ready: true }),
+    )
   } catch {
-    /* storage full or unavailable: keep the in-memory copy for this session */
+    /* storage full or unavailable: the database copy is the real one */
   }
 }
 
-let state: Community = read()
+let state: Community = readCache()
 const listeners = new Set<() => void>()
 
 function commit(next: Community): void {
   state = next
-  write(next)
+  writeCache(next)
   listeners.forEach((listener) => listener())
 }
 
@@ -258,13 +162,148 @@ export function useCommunity(): Community {
   return useSyncExternalStore(subscribeCommunity, getCommunity, getCommunity)
 }
 
-// Another tab editing the same device copy should show up here too.
-if (typeof window !== 'undefined') {
-  window.addEventListener('storage', (event) => {
-    if (event.key !== COMMUNITY_KEY) return
-    state = read()
-    listeners.forEach((listener) => listener())
+/** Assembles the forums the screens draw: groups, members, posts, likes, replies. */
+function build(
+  forums: ForumRow[],
+  members: MemberRow[],
+  posts: PostRow[],
+  likes: LikeRow[],
+  replies: ReplyRow[],
+): Forum[] {
+  const assembled = forums.map((forum) => {
+    const forumMembers: ForumMember[] = members
+      .filter((member) => member.forum_id === forum.id)
+      .map((member) => ({
+        email: member.user_id,
+        name: member.name,
+        address: member.address,
+        joined: member.joined_at,
+      }))
+      .sort((a, b) => a.joined.localeCompare(b.joined))
+
+    const forumPosts: ForumPost[] = posts
+      .filter((post) => post.forum_id === forum.id)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))
+      .map((post) => ({
+        id: post.id,
+        author: post.author,
+        // The account id stands where the old local copy used an email address.
+        email: post.user_id ?? '',
+        text: post.body,
+        photo: post.photo
+          ? ({ name: 'photo', type: 'image/jpeg', data: post.photo } as FileData)
+          : null,
+        t: post.created_at,
+        likes: likes.filter((like) => like.post_id === post.id).map((like) => like.user_id),
+        replies: replies
+          .filter((reply) => reply.post_id === post.id)
+          .sort((a, b) => a.created_at.localeCompare(b.created_at))
+          .map(
+            (reply): ForumReply => ({
+              id: reply.id,
+              author: reply.author,
+              email: reply.user_id ?? '',
+              text: reply.body,
+              t: reply.created_at,
+            }),
+          ),
+      }))
+
+    return {
+      id: forum.id,
+      name: forum.name,
+      estate: forum.estate,
+      address: forum.address,
+      created: forum.created_at,
+      createdBy: { email: '', name: forum.created_by_name },
+      members: forumMembers,
+      posts: forumPosts,
+    }
   })
+
+  // A group closes when its last member leaves, and the open feed always stays.
+  const visible = assembled.filter(
+    (forum) => forum.id === TIMELINE_ID || forum.members.length > 0,
+  )
+  if (!visible.some((forum) => forum.id === TIMELINE_ID)) visible.unshift(timelineFallback())
+  return visible
+}
+
+let loading = false
+
+/** Reads the whole community from the database and swaps the cache for it. */
+export async function loadCommunity(): Promise<void> {
+  if (loading) return
+  loading = true
+  try {
+    const session = await supabase.auth.getSession()
+    const userId = session.data.session?.user.id ?? null
+    const [forums, members, posts, likes, replies] = await Promise.all([
+      supabase.from('forums').select('*').order('created_at'),
+      supabase.from('forum_members').select('*'),
+      supabase.from('forum_posts').select('*').order('created_at', { ascending: false }),
+      supabase.from('forum_likes').select('post_id, user_id'),
+      supabase.from('forum_replies').select('*').order('created_at'),
+    ])
+    if (forums.error || members.error || posts.error || likes.error || replies.error) {
+      // Offline: the cached feed stays on screen, and the next visit retries.
+      commit({ ...state, userId, ready: true })
+      return
+    }
+    commit({
+      forums: build(
+        (forums.data ?? []) as ForumRow[],
+        (members.data ?? []) as MemberRow[],
+        (posts.data ?? []) as PostRow[],
+        (likes.data ?? []) as LikeRow[],
+        (replies.data ?? []) as ReplyRow[],
+      ),
+      userId,
+      ready: true,
+    })
+  } catch {
+    /* no signal: keep the cached copy */
+  } finally {
+    loading = false
+  }
+}
+
+let timer: number | undefined
+
+function scheduleReload(): void {
+  if (typeof window === 'undefined') return
+  if (timer) window.clearTimeout(timer)
+  timer = window.setTimeout(() => {
+    timer = undefined
+    // A reload already running could miss this change, so ask again after it.
+    if (loading) {
+      scheduleReload()
+      return
+    }
+    void loadCommunity()
+  }, 350)
+}
+
+let listening = false
+
+/** A change on another device arrives here instead of waiting for a reload. */
+function listen(): void {
+  if (listening || typeof window === 'undefined') return
+  listening = true
+  const channel = supabase.channel('community')
+  for (const table of ['forums', 'forum_members', 'forum_posts', 'forum_likes', 'forum_replies']) {
+    channel.on('postgres_changes', { event: '*', schema: 'public', table }, () => scheduleReload())
+  }
+  channel.subscribe()
+  supabase.auth.onAuthStateChange(() => {
+    void loadCommunity()
+  })
+  window.addEventListener('online', () => void loadCommunity())
+}
+
+if (typeof window !== 'undefined') {
+  void loadCommunity()
+  listen()
 }
 
 export type ForumResult =
@@ -273,18 +312,24 @@ export type ForumResult =
   | { ok: false; reason: 'taken'; forum: Forum }
   | { ok: false; reason: 'missing' | 'none' }
 
+function patchForums(fn: (forums: Forum[]) => Forum[]): void {
+  commit({ ...state, forums: fn(state.forums) })
+}
+
 /**
- * Starts the one forum for an estate. If the estate already has a forum this
- * refuses and hands it back, so the caller can offer to join instead.
+ * Starts the one group for an estate. If the estate already has a group this
+ * refuses and hands it back, so the caller can offer to join instead. The row
+ * goes up in the background; a refusal from the database reloads the feed.
  */
 export function createForum(input: {
-  name: string
   estate: string
+  name: string
   address: string
   member: NewMember
 }): ForumResult {
+  const me = state.userId
   const forums = state.forums
-  const mine = findForumOf(forums, input.member.email)
+  const mine = me ? findForumOf(forums, me) : undefined
   if (mine) return { ok: false, reason: 'taken', forum: mine }
 
   const existing = findForumByEstate(forums, input.estate)
@@ -292,6 +337,7 @@ export function createForum(input: {
 
   const estate = input.estate.trim()
   if (!estate) return { ok: false, reason: 'none' }
+  if (!me) return { ok: false, reason: 'missing' }
 
   const now = new Date().toISOString()
   const forum: Forum = {
@@ -300,174 +346,260 @@ export function createForum(input: {
     estate,
     address: input.address.trim(),
     created: now,
-    createdBy: { email: input.member.email, name: input.member.name },
-    members: [{ ...input.member, joined: now }],
+    createdBy: { email: me, name: input.member.name },
+    members: [
+      { email: me, name: input.member.name, address: input.address.trim(), joined: now },
+    ],
     posts: [],
   }
-  commit({ ...state, forums: [...forums, forum] })
+  patchForums((list) => [...list, forum])
+  void (async () => {
+    const { error } = await supabase.from('forums').insert({
+      id: forum.id,
+      name: forum.name,
+      estate: forum.estate,
+      address: forum.address,
+      created_by_name: input.member.name,
+    })
+    if (error) {
+      await loadCommunity()
+      return
+    }
+    await supabase.from('forum_members').insert({
+      forum_id: forum.id,
+      user_id: me,
+      name: input.member.name,
+      address: forum.address,
+    })
+    await loadCommunity()
+  })()
   return { ok: true, forum }
 }
 
-/** Joins a forum, unless this person is already in a different one. */
+/** Joins a group, unless this person is already in a different one. */
 export function joinForum(forumId: string, member: NewMember): ForumResult {
+  const me = state.userId
   const forums = state.forums
   const target = forums.find((forum) => forum.id === forumId)
   if (!target) return { ok: false, reason: 'missing' }
 
-  const mine = findForumOf(forums, member.email)
+  const mine = me ? findForumOf(forums, me) : undefined
   if (mine && mine.id !== forumId) return { ok: false, reason: 'taken', forum: mine }
   if (mine?.id === forumId) return { ok: true, forum: target }
+  if (!me) return { ok: false, reason: 'missing' }
 
+  const joined = new Date().toISOString()
   const next: Forum = {
     ...target,
-    members: [...target.members, { ...member, joined: new Date().toISOString() }],
+    members: [...target.members, { email: me, name: member.name, address: member.address, joined }],
   }
-  commit({ ...state, forums: forums.map((forum) => (forum.id === forumId ? next : forum)) })
+  patchForums((list) => list.map((forum) => (forum.id === forumId ? next : forum)))
+  void (async () => {
+    await supabase.from('forum_members').insert({
+      forum_id: forumId,
+      user_id: me,
+      name: member.name,
+      address: member.address,
+    })
+    await loadCommunity()
+  })()
   return { ok: true, forum: next }
 }
 
 /** A member's display name follows their handle — including everything they posted. */
-export function renameForumMember(forumId: string, email: string, name: string): void {
-  const forums = state.forums.map((forum) =>
-    forum.id !== forumId
-      ? forum
-      : {
-          ...forum,
-          members: forum.members.map((member) =>
-            member.email === email ? { ...member, name } : member,
-          ),
-          posts: forum.posts.map((post) => ({
-            ...post,
-            author: post.email === email ? name : post.author,
-            replies: post.replies.map((reply) =>
-              reply.email === email ? { ...reply, author: name } : reply,
-            ),
-          })),
-        },
+export function renameForumMember(_forumId: string, _email: string, name: string): void {
+  const me = state.userId
+  if (!me) return
+  patchForums((forums) =>
+    forums.map((forum) => ({
+      ...forum,
+      members: forum.members.map((member) =>
+        member.email === me ? { ...member, name } : member,
+      ),
+      posts: forum.posts.map((post) => ({
+        ...post,
+        author: post.email === me ? name : post.author,
+        replies: post.replies.map((reply) =>
+          reply.email === me ? { ...reply, author: name } : reply,
+        ),
+      })),
+    })),
   )
-  commit({ ...state, forums })
+  void (async () => {
+    await supabase.from('forum_members').update({ name }).eq('user_id', me)
+    await supabase.from('forum_posts').update({ author: name }).eq('user_id', me)
+    await supabase.from('forum_replies').update({ author: name }).eq('user_id', me)
+    await loadCommunity()
+  })()
 }
 
 /** A membership's address follows the profile, so the group never keeps a stale one. */
-export function setForumMemberAddress(email: string, address: string): void {
+export function setForumMemberAddress(_email: string, address: string): void {
+  const me = state.userId
   const next = address.trim()
-  if (!email) return
-  let changed = false
-  const forums = state.forums.map((forum) => {
-    const member = forum.members.find((item) => item.email === email)
-    if (!member || member.address === next) return forum
-    changed = true
-    return {
+  if (!me) return
+  const current = state.forums.some((forum) =>
+    forum.members.some((member) => member.email === me && member.address === next),
+  )
+  if (current) return
+  patchForums((forums) =>
+    forums.map((forum) => ({
       ...forum,
-      members: forum.members.map((item) =>
-        item.email === email ? { ...item, address: next } : item,
+      members: forum.members.map((member) =>
+        member.email === me ? { ...member, address: next } : member,
       ),
-    }
-  })
-  if (changed) commit({ ...state, forums })
+    })),
+  )
+  void (async () => {
+    await supabase.from('forum_members').update({ address: next }).eq('user_id', me)
+    await loadCommunity()
+  })()
 }
 
-/** Leaving a forum frees the person to join another one. Empty forums close. */
-export function leaveForum(forumId: string, email: string): void {
-  const forums = state.forums
-    .map((forum) =>
-      forum.id === forumId
-        ? { ...forum, members: forum.members.filter((member) => member.email !== email) }
-        : forum,
-    )
-    // Empty groups close, but the open feed has no members and stays.
-    .filter((forum) => forum.members.length > 0 || forum.id === TIMELINE_ID)
-  commit({ ...state, forums })
+/** Leaving a group frees the person to join another one. Empty groups close. */
+export function leaveForum(forumId: string, _email: string): void {
+  const me = state.userId
+  if (!me) return
+  patchForums((forums) =>
+    forums
+      .map((forum) =>
+        forum.id === forumId
+          ? { ...forum, members: forum.members.filter((member) => member.email !== me) }
+          : forum,
+      )
+      .filter((forum) => forum.members.length > 0 || forum.id === TIMELINE_ID),
+  )
+  void (async () => {
+    await supabase.from('forum_members').delete().eq('forum_id', forumId).eq('user_id', me)
+    await loadCommunity()
+  })()
 }
 
 export function addForumPost(
   forumId: string,
   input: { author: string; email: string; text: string; photo?: FileData },
 ): void {
+  const me = state.userId
+  if (!me) return
   const post: ForumPost = {
     id: uid(),
     author: input.author,
-    email: input.email,
+    email: me,
     text: input.text,
     photo: input.photo ?? null,
     t: new Date().toISOString(),
     replies: [],
     likes: [],
   }
-  const forums = state.forums.map((forum) =>
-    forum.id === forumId ? { ...forum, posts: [post, ...forum.posts].slice(0, 100) } : forum,
+  patchForums((forums) =>
+    forums.map((forum) =>
+      forum.id === forumId ? { ...forum, posts: [post, ...forum.posts].slice(0, 100) } : forum,
+    ),
   )
-  commit({ ...state, forums })
+  void (async () => {
+    const { error } = await supabase.from('forum_posts').insert({
+      id: post.id,
+      forum_id: forumId,
+      user_id: me,
+      author: input.author,
+      body: input.text,
+      photo: input.photo?.data ?? null,
+    })
+    if (error) await loadCommunity()
+  })()
 }
 
-/** Likes are per member, and tapping again removes yours. */
-export function toggleForumLike(forumId: string, postId: string, email: string): void {
-  if (!email) return
-  const forums = state.forums.map((forum) =>
-    forum.id !== forumId
-      ? forum
-      : {
-          ...forum,
-          posts: forum.posts.map((post) =>
-            post.id !== postId
-              ? post
-              : {
-                  ...post,
-                  likes: post.likes.includes(email)
-                    ? post.likes.filter((item) => item !== email)
-                    : [...post.likes, email],
-                },
-          ),
-        },
+/** Likes are per account, and tapping again removes yours. */
+export function toggleForumLike(_forumId: string, postId: string, _email: string): void {
+  const me = state.userId
+  if (!me) return
+  const mine = state.forums
+    .flatMap((forum) => forum.posts)
+    .find((post) => post.id === postId)
+    ?.likes.includes(me)
+  patchForums((forums) =>
+    forums.map((forum) => ({
+      ...forum,
+      posts: forum.posts.map((post) =>
+        post.id !== postId
+          ? post
+          : {
+              ...post,
+              likes: mine ? post.likes.filter((id) => id !== me) : [...post.likes, me],
+            },
+      ),
+    })),
   )
-  commit({ ...state, forums })
+  void (async () => {
+    const query = mine
+      ? supabase.from('forum_likes').delete().eq('post_id', postId).eq('user_id', me)
+      : supabase.from('forum_likes').insert({ post_id: postId, user_id: me })
+    const { error } = await query
+    if (error) await loadCommunity()
+  })()
 }
 
 export function addForumReply(
-  forumId: string,
+  _forumId: string,
   postId: string,
   input: { author: string; email: string; text: string },
 ): void {
-  const forums = state.forums.map((forum) => {
-    if (forum.id !== forumId) return forum
-    return {
+  const me = state.userId
+  if (!me) return
+  const reply: ForumReply = {
+    id: uid(),
+    author: input.author,
+    email: me,
+    text: input.text,
+    t: new Date().toISOString(),
+  }
+  patchForums((forums) =>
+    forums.map((forum) => ({
       ...forum,
       posts: forum.posts.map((post) =>
-        post.id === postId
-          ? {
-              ...post,
-              replies: [
-                ...post.replies,
-                { id: uid(), ...input, t: new Date().toISOString() },
-              ],
-            }
-          : post,
+        post.id === postId ? { ...post, replies: [...post.replies, reply] } : post,
       ),
-    }
-  })
-  commit({ ...state, forums })
-}
-
-export function removeForumPost(forumId: string, postId: string): void {
-  const forums = state.forums.map((forum) =>
-    forum.id === forumId
-      ? { ...forum, posts: forum.posts.filter((post) => post.id !== postId) }
-      : forum,
+    })),
   )
-  commit({ ...state, forums })
+  void (async () => {
+    const { error } = await supabase.from('forum_replies').insert({
+      id: reply.id,
+      post_id: postId,
+      user_id: me,
+      author: input.author,
+      body: input.text,
+    })
+    if (error) await loadCommunity()
+  })()
 }
 
-export function removeForumReply(forumId: string, postId: string, replyId: string): void {
-  const forums = state.forums.map((forum) => {
-    if (forum.id !== forumId) return forum
-    return {
+export function removeForumPost(_forumId: string, postId: string): void {
+  if (!state.userId) return
+  patchForums((forums) =>
+    forums.map((forum) => ({
       ...forum,
-      posts: forum.posts.map((post) =>
-        post.id === postId
-          ? { ...post, replies: post.replies.filter((reply) => reply.id !== replyId) }
-          : post,
-      ),
-    }
-  })
-  commit({ ...state, forums })
+      posts: forum.posts.filter((post) => post.id !== postId),
+    })),
+  )
+  void (async () => {
+    await supabase.from('forum_posts').delete().eq('id', postId)
+    await loadCommunity()
+  })()
+}
+
+export function removeForumReply(_forumId: string, _postId: string, replyId: string): void {
+  if (!state.userId) return
+  patchForums((forums) =>
+    forums.map((forum) => ({
+      ...forum,
+      posts: forum.posts.map((post) => ({
+        ...post,
+        replies: post.replies.filter((reply) => reply.id !== replyId),
+      })),
+    })),
+  )
+  void (async () => {
+    await supabase.from('forum_replies').delete().eq('id', replyId)
+    await loadCommunity()
+  })()
 }

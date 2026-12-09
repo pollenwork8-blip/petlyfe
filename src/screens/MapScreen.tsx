@@ -18,7 +18,6 @@ import { TRACKER_PRODUCT, activationFor, isTrackerActive, trackerOrder } from '.
 import { useToast } from '../components/ui/Toast'
 import { usePet } from '../store/PetStore'
 import { HouseholdLog } from './activity/HouseholdLog'
-import { UpcomingEvents } from './activity/UpcomingEvents'
 
 const WAYPOINTS = [
   { x: 120, y: 150, n: 'Home' },
@@ -439,16 +438,12 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
       ) : !activated ? (
         <Card className="upsell">
           <div className="upsell-top">
-            <div className={order ? 'upsell-art is-device' : 'upsell-art'}>
-              {/* Before a colour is reserved the shot shows it worn; once one is,
-                  the cut-out is filtered to that colour so the picture matches. */}
+            <div className="upsell-art is-device">
+              {/* The device on its own. Once a colour is reserved, the cut-out is
+                  filtered to that colour so the picture matches the order. */}
               <img
-                src={order ? '/home/tracker.webp' : '/home/device-dog.webp'}
-                alt={
-                  order
-                    ? `PetLyfe 4G tracker in ${reservedColour}`
-                    : 'A dog wearing the PetLyfe tracker collar'
-                }
+                src="/home/tracker.webp"
+                alt={order ? `PetLyfe 4G tracker in ${reservedColour}` : 'The PetLyfe 4G GPS tracker'}
                 loading="lazy"
                 decoding="async"
                 style={order ? { filter: colourFilter(reservedColour) } : undefined}
@@ -758,8 +753,6 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
           </div>
         )}
       </Card>
-
-      <UpcomingEvents />
     </>
   )
 }

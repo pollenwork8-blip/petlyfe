@@ -16,14 +16,14 @@ type NavProps = { active: Group | null; onSelect: (group: Group) => void }
 
 export function Nav({ active, onSelect }: NavProps) {
   const { session } = usePet()
-  const { forums } = useCommunity()
+  const { forums, userId } = useCommunity()
   const seen = useForumSeen()
-  const myForum = session ? findForumOf(forums, session) : undefined
+  const myForum = userId ? findForumOf(forums, userId) : undefined
   // Posts from neighbours since this member last opened the group, so the tab
   // says there is something to go back for. Your own posts never count.
   const unread =
     session && myForum
-      ? postsSince(myForum, session, forumSeenAt(seen, session, myForum.id)).length
+      ? postsSince(myForum, userId ?? '', forumSeenAt(seen, session, myForum.id)).length
       : 0
 
   return (

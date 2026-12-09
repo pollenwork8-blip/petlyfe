@@ -46,8 +46,10 @@ export function NeighbourhoodScreen() {
 
   const email = session ?? ''
   const username = state.acct.username
+  // Posts carry the account id, so ownership never depends on an email address.
+  const myId = community.userId ?? ''
   // Everything below shows the handle, never the account's owner name.
-  const myForum = findForumOf(community.forums, email)
+  const myForum = findForumOf(community.forums, myId)
 
   // Opening the group clears its Friends badge, so the moment of arrival is
   // frozen for this visit: the "new" count and the divider must not move as
@@ -77,7 +79,7 @@ export function NeighbourhoodScreen() {
   const member = { email, name: username, address: homeAddress }
   const existing = candidate ? findForumByEstate(community.forums, candidate.estate) : undefined
   const feed = myForum ? myForum.posts : []
-  const fresh = postsSince(myForum, email, since)
+  const fresh = postsSince(myForum, myId, since)
   // Posts arrive newest first, so the divider sits after the last new one.
   const freshIds = new Set(fresh.map((item) => item.id))
   const lastFresh = feed.reduce(
@@ -500,7 +502,7 @@ export function NeighbourhoodScreen() {
       )}
 
       {feed.map((item, index) => {
-        const liked = item.likes.includes(email)
+        const liked = item.likes.includes(myId)
         const count = item.replies.length
         const postAuthor = nameOf(item.email, item.author)
         return (
@@ -514,7 +516,7 @@ export function NeighbourhoodScreen() {
                     {timeAgo(item.t)} · <Icon name="users" size={10} /> {myForum.name}
                   </span>
                 </span>
-                {item.email === email && (
+                {item.email === myId && (
                   <button
                     type="button"
                     className="fb-icon-btn"
@@ -586,7 +588,7 @@ export function NeighbourhoodScreen() {
                         <div className="fb-bubble">
                           <div className="row" style={{ justifyContent: 'flex-start', gap: 6 }}>
                             <b>{replyAuthor}</b>
-                            {itemReply.email === email && (
+                            {itemReply.email === myId && (
                               <button
                                 type="button"
                                 className="fb-x"
