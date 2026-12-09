@@ -68,7 +68,7 @@ export function ResetPasswordScreen({ onDone }: { onDone: () => void }) {
 
         <div className="auth-head">
           <h1>Set a new password</h1>
-          <p>Choose the password you will use on every device.</p>
+          <p>Use it on every device.</p>
         </div>
 
         <form onSubmit={submit} noValidate>
@@ -97,9 +97,6 @@ export function ResetPasswordScreen({ onDone }: { onDone: () => void }) {
         </form>
       </div>
 
-      <p className="auth-fine">
-        Records are saved to your PetLyfe account and stay readable offline on this device.
-      </p>
     </div>
   )
 }

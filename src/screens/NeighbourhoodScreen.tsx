@@ -253,10 +253,6 @@ export function NeighbourhoodScreen() {
   const usernameForm = !username && (
     <Card>
       <div className="k">Your Pet Friends username</div>
-      <p className="fb-lead">
-        Neighbours see this on your posts and comments. Choose it once — it can’t be changed later.
-        Posting opens as soon as it’s claimed.
-      </p>
       <form onSubmit={claim}>
         <div className="fb-handle">
           <span>@</span>
@@ -309,10 +305,6 @@ export function NeighbourhoodScreen() {
         {usernameForm}
 
         <Card>
-          <p className="fb-lead">
-            Enter your estate to start its group, or join it if a neighbour already has — one group
-            per estate, and one per person.
-          </p>
           <form onSubmit={check}>
             <Field label="Estate / suburb">
               <Input
@@ -337,10 +329,7 @@ export function NeighbourhoodScreen() {
               </Button>
             </div>
             {!addressReady && (
-              <Note>
-                Add your home address in Account before you join or start a group — neighbours see
-                which house you are from.
-              </Note>
+              <Note>Add your home address in Account first.</Note>
             )}
           </form>
         </Card>
@@ -358,13 +347,6 @@ export function NeighbourhoodScreen() {
                 </span>
               </span>
             </div>
-            <p className="fb-lead">
-              {existing
-                ? 'This estate already has a group. Join it to post and reply with your neighbours.'
-                : 'No group for ' +
-                  candidate.estate +
-                  ' yet. You will be its first member, and neighbours who enter the same estate can join.'}
-            </p>
             <Button type="button" onClick={() => (existing ? join(existing) : create())}>
               {existing ? 'Join ' + existing.name : 'Create ' + candidate.name}
             </Button>
@@ -403,16 +385,6 @@ export function NeighbourhoodScreen() {
               </div>
             ))
           )}
-          <Note>Join one group — you can leave it later to join another estate.</Note>
-        </Card>
-
-        <Card>
-          <Note>
-            Estate groups and place reviews are saved on this device for now, and every account
-            signing in on it shares them. They go live for the whole estate once PetLyfe accounts
-            and the community service are connected. Posts are public to group members — there are
-            no private messages.
-          </Note>
         </Card>
 
         <ImageViewer
@@ -517,8 +489,8 @@ export function NeighbourhoodScreen() {
             title={'No posts in ' + myForum.name + ' yet'}
             hint={
               myForum.members.length > 1
-                ? 'Be the first to post — your neighbours will see it here.'
-                : 'You are the first member here. Start with a hello, a lost pet or a vet tip.'
+                ? 'Be the first to post.'
+                : 'You are the first member here.'
             }
           />
         </Card>
@@ -656,15 +628,6 @@ export function NeighbourhoodScreen() {
           </Fragment>
         )
       })}
-
-      <Card>
-        <Note>
-          Estate groups and place reviews are saved on this device for now, and every account signing
-          in on it shares them. They go live for the whole estate once PetLyfe accounts and the
-          community service are connected. Posts are public to group members — there are no private
-          messages.
-        </Note>
-      </Card>
 
       <ImageViewer
         src={preview}

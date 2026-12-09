@@ -261,10 +261,6 @@ export function MarketScreen() {
             )}
           </div>
           <b className="market-headline">Mobile grooming, from independent groomers</b>
-          <Note>
-            Every groom happens at home — calmer for your pet, and you can watch the care. Each
-            groomer runs their own business and sets their own prices.
-          </Note>
           <Button className="market-cta" type="button" onClick={() => setShowForm(true)}>
             <Icon name="sparkle" size={14} />
             Suggest a groomer
@@ -292,7 +288,7 @@ export function MarketScreen() {
               <Empty
                 icon="users"
                 title="No groomers listed yet"
-                hint="PetLyfe checks every mobile groomer before a listing goes live. Know one nearby? Suggest them and we’ll invite them to join."
+                hint="Know a groomer nearby? Suggest them."
               />
               <Button variant="ghost" type="button" onClick={() => setShowForm(true)}>
                 Suggest a groomer
@@ -388,10 +384,6 @@ export function MarketScreen() {
                 ✕
               </button>
             </div>
-            <Note>
-              PetLyfe passes the details to the groomer and checks the business before anything is
-              listed. You can also send the invite yourself.
-            </Note>
             <form onSubmit={suggest}>
               <Field label="Business name">
                 <Input name="name" placeholder="e.g. Paws on Wheels" />
@@ -425,10 +417,7 @@ export function MarketScreen() {
           {suggestions.length > 0 && <Tag>{suggestions.length}</Tag>}
         </div>
         {suggestions.length === 0 ? (
-          <Note>
-            None yet. Suggest a mobile groomer you trust and they appear here while PetLyfe follows
-            up.
-          </Note>
+          <Note>Nothing suggested yet.</Note>
         ) : (
           suggestions.map((item) => (
             <div className="market-item" key={item.id}>
@@ -477,19 +466,10 @@ export function MarketScreen() {
           </Note>
           {listing.status === 'pending' && (
             <>
-              <Note>
-                PetLyfe reviews the business and any proof before it appears in the Market, then
-                replies to {listing.email}. Nothing is published until it is approved.
-              </Note>
               <Button variant="ghost" type="button" onClick={() => withdraw(listing)}>
                 Withdraw request
               </Button>
             </>
-          )}
-          {listing.status === 'approved' && (
-            <Note>
-              Approved by PetLyfe. We reply to {listing.email} when the listing goes live.
-            </Note>
           )}
           {listing.status === 'rejected' && (
             <>
@@ -499,10 +479,6 @@ export function MarketScreen() {
                   <span>{listing.declineReason}</span>
                 </div>
               )}
-              <Note>
-                Your details and photos are kept, so you only change what needs fixing and send it
-                again. PetLyfe also replies to {listing.email}.
-              </Note>
               <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
                 Send details again
               </Button>
@@ -515,19 +491,11 @@ export function MarketScreen() {
             <Icon name="shop" size={12} />
             Are you a mobile groomer?
           </div>
-          <Note>
-            Ask to be listed. Mobile grooming only — PetLyfe checks the business and any proof
-            before it goes live, and there is no fee to apply.
-          </Note>
           <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
             Ask to be listed
           </Button>
         </Card>
       )}
-      <p className="demo">
-        Suggestions and listing requests go to the PetLyfe team for review. Demo data stays on this
-        device until review goes live.
-      </p>
     </>
   )
 }

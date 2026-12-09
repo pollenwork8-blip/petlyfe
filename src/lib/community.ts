@@ -1,18 +1,17 @@
 import { useSyncExternalStore } from 'react'
-import type { FileData, Forum, ForumPost, PlaceReview } from '../types'
+import type { FileData, Forum, ForumPost } from '../types'
 
 /**
- * Community content lives outside the per-account data because it belongs to a
- * place or an estate, not to one login. On this device every account reads the
- * same list, which is what makes the forums and reviews user-powered: one
- * neighbour's post shows up for the next account that signs in.
+ * Estate forums live outside the per-account data because they belong to an
+ * estate, not to one login. On this device every account reads the same list,
+ * which is what makes the forums user-powered: one neighbour's post shows up for
+ * the next account that signs in. Place reviews and votes are shared through the
+ * database instead — see lib/placeReviews.ts.
  */
 export const COMMUNITY_KEY = 'pawtrack.community.v1'
 
 export type Community = {
   forums: Forum[]
-  /** Reviews keyed by place id, newest first. */
-  reviews: Record<string, PlaceReview[]>
 }
 
 export type NewMember = { email: string; name: string; address: string }
@@ -40,17 +39,10 @@ export const findForumByEstate = (forums: Forum[], estate: string): Forum | unde
 export const findForumOf = (forums: Forum[], email: string): Forum | undefined =>
   email ? forums.find((forum) => forum.members.some((member) => member.email === email)) : undefined
 
-export function ratingSummary(reviews: PlaceReview[]): { avg: number; count: number } {
-  const count = reviews.length
-  if (!count) return { avg: 0, count }
-  const total = reviews.reduce((sum, review) => sum + review.rating, 0)
-  return { avg: total / count, count }
-}
-
 const uid = (): string => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
 const daysAgo = (days: number): string => new Date(Date.now() - days * 86400000).toISOString()
 
-/** Two estate forums and a handful of reviews so a new device is not a ghost town. */
+/** Two estate forums so a new device with no neighbours yet is not a ghost town. */
 function seed(): Community {
   return {
     forums: [
@@ -152,61 +144,6 @@ function seed(): Community {
         ],
       },
     ],
-    reviews: {
-      'walkhaven-dog-park': [
-        {
-          id: 'rv-walkhaven-1',
-          placeId: 'walkhaven-dog-park',
-          rating: 5,
-          text: 'Huge open runs and a dam for the water dogs. Weekday mornings are quiet and the shade near the entrance is a lifesaver in summer.',
-          author: 'Thabo Mokoena',
-          email: 'thabo@example.com',
-          t: daysAgo(9),
-        },
-        {
-          id: 'rv-walkhaven-2',
-          placeId: 'walkhaven-dog-park',
-          rating: 4,
-          text: 'Lovely outing, but the far side has no fence line in places — keep a recall-trained dog close. Bring your own water.',
-          author: 'Jess Naidoo',
-          email: 'jess@example.com',
-          t: daysAgo(21),
-        },
-      ],
-      'delta-park': [
-        {
-          id: 'rv-delta-1',
-          placeId: 'delta-park',
-          rating: 4,
-          text: 'Shaded paths and lots of friendly regulars. The parking off Road No. 3 fills up fast on weekends.',
-          author: 'Lindiwe Khumalo',
-          email: 'lindiwe@example.com',
-          t: daysAgo(14),
-        },
-      ],
-      'the-wilds': [
-        {
-          id: 'rv-wilds-1',
-          placeId: 'the-wilds',
-          rating: 5,
-          text: 'Best early-morning walk in the city. Steep in places, so take it slow with older dogs, and keep leads on near the lookout.',
-          author: 'Aisha Patel',
-          email: 'aisha@example.com',
-          t: daysAgo(5),
-        },
-      ],
-      'genius-dog-park': [
-        {
-          id: 'rv-genius-1',
-          placeId: 'genius-dog-park',
-          rating: 4,
-          text: 'Double gates make it easy to get in without a dash for the road. Small dogs have their own section.',
-          author: 'Pieter van Wyk',
-          email: 'pieter@example.com',
-          t: daysAgo(18),
-        },
-      ],
-    },
   }
 }
 
@@ -227,13 +164,9 @@ function read(): Community {
           likes: Array.isArray(post.likes) ? post.likes : [],
         })),
       })),
-      reviews:
-        parsed.reviews && typeof parsed.reviews === 'object' && !Array.isArray(parsed.reviews)
-          ? parsed.reviews
-          : {},
     }
   } catch {
-    return { forums: [], reviews: {} }
+    return { forums: [] }
   }
 }
 
@@ -478,31 +411,4 @@ export function removeForumReply(forumId: string, postId: string, replyId: strin
     }
   })
   commit({ ...state, forums })
-}
-
-/** One review per person per place: posting again updates their review. */
-export function addPlaceReview(
-  placeId: string,
-  input: { rating: number; text: string; author: string; email: string },
-): void {
-  const review: PlaceReview = {
-    id: uid(),
-    placeId,
-    rating: Math.min(5, Math.max(1, Math.round(input.rating))),
-    text: input.text,
-    author: input.author,
-    email: input.email,
-    t: new Date().toISOString(),
-  }
-  const list = state.reviews[placeId] ?? []
-  const next = [review, ...list.filter((item) => item.email !== input.email)]
-  commit({ ...state, reviews: { ...state.reviews, [placeId]: next } })
-}
-
-export function removePlaceReview(placeId: string, email: string): void {
-  const reviews = { ...state.reviews }
-  const list = (reviews[placeId] ?? []).filter((item) => item.email !== email)
-  if (list.length) reviews[placeId] = list
-  else delete reviews[placeId]
-  commit({ ...state, reviews })
 }

@@ -61,10 +61,7 @@ export function BackupCard() {
   return (
     <Card>
       <div className="k">Backup &amp; restore</div>
-      <Note>
-        One file with your pet’s profile, records, care log, budget and orders. Photos are
-        included, so keep it somewhere private.
-      </Note>
+      <Note>One file with your pet’s records and photos. Keep it private.</Note>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
         <Button type="button" onClick={download}>
           Download backup

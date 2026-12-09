@@ -364,9 +364,6 @@ export function ProviderListingForm({ place, previous, onCancel, onSubmitted }: 
           {cover?.data && (
             <img className="market-cover-preview" src={cover.data} alt="Your cover photo" />
           )}
-          <Note>
-            A wide shot of your van or a groom at home. It sits at the top of your Market listing.
-          </Note>
 
           <Field label={`Featured photos (up to ${MAX_PHOTOS})`}>
             <Input type="file" accept="image/*" multiple onChange={choosePhotos} />

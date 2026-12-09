@@ -181,7 +181,7 @@ export function AuthScreen() {
     mode === 'reset'
       ? 'We will email you a link to set a new password.'
       : mode === 'signup'
-        ? 'One account, one pet record — synced to every device you sign in to.'
+        ? 'Your pet’s records on every device.'
         : 'Sign in to your pet’s records.'
   const switchLabel =
     mode === 'signup' ? 'Sign in' : mode === 'reset' ? 'Back to sign in' : 'Create an account'
@@ -293,9 +293,6 @@ export function AuthScreen() {
         </div>
       </div>
 
-      <p className="auth-fine">
-        Records are saved to your PetLyfe account and stay readable offline on this device.
-      </p>
     </div>
   )
 }

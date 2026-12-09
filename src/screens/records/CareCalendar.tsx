@@ -49,7 +49,7 @@ export function CareCalendar() {
       <SectionTitle>Care calendar</SectionTitle>
       <Card>
         {events.length === 0 && (
-          <Note>No care dates yet — add a vaccination or health record and it shows here.</Note>
+          <Note>No care dates yet.</Note>
         )}
         <div className="cal-head">
           <b>{monthLabel}</b>

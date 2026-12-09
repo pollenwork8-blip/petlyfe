@@ -9,9 +9,9 @@ import { PetIcon } from '../components/ui/PetIcon'
 import { petTypeOf } from '../lib/petTypes'
 import { Icon } from '../lib/icons'
 import { PlaceMedia } from '../components/ui/PlaceThumb'
-import { PlaceReviews } from '../components/ui/PlaceReviews'
+import { PlaceReviews, PlaceVotes } from '../components/ui/PlaceReviews'
 import { Stars } from '../components/ui/Stars'
-import { ratingSummary, useCommunity } from '../lib/community'
+import { loadPlaceBoard, ratingSummary, usePlaceBoard } from '../lib/placeReviews'
 import { hasPetProfile, petName } from '../lib/pet'
 import { DEFAULT_COLOUR, colourFilter } from '../lib/shop'
 import { TRACKER_PRODUCT, activationFor, isTrackerActive, trackerOrder } from '../lib/tracker'
@@ -35,18 +35,95 @@ type DogPlace = {
   lon: number
   /** Google Maps link for the venue, resolved once from its Google place id. */
   href: string
-  /** Featured photo for the card and place panel. Without one the map preview shows instead. */
-  photo?: string
+  /** One line on what the place is, under the name in the panel. */
+  summary: string
+  /** Why PetLyfe recommends it, from our own visits. */
+  pick: string
+  /** When it is worth going — advice, not a published timetable. */
+  bestTime: string
+  /** What it costs to get in, as the venue states it. */
+  fee: { label: string; note?: string }
 }
 
 const DOG_FRIENDLY_PLACES: DogPlace[] = [
-  { id: 'walkhaven-dog-park', name: 'Walkhaven Dog Park', town: 'Krugersdorp', province: 'Gauteng', lat: -25.9946734, lon: 27.8645477, href: 'https://maps.google.com/?cid=6742459018690802493', photo: '/places/walkhaven-dog-park.jpg' },
-  { id: 'genius-dog-park', name: 'geniUS Dog Park', town: 'Randburg', province: 'Gauteng', lat: -26.1277207, lon: 28.0136236, href: 'https://maps.google.com/?cid=14956434541766292726', photo: '/places/genius-dog-park.jpg' },
-  { id: 'the-wilds', name: 'The Wilds Nature Reserve', town: 'Johannesburg', province: 'Gauteng', lat: -26.1735588, lon: 28.0520312, href: 'https://maps.google.com/?cid=16387403938228579441', photo: '/places/the-wilds.jpg' },
-  { id: 'james-ethel-gray-park', name: 'James & Ethel Gray Park', town: 'Johannesburg', province: 'Gauteng', lat: -26.1375066, lon: 28.0597573, href: 'https://maps.google.com/?cid=9358161848646599944', photo: '/places/james-ethel-gray-park.jpg' },
-  { id: 'delta-park', name: 'Delta Park', town: 'Randburg', province: 'Gauteng', lat: -26.1250142, lon: 28.0036264, href: 'https://maps.google.com/?cid=12409935074075654633', photo: '/places/delta-park.jpg' },
-  // No photo yet, so this one keeps the map preview.
-  { id: 'vitozol-dog-park', name: 'Vitozol Dog Park', town: 'Roodepoort', province: 'Gauteng', lat: -26.0574166, lon: 27.9387863, href: 'https://maps.google.com/?cid=4498412251577009957' },
+  {
+    id: 'walkhaven-dog-park',
+    name: 'Walkhaven Dog Park',
+    town: 'Krugersdorp',
+    province: 'Gauteng',
+    lat: -25.9946734,
+    lon: 27.8645477,
+    href: 'https://maps.google.com/?cid=6742459018690802493',
+    summary: 'Off-leash countryside runs outside town, with space to properly tire a dog out.',
+    pick: 'The one we drive out for: an hour of open running and ours sleeps all afternoon.',
+    bestTime: 'Weekday mornings, just after opening',
+    fee: { label: 'R55 adult', note: 'R40 child or pensioner, paid at the gate' },
+  },
+  {
+    id: 'genius-dog-park',
+    name: 'geniUS Dog Park',
+    town: 'Randburg',
+    province: 'Gauteng',
+    lat: -26.1277207,
+    lon: 28.0136236,
+    href: 'https://maps.google.com/?cid=14956434541766292726',
+    summary: 'A private, fully fenced off-leash field you book by session.',
+    pick: 'The double gate and the closed field make it the easiest first off-leash outing.',
+    bestTime: 'Weekday late afternoons, after the school run',
+    fee: { label: 'Booked sessions', note: 'Private sessions; current rates on the venue’s booking page' },
+  },
+  {
+    id: 'the-wilds',
+    name: 'The Wilds Nature Reserve',
+    town: 'Johannesburg',
+    province: 'Gauteng',
+    lat: -26.1735588,
+    lon: 28.0520312,
+    href: 'https://maps.google.com/?cid=16387403938228579441',
+    summary: 'A ridge of trails and city views, minutes from the middle of town.',
+    pick: 'Our pick for a proper leg-stretch: up the trail, then let them sniff the whole way down.',
+    bestTime: 'First thing in the morning, before the ridge heats up',
+    fee: { label: 'Free entry' },
+  },
+  {
+    id: 'james-ethel-gray-park',
+    name: 'James & Ethel Gray Park',
+    town: 'Johannesburg',
+    province: 'Gauteng',
+    lat: -26.1375066,
+    lon: 28.0597573,
+    href: 'https://maps.google.com/?cid=9358161848646599944',
+    summary: 'Wide open lawns and an easy loop, free to walk.',
+    pick: 'Flat, open and free — the one we take when the dog is older or the walk has to be short.',
+    bestTime: 'Weekday evenings, when the lawns empty out',
+    fee: { label: 'Free entry' },
+  },
+  {
+    id: 'delta-park',
+    name: 'Delta Park',
+    town: 'Randburg',
+    province: 'Gauteng',
+    lat: -26.1250142,
+    lon: 28.0036264,
+    href: 'https://maps.google.com/?cid=12409935074075654633',
+    summary: 'The classic big Joburg park: paths, trees and space to roam.',
+    pick: 'We come for the long loop under the trees. It is the busiest one on this list, so we go early.',
+    bestTime: 'Weekday mornings; weekends before 8',
+    fee: { label: 'Free entry' },
+  },
+  {
+    id: 'vitozol-dog-park',
+    name: 'Vitozol Dog Park',
+    town: 'Roodepoort',
+    province: 'Gauteng',
+    lat: -26.0574166,
+    lon: 27.9387863,
+    href: 'https://maps.google.com/?cid=4498412251577009957',
+    summary: 'Private, fenced run time booked by the hour.',
+    pick: 'Book an hour and the whole field is yours — good for a dog who is choosy about friends.',
+    bestTime: 'Sunday Social, 8–11, or a weekday morning booking',
+    fee: { label: 'R130 weekdays · R180 weekends', note: 'Per hour for 1–4 dogs; R50 for each extra dog' },
+  },
 ]
 
 /**
@@ -156,10 +233,6 @@ function HeartPanel({ bpm }: { bpm: number }) {
             vectorEffect="non-scaling-stroke"
           />
         </svg>
-        <Note>
-          Last 24 hours · resting {Math.min(...HEART_SERIES)} bpm · peak{' '}
-          {Math.max(...HEART_SERIES)} bpm
-        </Note>
       </Card>
       <Grid>
         <Stat icon="heart" label="Resting" value={Math.min(...HEART_SERIES) + ' bpm'} />
@@ -191,9 +264,6 @@ function StepsPanel() {
         <div className="metric-goal">
           <i style={{ width: (steps / goal) * 100 + '%' }} />
         </div>
-        <Note>
-          4.8 km covered · 74 active minutes · goal {goal.toLocaleString()} steps
-        </Note>
       </Card>
       <Card>
         <div className="k">Steps this week</div>
@@ -213,9 +283,6 @@ function StepsPanel() {
             </div>
           ))}
         </div>
-        <Note>
-          Today highlighted · {average(STEPS_WEEK).toLocaleString()} steps a day on average
-        </Note>
       </Card>
       <Grid>
         <Stat icon="map" label="Distance" value="4.8 km" />
@@ -258,9 +325,6 @@ function SleepPanel() {
             </div>
           ))}
         </div>
-        <Note>
-          Plus 2 h 10 resting awake · 9 h 50 of rest in total · 8 h target
-        </Note>
       </Card>
       <Grid>
         <Stat icon="moon" label="Asleep" value="7 h 40" />
@@ -284,7 +348,7 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
   const activated = isTrackerActive(state.tracker)
   const reservedColour =
     order?.lines.find((line) => line.product === TRACKER_PRODUCT)?.colour ?? DEFAULT_COLOUR
-  const community = useCommunity()
+  const board = usePlaceBoard()
   const [at, setAt] = useState(0)
   const [updated, setUpdated] = useState(() => new Date())
   const [reviewing, setReviewing] = useState<string | null>(null)
@@ -297,7 +361,6 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
   const logAbove = ready && (!activated || emptyOnOpen)
   const [bpm, setBpm] = useState(88)
   const author = state.acct.owner.trim() || session?.split('@')[0] || 'You'
-  const email = session ?? ''
 
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -314,6 +377,11 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
   useEffect(() => {
     const id = window.setInterval(() => setBpm(78 + Math.round(Math.random() * 24)), 4000)
     return () => window.clearInterval(id)
+  }, [])
+
+  // Reviews and votes live in the database, so they load once for the whole slide.
+  useEffect(() => {
+    void loadPlaceBoard()
   }, [])
 
   const activate = () => {
@@ -359,7 +427,7 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
           <Empty
             icon="paw"
             title="No pet profile yet"
-            hint="Add your pet’s name, type and birthday to unlock records, reminders, the identity card and lost-pet tools."
+            hint="Add your pet to unlock records, reminders and lost-pet tools."
             action={
               <Button type="button" onClick={onOpenProfile}>
                 Add your pet
@@ -392,31 +460,23 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
               </div>
             </div>
           </div>
-          <p className="upsell-lede">
-            {order
-              ? `Your ${reservedColour} tracker is reserved on ${order.no}. Activate it once it is fitted to switch on live tracking for ${petName(state.pet)}.`
-              : 'A tracker clips onto the collar and switches live tracking on. Until one is fitted and activated, these stay off:'}
-          </p>
           <ul className="tracker-points">
             <li>
               <Icon name="pin" size={13} />
               <span>
                 <b>Live location</b>
-                <span>See where they are, at home or out on a walk.</span>
               </span>
             </li>
             <li>
               <Icon name="heart" size={13} />
               <span>
                 <b>Heart rate</b>
-                <span>Resting and peak readings through the day.</span>
               </span>
             </li>
             <li>
               <Icon name="paw" size={13} />
               <span>
                 <b>Steps &amp; sleep</b>
-                <span>Daily movement, rest and a seven-day view.</span>
               </span>
             </li>
           </ul>
@@ -424,11 +484,6 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
             <Button type="button" onClick={activate}>
               {order ? 'Activate tracker' : 'Join the waitlist'}
             </Button>
-            <Note>
-              {order
-                ? 'Activating switches tracking on for this device only — nothing is charged in this preview.'
-                : 'Pricing is confirmed before launch — nothing is charged in this preview.'}
-            </Note>
           </div>
         </Card>
       ) : (
@@ -572,7 +627,7 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
       <Card>
         <div className="place-from">
           <Icon name="pin" size={12} />
-          Distances from your home pin · nearest first
+          Nearest first
         </div>
         <div className="place-filters" role="group" aria-label="Search places by distance from home">
           {RADIUS_OPTIONS.map((option) => (
@@ -589,7 +644,8 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
         </div>
         <div className="places-slide">
           {places.map((place) => {
-            const { avg, count } = ratingSummary(community.reviews[place.id] ?? [])
+            const { avg, count } = ratingSummary(board.reviews[place.id] ?? [])
+            const tally = board.votes[place.id]
             const open = reviewing === place.id
             return (
               <button
@@ -600,19 +656,33 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
                 onClick={() => setReviewing(open ? null : place.id)}
               >
                 <span className="place-card-top">
-                  <PlaceMedia lat={place.lat} lon={place.lon} photo={place.photo} />
+                  <PlaceMedia />
+                  <span className="place-pick-chip">
+                    <Icon name="check" size={9} />
+                    PetLyfe pick
+                  </span>
                   <span className="place-dist" title={'From home: ' + formatDistance(place.km)}>
                     {formatDistance(place.km)}
                   </span>
                 </span>
                 <span className="place-name">{place.name}</span>
-                <span className="place-sub">{place.town}</span>
+                <span className="place-sub">
+                  {place.town} · {place.fee.label}
+                </span>
                 <span className="place-rating">
                   <Stars value={avg} size={10} />
                   <b>{count ? avg.toFixed(1) : 'New'}</b>
                   {count > 0 && (
                     <span>
                       ({count} {count === 1 ? 'review' : 'reviews'})
+                    </span>
+                  )}
+                  {tally && tally.up + tally.down > 0 && (
+                    <span className="place-rating-votes">
+                      <Icon name="thumbUp" size={9} />
+                      {tally.up}
+                      <Icon name="thumbDown" size={9} />
+                      {tally.down}
                     </span>
                   )}
                 </span>
@@ -625,14 +695,14 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
         )}
         {selected && (
           <div className="place-panel">
-            <PlaceMedia
-              lat={selected.lat}
-              lon={selected.lon}
-              photo={selected.photo}
-              className="place-hero"
-            />
-            <div className="row">
-              <div className="k">{selected.name}</div>
+            <PlaceMedia className="place-hero" />
+            <div className="place-panel-head">
+              <div className="place-meta">
+                <span className="place-name">{selected.name}</span>
+                <span className="place-sub">
+                  {selected.town}, {selected.province} · {formatDistance(selected.km)} from home
+                </span>
+              </div>
               <div className="place-tools">
                 <a
                   className="place-map-link"
@@ -654,22 +724,39 @@ export function MapScreen({ onOpenProfile, onOpenShop }: MapScreenProps) {
                 </button>
               </div>
             </div>
+            <p className="place-sum">{selected.summary}</p>
+            <div className="place-facts">
+              <span className="place-fact">
+                <Icon name="wallet" size={12} />
+                <span>
+                  {selected.fee.label}
+                  {selected.fee.note && <small>{selected.fee.note}</small>}
+                </span>
+              </span>
+              <span className="place-fact">
+                <Icon name="clock" size={12} />
+                <span>
+                  Best time
+                  <small>{selected.bestTime}</small>
+                </span>
+              </span>
+            </div>
+            <div className="place-pick">
+              <span className="place-pick-badge">
+                <Icon name="check" size={10} />
+                PetLyfe pick — we’ve been here
+              </span>
+              <p>{selected.pick}</p>
+            </div>
+            <PlaceVotes placeId={selected.id} placeName={selected.name} />
             <PlaceReviews
               placeId={selected.id}
               placeName={selected.name}
-              email={email}
               author={author}
             />
           </div>
         )}
-        <div className="place-credit">
-          Map previews © OpenStreetMap contributors · Reviews are from the PetLyfe community, not
-          Google.
-        </div>
       </Card>
-      <p className="demo">
-        Demo data: simulated location, sample map, collar readings and distances from home.
-      </p>
     </>
   )
 }

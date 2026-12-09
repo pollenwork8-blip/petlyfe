@@ -21,6 +21,13 @@ export async function hashPassword(password: string, salt: string): Promise<stri
   return toHex(new Uint8Array(digest))
 }
 
+/**
+ * Where the app itself lives. The site root is the marketing homepage, so a
+ * link that came back to the origin would land there and leave its session
+ * unused; every sign-in, confirmation and reset link has to return to /app.
+ */
+const appUrl = (): string => `${window.location.origin}/app`
+
 export const normaliseEmail = (email: string): string => email.trim().toLowerCase()
 
 export const isEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)
@@ -145,7 +152,7 @@ export async function cloudSignUp(
     options: {
       data: { name },
       // The link has to come back to this app, not to the Supabase project page.
-      emailRedirectTo: window.location.origin,
+      emailRedirectTo: appUrl(),
     },
   })
   if (error) return failed(error)
@@ -179,7 +186,7 @@ export async function cloudSetPassword(password: string): Promise<CloudOutcome> 
  */
 export async function cloudResetPassword(email: string): Promise<CloudOutcome> {
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: window.location.origin,
+    redirectTo: appUrl(),
   })
   if (error) return failed(error)
   return { ok: true }

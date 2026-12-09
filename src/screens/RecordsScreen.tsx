@@ -96,9 +96,6 @@ export function RecordsScreen({ onOpenSafety, onOpenProfile }: RecordsScreenProp
 
       <Card>
         <div className="k">Symptoms & vet</div>
-        <p className="note" style={{ margin: '4px 0 0' }}>
-          Not sure how urgent it is? Check symptoms or message a saved vet.
-        </p>
         <div style={{ marginTop: 8 }}>
           <Button type="button" variant="ghost" onClick={onOpenSafety}>
             Open symptom checker

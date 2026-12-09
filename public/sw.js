@@ -1,7 +1,7 @@
 // Offline shell for PetLyfe. Hashed build assets are cached on first use;
 // navigations stay network-first so a new deploy is picked up straight away,
 // with the cached shell as the fallback when there is no signal.
-const CACHE = 'petlyfe-shell-v5'
+const CACHE = 'petlyfe-shell-v6'
 // A weak signal can hang instead of failing, so give the network a short leash
 // before falling back to the cached shell.
 const NETWORK_TIMEOUT = 4000
@@ -16,7 +16,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(['./', './index.html']))
+      .then((cache) => cache.addAll(['./app']))
       .catch(() => undefined)
       .then(() => self.skipWaiting()),
   )
@@ -41,20 +41,20 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     // Only the app itself is the offline shell; other pages (the public home
     // page) must never be written over it, or the app boots as the wrong page.
-    const isShell = url.pathname === '/' || url.pathname === '/index.html'
+    const isShell = url.pathname === '/app' || url.pathname === '/app.html'
 
     event.respondWith(
       timedFetch(request)
         .then((response) => {
           if (isShell && response.ok) {
             const copy = response.clone()
-            void caches.open(CACHE).then((cache) => cache.put('./index.html', copy))
+            void caches.open(CACHE).then((cache) => cache.put('./app', copy))
           }
           return response
         })
         .catch(async () => {
           const hit = isShell
-            ? ((await caches.match('./index.html')) ?? (await caches.match('./')))
+            ? await caches.match('./app')
             : await caches.match(request)
           return hit ?? Response.error()
         }),

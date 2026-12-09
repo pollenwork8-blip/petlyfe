@@ -132,7 +132,6 @@ export function SafetyScreen({ onOpenProfile, target, onTargetDone }: SafetyScre
             <Empty
               icon="paw"
               title="Add your pet first"
-              hint="The lost-pet poster, WhatsApp alert and identity card all use your pet’s name, photo and microchip."
               action={
                 <Button type="button" onClick={onOpenProfile}>
                   Add your pet
@@ -173,10 +172,7 @@ export function SafetyScreen({ onOpenProfile, target, onTargetDone }: SafetyScre
                   {posterBusy ? 'Making poster…' : 'Poster PDF'}
                 </Button>
               </div>
-              <Note>
-                Poster prints on this device, no signal needed. Push broadcasts and QR tags need a
-                server.
-              </Note>
+              <Note>Poster prints on this device.</Note>
             </>
           }
         >
@@ -221,7 +217,6 @@ export function SafetyScreen({ onOpenProfile, target, onTargetDone }: SafetyScre
             <Empty
               icon="pin"
               title="No places saved"
-              hint="Add a park, a 24-hour vet or a hazard."
             />
           </Card>
         )}

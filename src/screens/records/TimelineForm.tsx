@@ -54,10 +54,6 @@ export function TimelineForm() {
       onOpen={() => setOpen(true)}
     >
       <form onSubmit={submit}>
-        <p className="note" style={{ margin: '6px 0 0' }}>
-          Snap a photo and type in the details. Automatic text reading needs an AI service this demo
-          doesn’t have.
-        </p>
         <Field label="Type">
           <Select name="type" options={RECORD_TYPES} />
         </Field>

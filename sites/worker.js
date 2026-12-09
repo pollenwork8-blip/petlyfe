@@ -6,6 +6,21 @@
 export default {
   async fetch(request, env) {
     const url = new URL(request.url)
+    const isPage = request.method === 'GET' || request.method === 'HEAD'
+
+    // The homepage is the site root; the old /home address points there.
+    if (isPage && (url.pathname === '/home' || url.pathname === '/home.html')) {
+      return Response.redirect(new URL('/', url).toString(), 301)
+    }
+
+    // The app is built as app.html and answers at /app, the address every
+    // download button on the site uses. Assets have no extensionless fallback
+    // to it, so the mapping is done here.
+    if (isPage && (url.pathname === '/app' || url.pathname === '/app/')) {
+      const app = await env.ASSETS.fetch(new URL('/app.html', url))
+      if (app.ok) return app
+    }
+
     const isManifest =
       url.pathname === '/manifest.webmanifest' &&
       (request.method === 'GET' || request.method === 'HEAD')

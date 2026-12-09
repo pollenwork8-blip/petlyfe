@@ -14,7 +14,6 @@ import { setForumMemberAddress } from '../lib/community'
 import { formText } from '../lib/file'
 import { petName } from '../lib/pet'
 import { STORAGE_KEY, TAB_KEY } from '../lib/storage'
-import { isTrackerActive } from '../lib/tracker'
 import { usePet } from '../store/PetStore'
 import type { Theme } from '../types'
 import { BackupCard } from './account/BackupCard'
@@ -87,11 +86,7 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
           <div className="v" style={{ fontSize: 14 }}>
             {account.username ? '@' + account.username : 'Not set yet'}
           </div>
-          <Note>
-            {account.username
-              ? 'Usernames are permanent — neighbours see this on your posts and comments.'
-              : 'Choose one in Pet Friends before you post or join a group.'}
-          </Note>
+          {account.username ? <Note>Usernames are permanent.</Note> : null}
         </div>
       </Card>
       <FormCard
@@ -162,9 +157,6 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
               autoComplete="postal-code"
             />
           </Field>
-          <Note>
-            Used for your estate group, the pet’s ID card and shop deliveries.
-          </Note>
           <FormActions onCancel={() => setEditing(false)}>
             <Button type="submit">Save account</Button>
           </FormActions>
@@ -191,12 +183,6 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
           on={account.reminders}
           onToggle={() => update((draft) => { draft.acct.reminders = !draft.acct.reminders })}
         />
-        {!isTrackerActive(state.tracker) && (
-          <Note>
-            Location and safe-zone alerts need an activated tracker. Reserve one in the Shop, then
-            activate it once it arrives.
-          </Note>
-        )}
       </Card>
 
       <SectionTitle>Appearance</SectionTitle>
@@ -211,7 +197,6 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
       <SectionTitle>Data</SectionTitle>
       <BackupCard />
       <Card>
-        <Note>Your pet’s details and account info are stored in this browser only.</Note>
         <div style={{ marginTop: 8 }}>
           <Button variant="ghost" style={{ color: 'var(--danger)' }} onClick={reset}>
             {confirming ? 'Tap again to confirm reset' : 'Reset all data'}
@@ -224,7 +209,6 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
           <Logo height={26} />
           <span className="sr-only">About PetLyfe</span>
         </a>
-        <Note>Made for the pets in your household. Works offline.</Note>
       </div>
     </>
   )

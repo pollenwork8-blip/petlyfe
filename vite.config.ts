@@ -69,16 +69,40 @@ function manifestOrigin(): Plugin {
   }
 }
 
+// The site root is the public homepage (index.html); the app itself is built
+// from app.html and served at /app, which the dev and preview servers map here
+// so a link to /app behaves the same locally as it does when deployed.
+function appRoute(): Plugin {
+  const serve = (req: unknown, _res: unknown, next: () => void) => {
+    const request = req as { url?: string }
+    const [path, query] = (request.url ?? '').split('?')
+    if (path === '/app' || path === '/app/') {
+      request.url = `/app.html${query ? `?${query}` : ''}`
+    }
+    next()
+  }
+
+  return {
+    name: 'petlyfe-app-route',
+    configureServer(server) {
+      server.middlewares.use(serve)
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use(serve)
+    },
+  }
+}
+
 // The admin review console has no sign-in yet, so it is only built when asked for:
 // `npm run build:admin`. A normal production build emits the customer app alone.
 export default defineConfig(({ mode }) => {
   const input: Record<string, string> =
     mode === 'admin'
-      ? { main: 'index.html', admin: 'admin.html' }
-      : { main: 'index.html' }
+      ? { home: 'index.html', app: 'app.html', admin: 'admin.html' }
+      : { home: 'index.html', app: 'app.html' }
 
   return {
-    plugins: [react(), manifestOrigin()],
+    plugins: [react(), manifestOrigin(), appRoute()],
     server: { host: '0.0.0.0', port: 3000, strictPort: true },
     build: { rollupOptions: { input } },
   }

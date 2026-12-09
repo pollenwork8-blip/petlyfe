@@ -185,7 +185,7 @@ window.PETLYFE_STORES = {
   async function install(event, link) {
     event.preventDefault()
     if (isInstalled()) {
-      location.href = '/'
+      location.href = '/app'
       return
     }
     if (storeUrl) {
@@ -200,8 +200,8 @@ window.PETLYFE_STORES = {
       if (choice && choice.outcome === 'accepted') return
     }
     if ((isIOS || isAndroid) && openSheet(isIOS ? 'ios' : 'android', link)) return
-    // Desktop browsers run the app at / — nothing to install.
-    location.href = '/'
+    // Desktop browsers run the app at /app — nothing to install.
+    location.href = '/app'
   }
 
   // data-download-app: the listing wins over the in-browser install, but never

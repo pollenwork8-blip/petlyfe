@@ -165,9 +165,7 @@ export function Notifications({ active }: { active: Tab }) {
           </div>
 
           {log.length === 0 ? (
-            <p className="notif-empty">
-              Nothing yet. Tap Fed, Meds or Walked on Activity and it lands here.
-            </p>
+            <p className="notif-empty">Nothing yet.</p>
           ) : (
             <>
               <div className="log-list">
@@ -193,7 +191,7 @@ export function Notifications({ active }: { active: Tab }) {
               </div>
               {log.length > SHOWN && (
                 <p className="notif-more">
-                  Newest {SHOWN} of {log.length}. The full log is on Activity.
+                  Newest {SHOWN} of {log.length}.
                 </p>
               )}
             </>

@@ -237,7 +237,8 @@ export type PlaceReview = {
   rating: number
   text: string
   author: string
-  email: string
+  /** The account that wrote it — how "your review" is recognised on another device. */
+  userId: string
   t: string
 }
 

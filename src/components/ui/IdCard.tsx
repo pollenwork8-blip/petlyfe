@@ -78,10 +78,7 @@ export function IdCard() {
           {busy === 'pdf' ? 'Preparing…' : 'Download PDF'}
         </Button>
       </div>
-      <Note>
-        The microchip number is printed exactly as entered, so a vet or shelter can match it. This is a
-        local document, not an official registry ID.
-      </Note>
+      <Note>Printed as entered. Not an official registry ID.</Note>
       <ImageViewer
         src={full}
         alt={'Identity card for ' + state.pet.name}

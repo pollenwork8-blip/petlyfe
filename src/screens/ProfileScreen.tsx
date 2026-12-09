@@ -225,8 +225,7 @@ export function ProfileScreen({ onOpenLostAlert }: ProfileScreenProps) {
           {pet.name.trim() && <PetAvatar pet={pet} />}
           <h2 style={{ margin: 0, fontSize: 22 }}>No pet yet</h2>
           <p className="note" style={{ margin: '6px 0 12px' }}>
-            Add your pet’s name, type and birthday. Vaccinations, records, files, the identity card
-            and the lost-pet poster all start from this profile.
+            Add your pet’s name, type and birthday.
           </p>
           <Button onClick={startEditing}>Add your pet</Button>
           {deletePet && <div style={{ marginTop: 8 }}>{deletePet}</div>}
@@ -309,10 +308,7 @@ export function ProfileScreen({ onOpenLostAlert }: ProfileScreenProps) {
       {deletePet && (
         <Card>
           <div className="k">Delete this pet</div>
-          <Note>
-            Deletes {pet.name}’s profile, vaccines, health records, care log, files, food plan,
-            lost-pet details and any activated tracker from this device. Your other pets stay.
-          </Note>
+          <Note>Deletes this pet’s records, files and tracker from this device.</Note>
           <div style={{ marginTop: 8 }}>{deletePet}</div>
         </Card>
       )}

@@ -2,7 +2,7 @@ import { Button, LinkButton } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Empty } from '../../components/ui/Empty'
 import { SectionTitle } from '../../components/ui/SectionTitle'
-import { Note, Tag } from '../../components/ui/Tag'
+import { Tag } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import { careIcs } from '../../lib/calendar'
 import { downloadText, fileSlug } from '../../lib/download'
@@ -59,14 +59,6 @@ export function CareReminders() {
             <Button type="button" variant="ghost" onClick={download}>
               Download .ics
             </Button>
-          </div>
-        )}
-        {due.length > 0 && (
-          <div style={{ marginTop: 8 }}>
-            <Note>
-              Add the .ics to your calendar for reminders, or send yourself the list. Push
-              reminders need a server.
-            </Note>
           </div>
         )}
       </Card>

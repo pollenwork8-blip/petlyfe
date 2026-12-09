@@ -4,7 +4,7 @@ import { Card } from '../components/ui/Card'
 import { Field, Input } from '../components/ui/Field'
 import { SectionTitle } from '../components/ui/SectionTitle'
 import { Segmented } from '../components/ui/Segmented'
-import { Note, Tag } from '../components/ui/Tag'
+import { Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { Icon, type IconName } from '../lib/icons'
 import { DEFAULT_COLOUR, TRACKER, colourFilter, colourHex, emailProblem } from '../lib/shop'
@@ -201,8 +201,7 @@ export function ShopScreen() {
                   <Tag>{joined.colour}</Tag>
                 </div>
                 <div className="note" style={{ marginTop: 4 }}>
-                  We’ll email {joined.email} when the tracker launches in March. Nothing has been
-                  charged, and delivery details come when pricing is set.
+                  We’ll email {joined.email} when the tracker launches. Nothing has been charged.
                 </div>
                 <div className="cart-actions">
                   <Button variant="ghost" type="button" onClick={() => setJoined(null)}>
@@ -221,19 +220,11 @@ export function ShopScreen() {
                     inputMode="email"
                   />
                 </Field>
-                <div className="note" style={{ marginTop: 6 }}>
-                  A colour and an email is all the waitlist asks for. Delivery details come when
-                  pricing is set.
-                </div>
                 <div className="cart-actions">
                   <Button type="submit">Join the waitlist</Button>
                 </div>
               </form>
             )}
-
-            <Note>
-              Live tracking switches on in the app once you activate the tracker — not before.
-            </Note>
 
             <div className="device-list">
               {PLANNED.map((feature) => (
@@ -250,9 +241,6 @@ export function ShopScreen() {
             </div>
           </Card>
 
-          <p className="demo">
-            Waitlist only — your colour and email stay on this device, and no payment is taken.
-          </p>
         </>
       )}
     </>

@@ -5,7 +5,7 @@ import { Empty } from '../components/ui/Empty'
 import { Field, Input, Select } from '../components/ui/Field'
 import { FormActions } from '../components/ui/FormCard'
 import { ImageViewer } from '../components/ui/ImageViewer'
-import { Note, Tag } from '../components/ui/Tag'
+import { Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { formText, readFile, readImage } from '../lib/file'
 import { dleft, fmt } from '../lib/format'
@@ -116,7 +116,7 @@ export function VaccinesScreen() {
           <Empty
             icon="shield"
             title="No vaccinations yet"
-            hint="Add the first one so boosters and expiry dates are tracked."
+            hint="Add the first one to track boosters and expiry dates."
             action={
               <Button type="button" onClick={() => setAdding(true)}>
                 Add vaccination
@@ -281,10 +281,6 @@ export function VaccinesScreen() {
           </div>
         )
       )}
-
-      <Note>
-        Attachments stay in this browser. Reading a scanned card needs an AI service.
-      </Note>
 
       <input
         ref={hiddenRef}

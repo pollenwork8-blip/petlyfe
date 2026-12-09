@@ -2,30 +2,80 @@ import { useState, type FormEvent } from 'react'
 import { Button } from './Button'
 import { Stars } from './Stars'
 import { Note } from './Tag'
+import { Icon } from '../../lib/icons'
 import { useToast } from './Toast'
-import { addPlaceReview, ratingSummary, removePlaceReview, useCommunity } from '../../lib/community'
+import {
+  ratingSummary,
+  removeMyReview,
+  saveMyReview,
+  setMyVote,
+  usePlaceBoard,
+} from '../../lib/placeReviews'
 import { timeAgo } from '../../lib/format'
 
 const MAX_REVIEW = 400
 
+type VotesProps = { placeId: string; placeName: string }
+
+/** Up or down, one per account, shared with everyone else who opens the place. */
+export function PlaceVotes({ placeId, placeName }: VotesProps) {
+  const board = usePlaceBoard()
+  const { notify } = useToast()
+  const tally = board.votes[placeId] ?? { up: 0, down: 0, mine: 0 as const }
+
+  const vote = async (value: 1 | -1) => {
+    const result = await setMyVote(placeId, value)
+    if (result === 'signed-out') notify('Sign in to vote on places')
+    else if (result === 'failed') notify('Could not save your vote — check your connection')
+  }
+
+  return (
+    <div className="place-votes">
+      <span className="place-votes-q">Would you go back?</span>
+      <div className="place-vote-group">
+        <button
+          type="button"
+          className={tally.mine === 1 ? 'place-vote on' : 'place-vote'}
+          aria-pressed={tally.mine === 1}
+          aria-label={'Recommend ' + placeName}
+          onClick={() => void vote(1)}
+        >
+          <Icon name="thumbUp" size={13} />
+          {tally.up}
+        </button>
+        <button
+          type="button"
+          className={tally.mine === -1 ? 'place-vote on' : 'place-vote'}
+          aria-pressed={tally.mine === -1}
+          aria-label={'Do not recommend ' + placeName}
+          onClick={() => void vote(-1)}
+        >
+          <Icon name="thumbDown" size={13} />
+          {tally.down}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 type PlaceReviewsProps = {
   placeId: string
   placeName: string
-  email: string
   author: string
 }
 
-/** One person, one review per place; posting again replaces their old review. */
-export function PlaceReviews({ placeId, placeName, email, author }: PlaceReviewsProps) {
-  const community = useCommunity()
+/** One review per account per place; posting again replaces the earlier one. */
+export function PlaceReviews({ placeId, placeName, author }: PlaceReviewsProps) {
+  const board = usePlaceBoard()
   const { notify } = useToast()
-  const list = [...(community.reviews[placeId] ?? [])].sort((a, b) => b.t.localeCompare(a.t))
-  const mine = list.find((review) => review.email === email)
+  const list = board.reviews[placeId] ?? []
+  const mine = list.find((review) => review.userId === board.userId)
   const { avg, count } = ratingSummary(list)
 
   const [editing, setEditing] = useState(false)
   const [rating, setRating] = useState(0)
   const [text, setText] = useState('')
+  const [busy, setBusy] = useState(false)
 
   const start = () => {
     setRating(mine?.rating ?? 0)
@@ -33,18 +83,34 @@ export function PlaceReviews({ placeId, placeName, email, author }: PlaceReviews
     setEditing(true)
   }
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!rating) return
-    addPlaceReview(placeId, { rating, text: text.trim().slice(0, MAX_REVIEW), author, email })
+    if (!rating || busy) return
+    setBusy(true)
+    const result = await saveMyReview({
+      placeId,
+      rating,
+      text: text.trim().slice(0, MAX_REVIEW),
+      author,
+    })
+    setBusy(false)
+    if (result === 'signed-out') {
+      notify('Sign in to leave a review')
+      return
+    }
+    if (result === 'failed') {
+      notify('Could not post your review — check your connection')
+      return
+    }
     setEditing(false)
     notify(mine ? 'Review updated' : 'Review posted to ' + placeName)
   }
 
-  const remove = () => {
-    removePlaceReview(placeId, email)
+  const remove = async () => {
     setEditing(false)
-    notify('Review removed')
+    const result = await removeMyReview(placeId)
+    if (result === 'failed') notify('Could not remove your review — check your connection')
+    else if (result === 'saved') notify('Review removed')
   }
 
   return (
@@ -59,19 +125,15 @@ export function PlaceReviews({ placeId, placeName, email, author }: PlaceReviews
             </small>
           )}
         </span>
-        {!editing && (
+        {!editing && board.userId && (
           <Button variant="ghost" type="button" onClick={start}>
             {mine ? 'Edit your review' : 'Write a review'}
           </Button>
         )}
       </div>
 
-      <div className="review-note">
-        <Note>From PetLyfe pet parents in the community — not Google reviews.</Note>
-      </div>
-
       {editing && (
-        <form className="review-form" onSubmit={submit}>
+        <form className="review-form" onSubmit={(event) => void submit(event)}>
           <div className="row">
             <span className="pet-type-label">Your rating</span>
             <Stars value={rating} size={20} onChange={setRating} />
@@ -91,7 +153,7 @@ export function PlaceReviews({ placeId, placeName, email, author }: PlaceReviews
               <Button variant="ghost" type="button" onClick={() => setEditing(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={!rating}>
+              <Button type="submit" disabled={!rating || busy}>
                 {mine ? 'Update' : 'Post'} review
               </Button>
             </span>
@@ -99,10 +161,10 @@ export function PlaceReviews({ placeId, placeName, email, author }: PlaceReviews
         </form>
       )}
 
-      {list.length === 0 ? (
-        <Note>
-          No reviews yet. Be the first to say how {placeName} went with your pet.
-        </Note>
+      {!board.ready ? (
+        <Note>Loading reviews…</Note>
+      ) : list.length === 0 ? (
+        <Note>No reviews yet.</Note>
       ) : (
         <div className="review-list">
           {list.map((review) => (
@@ -110,7 +172,7 @@ export function PlaceReviews({ placeId, placeName, email, author }: PlaceReviews
               <div className="row">
                 <b>
                   {review.author}
-                  {review.email === email ? ' (you)' : ''}
+                  {review.userId === board.userId ? ' (you)' : ''}
                 </b>
                 <Note>{timeAgo(review.t)}</Note>
               </div>
@@ -118,8 +180,8 @@ export function PlaceReviews({ placeId, placeName, email, author }: PlaceReviews
                 <Stars value={review.rating} size={11} />
               </div>
               {review.text && <p>{review.text}</p>}
-              {review.email === email && (
-                <button type="button" className="link-btn" onClick={remove}>
+              {review.userId === board.userId && (
+                <button type="button" className="link-btn" onClick={() => void remove()}>
                   Delete review
                 </button>
               )}

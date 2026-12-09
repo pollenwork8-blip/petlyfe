@@ -191,7 +191,6 @@ export function CareDirectory() {
           <Empty
             icon="users"
             title="No contacts saved"
-            hint="Save a vet, groomer or sitter to book in one tap."
           />
         </Card>
       )}
@@ -266,7 +265,6 @@ export function InsuranceReadiness() {
           <Empty
             icon="shield"
             title="Nothing to score yet"
-            hint="Add your pet, a vaccination record and a microchip to see readiness."
           />
         </Card>
       </>

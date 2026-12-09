@@ -117,7 +117,7 @@ export function HouseholdLog() {
           })}
         </div>
         <p className="tap-hint">Ticks stay filled until midnight.</p>
-        <Note>Logs it as {who}. Change your name in Account if that’s not you.</Note>
+        <Note>Logging as {who}.</Note>
       </Card>
     </>
   )

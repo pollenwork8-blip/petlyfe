@@ -24,7 +24,6 @@ export function ShopOrders({ onShop }: { onShop: () => void }) {
         <Empty
           icon="shop"
           title="No reservations"
-          hint="Reservations made before pricing was set stay here. Nothing new can be reserved until the price is confirmed."
           action={
             <Button type="button" onClick={onShop}>
               Back to the tracker
@@ -88,10 +87,7 @@ export function ShopOrders({ onShop }: { onShop: () => void }) {
           </div>
           {order.note && <Note>Note: {order.note}</Note>}
           {state.tracker?.order === order.no && (
-            <Note>
-              Tracker activated {placedOn(state.tracker.activated)} · live tracking is on in
-              Activity.
-            </Note>
+            <Note>Activated {placedOn(state.tracker.activated)}.</Note>
           )}
           {order.status === 'reserved' && (
             <div className="cart-actions">
@@ -107,9 +103,6 @@ export function ShopOrders({ onShop }: { onShop: () => void }) {
           )}
         </Card>
       ))}
-      <p className="demo">
-        Reservations are kept on this device only. No payment has been taken.
-      </p>
     </>
   )
 }

@@ -100,7 +100,7 @@ export function PetFilesScreen() {
           <Empty
             icon="clip"
             title="No documents yet"
-            hint="Keep insurance, pedigree, microchip and adoption papers with the rest of the profile."
+            hint="Keep insurance, pedigree and adoption papers here."
             action={
               <Button type="button" onClick={() => setAdding(true)}>
                 Add document
@@ -206,9 +206,7 @@ export function PetFilesScreen() {
         )
       )}
 
-      <Note>
-        Documents stay in this browser. PDFs under 700 KB; images are compressed.
-      </Note>
+      <Note>PDFs under 700 KB.</Note>
 
       <ImageViewer src={preview} alt="Pet document" onClose={() => setPreview(null)} />
     </>
