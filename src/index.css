@@ -188,6 +188,7 @@ nav button.promo em{font-weight:700}
 .place-media{position:relative;display:block;width:100%;aspect-ratio:16/10;border-radius:11px;overflow:hidden;background:linear-gradient(145deg,var(--acc-soft),var(--seg) 65%);box-shadow:inset 0 0 0 1px var(--line)}
 .place-media img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
 .place-media.place-hero{aspect-ratio:16/9;margin-bottom:10px;border-radius:14px}
+.place-credit{display:block;margin:-4px 0 9px;font-size:10px;line-height:1.4;color:var(--mute);text-decoration:underline;text-underline-offset:2px}
 .place-blank{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--acc);opacity:.55}
 .place-blank-note{font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .place-card .place-blank-note{display:none}

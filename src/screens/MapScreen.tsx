@@ -47,6 +47,8 @@ type DogPlace = {
   fee: { label: string; note?: string }
   /** Venue photo in public/home/places, shown on the card and the panel. */
   photo?: string
+  /** Credit under the panel photo, for a photo that is not ours. */
+  credit?: { label: string; href: string }
 }
 
 const DOG_FRIENDLY_PLACES: DogPlace[] = [
@@ -90,6 +92,10 @@ const DOG_FRIENDLY_PLACES: DogPlace[] = [
     lon: 28.0520312,
     href: 'https://maps.google.com/?cid=16387403938228579441',
     photo: '/home/places/the-wilds.webp',
+    credit: {
+      label: 'Photo: James Delaney, Wikimedia Commons, CC BY-SA 4.0',
+      href: 'https://commons.wikimedia.org/wiki/File:The_Wilds_Giraffe_Lawn.jpg',
+    },
     summary: 'A ridge of trails and city views, minutes from the middle of town.',
     pick: 'Our pick for a proper leg-stretch: up the trail, then let them sniff the whole way down.',
     bestTime: 'First thing in the morning, before the ridge heats up',
@@ -120,6 +126,10 @@ const DOG_FRIENDLY_PLACES: DogPlace[] = [
     lon: 28.0036264,
     href: 'https://maps.google.com/?cid=12409935074075654633',
     photo: '/home/places/delta-park.webp',
+    credit: {
+      label: 'Photo: CheatingDanger, Wikimedia Commons, CC BY-SA 3.0',
+      href: 'https://commons.wikimedia.org/wiki/File:Delta_Park.jpg',
+    },
     summary: 'The classic big Joburg park: paths, trees and space to roam.',
     pick: 'We come for the long loop under the trees. It is the busiest one on this list, so we go early.',
     bestTime: 'Weekday mornings; weekends before 8',
@@ -152,6 +162,109 @@ const DOG_FRIENDLY_PLACES: DogPlace[] = [
     summary: 'Coffee, brunch, cocktails and dinner at Mushroom Farm, with dogs allowed inside.',
     photo: '/home/places/whippet-waterfall.webp',
     fee: { label: 'R200–500 a person', note: 'Breakfast to dinner; menu on thewhippet.co.za' },
+  },
+  {
+    id: 'whippet-linden',
+    photo: '/home/places/whippet-linden.webp',
+    name: 'Whippet Linden',
+    kind: 'restaurant',
+    town: 'Linden',
+    province: 'Gauteng',
+    lat: -26.1403037,
+    lon: 27.9921302,
+    href: 'https://www.google.com/maps/place/?q=place_id:ChIJAcPV3T4LlR4RCgJbbj1An_o',
+    summary: 'Coffee, brunch and cocktails in Linden; dogs get a free biscuit.',
+    fee: { label: 'No entry fee', note: 'Menu on thewhippetcoffee.com' },
+  },
+  {
+    id: 'goddess-cafe-linden',
+    photo: '/home/places/goddess-cafe.webp',
+    name: 'Goddess Café',
+    kind: 'restaurant',
+    town: 'Linden',
+    province: 'Gauteng',
+    lat: -26.1299281,
+    lon: 28.0002415,
+    href: 'https://www.google.com/maps/place/?q=place_id:ChIJ58TITb0LlR4RqTg9UgTc2ds',
+    summary: 'Café with outdoor tables where dogs get water and a treat.',
+    fee: { label: 'No entry fee', note: 'Pooch meal on the menu' },
+  },
+  {
+    id: 'fussy-vegan-greenside',
+    photo: '/home/places/fussy-vegan.webp',
+    name: 'The Fussy Vegan',
+    kind: 'restaurant',
+    town: 'Greenside',
+    province: 'Gauteng',
+    lat: -26.1463868,
+    lon: 28.0121133,
+    href: 'https://www.google.com/maps/place/?q=place_id:ChIJLZlxeosLlR4RfBGUGr12jJ4',
+    summary: 'Vegan restaurant with indoor and outdoor tables; dogs welcome on a leash.',
+    fee: { label: 'No entry fee', note: 'Order at the counter' },
+  },
+  {
+    id: 'blind-tiger-parkview',
+    photo: '/home/places/blind-tiger.webp',
+    name: 'Blind Tiger Café',
+    kind: 'restaurant',
+    town: 'Parkview',
+    province: 'Gauteng',
+    lat: -26.1639433,
+    lon: 28.0292901,
+    href: 'https://www.google.com/maps/place/?q=place_id:ChIJtYq5kn0MlR4RXoUBMfuPTYw',
+    summary: 'Neighbourhood café and bar that welcomes animals, with a resident cat.',
+    fee: { label: 'No entry fee', note: 'Mains about R145–R259' },
+  },
+  {
+    id: 'kleinkaap-restaurant',
+    photo: '/home/places/kleinkaap.webp',
+    name: 'Kleinkaap Restaurant',
+    kind: 'restaurant',
+    town: 'Centurion',
+    province: 'Gauteng',
+    lat: -25.8402867,
+    lon: 28.1773529,
+    href: 'https://www.google.com/maps/place/?q=place_id:ChIJF-9NSdBllR4R8FgyFcyITqE',
+    summary: 'Hotel restaurant with dog-friendly outdoor seating and a Woof Menu.',
+    fee: { label: 'À la carte', note: 'Dogs on a leash, supervised' },
+  },
+  {
+    id: 'walks-and-waggles',
+    photo: '/home/places/walks-and-waggles.webp',
+    name: 'Walks & Waggles',
+    kind: 'park',
+    town: 'Benoni',
+    province: 'Gauteng',
+    lat: -26.1035293,
+    lon: 28.3258194,
+    href: 'https://www.google.com/maps/place/?q=place_id:ChIJk-v-QUU_lR4RR6UuLSIU8Vw',
+    summary: 'Fenced off-leash park with a dam and a dog wash station.',
+    fee: { label: 'R40 adult · R20 a dog', note: 'Weekends and public holidays; weekday slots R100' },
+  },
+  {
+    id: 'ark-walk-park',
+    photo: '/home/places/ark-walk-park.webp',
+    name: 'Ark Walk Park',
+    kind: 'park',
+    town: 'Chartwell',
+    province: 'Gauteng',
+    lat: -25.9845475,
+    lon: 27.9454028,
+    href: 'https://www.google.com/maps/place/?q=place_id:ChIJt19F7tt3lR4RihoYfB2ZZVE',
+    summary: 'Rustic off-lead walk with private enclosures and dog swimming ponds.',
+    fee: { label: 'R100 an hour', note: 'Private enclosure, booked ahead' },
+  },
+  {
+    id: 'wilgeheuwel-xtremepark',
+    name: 'Wilgeheuwel XtremePark',
+    kind: 'park',
+    town: 'Roodepoort',
+    province: 'Gauteng',
+    lat: -26.1123531,
+    lon: 27.895083,
+    href: 'https://www.google.com/maps/place/?q=place_id:ChIJNXd7JLqflR4Rf5RL4O-bRqM',
+    summary: 'Suburban park with picnic spots; dogs welcome on a leash.',
+    fee: { label: 'Free entry' },
   },
 ]
 
@@ -681,6 +794,16 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
         {selected && (
           <div className="place-panel">
             <PlaceMedia className="place-hero" src={selected.photo} alt={selected.name} />
+            {selected.credit && (
+              <a
+                className="place-credit"
+                href={selected.credit.href}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {selected.credit.label}
+              </a>
+            )}
             <div className="place-panel-head">
               <div className="place-meta">
                 <span className="place-name">{selected.name}</span>
