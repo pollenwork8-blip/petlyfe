@@ -7,6 +7,7 @@ import { ImageViewer } from '../components/ui/ImageViewer'
 import { Note } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import {
+  TIMELINE_ID,
   addForumPost,
   addForumReply,
   createForum,
@@ -84,6 +85,8 @@ export function NeighbourhoodScreen() {
     -1,
   )
   const forumId = myForum?.id ?? ''
+  // The open timeline is not an estate group, so it is never listed or joined here.
+  const groups = community.forums.filter((forum) => forum.id !== TIMELINE_ID)
 
   // Arrival marks the group read. The marker keeps moving while the feed is
   // open, because a post that lands from a neighbour's account is on screen as
@@ -356,16 +359,16 @@ export function NeighbourhoodScreen() {
         <Card>
           <div className="fb-section-head">
             <b>Groups on PetLyfe</b>
-            <span className="note">{community.forums.length}</span>
+            <span className="note">{groups.length}</span>
           </div>
-          {community.forums.length === 0 ? (
+          {groups.length === 0 ? (
             <Empty
               icon="users"
               title="No groups yet"
               hint="Start the first one for your estate above."
             />
           ) : (
-            community.forums.map((forum) => (
+            groups.map((forum) => (
               <div className="fb-group" key={forum.id}>
                 <span className="fb-group-av">{initial(forum.name)}</span>
                 <span className="fb-group-who">

@@ -21,7 +21,7 @@ const MODULES = {
   files: () => import('./screens/PetFilesScreen'),
   safety: () => import('./screens/SafetyScreen'),
   market: () => import('./screens/MarketScreen'),
-  neighbourhood: () => import('./screens/NeighbourhoodScreen'),
+  neighbourhood: () => import('./screens/FriendsScreen'),
   shop: () => import('./screens/ShopScreen'),
   budget: () => import('./screens/BudgetScreen'),
   settings: () => import('./screens/AccountScreen'),
@@ -46,8 +46,8 @@ const SafetyScreen = lazy(() =>
 const MarketScreen = lazy(() =>
   MODULES.market().then((m) => ({ default: m.MarketScreen })),
 )
-const NeighbourhoodScreen = lazy(() =>
-  MODULES.neighbourhood().then((m) => ({ default: m.NeighbourhoodScreen })),
+const FriendsScreen = lazy(() =>
+  MODULES.neighbourhood().then((m) => ({ default: m.FriendsScreen })),
 )
 const ShopScreen = lazy(() => MODULES.shop().then((m) => ({ default: m.ShopScreen })))
 const BudgetScreen = lazy(() => MODULES.budget().then((m) => ({ default: m.BudgetScreen })))
@@ -243,7 +243,7 @@ export function App() {
                 />
               )}
               {tab === 'market' && <MarketScreen />}
-              {tab === 'neighbourhood' && <NeighbourhoodScreen />}
+              {tab === 'neighbourhood' && <FriendsScreen />}
               {tab === 'shop' && <ShopScreen />}
               {tab === 'budget' && <BudgetScreen />}
               {tab === 'settings' && (

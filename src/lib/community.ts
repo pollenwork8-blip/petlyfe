@@ -10,6 +10,12 @@ import type { FileData, Forum, ForumPost } from '../types'
  */
 export const COMMUNITY_KEY = 'pawtrack.community.v1'
 
+/**
+ * The one open feed: every account reads and posts to it, with no estate and no
+ * membership. Estate groups sit beside it and are still joined by hand.
+ */
+export const TIMELINE_ID = 'petlyfe-timeline'
+
 export type Community = {
   forums: Forum[]
 }
@@ -42,10 +48,61 @@ export const findForumOf = (forums: Forum[], email: string): Forum | undefined =
 const uid = (): string => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
 const daysAgo = (days: number): string => new Date(Date.now() - days * 86400000).toISOString()
 
+/** The open timeline. It is not an estate group, so it has no members. */
+function timelineSeed(): Forum {
+  return {
+    id: TIMELINE_ID,
+    name: 'Friends',
+    estate: 'Everyone',
+    address: '',
+    created: daysAgo(120),
+    createdBy: { email: 'hello@petlyfe.co.za', name: 'PetLyfe' },
+    members: [],
+    posts: [
+      {
+        id: 'tl-habits',
+        author: 'Nomsa Dlamini',
+        email: 'nomsa@example.com',
+        text: 'What is the funniest habit your dog has? Ours sits on the couch like a person and sighs when we talk over her.',
+        t: daysAgo(1),
+        likes: ['thabo@example.com', 'jess@example.com', 'aisha@example.com'],
+        replies: [
+          {
+            id: 'tl-habits-reply',
+            author: 'Jess Naidoo',
+            email: 'jess@example.com',
+            text: 'Mine steals one sock from every load and hides them under the bed.',
+            t: daysAgo(1),
+          },
+        ],
+      },
+      {
+        id: 'tl-walk',
+        author: 'Thabo Mokoena',
+        email: 'thabo@example.com',
+        text: 'Early walk crew: who is up before six? Sharing the quiet route we take so others can join.',
+        t: daysAgo(2),
+        likes: ['lindiwe@example.com'],
+        replies: [],
+      },
+      {
+        id: 'tl-thanks',
+        author: 'Aisha Patel',
+        email: 'aisha@example.com',
+        text: 'Someone on this feed told me to slow down on the leash work. Two weeks later and walks are calm. Thank you, whoever you are.',
+        t: daysAgo(4),
+        likes: ['nomsa@example.com', 'pieter@example.com'],
+        replies: [],
+      },
+    ],
+  }
+}
+
 /** Two estate forums so a new device with no neighbours yet is not a ghost town. */
 function seed(): Community {
   return {
     forums: [
+      timelineSeed(),
       {
         id: 'riverbend-estate',
         name: 'Riverbend Estate',
@@ -156,15 +213,16 @@ function read(): Community {
       return fresh
     }
     const parsed = JSON.parse(raw) as Partial<Community>
-    return {
-      forums: (Array.isArray(parsed.forums) ? parsed.forums : []).map((forum) => ({
-        ...forum,
-        posts: (Array.isArray(forum.posts) ? forum.posts : []).map((post) => ({
-          ...post,
-          likes: Array.isArray(post.likes) ? post.likes : [],
-        })),
+    const forums = (Array.isArray(parsed.forums) ? parsed.forums : []).map((forum) => ({
+      ...forum,
+      posts: (Array.isArray(forum.posts) ? forum.posts : []).map((post) => ({
+        ...post,
+        likes: Array.isArray(post.likes) ? post.likes : [],
       })),
-    }
+    }))
+    // A copy saved before the open feed existed still gets it.
+    if (!forums.some((forum) => forum.id === TIMELINE_ID)) forums.unshift(timelineSeed())
+    return { forums }
   } catch {
     return { forums: [] }
   }
@@ -317,7 +375,8 @@ export function leaveForum(forumId: string, email: string): void {
         ? { ...forum, members: forum.members.filter((member) => member.email !== email) }
         : forum,
     )
-    .filter((forum) => forum.members.length > 0)
+    // Empty groups close, but the open feed has no members and stays.
+    .filter((forum) => forum.members.length > 0 || forum.id === TIMELINE_ID)
   commit({ ...state, forums })
 }
 
