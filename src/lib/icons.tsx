@@ -114,6 +114,15 @@ const ICONS = {
     fill: null,
     line: <path d="M5.8 12.6l4.2 4.3 8.4-9" />,
   },
+  search: {
+    fill: <circle cx="10.6" cy="10.6" r="6.4" />,
+    line: (
+      <>
+        <circle cx="10.6" cy="10.6" r="6.4" />
+        <path d="M15.4 15.4 20.4 20.4" />
+      </>
+    ),
+  },
   circle: {
     fill: <circle cx="12" cy="12" r="8.6" />,
     line: <circle cx="12" cy="12" r="8.6" />,

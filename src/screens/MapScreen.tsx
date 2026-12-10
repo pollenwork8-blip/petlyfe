@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card, Grid, Stat } from '../components/ui/Card'
 import { Empty } from '../components/ui/Empty'
@@ -497,6 +497,9 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
   const [reviewing, setReviewing] = useState<string | null>(null)
   const [radius, setRadius] = useState(0)
   const [kind, setKind] = useState<'all' | PlaceKind>('all')
+  const [query, setQuery] = useState('')
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({})
   const [metric, setMetric] = useState<Metric>('location')
   // An empty log means Activity hasn't been used yet, so the log leads above the
   // tracker. Captured on open, so logging the first entry doesn't move the card
@@ -535,11 +538,36 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
   const battery = 82
   const updatedAt = updated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
 
-  const places = PLACES_BY_DISTANCE.filter(
-    (place) => (kind === 'all' || place.kind === kind) && (!radius || place.km <= radius),
-  )
+  const needle = query.trim().toLowerCase()
+  const places = PLACES_BY_DISTANCE.filter((place) => {
+    if (kind !== 'all' && place.kind !== kind) return false
+    if (radius && place.km > radius) return false
+    if (!needle) return true
+    return (place.name + ' ' + place.town + ' ' + place.summary).toLowerCase().includes(needle)
+  })
   // Derived from the filtered slide, so a place hidden by the distance filter never shows a panel.
   const selected = places.find((place) => place.id === reviewing)
+  const filtered = kind !== 'all' || radius !== 0 || needle !== ''
+  const resetFilters = () => {
+    setKind('all')
+    setRadius(0)
+    setQuery('')
+  }
+
+  // Opening a place brings its card and the detail panel into view, so a tap
+  // never leaves the detail off screen.
+  useEffect(() => {
+    if (!reviewing) return
+    cardRefs.current[reviewing]?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'nearest',
+      inline: 'center',
+    })
+    const id = window.setTimeout(() => {
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }, 180)
+    return () => window.clearTimeout(id)
+  }, [reviewing])
 
   return (
     <>
@@ -703,16 +731,44 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
 
       <div className="activity-head">
         <SectionTitle>Pet friendly places</SectionTitle>
-        <Tag>
-          {places.length} {places.length === 1 ? 'place' : 'places'}
-        </Tag>
+        <span aria-live="polite">
+          <Tag>
+            {places.length} {places.length === 1 ? 'place' : 'places'}
+          </Tag>
+        </span>
       </div>
       <Card>
+        <div className="place-search">
+          <Icon name="search" size={13} />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Search a place or town"
+            aria-label="Search pet friendly places by name or town"
+          />
+          {query !== '' && (
+            <button
+              type="button"
+              className="place-search-clear"
+              aria-label="Clear the search"
+              onClick={() => setQuery('')}
+            >
+              ✕
+            </button>
+          )}
+        </div>
         <div className="place-from">
           <Icon name="pin" size={12} />
-          Nearest first
+          <span>Nearest first</span>
+          {filtered && (
+            <button type="button" className="place-reset" onClick={resetFilters}>
+              Clear filters
+            </button>
+          )}
         </div>
-        <div className="place-filters" role="group" aria-label="Search places by type">
+        <div className="place-filters" role="group" aria-label="Filter places by type">
+          <span className="place-filter-label">Type</span>
           {KIND_OPTIONS.map((option) => (
             <button
               key={option.value}
@@ -725,7 +781,8 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
             </button>
           ))}
         </div>
-        <div className="place-filters" role="group" aria-label="Search places by distance from home">
+        <div className="place-filters" role="group" aria-label="Filter places by distance from home">
+          <span className="place-filter-label">Distance</span>
           {RADIUS_OPTIONS.map((option) => (
             <button
               key={option.km}
@@ -747,6 +804,9 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
               <button
                 key={place.id}
                 type="button"
+                ref={(node) => {
+                  cardRefs.current[place.id] = node
+                }}
                 className={open ? 'place-card on' : 'place-card'}
                 aria-expanded={open}
                 onClick={() => setReviewing(open ? null : place.id)}
@@ -789,10 +849,19 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
           })}
         </div>
         {places.length === 0 && (
-          <Note>Nothing matches that filter yet — widen the search to see more places.</Note>
+          <div className="place-empty">
+            <Note>
+              {needle
+                ? 'No place matches “' + query.trim() + '”.'
+                : 'Nothing matches that filter yet.'}
+            </Note>
+            <Button variant="ghost" type="button" onClick={resetFilters}>
+              Show all places
+            </Button>
+          </div>
         )}
         {selected && (
-          <div className="place-panel">
+          <div className="place-panel" ref={panelRef}>
             <PlaceMedia className="place-hero" src={selected.photo} alt={selected.name} />
             {selected.credit && (
               <a
@@ -808,7 +877,9 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
               <div className="place-meta">
                 <span className="place-name">{selected.name}</span>
                 <span className="place-sub">
-                  {selected.town}, {selected.province} · {formatDistance(selected.km)} from home
+                  {selected.town}, {selected.province} ·{' '}
+                  {selected.kind === 'park' ? 'Park' : 'Restaurant'} ·{' '}
+                  {formatDistance(selected.km)} from home
                 </span>
               </div>
               <div className="place-tools">
