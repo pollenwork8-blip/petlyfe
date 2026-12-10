@@ -6,6 +6,7 @@ import { Field, Input } from '../components/ui/Field'
 import { ImageViewer } from '../components/ui/ImageViewer'
 import { Note } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
+import { UsernameForm } from '../components/ui/UsernameForm'
 import {
   TIMELINE_ID,
   addForumPost,
@@ -25,7 +26,6 @@ import { forumSeenAt, markForumSeen, postsSince, useForumSeen } from '../lib/for
 import { formatAddress } from '../lib/address'
 import { readImage } from '../lib/file'
 import { timeAgo } from '../lib/format'
-import { USERNAME_HINT } from '../lib/username'
 import { Icon } from '../lib/icons'
 import { usePet } from '../store/PetStore'
 import type { FileData, Forum } from '../types'
@@ -40,7 +40,7 @@ const members = (count: number) => count + (count === 1 ? ' member' : ' members'
 type Candidate = { estate: string; name: string; address: string }
 
 export function NeighbourhoodScreen() {
-  const { state, session, claimUsername } = usePet()
+  const { state, session } = usePet()
   const { notify } = useToast()
   const community = useCommunity()
 
@@ -70,9 +70,6 @@ export function NeighbourhoodScreen() {
   const [photo, setPhoto] = useState<FileData>(null)
   const [preview, setPreview] = useState<string | null>(null)
   const [drafts, setDrafts] = useState<Record<string, string>>({})
-  const [usernameDraft, setUsernameDraft] = useState('')
-  const [usernameError, setUsernameError] = useState<string | null>(null)
-  const [claiming, setClaiming] = useState(false)
 
   const homeAddress = formatAddress(state.acct.address)
   const addressReady = Boolean(homeAddress)
@@ -229,67 +226,17 @@ export function NeighbourhoodScreen() {
     removeForumReply(myForum.id, postId, replyId)
   }
 
-  const claim = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setClaiming(true)
-    const result = await claimUsername(usernameDraft)
-    setClaiming(false)
-    if (!result.ok) {
-      setUsernameError(
-        result.reason === 'taken'
-          ? 'That username is already taken.'
-          : result.reason === 'locked'
-            ? 'Your username is already set and can’t be changed.'
-            : result.reason === 'offline'
-              ? 'Connect to the internet to reserve this username on every device.'
-              : 'That username isn’t valid — check the rules below.',
-      )
-      return
-    }
-    // Members are shown by their handle from now on, including past posts.
-    if (myForum) renameForumMember(myForum.id, email, result.username)
-    notify('Username saved — it can’t be changed')
-  }
-
   /** Members are shown by their current handle, falling back to the name on the post. */
   const nameOf = (who: string, fallback: string) =>
     myForum?.members.find((forumMember) => forumMember.email === who)?.name ?? fallback
 
   const usernameForm = !username && (
-    <Card>
-      <div className="k">Your Pet Friends username</div>
-      <form onSubmit={claim}>
-        <div className="fb-handle">
-          <span>@</span>
-          <input
-            value={usernameDraft}
-            onChange={(event) => {
-              setUsernameDraft(
-                event.target.value.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 20),
-              )
-              setUsernameError(null)
-            }}
-            placeholder="biscuits_dad"
-            aria-label="Pet Friends username"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            maxLength={20}
-          />
-        </div>
-        {usernameError && (
-          <p className="fb-error" role="alert">
-            {usernameError}
-          </p>
-        )}
-        <div style={{ marginTop: 8 }}>
-          <Button type="submit" disabled={usernameDraft.length < 3 || claiming}>
-            {claiming ? 'Reserving…' : `Claim @${usernameDraft || 'username'}`}
-          </Button>
-        </div>
-        <Note>{USERNAME_HINT}</Note>
-      </form>
-    </Card>
+    <UsernameForm
+      onClaimed={(claimed) => {
+        // Members are shown by their handle from now on, including past posts.
+        if (myForum) renameForumMember(myForum.id, email, claimed)
+      }}
+    />
   )
 
   if (!myForum) {

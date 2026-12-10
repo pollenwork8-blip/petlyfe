@@ -25,7 +25,7 @@ export function FriendsScreen() {
         onChange={setView}
       />
       {view === 'timeline' ? (
-        <FriendsTimeline onChooseUsername={() => setView('groups')} />
+        <FriendsTimeline />
       ) : (
         <NeighbourhoodScreen />
       )}

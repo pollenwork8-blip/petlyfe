@@ -4,6 +4,7 @@ import { Card } from '../../components/ui/Card'
 import { Empty } from '../../components/ui/Empty'
 import { ImageViewer } from '../../components/ui/ImageViewer'
 import { useToast } from '../../components/ui/Toast'
+import { UsernameForm } from '../../components/ui/UsernameForm'
 import {
   TIMELINE_ID,
   addForumPost,
@@ -26,13 +27,8 @@ const MAX_REPLY = 280
 const initial = (name: string): string => name.trim().charAt(0).toUpperCase() || '?'
 const firstName = (name: string): string => name.trim().split(/\s+/)[0] || 'there'
 
-type Props = {
-  /** Sends the user to the group tab, where the username form lives. */
-  onChooseUsername: () => void
-}
-
 /** The open feed. Everyone with an account can read it, like it and comment. */
-export function FriendsTimeline({ onChooseUsername }: Props) {
+export function FriendsTimeline() {
   const { state, session } = usePet()
   const { notify } = useToast()
   const community = useCommunity()
@@ -87,13 +83,7 @@ export function FriendsTimeline({ onChooseUsername }: Props) {
   return (
     <>
       {!username && (
-        <Card>
-          <div className="k">Post to the feed</div>
-          <p className="note">Choose your Pet Friends username to post, like and comment.</p>
-          <Button type="button" onClick={onChooseUsername}>
-            Choose a username
-          </Button>
-        </Card>
+        <UsernameForm intro="Choose a Pet Friends username to post, like and comment." />
       )}
 
       {username && (
