@@ -30,19 +30,19 @@ export function BillingCard() {
 
   return (
     <Card style={{ paddingTop: 4 }}>
-      {state === 'loading' && <Note>Loading your payments…</Note>}
+      {state === 'loading' && <Note>Loading your purchases…</Note>}
       {state === 'error' && (
-        <Note>Could not load your payments. Check your connection and try again.</Note>
+        <Note>Could not load your purchases. Check your connection and try again.</Note>
       )}
       {state === 'ready' && payments.length === 0 && (
-        <Note>No payments yet. Anything you buy from PetLyfe will show here.</Note>
+        <Note>No purchases yet. Anything you buy from PetLyfe will show here.</Note>
       )}
       {state === 'ready' && payments.length > 0 && (
         <div className="bill-list">
           {payments.map((payment) => (
             <div className="bill-row" key={payment.reference}>
               <div className="bill-what">
-                <b>{payment.detail || 'PetLyfe payment'}</b>
+                <b>{payment.detail || 'PetLyfe purchase'}</b>
                 <Note>
                   {placedOn(payment.created)}
                   {payment.test ? ' · Test payment' : ''} · {payment.reference}

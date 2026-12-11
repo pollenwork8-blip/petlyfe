@@ -219,7 +219,7 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
         />
       </Card>
 
-      <SectionTitle>Billing</SectionTitle>
+      <SectionTitle>Purchases</SectionTitle>
       <BillingCard />
 
       <SectionTitle>Data</SectionTitle>
