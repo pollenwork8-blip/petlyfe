@@ -478,8 +478,9 @@ td a {
     padding: 9px 8px;
   }
 
-  .enquiries-table td:nth-child(4),
-  .enquiries-table td:nth-child(6) {
+  /* An email has no spaces to break at, so it sets the table's minimum width. */
+  .enquiries-table th,
+  .enquiries-table td {
     overflow-wrap: anywhere;
   }
 }
