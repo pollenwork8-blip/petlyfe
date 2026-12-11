@@ -95,3 +95,29 @@ create policy "own doc read" on storage.objects
 create policy "own doc delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'pet-docs' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- Market enquiries from the PetLyfe pick cards. Anyone may send one; only the
+-- admin account may read the list or mark an entry done.
+create table if not exists public.market_enquiries (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  business text not null,
+  groomer_id text not null,
+  kind text not null default 'enquiry' check (kind in ('enquiry','claim')),
+  name text not null,
+  contact text not null,
+  suburb text not null default '',
+  message text not null default '',
+  user_email text not null default '',
+  status text not null default 'new' check (status in ('new','done'))
+);
+alter table public.market_enquiries enable row level security;
+create policy "anyone can send an enquiry" on public.market_enquiries
+  for insert to anon, authenticated with check (true);
+create policy "admin reads enquiries" on public.market_enquiries
+  for select to authenticated using ((auth.jwt() ->> 'email') = 'synca@petlyfe.co.za');
+create policy "admin closes enquiries" on public.market_enquiries
+  for update to authenticated using ((auth.jwt() ->> 'email') = 'synca@petlyfe.co.za')
+  with check ((auth.jwt() ->> 'email') = 'synca@petlyfe.co.za');
+grant insert on public.market_enquiries to anon, authenticated;
+grant select, update on public.market_enquiries to authenticated;

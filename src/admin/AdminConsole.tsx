@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { fmt } from '../lib/format'
 import { addEvent, removeEvent, useEvents } from '../lib/events'
+import { closeEnquiry, loadEnquiries, type MarketEnquiry } from '../lib/marketEnquiries'
 import { loadStore, normalizeUserData, saveStore, type Stored } from '../lib/storage'
 import type { MarketListing } from '../types'
 
@@ -32,6 +33,12 @@ export function AdminConsole() {
   const [eventPlace, setEventPlace] = useState('')
   /** Why the last publish or removal did not reach the database. */
   const [eventError, setEventError] = useState('')
+  /** Groomer enquiries from the database. Null means the read was refused. */
+  const [enquiries, setEnquiries] = useState<MarketEnquiry[] | null>(null)
+  const [enquiryError, setEnquiryError] = useState('')
+  const [loadingEnquiries, setLoadingEnquiries] = useState(false)
+  /** The ADMIN_KEY from the deployment, held for this tab only. */
+  const [adminKey, setAdminKey] = useState(() => sessionStorage.getItem('petlyfe.admin.key') ?? '')
 
   const accounts = useMemo(
     () =>
@@ -102,6 +109,47 @@ export function AdminConsole() {
   const unpublish = async (id: string) => {
     const result = await removeEvent(id)
     setEventError(result.ok ? '' : result.error)
+  }
+
+  const rememberKey = (value: string) => {
+    setAdminKey(value)
+    try {
+      sessionStorage.setItem('petlyfe.admin.key', value)
+    } catch {
+      /* private mode: the key lasts until this page closes */
+    }
+  }
+
+  const refreshEnquiries = async () => {
+    if (!adminKey.trim()) {
+      setEnquiries(null)
+      setEnquiryError('Add the admin key to read enquiries.')
+      return
+    }
+    setLoadingEnquiries(true)
+    const list = await loadEnquiries(adminKey.trim())
+    setLoadingEnquiries(false)
+    setEnquiries(list)
+    setEnquiryError(
+      list === null
+        ? 'Could not read enquiries. Check the admin key and the connection, then try again.'
+        : '',
+    )
+  }
+
+  const finishEnquiry = async (id: string) => {
+    const ok = await closeEnquiry(adminKey.trim(), id)
+    if (!ok) {
+      setEnquiryError('Could not mark that enquiry done.')
+      return
+    }
+    setEnquiryError('')
+    setEnquiries(
+      (list) =>
+        list?.map((entry) =>
+          entry.id === id ? { ...entry, status: 'done' as const } : entry,
+        ) ?? list,
+    )
   }
 
   const FILTERS: { id: Filter; label: string }[] = [
@@ -444,6 +492,78 @@ export function AdminConsole() {
           </table>
         </div>
       )}
+
+      <h2>
+        Groomer enquiries <span className="count">{enquiries?.length ?? 0}</span>
+      </h2>
+      <div className="event-form">
+        <input
+          type="password"
+          aria-label="Admin key"
+          placeholder="Admin key (ADMIN_KEY in Vercel)"
+          value={adminKey}
+          onChange={(event) => rememberKey(event.target.value)}
+        />
+        <button
+          type="button"
+          className="ghost"
+          disabled={loadingEnquiries}
+          onClick={() => void refreshEnquiries()}
+        >
+          {loadingEnquiries ? 'Loading…' : 'Refresh enquiries'}
+        </button>
+      </div>
+      {enquiries === null ? (
+        <p className="empty">
+          {enquiryError ||
+            'Enquiries are kept in the PetLyfe database. Paste the admin key above to read them.'}
+        </p>
+      ) : enquiries.length === 0 ? (
+        <p className="empty">No enquiries yet.</p>
+      ) : (
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Business</th>
+                <th>Type</th>
+                <th>From</th>
+                <th>Contact</th>
+                <th>Suburb</th>
+                <th>Message</th>
+                <th>Sent</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {enquiries.map((entry) => (
+                <tr key={entry.id}>
+                  <td>{entry.business}</td>
+                  <td>{entry.kind === 'claim' ? 'Claim' : 'Booking'}</td>
+                  <td>{entry.name}</td>
+                  <td>{entry.contact}</td>
+                  <td>{entry.suburb || '—'}</td>
+                  <td>{entry.message || '—'}</td>
+                  <td>{fmt(entry.created)}</td>
+                  <td>
+                    {entry.status === 'new' ? (
+                      <button
+                        type="button"
+                        onClick={() => void finishEnquiry(entry.id)}
+                      >
+                        Mark done
+                      </button>
+                    ) : (
+                      <span>Done</span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {enquiries !== null && enquiryError && <p className="declined-reason">{enquiryError}</p>}
 
       <h2>
         Groomer suggestions <span className="count">{suggestions.length}</span>

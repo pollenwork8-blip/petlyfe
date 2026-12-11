@@ -10,7 +10,10 @@ export type SeedGroomer = {
   /** Suburbs or towns the business says it travels to. */
   areas: string
   services: string
+  /** The business's own number, kept for PetLyfe to invite it to claim the profile.
+   *  The app does not show it or link to it. */
   phone: string
+  /** The business's own site, kept as a reference only. The app does not link to it. */
   website: string
   /** Photo in public/market/groomers, credited in its CREDITS.md. */
   photo: string

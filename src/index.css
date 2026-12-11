@@ -605,6 +605,13 @@ a.btn:hover{filter:brightness(.97)}
 .market-provider-actions{display:flex;gap:8px;margin-top:9px}
 .market-provider-actions>button,.market-provider-actions>.market-provider-book{flex:1;font-size:12px;padding:8px 10px}
 .market-provider-book{background:var(--acc);color:var(--acc-ink);border-radius:10px;text-decoration:none;justify-content:center}
+.market-provider-badge.pick{color:var(--acc);font-size:9px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.market-claim{display:inline-flex;font-size:11.5px;margin-top:6px}
+.market-enquiry{margin-top:9px;padding:10px;border-radius:12px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.market-enquiry-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.market-enquiry-head b{font-family:var(--font-head);font-size:13px;line-height:1.3}
+.market-enquiry .cart-actions{margin-top:8px}
+.market-list>.note{margin:8px 0 0}
 .market-empty{display:grid;gap:8px;justify-items:center;margin-top:8px}
 .market-empty>button{width:100%}
 .market-suggest .note{display:block;margin:6px 0 2px}
