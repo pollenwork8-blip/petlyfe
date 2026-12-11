@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type FormEvent,
-} from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Empty } from '../components/ui/Empty'
@@ -134,7 +127,6 @@ export function MarketScreen() {
   /** The pick card whose claim form is open. */
   const [claimFor, setClaimFor] = useState<SeedGroomer | null>(null)
   const [sending, setSending] = useState(false)
-  const [headerHeight, setHeaderHeight] = useState(0)
   const formRef = useRef<HTMLDivElement>(null)
   const suggestions = state.market
   const listing = state.listings[0]
@@ -157,17 +149,6 @@ export function MarketScreen() {
       document.removeEventListener('visibilitychange', sync)
     }
   }, [session])
-
-  // The cover runs up behind the sticky app bar, so it needs the bar's height.
-  useLayoutEffect(() => {
-    const header = document.querySelector('header')
-    if (!header) return
-    const sync = () => setHeaderHeight(header.getBoundingClientRect().height)
-    sync()
-    const observer = new ResizeObserver(sync)
-    observer.observe(header)
-    return () => observer.disconnect()
-  }, [])
 
   // Opening the suggestion form should bring it into view, not leave it below the fold.
   useEffect(() => {
@@ -283,10 +264,7 @@ export function MarketScreen() {
   return (
     <div className="market-page">
       {!openProvider && (
-      <Card
-        className="market-cover"
-        style={headerHeight ? ({ '--market-head': `${headerHeight}px` } as CSSProperties) : undefined}
-      >
+      <Card className="market-cover">
         <img
           className="market-hero"
           src="/home/pet-groomer.png"
