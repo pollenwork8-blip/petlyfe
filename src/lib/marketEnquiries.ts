@@ -90,7 +90,10 @@ export async function sendEnquiry(draft: EnquiryDraft): Promise<'sent' | 'failed
  */
 export async function loadEnquiries(adminKey: string): Promise<MarketEnquiry[] | null> {
   try {
-    const response = await fetch('/api/enquiries', { headers: { 'x-admin-key': adminKey } })
+    const response = await fetch('/api/enquiries', {
+      headers: { 'x-admin-key': adminKey },
+      cache: 'no-store',
+    })
     if (!response.ok) return null
     const rows = (await response.json()) as EnquiryRow[]
     return rows.map(toEnquiry)

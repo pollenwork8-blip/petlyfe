@@ -21,6 +21,10 @@ const env = () => ({
 const SELECT = 'id,created_at,business,kind,name,contact,suburb,message,status'
 
 export default async function handler(req: any, res: any) {
+  // The list must never come from a cache: an entry closed a moment ago has to
+  // read as done on the next refresh.
+  res.setHeader('Cache-Control', 'no-store, max-age=0')
+
   const { url, service, admin } = env()
   if (!url || !service) {
     res.status(500).json({ error: 'missing environment variables', missing: ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'] })
