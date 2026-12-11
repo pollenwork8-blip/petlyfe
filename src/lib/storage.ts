@@ -69,6 +69,7 @@ export const DEFAULT_USER_DATA: UserData = {
     alerts: true,
     geofence: true,
     reminders: true,
+    haptics: true,
   },
   rec: starter.rec,
   log: starter.log,

@@ -54,6 +54,18 @@ function ProviderProfile({
   onBook: () => void
 }) {
   const { listing } = provider
+  // The cover and the gallery read as one set of slides at the top of the
+  // profile, so the photos are not repeated further down the card.
+  const photos: { src: string; alt: string }[] = [
+    ...(listing.cover?.data
+      ? [{ src: listing.cover.data, alt: 'A photo from ' + listing.business }]
+      : []),
+    ...(listing.gallery ?? []).flatMap((photo, index) =>
+      photo?.data
+        ? [{ src: photo.data, alt: listing.business + ' photo ' + (index + 1) }]
+        : [],
+    ),
+  ]
   const facts = [
     { label: 'Areas', value: listing.areas },
     { label: 'Services', value: listing.services },
@@ -71,12 +83,8 @@ function ProviderProfile({
       <button type="button" className="link-btn market-back" onClick={onBack}>
         ← All groomers
       </button>
-      {listing.cover?.data && (
-        <img
-          className="market-profile-cover"
-          src={listing.cover.data}
-          alt={'A photo from ' + listing.business}
-        />
+      {photos.length > 0 && (
+        <PhotoSlider className="market-profile-photos" label="Photos" photos={photos} />
       )}
       <div className="market-profile-head">
         {listing.logo?.data ? (
@@ -113,19 +121,6 @@ function ProviderProfile({
         </div>
       )}
       {listing.about && <p className="market-profile-about">{listing.about}</p>}
-      {!!listing.gallery?.length && (
-        <div className="market-profile-gallery">
-          {listing.gallery.map((photo, index) =>
-            photo?.data ? (
-              <img
-                key={index}
-                src={photo.data}
-                alt={listing.business + ' photo ' + (index + 1)}
-              />
-            ) : null,
-          )}
-        </div>
-      )}
     </Card>
   )
 }

@@ -78,6 +78,8 @@ export type Account = {
   alerts: boolean
   geofence: boolean
   reminders: boolean
+  /** A short buzz when a control is tapped, where the phone supports it. */
+  haptics: boolean
 }
 
 export type HealthRecord = {

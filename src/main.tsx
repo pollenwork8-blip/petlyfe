@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
 import { ToastProvider } from './components/ui/Toast'
+import { startHaptics } from './lib/haptics'
 import { PetProvider } from './store/PetStore'
 import { INSTALLED_KEY } from './lib/storage'
 import './index.css'
@@ -18,6 +19,9 @@ window.addEventListener('appinstalled', () => {
     /* storage unavailable: the homepage falls back to its install flow */
   }
 })
+
+// Every tap on a control buzzes once, where the phone can feel it.
+startHaptics()
 
 // Keeps the app usable with no signal, which is when a lost-pet poster is needed.
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

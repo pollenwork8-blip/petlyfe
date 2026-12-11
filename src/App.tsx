@@ -7,6 +7,7 @@ import { AuthScreen } from './screens/AuthScreen'
 import { MapScreen } from './screens/MapScreen'
 import { ResetPasswordScreen } from './screens/ResetPasswordScreen'
 import { isRecoveryLink } from './lib/auth'
+import { setHapticsEnabled } from './lib/haptics'
 import { TAB_KEY } from './lib/storage'
 import { isTrackerActive } from './lib/tracker'
 import { usePet } from './store/PetStore'
@@ -132,6 +133,11 @@ export function App() {
   const [safetyTarget, setSafetyTarget] = useState<string | null>(null)
   const group = groupOf(tab)
   const sections = group ? SECTIONS[group] : []
+
+  // The buzz follows the account setting; the switch in Account changes it at once.
+  useEffect(() => {
+    setHapticsEnabled(state.acct.haptics !== false)
+  }, [state.acct.haptics])
 
   useEffect(() => {
     if (!safetyTarget) window.scrollTo(0, 0)

@@ -12,6 +12,7 @@ import { Toggle } from '../components/ui/Toggle'
 import { formatAddress } from '../lib/address'
 import { setForumMemberAddress } from '../lib/community'
 import { formText } from '../lib/file'
+import { haptic, setHapticsEnabled } from '../lib/haptics'
 import { petName } from '../lib/pet'
 import { STORAGE_KEY, TAB_KEY } from '../lib/storage'
 import { usePet } from '../store/PetStore'
@@ -197,6 +198,23 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
           options={THEMES}
           value={account.theme}
           onChange={(theme) => update((draft) => { draft.acct.theme = theme })}
+        />
+      </Card>
+
+      <SectionTitle>Feedback</SectionTitle>
+      <Card style={{ paddingTop: 4 }}>
+        <Toggle
+          label="Haptic feedback"
+          description="A short buzz when you tap a control, on phones that support it"
+          on={account.haptics !== false}
+          onToggle={() => {
+            const next = account.haptics === false
+            update((draft) => {
+              draft.acct.haptics = next
+            })
+            setHapticsEnabled(next)
+            if (next) haptic()
+          }}
         />
       </Card>
 
