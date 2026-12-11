@@ -93,13 +93,15 @@ function appRoute(): Plugin {
   }
 }
 
-// The admin review console has no sign-in yet, so it is only built when asked for:
-// `npm run build:admin`. A normal production build emits the customer app alone.
-export default defineConfig(({ mode }) => {
-  const input: Record<string, string> =
-    mode === 'admin'
-      ? { home: 'index.html', app: 'app.html', admin: 'admin.html' }
-      : { home: 'index.html', app: 'app.html' }
+// The admin console is part of the site: Market enquiries are read there, so
+// /admin ships with every build. The page is noindex and its enquiry list needs
+// ADMIN_KEY; the review queue it shows comes from the browser that opens it.
+export default defineConfig(() => {
+  const input: Record<string, string> = {
+    home: 'index.html',
+    app: 'app.html',
+    admin: 'admin.html',
+  }
 
   return {
     plugins: [react(), manifestOrigin(), appRoute()],

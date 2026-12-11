@@ -120,4 +120,5 @@ create policy "admin closes enquiries" on public.market_enquiries
   for update to authenticated using ((auth.jwt() ->> 'email') = 'synca@petlyfe.co.za')
   with check ((auth.jwt() ->> 'email') = 'synca@petlyfe.co.za');
 grant insert on public.market_enquiries to anon, authenticated;
-grant select, update on public.market_enquiries to authenticated;
+-- The admin function reads the list with the service key.
+grant select, update on public.market_enquiries to service_role;
