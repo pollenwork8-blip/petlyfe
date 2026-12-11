@@ -502,6 +502,9 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
   const [query, setQuery] = useState('')
   const panelRef = useRef<HTMLDivElement | null>(null)
   const cardRefs = useRef<Record<string, HTMLButtonElement | null>>({})
+  const railRef = useRef<HTMLDivElement | null>(null)
+  const [railPrev, setRailPrev] = useState(false)
+  const [railNext, setRailNext] = useState(false)
   const [metric, setMetric] = useState<Metric>('location')
   // An empty log means Activity hasn't been used yet, so the log leads above the
   // tracker. Captured on open, so logging the first entry doesn't move the card
@@ -554,6 +557,30 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
     setKind('all')
     setRadius(0)
     setQuery('')
+  }
+
+  // The places row is wider than the screen, so the arrows show where its ends are.
+  const syncRail = () => {
+    const el = railRef.current
+    if (!el) return
+    setRailPrev(el.scrollLeft > 4)
+    setRailNext(el.scrollLeft + el.clientWidth < el.scrollWidth - 4)
+  }
+
+  useEffect(() => {
+    syncRail()
+    const el = railRef.current
+    if (!el) return
+    const observer = new ResizeObserver(syncRail)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [places.length])
+
+  const stepRail = (direction: number) => {
+    const el = railRef.current
+    if (!el) return
+    const card = el.querySelector<HTMLElement>('.place-card')
+    el.scrollBy({ left: direction * ((card?.offsetWidth ?? 186) + 8), behavior: 'smooth' })
   }
 
   // Opening a place brings its card and the detail panel into view, so a tap
@@ -763,11 +790,35 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
         <div className="place-from">
           <Icon name="pin" size={12} />
           <span>Nearest first</span>
-          {filtered && (
-            <button type="button" className="place-reset" onClick={resetFilters}>
-              Clear filters
-            </button>
-          )}
+          <div className="places-nav">
+            {filtered && (
+              <button type="button" className="place-reset" onClick={resetFilters}>
+                Clear filters
+              </button>
+            )}
+            {places.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  className="places-arrow"
+                  aria-label="Show previous places"
+                  disabled={!railPrev}
+                  onClick={() => stepRail(-1)}
+                >
+                  <Icon name="arrowLeft" size={12} />
+                </button>
+                <button
+                  type="button"
+                  className="places-arrow"
+                  aria-label="Show more places"
+                  disabled={!railNext}
+                  onClick={() => stepRail(1)}
+                >
+                  <Icon name="arrowRight" size={12} />
+                </button>
+              </>
+            )}
+          </div>
         </div>
         <div className="place-filters" role="group" aria-label="Filter places by type">
           <span className="place-filter-label">Type</span>
@@ -797,7 +848,7 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
             </button>
           ))}
         </div>
-        <div className="places-slide">
+        <div className="places-slide" ref={railRef} onScroll={syncRail}>
           {places.map((place) => {
             const { avg, count } = ratingSummary(board.reviews[place.id] ?? [])
             const tally = board.votes[place.id]

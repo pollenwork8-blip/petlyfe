@@ -377,21 +377,26 @@ export function MarketScreen() {
                   <span className="market-provider-rank" aria-hidden="true">
                     {String(index + 1).padStart(2, '0')}
                   </span>
-                  <span className="market-provider-id">
-                    <span className="market-avatar" aria-hidden="true">
-                      {initials(groomer.business)}
-                    </span>
+                </div>
+
+                <div className="market-provider-head">
+                  <span className="market-avatar" aria-hidden="true">
+                    {initials(groomer.business)}
+                  </span>
+                  <span className="market-provider-title">
                     <b>{groomer.business}</b>
+                    <span className="market-provider-sub">
+                      <Icon name="map" size={10} />
+                      {groomer.areas}
+                    </span>
                   </span>
                 </div>
 
-                <div className="market-facts-line">
-                  <Tag>
-                    <Icon name="map" size={10} />
-                    {groomer.areas}
-                  </Tag>
-                  <Tag>{groomer.services}</Tag>
-                </div>
+                {groomer.services && (
+                  <div className="market-facts-line">
+                    <Tag>{groomer.services}</Tag>
+                  </div>
+                )}
 
                 {GROOMER_PHOTOS[groomer.id]?.length > 0 && (
                   <PhotoSlider
@@ -491,31 +496,32 @@ export function MarketScreen() {
                     <Icon name="check" size={10} />
                     Checked by PetLyfe
                   </span>
-                  <span className="market-provider-id">
-                    {groomer.logo?.data ? (
-                      <img
-                        className="market-avatar logo"
-                        src={groomer.logo.data}
-                        alt={groomer.business + ' logo'}
-                      />
-                    ) : (
-                      <span className="market-avatar" aria-hidden="true">
-                        {initials(groomer.business)}
-                      </span>
-                    )}
-                    <b>{groomer.business}</b>
-                  </span>
                 </button>
 
-                {(groomer.areas || groomer.services) && (
+                <div className="market-provider-head">
+                  {groomer.logo?.data ? (
+                    <img
+                      className="market-avatar logo"
+                      src={groomer.logo.data}
+                      alt={groomer.business + ' logo'}
+                    />
+                  ) : (
+                    <span className="market-avatar" aria-hidden="true">
+                      {initials(groomer.business)}
+                    </span>
+                  )}
+                  <span className="market-provider-title">
+                    <b>{groomer.business}</b>
+                    <span className="market-provider-sub">
+                      <Icon name="map" size={10} />
+                      {groomer.areas || 'Mobile grooming'}
+                    </span>
+                  </span>
+                </div>
+
+                {groomer.services && (
                   <div className="market-facts-line">
-                    {groomer.areas && (
-                      <Tag>
-                        <Icon name="map" size={10} />
-                        {groomer.areas}
-                      </Tag>
-                    )}
-                    {groomer.services && <Tag>{groomer.services}</Tag>}
+                    <Tag>{groomer.services}</Tag>
                   </div>
                 )}
 
