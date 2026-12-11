@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { fmt } from '../lib/format'
+import { fmt, timeAgo } from '../lib/format'
 import { addEvent, removeEvent, useEvents } from '../lib/events'
 import { closeEnquiry, loadEnquiries, type MarketEnquiry } from '../lib/marketEnquiries'
 import { loadStore, normalizeUserData, saveStore, type Stored } from '../lib/storage'
@@ -179,7 +179,7 @@ export function AdminConsole() {
       <p className="notice">
         <b>Local preview.</b> This console reads the accounts saved in this browser and writes
         decisions straight back to them. Requests sent from another device need the hosted backend,
-        and admin sign-in is not built yet — keep this page off a public address.
+        and admin sign-in is not built yet, so the enquiry list below asks for the admin key.
       </p>
 
       <section className="stats">
@@ -544,7 +544,7 @@ export function AdminConsole() {
                   <td>{entry.contact}</td>
                   <td>{entry.suburb || '—'}</td>
                   <td>{entry.message || '—'}</td>
-                  <td>{fmt(entry.created)}</td>
+                  <td>{timeAgo(entry.created)}</td>
                   <td>
                     {entry.status === 'new' ? (
                       <button

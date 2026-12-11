@@ -5,8 +5,8 @@ import { supabase } from './supabase'
  * PetLyfe database and is read in the admin console, so a booking is never
  * handed to the business until the business claims its profile.
  *
- * Anyone may send one. Only the PetLyfe admin account may read the list or
- * close an entry; row-level security enforces both.
+ * Anyone may send one. The list and the close action go through the admin
+ * function, which checks the admin key, so contact details stay private.
  */
 export type MarketEnquiry = {
   id: string
