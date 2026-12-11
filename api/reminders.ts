@@ -12,8 +12,13 @@
  *   RESEND_API_KEY              Resend key
  *   REMINDER_FROM               e.g. "PetLyfe <care@petlyfe.co.za>" (verified domain)
  *   CRON_SECRET                 optional; Vercel sends it as a bearer token
+ *
+ * Safety: if CRON_SECRET is not set, the job only runs during the scheduled
+ * hour in UTC, so a call at any other time is refused. Vercel Hobby fires a
+ * daily cron at some point inside that hour, so the real run still works.
  */
 const WINDOW_DAYS = 7
+const SCHEDULE_HOUR_UTC = 5 // keep in step with "0 5 * * *" in vercel.json
 const APP_URL = 'https://www.petlyfe.co.za/app'
 
 type Due = { key: string; pet: string; label: string; date: string }
@@ -100,10 +105,24 @@ function emailHtml(items: Due[]): string {
   )
 }
 
+const inScheduleHour = (now = new Date()): boolean => now.getUTCHours() === SCHEDULE_HOUR_UTC
+
 export default async function handler(req: any, res: any) {
   const secret = process.env.CRON_SECRET
-  if (secret && req.headers?.authorization !== 'Bearer ' + secret) {
-    res.status(401).json({ error: 'unauthorized' })
+  if (secret) {
+    if (req.headers?.authorization !== 'Bearer ' + secret) {
+      res.status(401).json({ error: 'unauthorized' })
+      return
+    }
+  } else if (!inScheduleHour()) {
+    // No secret set, so the URL is public. Only the scheduled hour may run the
+    // job. The worst a caller can do is start the normal daily run early in an
+    // hour when it runs anyway; a reminder is still mailed at most once a day.
+    res.status(401).json({
+      error: 'not the scheduled time',
+      schedule: '0 5 * * * UTC',
+      hint: 'Set CRON_SECRET to allow a call at any time.',
+    })
     return
   }
 
