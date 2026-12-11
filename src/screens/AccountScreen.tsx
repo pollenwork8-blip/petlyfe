@@ -18,6 +18,7 @@ import { STORAGE_KEY, TAB_KEY } from '../lib/storage'
 import { usePet } from '../store/PetStore'
 import type { Theme } from '../types'
 import { BackupCard } from './account/BackupCard'
+import { BillingCard } from './account/BillingCard'
 import { BlockedPeople } from './account/BlockedPeople'
 import { ReminderEmailCard } from './account/ReminderEmailCard'
 
@@ -217,6 +218,9 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
           }}
         />
       </Card>
+
+      <SectionTitle>Billing</SectionTitle>
+      <BillingCard />
 
       <SectionTitle>Data</SectionTitle>
       <BackupCard />
