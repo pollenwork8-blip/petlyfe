@@ -43,6 +43,14 @@ grant insert on public.forum_reports to authenticated;
 grant select, insert, delete on public.forum_blocks to authenticated;
 grant select, insert, update on public.reminder_prefs to authenticated;
 
+-- The daily reminder job runs as service_role. Without these grants PostgREST
+-- answers 403 ("permission denied for table"), because RLS bypass is not enough.
+grant select, insert, update, delete on public.reminder_prefs to service_role;
+grant select, insert, update, delete on public.reminder_sends to service_role;
+grant select, insert, update, delete on public.app_state to service_role;
+grant select on public.forum_reports to service_role;
+grant select on public.forum_blocks to service_role;
+
 create policy "send a report" on public.forum_reports
   for insert to authenticated with check (reporter = auth.uid());
 create policy "see own blocks" on public.forum_blocks
