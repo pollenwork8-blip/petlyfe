@@ -478,9 +478,44 @@ td a {
     padding: 9px 8px;
   }
 
-  /* An email has no spaces to break at, so it sets the table's minimum width. */
-  .enquiries-table th,
+  /* One enquiry is a card on a phone: a business, a contact and a message do
+     not fit eight columns, and a sideways scroll hides the last one. */
+  .enquiries-table thead {
+    display: none;
+  }
+
+  .enquiries-table,
+  .enquiries-table tbody,
+  .enquiries-table tr,
   .enquiries-table td {
+    display: block;
+    width: auto;
+  }
+
+  .enquiries-table tr {
+    padding: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .enquiries-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .enquiries-table td {
+    border: 0;
+    padding: 2px 0;
     overflow-wrap: anywhere;
+  }
+
+  .enquiries-table td:first-child {
+    font-weight: 700;
+  }
+
+  .enquiries-table td:nth-child(4) {
+    color: var(--mute);
+  }
+
+  .enquiries-table td:last-child {
+    padding-top: 8px;
   }
 }
