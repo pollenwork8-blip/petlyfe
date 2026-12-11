@@ -4,7 +4,7 @@
  * itself: name, areas, services, phone, website and one photo from its site.
  * Their own Market application replaces a seed entry when they send one.
  */
-import { waNum } from './format'
+import { bookingWhatsApp, type BookingDetails } from './market'
 
 export type SeedGroomer = {
   id: string
@@ -25,9 +25,8 @@ export type SeedGroomer = {
  * A WhatsApp chat on the groomer's own number. The message names PetLyfe, so the
  * groomer sees where the customer found them. The number itself is never shown.
  */
-export function seedWhatsApp(groomer: SeedGroomer): string {
-  const text = `Hi ${groomer.business}, I found you on PetLyfe. I’d like to book a mobile groom at home for my pet.`
-  return 'https://wa.me/' + waNum(groomer.phone) + '?text=' + encodeURIComponent(text)
+export function seedWhatsApp(groomer: SeedGroomer, details?: BookingDetails): string {
+  return bookingWhatsApp(groomer.business, groomer.phone, details)
 }
 
 /** Words that say what kind of business it is, not which business it is. */

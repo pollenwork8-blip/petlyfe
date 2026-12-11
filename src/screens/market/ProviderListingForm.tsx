@@ -4,9 +4,11 @@ import { Card } from '../../components/ui/Card'
 import { Field, Input, Select, Textarea } from '../../components/ui/Field'
 import { Note } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
-import { formFile, formText, readFile, readImage } from '../../lib/file'
+import { formFile, formText, readImage } from '../../lib/file'
+import { uploadDocument, uploadImage } from '../../lib/fileStore'
 import { today } from '../../lib/format'
 import { Icon } from '../../lib/icons'
+import { saveListing } from '../../lib/market'
 import { usePet } from '../../store/PetStore'
 import type { FileData, MarketListing } from '../../types'
 
@@ -159,41 +161,73 @@ export function ProviderListingForm({ place, previous, onCancel, onSubmitted }: 
         return
       }
       if (raw.size > MAX_PROOF) {
-        notify('Keep proof under 700 KB so it fits on this device')
-        return
-      }
-      setBusy(true)
-      proof = await readFile(raw)
-      if (!proof) {
-        setBusy(false)
+        notify('Keep proof under 700 KB')
         return
       }
     }
 
     setBusy(true)
+    // Photos go to the shared store first. A listing that points at a file only
+    // this device holds would show a broken picture on the next phone.
+    const [sentLogo, sentCover, sentProof] = await Promise.all([
+      logo?.data.startsWith('data:') ? uploadImage(logo.data, logo.name || 'logo.jpg') : logo,
+      cover?.data.startsWith('data:') ? uploadImage(cover.data, cover.name || 'cover.jpg') : cover,
+      raw ? uploadDocument(raw) : proof,
+    ])
+    const sentGallery: FileData[] = []
+    for (const photo of gallery) {
+      if (!photo?.data) continue
+      const sent = photo.data.startsWith('data:')
+        ? await uploadImage(photo.data, photo.name || 'photo.jpg')
+        : photo
+      if (sent) sentGallery.push(sent)
+    }
+    if (
+      (logo && !sentLogo) ||
+      (cover && !sentCover) ||
+      (raw && !sentProof) ||
+      sentGallery.length !== gallery.length
+    ) {
+      setBusy(false)
+      notify('Could not upload the files. Check your connection and try again.')
+      return
+    }
+
+    const listing: MarketListing = {
+      id: previous?.id ?? Date.now(),
+      business: formText(data, 'business'),
+      owner: formText(data, 'owner'),
+      phone: formText(data, 'phone'),
+      email: formText(data, 'email'),
+      areas: formText(data, 'areas'),
+      services: formText(data, 'services'),
+      experience: formText(data, 'experience'),
+      insurance: formText(data, 'insurance'),
+      qualification: formText(data, 'qualification'),
+      vehicle: formText(data, 'vehicle'),
+      about: formText(data, 'about'),
+      logo: sentLogo,
+      cover: sentCover,
+      gallery: sentGallery,
+      // A private file is named by its path, not by a link that will expire.
+      proof: sentProof
+        ? { name: sentProof.name, type: sentProof.type, data: '', path: sentProof.path }
+        : null,
+      submittedBy: previous?.submittedBy ?? session ?? state.acct.email,
+      submitted: today(),
+      status: 'pending',
+    }
+
+    const saved = await saveListing(listing)
+    if (!saved) {
+      setBusy(false)
+      notify('Could not send the listing. Check your connection and try again.')
+      return
+    }
+
+    // The copy on this device opens the screen at once; the database is the
+    // copy that every other phone and the admin console reads.
     update((draft) => {
-      const listing: MarketListing = {
-        id: previous?.id ?? Date.now(),
-        business: formText(data, 'business'),
-        owner: formText(data, 'owner'),
-        phone: formText(data, 'phone'),
-        email: formText(data, 'email'),
-        areas: formText(data, 'areas'),
-        services: formText(data, 'services'),
-        experience: formText(data, 'experience'),
-        insurance: formText(data, 'insurance'),
-        qualification: formText(data, 'qualification'),
-        vehicle: formText(data, 'vehicle'),
-        about: formText(data, 'about'),
-        logo,
-        cover,
-        gallery,
-        proof,
-        submittedBy: previous?.submittedBy ?? session ?? state.acct.email,
-        submitted: today(),
-        status: 'pending',
-      }
-      // A second try replaces the declined application rather than adding to it.
       const at = previous
         ? draft.listings.findIndex((entry) => entry.id === previous.id)
         : -1

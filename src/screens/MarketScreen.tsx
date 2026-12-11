@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Empty } from '../components/ui/Empty'
@@ -10,12 +10,23 @@ import { fmt, wa } from '../lib/format'
 import { Icon } from '../lib/icons'
 import { GROOMER_PHOTOS } from '../lib/photos'
 import { PhotoSlider } from '../components/ui/PhotoSlider'
-import { seedWhatsApp, seedsWithoutListing, type SeedGroomer } from '../lib/groomers'
+import { seedsWithoutListing, type SeedGroomer } from '../lib/groomers'
 import { sendClaim } from '../lib/marketEnquiries'
-import { approvedProviders, providerWhatsApp, type MarketProvider } from '../lib/market'
+import {
+  MARKET_LINK,
+  loadApprovedProviders,
+  loadMyListing,
+  saveListing,
+  withdrawListing,
+  type MarketProvider,
+} from '../lib/market'
 import { usePet } from '../store/PetStore'
 import type { MarketListing, MarketSuggestion } from '../types'
+import { BookingForm } from './market/BookingForm'
 import { ProviderListingForm } from './market/ProviderListingForm'
+
+/** The groomer whose booking form is open. */
+type BookingTarget = { business: string; phone: string; service: string }
 
 const LISTING_STATUS: Record<MarketListing['status'], string> = {
   pending: 'Awaiting approval',
@@ -33,7 +44,15 @@ const initials = (name: string) =>
     .toUpperCase()
 
 /** Everything an approved groomer sent, shown in full rather than as a card summary. */
-function ProviderProfile({ provider, onBack }: { provider: MarketProvider; onBack: () => void }) {
+function ProviderProfile({
+  provider,
+  onBack,
+  onBook,
+}: {
+  provider: MarketProvider
+  onBack: () => void
+  onBook: () => void
+}) {
   const { listing } = provider
   const facts = [
     { label: 'Areas', value: listing.areas },
@@ -79,15 +98,10 @@ function ProviderProfile({ provider, onBack }: { provider: MarketProvider; onBac
           </span>
         </div>
       </div>
-      <a
-        className="btn market-book"
-        href={providerWhatsApp(listing)}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <button type="button" className="btn market-book" onClick={onBook}>
         <Icon name="comment" size={15} />
         Book on WhatsApp
-      </a>
+      </button>
       {facts.length > 0 && (
         <div className="market-profile-facts">
           {facts.map((fact) => (
@@ -117,38 +131,52 @@ function ProviderProfile({ provider, onBack }: { provider: MarketProvider; onBac
 }
 
 export function MarketScreen() {
-  const { state, session, update } = usePet()
+  const { state, update } = usePet()
   const { notify } = useToast()
-  const [providers, setProviders] = useState(() => approvedProviders(session))
+  const [providers, setProviders] = useState<MarketProvider[]>([])
+  /** The account's own application, read from the shared queue. */
+  const [myListing, setMyListing] = useState<MarketListing | null>(
+    () => state.listings[0] ?? null,
+  )
   /** The provider whose full profile is open, by listing key. */
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [showListing, setShowListing] = useState(false)
+  /** The groomer whose booking form is open, if any. */
+  const [booking, setBooking] = useState<BookingTarget | null>(null)
   /** The pick card whose claim form is open. */
   const [claimFor, setClaimFor] = useState<SeedGroomer | null>(null)
   const [sending, setSending] = useState(false)
   const formRef = useRef<HTMLDivElement>(null)
+  const bookRef = useRef<HTMLDivElement>(null)
   const suggestions = state.market
-  const listing = state.listings[0]
+  const listing = myListing
   const where = [state.acct.address.suburb, state.acct.address.city].filter(Boolean).join(', ')
   const openProvider = providers.find((entry) => entry.key === openKey) ?? null
   // A business with an approved listing keeps that card only, so the Market
   // never shows the same groomer twice.
   const seeds = seedsWithoutListing(providers.map((entry) => entry.listing.business))
 
-  // A decision made in the admin console in another tab lands in the store, so
-  // re-read the approved listings when this tab comes back into view.
+  // Approved listings and this account's application live in the database, so
+  // a decision made in the admin console reaches this phone. Re-read when the
+  // screen opens and when the tab comes back into view.
+  const refresh = useCallback(async () => {
+    const [approved, mine] = await Promise.all([loadApprovedProviders(), loadMyListing()])
+    if (approved) setProviders(approved)
+    // Undefined means the read failed; keep the copy already on screen.
+    if (mine !== undefined) setMyListing(mine)
+  }, [])
+
   useEffect(() => {
-    const sync = () => setProviders(approvedProviders(session))
-    window.addEventListener('storage', sync)
+    void refresh()
+    const sync = () => void refresh()
     window.addEventListener('focus', sync)
     document.addEventListener('visibilitychange', sync)
     return () => {
-      window.removeEventListener('storage', sync)
       window.removeEventListener('focus', sync)
       document.removeEventListener('visibilitychange', sync)
     }
-  }, [session])
+  }, [refresh])
 
   // Opening the suggestion form should bring it into view, not leave it below the fold.
   useEffect(() => {
@@ -157,9 +185,16 @@ export function MarketScreen() {
     formRef.current?.querySelector('input')?.focus({ preventScroll: true })
   }, [showForm])
 
+  // The booking form sits above the list, so bring it into view when it opens.
+  useEffect(() => {
+    if (!booking) return
+    bookRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }, [booking])
+
   // A profile replaces the hero, so start it at the top instead of mid-page.
   const openProfile = (key: string) => {
     setOpenKey(key)
+    setBooking(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
@@ -169,7 +204,7 @@ export function MarketScreen() {
   const invite = () => {
     const place = where || 'your area'
     share(
-      `Hi! I’m using PetLyfe, a market built for independent mobile groomers. We list mobile grooming only, so every groom happens at the pet’s home. Would you like your business listed in ${place}? In the app, open Market → “Are you a mobile groomer? Ask to be listed” and send your details. PetLyfe checks every listing before it goes live.`,
+      `Hi! I’m using PetLyfe, a market built for independent mobile groomers. We list mobile grooming only, so every groom happens at the pet’s home. Would you like your business listed in ${place}? Open the app here: ${MARKET_LINK} — then tap “Are you a mobile groomer? Ask to be listed” and send your details. PetLyfe checks every listing before it goes live.`,
     )
   }
 
@@ -246,18 +281,29 @@ export function MarketScreen() {
     })
   }
 
-  const withdraw = (item: MarketListing) => {
+  const withdraw = async (item: MarketListing) => {
+    const ok = await withdrawListing(item.id)
+    if (!ok) {
+      notify('Could not withdraw the request. Check your connection and try again.')
+      return
+    }
+    setMyListing(null)
     update((draft) => {
       draft.listings = draft.listings.filter((entry) => entry.id !== item.id)
     })
     notify('Listing request withdrawn', {
       label: 'Undo',
-      run: () =>
-        update((draft) => {
-          if (!draft.listings.some((entry) => entry.id === item.id)) {
-            draft.listings.unshift(item)
-          }
-        }),
+      run: () => {
+        void saveListing(item).then((saved) => {
+          if (!saved) return
+          setMyListing(item)
+          update((draft) => {
+            if (!draft.listings.some((entry) => entry.id === item.id)) {
+              draft.listings.unshift(item)
+            }
+          })
+        })
+      },
     })
   }
 
@@ -300,7 +346,28 @@ export function MarketScreen() {
       )}
 
       {openProvider && (
-        <ProviderProfile provider={openProvider} onBack={() => setOpenKey(null)} />
+        <ProviderProfile
+          provider={openProvider}
+          onBack={() => setOpenKey(null)}
+          onBook={() =>
+            setBooking({
+              business: openProvider.listing.business,
+              phone: openProvider.listing.phone,
+              service: openProvider.listing.services,
+            })
+          }
+        />
+      )}
+
+      {booking && (
+        <div ref={bookRef}>
+          <BookingForm
+            business={booking.business}
+            phone={booking.phone}
+            service={booking.service}
+            onClose={() => setBooking(null)}
+          />
+        </div>
       )}
 
       {!openProvider && (
@@ -427,16 +494,21 @@ export function MarketScreen() {
                   </form>
                 ) : (
                   <div className="market-provider-actions">
-                    <a
+                    <button
+                      type="button"
                       className="btn market-provider-book"
-                      href={seedWhatsApp(groomer)}
-                      target="_blank"
-                      rel="noopener noreferrer"
                       aria-label={'Send ' + groomer.business + ' a WhatsApp message'}
+                      onClick={() =>
+                        setBooking({
+                          business: groomer.business,
+                          phone: groomer.phone,
+                          service: groomer.services,
+                        })
+                      }
                     >
                       <Icon name="comment" size={14} />
                       Send a WhatsApp
-                    </a>
+                    </button>
                   </div>
                 )}
                 {claimFor?.id !== groomer.id && (
@@ -507,16 +579,21 @@ export function MarketScreen() {
                   <Button variant="ghost" type="button" onClick={() => openProfile(key)}>
                     View profile
                   </Button>
-                  <a
+                  <button
+                    type="button"
                     className="btn market-provider-book"
-                    href={providerWhatsApp(groomer)}
-                    target="_blank"
-                    rel="noopener noreferrer"
                     aria-label={'Message ' + groomer.business + ' on WhatsApp'}
+                    onClick={() =>
+                      setBooking({
+                        business: groomer.business,
+                        phone: groomer.phone,
+                        service: groomer.services,
+                      })
+                    }
                   >
                     <Icon name="comment" size={14} />
                     WhatsApp
-                  </a>
+                  </button>
                 </div>
               </div>
             ))}
@@ -609,7 +686,10 @@ export function MarketScreen() {
           place={where}
           previous={listing?.status === 'rejected' ? listing : undefined}
           onCancel={() => setShowListing(false)}
-          onSubmitted={() => setShowListing(false)}
+          onSubmitted={() => {
+            setShowListing(false)
+            void refresh()
+          }}
         />
       ) : listing ? (
         <Card className="market-listing">
@@ -622,9 +702,20 @@ export function MarketScreen() {
             {[listing.areas, listing.insurance].filter(Boolean).join(' · ')} · sent{' '}
             {fmt(listing.submitted)}
           </Note>
+          <div className="market-listing-link">
+            <Note>
+              {listing.status === 'approved'
+                ? 'Your card is in the Market. Open it on any phone to check how it looks, or send the address to customers.'
+                : 'The Market opens at petlyfe.co.za/app?tab=market. Your card shows there once PetLyfe approves it.'}
+            </Note>
+            <a className="btn ghost" href={MARKET_LINK} target="_blank" rel="noopener noreferrer">
+              <Icon name="shop" size={14} />
+              Open the Market
+            </a>
+          </div>
           {listing.status === 'pending' && (
             <>
-              <Button variant="ghost" type="button" onClick={() => withdraw(listing)}>
+              <Button variant="ghost" type="button" onClick={() => void withdraw(listing)}>
                 Withdraw request
               </Button>
             </>

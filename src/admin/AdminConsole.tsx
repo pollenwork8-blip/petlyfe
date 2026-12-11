@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { fmt, timeAgo } from '../lib/format'
 import { addEvent, removeEvent, useEvents } from '../lib/events'
 import { closeEnquiry, loadEnquiries, type MarketEnquiry } from '../lib/marketEnquiries'
+import { decideListing, loadListingRequests } from '../lib/marketAdmin'
 import { loadStore, normalizeUserData, saveStore, type Stored } from '../lib/storage'
 import type { MarketListing } from '../types'
 
@@ -39,6 +40,10 @@ export function AdminConsole() {
   const [loadingEnquiries, setLoadingEnquiries] = useState(false)
   /** The ADMIN_KEY from the deployment, held for this tab only. */
   const [adminKey, setAdminKey] = useState(() => sessionStorage.getItem('petlyfe.admin.key') ?? '')
+  /** The shared queue, once the admin key has read it. Null keeps the local preview. */
+  const [remoteRows, setRemoteRows] = useState<Row[] | null>(null)
+  const [listingsError, setListingsError] = useState('')
+  const [loadingListings, setLoadingListings] = useState(false)
 
   const accounts = useMemo(
     () =>
@@ -53,7 +58,7 @@ export function AdminConsole() {
     [store],
   )
 
-  const rows = useMemo<Row[]>(() => {
+  const localRows = useMemo<Row[]>(() => {
     const list: Row[] = []
     for (const [email, data] of Object.entries(store.data)) {
       for (const listing of data.listings ?? []) {
@@ -62,6 +67,10 @@ export function AdminConsole() {
     }
     return list.sort(order)
   }, [store])
+
+  // The shared queue wins once it has been read: it holds requests sent from
+  // every phone, not only the accounts saved in this browser.
+  const rows = remoteRows ?? localRows
 
   const suggestions = useMemo(
     () =>
@@ -75,7 +84,47 @@ export function AdminConsole() {
   const approved = rows.filter((row) => row.listing.status === 'approved').length
   const visible = filter === 'all' ? rows : rows.filter((row) => row.listing.status === filter)
 
-  const decide = (email: string, id: number, status: MarketListing['status'], reason = '') => {
+  const decide = async (
+    email: string,
+    id: number,
+    status: MarketListing['status'],
+    reason = '',
+  ) => {
+    if (remoteRows !== null) {
+      if (!adminKey.trim()) {
+        setListingsError('Add the admin key to save a decision.')
+        return
+      }
+      const ok = await decideListing(adminKey.trim(), id, status, reason)
+      if (!ok) {
+        setListingsError('Could not save that decision. Check the key and the connection.')
+        return
+      }
+      setListingsError('')
+      setRemoteRows(
+        (list) =>
+          list?.map((row) =>
+            row.listing.id === id
+              ? {
+                  ...row,
+                  listing: {
+                    ...row.listing,
+                    status,
+                    declineReason:
+                      status === 'rejected' ? reason.trim() || undefined : undefined,
+                  },
+                }
+              : row,
+          ) ?? list,
+      )
+      setReasons((all) => {
+        const next = { ...all }
+        delete next[email + '-' + id]
+        return next
+      })
+      return
+    }
+
     const fresh = loadStore()
     const listing = fresh.data[email]?.listings?.find((entry) => entry.id === id)
     if (!listing) return
@@ -109,6 +158,26 @@ export function AdminConsole() {
   const unpublish = async (id: string) => {
     const result = await removeEvent(id)
     setEventError(result.ok ? '' : result.error)
+  }
+
+  const refreshListings = async () => {
+    if (!adminKey.trim()) {
+      setListingsError('Add the admin key to read the shared queue.')
+      return
+    }
+    setLoadingListings(true)
+    const list = await loadListingRequests(adminKey.trim())
+    setLoadingListings(false)
+    if (!list) {
+      setListingsError('Could not read the queue. Check the admin key and the connection.')
+      return
+    }
+    setRemoteRows(
+      list
+        .map(({ email, listing }) => ({ email, listing, businessName: listing.business }))
+        .sort(order),
+    )
+    setListingsError('')
   }
 
   const rememberKey = (value: string) => {
@@ -177,9 +246,9 @@ export function AdminConsole() {
       </header>
 
       <p className="notice">
-        <b>Local preview.</b> This console reads the accounts saved in this browser and writes
-        decisions straight back to them. Requests sent from another device need the hosted backend,
-        and admin sign-in is not built yet, so the enquiry list below asks for the admin key.
+        <b>Shared review queue.</b> Add the admin key to read applications sent from any phone.
+        Accounts and suggestions below still come from this browser, and admin sign-in is not
+        built yet.
       </p>
 
       <section className="stats">
@@ -204,6 +273,34 @@ export function AdminConsole() {
       <h2>
         Listing requests <span className="count">{rows.length}</span>
       </h2>
+      <div className="event-form">
+        <input
+          type="password"
+          aria-label="Admin key"
+          placeholder="Admin key (ADMIN_KEY in Vercel)"
+          value={adminKey}
+          onChange={(event) => rememberKey(event.target.value)}
+        />
+        <button
+          type="button"
+          className="ghost"
+          disabled={loadingListings}
+          onClick={() => void refreshListings()}
+        >
+          {loadingListings ? 'Loading…' : 'Refresh requests'}
+        </button>
+      </div>
+      {listingsError ? (
+        <p className="declined-reason">
+          <b>{listingsError}</b>
+        </p>
+      ) : (
+        <p className="empty">
+          {remoteRows === null
+            ? 'Showing applications saved in this browser. Add the key to read the shared queue.'
+            : 'Shared queue loaded. A decision here reaches every phone.'}
+        </p>
+      )}
       <div className="filters" role="group" aria-label="Filter listing requests">
         {FILTERS.map((item) => (
           <button
@@ -309,14 +406,19 @@ export function AdminConsole() {
               </div>
             )}
             {listing.proof &&
-              (listing.proof.path ? (
+              (listing.proof.data ? (
+                <a
+                  className="proof"
+                  href={listing.proof.data}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open proof — {listing.proof.name}
+                </a>
+              ) : (
                 <span className="proof">
                   Proof stored privately: open {listing.proof.name} in Supabase Storage.
                 </span>
-              ) : (
-                <a className="proof" href={listing.proof.data} download={listing.proof.name}>
-                  Open proof — {listing.proof.name}
-                </a>
               ))}
 
             {listing.status === 'pending' && (
@@ -345,14 +447,14 @@ export function AdminConsole() {
               <span className="sent">Sent {fmt(listing.submitted)}</span>
               {listing.status === 'pending' ? (
                 <>
-                  <button type="button" onClick={() => decide(email, listing.id, 'approved')}>
+                  <button type="button" onClick={() => void decide(email, listing.id, 'approved')}>
                     Approve listing
                   </button>
                   <button
                     type="button"
                     className="decline"
                     onClick={() =>
-                      decide(
+                      void decide(
                         email,
                         listing.id,
                         'rejected',
@@ -367,7 +469,7 @@ export function AdminConsole() {
                 <button
                   type="button"
                   className="ghost"
-                  onClick={() => decide(email, listing.id, 'pending')}
+                  onClick={() => void decide(email, listing.id, 'pending')}
                 >
                   Reopen request
                 </button>
@@ -497,13 +599,6 @@ export function AdminConsole() {
         Groomer enquiries <span className="count">{enquiries?.length ?? 0}</span>
       </h2>
       <div className="event-form">
-        <input
-          type="password"
-          aria-label="Admin key"
-          placeholder="Admin key (ADMIN_KEY in Vercel)"
-          value={adminKey}
-          onChange={(event) => rememberKey(event.target.value)}
-        />
         <button
           type="button"
           className="ghost"
