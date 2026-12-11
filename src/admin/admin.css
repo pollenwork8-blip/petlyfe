@@ -519,3 +519,9 @@ td a {
     padding-top: 8px;
   }
 }
+
+/* iOS Safari zooms the page in when a field under 16px takes focus, and leaves
+   it zoomed. Text fields sit at 16px there, after the compact sizes above. */
+@supports (-webkit-touch-callout: none) {
+  input, select, textarea, .reason-input, .event-form input { font-size: 16px; }
+}

@@ -77,12 +77,6 @@ label{display:block;font-size:12px;font-weight:700;color:var(--mute);letter-spac
 .breed-empty{margin:0;padding:10px 8px;color:var(--mute);font-size:12.5px;line-height:1.5}
 
 textarea{min-height:92px;resize:vertical;line-height:1.55;font-size:12.5px}
-/* iOS Safari zooms the page in when a field under 16px takes focus, and leaves
-   it zoomed. Fields sit at 16px there so tapping one does not move the layout;
-   other platforms keep the tighter sizes above. */
-@supports (-webkit-touch-callout:none){
-  input,select,textarea,.fb-comment-form input,.fb-handle input{font-size:16px}
-}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(452px,calc(100% - 24px));z-index:6;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border-radius:26px;box-shadow:var(--shadow-pop),inset 0 0 0 1px var(--card-edge);padding:6px}
 nav div{display:flex;gap:2px}
 nav button{flex:1;min-height:48px;background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:700;padding:6px 2px 5px;border-radius:12px;letter-spacing:.01em;touch-action:manipulation;transition:color .15s ease,background-color .15s ease}
@@ -694,11 +688,17 @@ a.btn:hover{filter:brightness(.97)}
 .cal-item{display:flex;align-items:center;gap:7px;font-size:11.5px}
 .cal-item>span{flex:1;min-width:0}
 
-/* iOS Safari zooms the page when a form field under 16px takes focus. Touch
-   devices get the 16px minimum; desktop keeps the compact sizes. Pinch zoom is
-   untouched, and double-tap zoom is off so taps stay instant. */
+/* iOS Safari zooms the page in when a field under 16px takes focus, and leaves
+   it zoomed. Text fields sit at 16px on touch screens. This is after every
+   compact field size above, so none of those can win and zoom the page. Pinch
+   zoom is untouched, and double-tap zoom is off so taps stay instant. */
 @media (hover: none) and (pointer: coarse) {
-  input, select, textarea { font-size: 16px; }
+  input, select, textarea,
+  .place-search input, .fb-comment-form input, .fb-handle input { font-size: 16px; }
+}
+@supports (-webkit-touch-callout: none) {
+  input, select, textarea,
+  .place-search input, .fb-comment-form input, .fb-handle input { font-size: 16px; }
 }
 a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-action: manipulation; }
 
