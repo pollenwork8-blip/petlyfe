@@ -81,6 +81,7 @@ export const DEFAULT_USER_DATA: UserData = {
   food: starter.food,
   market: [],
   listings: [],
+  done: {},
   cart: [],
   orders: [],
   tracker: starter.tracker,
@@ -302,6 +303,10 @@ export function normalizeUserData(raw: unknown): UserData {
     food: current.food,
     market: arr(saved.market),
     listings: arr(saved.listings),
+    done:
+      saved.done && typeof saved.done === 'object' && !Array.isArray(saved.done)
+        ? (saved.done as Record<string, string>)
+        : {},
     cart: withCart(saved.cart),
     orders: withOrders(saved.orders),
     tracker: current.tracker,

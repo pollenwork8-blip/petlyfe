@@ -1,9 +1,19 @@
 import type { FileData } from '../types'
+import { uploadDocument, uploadImage } from './fileStore'
+
+/** The largest file we still keep in the browser when the upload fails. */
+const LOCAL_FILE = 700_000
 
 export async function readFile(file: File | null | undefined): Promise<FileData> {
   if (!file || !file.size) return null
-  if (file.size > 1_500_000) {
-    alert('Please choose a file under 1.5 MB.')
+  if (file.size > 10_000_000) {
+    alert('Please choose a file under 10 MB.')
+    return null
+  }
+  const stored = await uploadDocument(file)
+  if (stored) return stored
+  if (file.size > LOCAL_FILE) {
+    alert('The upload did not go through. Choose a file under 700 KB to keep it on this device.')
     return null
   }
   return new Promise((resolve) => {
@@ -26,8 +36,8 @@ export async function readImage(file: File | null | undefined, max = 512): Promi
     alert('Please choose an image file.')
     return null
   }
-  if (file.size > 8_000_000) {
-    alert('Please choose an image under 8 MB.')
+  if (file.size > 12_000_000) {
+    alert('Please choose an image under 12 MB.')
     return null
   }
 
@@ -39,6 +49,7 @@ export async function readImage(file: File | null | undefined, max = 512): Promi
   })
   if (!dataUrl) return null
 
+  let small: { type: string; data: string } = { type: file.type, data: dataUrl }
   try {
     const image = await new Promise<HTMLImageElement>((resolve, reject) => {
       const img = new Image()
@@ -53,10 +64,16 @@ export async function readImage(file: File | null | undefined, max = 512): Promi
     canvas.width = width
     canvas.height = height
     const context = canvas.getContext('2d')
-    if (!context) return { name: file.name, type: file.type, data: dataUrl }
-    context.drawImage(image, 0, 0, width, height)
-    return { name: file.name, type: 'image/jpeg', data: canvas.toDataURL('image/jpeg', 0.86) }
+    if (context) {
+      context.drawImage(image, 0, 0, width, height)
+      small = { type: 'image/jpeg', data: canvas.toDataURL('image/jpeg', 0.86) }
+    }
   } catch {
-    return { name: file.name, type: file.type, data: dataUrl }
+    /* keep the original image */
   }
+
+  const stored = await uploadImage(small.data, file.name)
+  if (stored) return stored
+  // Offline or signed out: the base64 copy still shows and saves with the record.
+  return { name: file.name, type: small.type, data: small.data }
 }

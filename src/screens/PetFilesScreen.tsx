@@ -8,6 +8,7 @@ import { ImageViewer } from '../components/ui/ImageViewer'
 import { Note, Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { formFile, formText, readFile, readImage } from '../lib/file'
+import { useFileSrc } from '../lib/useFileSrc'
 import { fmt, today } from '../lib/format'
 import { Icon } from '../lib/icons'
 import { usePet } from '../store/PetStore'
@@ -23,7 +24,32 @@ const DOC_TYPES = [
   'Other',
 ]
 
-const MAX_PDF = 700_000
+
+/** A stored document needs a signed link, so it arrives one render later. */
+function DocActions({ file, onView }: { file: FileData; onView: (src: string) => void }) {
+  const src = useFileSrc(file)
+  if (!file) return null
+  if (!src) return <span className="note">Opening…</span>
+  if (file.type.startsWith('image/')) {
+    return (
+      <Button variant="ghost" type="button" onClick={() => onView(src)}>
+        View
+      </Button>
+    )
+  }
+  return (
+    <a
+      className="btn ghost"
+      href={src}
+      target="_blank"
+      rel="noreferrer"
+      download={file.name}
+      style={{ fontSize: 12.5, padding: '7px 11px', borderRadius: 10 }}
+    >
+      Open
+    </a>
+  )
+}
 
 export function PetFilesScreen() {
   const { state, update } = usePet()
@@ -48,10 +74,6 @@ export function PetFilesScreen() {
       if (raw.type.startsWith('image/')) {
         file = await readImage(raw, 1200)
       } else if (raw.type === 'application/pdf' || raw.type.startsWith('text/')) {
-        if (raw.size > MAX_PDF) {
-          notify('Keep PDFs under 700 KB so they fit this device’s storage')
-          return
-        }
         file = await readFile(raw)
       } else {
         notify('Choose an image or a PDF')
@@ -138,25 +160,7 @@ export function PetFilesScreen() {
                 {doc.file ? doc.file.name : 'No file attached'}
               </span>
               <span style={{ display: 'flex', gap: 6, flex: 'none' }}>
-                {doc.file &&
-                  (doc.file.type.startsWith('image/') ? (
-                    <Button
-                      variant="ghost"
-                      type="button"
-                      onClick={() => setPreview(doc.file?.data ?? null)}
-                    >
-                      View
-                    </Button>
-                  ) : (
-                    <a
-                      className="btn ghost"
-                      href={doc.file.data}
-                      download={doc.file.name}
-                      style={{ fontSize: 12.5, padding: '7px 11px', borderRadius: 10 }}
-                    >
-                      Download
-                    </a>
-                  ))}
+                <DocActions file={doc.file} onView={setPreview} />
                 <Button
                   variant="ghost"
                   type="button"
@@ -206,7 +210,7 @@ export function PetFilesScreen() {
         )
       )}
 
-      <Note>PDFs under 700 KB.</Note>
+      <Note>Images and PDFs up to 10 MB.</Note>
 
       <ImageViewer src={preview} alt="Pet document" onClose={() => setPreview(null)} />
     </>

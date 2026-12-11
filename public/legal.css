@@ -1,10 +1,10 @@
 /* Shared styles for the legal pages. Kept separate so privacy, terms and
    cookies stay identical without copying a screen of CSS into each file. */
 :root {
-  --bg: #F7F7F2;
-  --bg-2: #F1F2EC;
-  --surface: #FFFFFF;
-  --surface-2: #F1F4EE;
+  --bg: #FBF4E4;
+  --bg-2: #F6EDD9;
+  --surface: #FFFDF8;
+  --surface-2: #F8F1DF;
   --ink: #292D29;
   --muted: #5F665D;
   --line: rgba(41, 45, 41, .12);

@@ -1,11 +1,33 @@
 import type { AppState } from '../types'
 import { age, fmt } from './format'
 
-export type FlatRecord = { type: string; date: string; next?: string; batch?: string }
+/**
+ * One flat record for the passport, the reminders list and the calendar. `key`
+ * names the record and its due date, so ticking a reminder done leaves a newer
+ * date for the same record still visible.
+ */
+export type FlatRecord = {
+  key: string
+  type: string
+  date: string
+  next?: string
+  batch?: string
+}
 
 export const allRecords = (state: AppState): FlatRecord[] => [
-  ...state.vax.map((v) => ({ type: v.name, date: v.date, next: v.next })),
-  ...state.rec.map((r) => ({ type: r.type, date: r.date, next: r.next, batch: r.batch })),
+  ...state.vax.map((v) => ({
+    key: 'v' + v.id + '|' + (v.next || ''),
+    type: v.name,
+    date: v.date,
+    next: v.next,
+  })),
+  ...state.rec.map((r) => ({
+    key: 'r' + r.id + '|' + (r.next || ''),
+    type: r.type,
+    date: r.date,
+    next: r.next,
+    batch: r.batch,
+  })),
 ]
 
 export function passportText(state: AppState): string {

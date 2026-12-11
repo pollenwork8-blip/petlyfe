@@ -20,12 +20,17 @@ export const COMMUNITY_KEY = 'pawtrack.community.v2'
  */
 export const TIMELINE_ID = 'petlyfe-timeline'
 
+/** A person this account has blocked: their posts and comments are hidden. */
+export type BlockedUser = { id: string; name: string }
+
 export type Community = {
   forums: Forum[]
   /** The signed-in account's id, or null when there is no cloud session. */
   userId: string | null
   /** True once the database has answered at least once. */
   ready: boolean
+  /** People this account has blocked, newest last. */
+  blocked: BlockedUser[]
 }
 
 export type NewMember = { email: string; name: string; address: string }
@@ -59,6 +64,8 @@ type PostRow = {
 }
 
 type LikeRow = { post_id: string; user_id: string }
+
+type BlockRow = { blocked_id: string; blocked_name: string }
 
 type ReplyRow = {
   id: string
@@ -112,8 +119,12 @@ const timelineFallback = (): Forum => ({
 function readCache(): Community {
   try {
     const raw = localStorage.getItem(COMMUNITY_KEY)
-    if (!raw) return { forums: [], userId: null, ready: false }
+    if (!raw) return { forums: [], userId: null, ready: false, blocked: [] }
     const parsed = JSON.parse(raw) as Partial<Community>
+    const blocked = (Array.isArray(parsed.blocked) ? parsed.blocked : []).filter(
+      (entry): entry is BlockedUser =>
+        Boolean(entry) && typeof entry.id === 'string' && entry.id.length > 0,
+    )
     const forums = (Array.isArray(parsed.forums) ? parsed.forums : []).map((forum) => ({
       ...forum,
       members: Array.isArray(forum.members) ? forum.members : [],
@@ -123,9 +134,9 @@ function readCache(): Community {
         replies: Array.isArray(post.replies) ? post.replies : [],
       })),
     }))
-    return { forums, userId: null, ready: false }
+    return { forums, userId: null, ready: false, blocked }
   } catch {
-    return { forums: [], userId: null, ready: false }
+    return { forums: [], userId: null, ready: false, blocked: [] }
   }
 }
 
@@ -133,7 +144,12 @@ function writeCache(next: Community): void {
   try {
     localStorage.setItem(
       COMMUNITY_KEY,
-      JSON.stringify({ forums: next.forums, userId: next.userId, ready: true }),
+      JSON.stringify({
+        forums: next.forums,
+        userId: next.userId,
+        ready: true,
+        blocked: next.blocked,
+      }),
     )
   } catch {
     /* storage full or unavailable: the database copy is the real one */
@@ -238,12 +254,13 @@ export async function loadCommunity(): Promise<void> {
   try {
     const session = await supabase.auth.getSession()
     const userId = session.data.session?.user.id ?? null
-    const [forums, members, posts, likes, replies] = await Promise.all([
+    const [forums, members, posts, likes, replies, blocks] = await Promise.all([
       supabase.from('forums').select('*').order('created_at'),
       supabase.from('forum_members').select('*'),
       supabase.from('forum_posts').select('*').order('created_at', { ascending: false }),
       supabase.from('forum_likes').select('post_id, user_id'),
       supabase.from('forum_replies').select('*').order('created_at'),
+      supabase.from('forum_blocks').select('blocked_id, blocked_name').order('created_at'),
     ])
     if (forums.error || members.error || posts.error || likes.error || replies.error) {
       // Offline: the cached feed stays on screen, and the next visit retries.
@@ -260,6 +277,12 @@ export async function loadCommunity(): Promise<void> {
       ),
       userId,
       ready: true,
+      blocked: blocks.error
+        ? state.blocked
+        : ((blocks.data ?? []) as BlockRow[]).map((row) => ({
+            id: row.blocked_id,
+            name: row.blocked_name,
+          })),
     })
   } catch {
     /* no signal: keep the cached copy */
@@ -570,6 +593,59 @@ export function addForumReply(
       body: input.text,
     })
     if (error) await loadCommunity()
+  })()
+}
+
+/** True when this account has blocked the person who wrote a post or reply. */
+export const isBlocked = (community: Community, userId: string): boolean =>
+  Boolean(userId) && community.blocked.some((entry) => entry.id === userId)
+
+/** Posts from people this account blocked stay out of the feed, and so do their comments. */
+export const visiblePosts = (community: Community, posts: ForumPost[]): ForumPost[] =>
+  posts.filter((post) => !isBlocked(community, post.email))
+
+/**
+ * A report goes to PetLyfe and not back to the app: the table has no read
+ * policy, so the reporter cannot see reports, and neither can anyone else.
+ */
+export async function reportPost(
+  postId: string,
+  reason: string,
+  note = '',
+): Promise<boolean> {
+  const me = state.userId
+  if (!me) return false
+  try {
+    const { error } = await supabase
+      .from('forum_reports')
+      .insert({ post_id: postId, reporter: me, reason, note })
+    return !error
+  } catch {
+    return false
+  }
+}
+
+/** Blocking hides every post and comment from one account, on this device at once. */
+export function blockUser(blockedId: string, name: string): void {
+  const me = state.userId
+  if (!me || !blockedId || blockedId === me) return
+  if (state.blocked.some((entry) => entry.id === blockedId)) return
+  commit({ ...state, blocked: [...state.blocked, { id: blockedId, name }] })
+  void (async () => {
+    const { error } = await supabase
+      .from('forum_blocks')
+      .insert({ user_id: me, blocked_id: blockedId, blocked_name: name })
+    if (error && error.code !== '23505') await loadCommunity()
+  })()
+}
+
+export function unblockUser(blockedId: string): void {
+  const me = state.userId
+  if (!me) return
+  commit({ ...state, blocked: state.blocked.filter((entry) => entry.id !== blockedId) })
+  void (async () => {
+    await supabase.from('forum_blocks').delete().eq('user_id', me).eq('blocked_id', blockedId)
+    await loadCommunity()
   })()
 }
 

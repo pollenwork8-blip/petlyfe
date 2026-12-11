@@ -2,20 +2,20 @@ import { Button, LinkButton } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Empty } from '../../components/ui/Empty'
 import { SectionTitle } from '../../components/ui/SectionTitle'
-import { Tag } from '../../components/ui/Tag'
+import { Note, Tag } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import { careIcs } from '../../lib/calendar'
 import { downloadText, fileSlug } from '../../lib/download'
-import { dleft, fmt, wa } from '../../lib/format'
+import { dleft, fmt, today, wa } from '../../lib/format'
 import { petName } from '../../lib/pet'
-import { allRecords } from '../../lib/records'
+import { allRecords, type FlatRecord } from '../../lib/records'
 import { usePet } from '../../store/PetStore'
 
 export function CareReminders() {
-  const { state } = usePet()
+  const { state, update } = usePet()
   const { notify } = useToast()
   const due = allRecords(state)
-    .filter((record) => record.next)
+    .filter((record) => record.next && !state.done[record.key])
     .sort((a, b) => (a.next ?? '').localeCompare(b.next ?? ''))
 
   const text =
@@ -33,6 +33,20 @@ export function CareReminders() {
     notify('Calendar file downloaded')
   }
 
+  /** Ticking a reminder done hides it until its date is changed. */
+  const markDone = (record: FlatRecord) => {
+    update((draft) => {
+      draft.done[record.key] = today()
+    })
+    notify(record.type + ' marked done', {
+      label: 'Undo',
+      run: () =>
+        update((draft) => {
+          delete draft.done[record.key]
+        }),
+    })
+  }
+
   return (
     <>
       <SectionTitle>Care reminders</SectionTitle>
@@ -47,9 +61,21 @@ export function CareReminders() {
         {due.map((record) => {
           const days = dleft(record.next ?? '')
           return (
-            <div className="row" style={{ padding: '4px 0' }} key={record.type + record.next}>
+            <div className="row" style={{ padding: '4px 0' }} key={record.key}>
               <span>{record.type}</span>
-              <Tag warn={days < 0}>{days < 0 ? Math.abs(days) + ' days overdue' : days + ' days'}</Tag>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Tag warn={days < 0}>
+                  {days < 0 ? Math.abs(days) + ' days overdue' : days + ' days'}
+                </Tag>
+                <Button
+                  variant="ghost"
+                  type="button"
+                  aria-label={'Mark ' + record.type + ' done'}
+                  onClick={() => markDone(record)}
+                >
+                  Done
+                </Button>
+              </span>
             </div>
           )
         })}
@@ -61,6 +87,12 @@ export function CareReminders() {
             </Button>
           </div>
         )}
+        <div style={{ marginTop: 8 }}>
+          <Note>
+            Done hides a date until you change it. Turn on email reminders in Account to get a
+            message a week before.
+          </Note>
+        </div>
       </Card>
     </>
   )

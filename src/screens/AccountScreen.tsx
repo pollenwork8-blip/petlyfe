@@ -17,6 +17,8 @@ import { STORAGE_KEY, TAB_KEY } from '../lib/storage'
 import { usePet } from '../store/PetStore'
 import type { Theme } from '../types'
 import { BackupCard } from './account/BackupCard'
+import { BlockedPeople } from './account/BlockedPeople'
+import { ReminderEmailCard } from './account/ReminderEmailCard'
 
 const THEMES: { value: Theme; label: string }[] = [
   { value: 'auto', label: 'Auto' },
@@ -184,6 +186,10 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
           onToggle={() => update((draft) => { draft.acct.reminders = !draft.acct.reminders })}
         />
       </Card>
+
+      <ReminderEmailCard />
+
+      <BlockedPeople />
 
       <SectionTitle>Appearance</SectionTitle>
       <Card>

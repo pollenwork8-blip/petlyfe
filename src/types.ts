@@ -1,4 +1,9 @@
-export type FileData = { name: string; type: string; data: string } | null
+/**
+ * An uploaded file. Images hold their public URL in `data`. A document in the
+ * private store holds its object path in `path` instead, and the app asks for a
+ * signed link when it shows it. Old saves still hold a data URL in `data`.
+ */
+export type FileData = { name: string; type: string; data: string; path?: string } | null
 
 export type Pet = {
   name: string
@@ -195,6 +200,8 @@ export type UserData = {
   food: Food
   market: MarketSuggestion[]
   listings: MarketListing[]
+  /** Reminders marked done on this account: key is record id and due date. */
+  done: Record<string, string>
   cart: CartLine[]
   orders: Order[]
   /** The active pet's tracker; null until one is activated on this device. */

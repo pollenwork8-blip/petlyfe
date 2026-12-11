@@ -127,6 +127,17 @@ const ICONS = {
     fill: <circle cx="12" cy="12" r="8.6" />,
     line: <circle cx="12" cy="12" r="8.6" />,
   },
+  // More options: three dots in a row, for the post menu.
+  more: {
+    fill: null,
+    line: (
+      <>
+        <circle cx="5.6" cy="12" r="1.2" />
+        <circle cx="12" cy="12" r="1.2" />
+        <circle cx="18.4" cy="12" r="1.2" />
+      </>
+    ),
+  },
   users: {
     fill: (
       <>

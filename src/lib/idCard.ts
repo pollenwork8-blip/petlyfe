@@ -74,6 +74,8 @@ function fit(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): str
 function loadImage(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const image = new Image()
+    // A stored photo comes from another host; CORS lets the canvas keep it.
+    image.crossOrigin = 'anonymous'
     image.onload = () => resolve(image)
     image.onerror = () => resolve(null)
     image.src = src

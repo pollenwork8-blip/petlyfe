@@ -63,8 +63,8 @@
     ]
   }
   </script>
-  <meta name="theme-color" content="#FBF6EA" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#12110D" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FBF4E4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12140F" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/icons/petlyfe-icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/icons/petlyfe-icon-180.png">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -84,8 +84,8 @@
     /* These are the app's own tokens (src/index.css), so the site and the
        product read as one thing: same cream, ink, hairline and accent. */
     :root{
-      --bg:#F7F7F2; --bg-2:#F1F2EC;
-      --surface:#FFFFFF; --surface-2:#FAFBF6;
+      --bg:#FBF4E4; --bg-2:#F6EDD9;
+      --surface:#FFFDF8; --surface-2:#F8F1DF;
       --ink:#292D29; --muted:#4E554B;
       --line:#D8E1CF; --line-strong:#7A866F;
       --card-edge:rgba(20,30,20,.08);
@@ -171,7 +171,7 @@
       border-radius:clamp(26px,3.6vw,54px) clamp(26px,3.6vw,54px) 0 0;
       margin-top:calc(-1 * var(--seam));
       box-shadow:0 -26px 42px -34px rgba(20,30,20,.45)}
-    /* a soft sage band on alternating panels, so the screen seams are visible */
+    /* a soft warm band on alternating panels, so the screen seams are visible */
     .section:nth-of-type(odd){background:color-mix(in srgb,var(--mint) 58%,var(--bg))}
     .section > .wrap > :first-child{margin-top:0}
     .section > .wrap > :last-child{margin-bottom:0}
@@ -878,12 +878,12 @@
             <picture class="app-phone side right">
               <source media="(prefers-color-scheme: dark)" srcset="/home/app-budget-dark.webp">
               <img src="/home/app-budget.webp" width="760" height="1555" loading="lazy" decoding="async"
-                alt="The Budget screen: what you spend this month by category, next to the food plan">
+                alt="The Budget screen: what this month costs, split by category, and the list of expenses">
             </picture>
             <picture class="app-phone main">
               <source media="(prefers-color-scheme: dark)" srcset="/home/app-activity-dark.webp">
               <img src="/home/app-activity.webp" width="760" height="1555" loading="lazy" decoding="async"
-                alt="The Activity screen: the household log, one-tap Fed, Meds and Walked buttons, and the tracking map">
+                alt="The Activity screen: the live location map and the tracker card, with the household log below">
             </picture>
           </div>
         </div>
@@ -900,7 +900,7 @@
                 <picture>
                   <source media="(prefers-color-scheme: dark)" srcset="/home/app-activity-dark.webp">
                   <img src="/home/app-activity.webp" width="760" height="1555" loading="lazy" decoding="async"
-                    alt="The Activity screen: the household log, one-tap Fed, Meds and Walked buttons, and the tracking map">
+                    alt="The Activity screen: the live location map and the tracker card, with the household log below">
                 </picture>
               </figure>
               <figure class="tour-shot" data-shot aria-hidden="true">
@@ -914,7 +914,7 @@
                 <picture>
                   <source media="(prefers-color-scheme: dark)" srcset="/home/app-budget-dark.webp">
                   <img src="/home/app-budget.webp" width="760" height="1555" loading="lazy" decoding="async"
-                    alt="The Budget screen: what you spend this month by category, next to the food plan">
+                    alt="The Budget screen: what this month costs, split by category, and the list of expenses">
                 </picture>
               </figure>
             </div>

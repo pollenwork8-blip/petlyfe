@@ -80,6 +80,13 @@ export function SymptomChecker() {
     <>
       <SectionTitle>Symptom checker</SectionTitle>
       <Card>
+        <div className="vet-warning" role="note">
+          <b>PetLyfe is not a vet.</b>
+          <span>
+            This checker is a general guide. It is not a diagnosis or a treatment. If you are
+            worried, call your vet or an emergency animal hospital now.
+          </span>
+        </div>
         <div className="row">
           <div className="k">{state.sym.length ? state.sym.length + ' selected' : 'Tap what you notice'}</div>
           {state.sym.length > 0 && (

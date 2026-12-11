@@ -1,0 +1,89 @@
+-- Launch work: reports, blocks, email reminders and the file store.
+-- Applied to the PetLyfe project (zlcmtkxebwpalrybwrik) on 11 December 2026.
+-- Safe to run again on a fresh project.
+
+create table if not exists public.forum_reports (
+  id uuid primary key default gen_random_uuid(),
+  post_id text not null,
+  reporter uuid references auth.users (id) on delete set null,
+  reason text not null default '',
+  note text not null default '',
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.forum_blocks (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  blocked_id uuid not null references auth.users (id) on delete cascade,
+  blocked_name text not null default '',
+  created_at timestamptz not null default now(),
+  primary key (user_id, blocked_id)
+);
+
+create table if not exists public.reminder_prefs (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  email text not null default '',
+  enabled boolean not null default false,
+  updated_at timestamptz not null default now()
+);
+
+-- One row per reminder and day, so a retry cannot mail the same reminder twice.
+create table if not exists public.reminder_sends (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  item_key text not null,
+  sent_on date not null default current_date,
+  primary key (user_id, item_key, sent_on)
+);
+
+alter table public.forum_reports enable row level security;
+alter table public.forum_blocks enable row level security;
+alter table public.reminder_prefs enable row level security;
+alter table public.reminder_sends enable row level security;
+
+grant insert on public.forum_reports to authenticated;
+grant select, insert, delete on public.forum_blocks to authenticated;
+grant select, insert, update on public.reminder_prefs to authenticated;
+
+create policy "send a report" on public.forum_reports
+  for insert to authenticated with check (reporter = auth.uid());
+create policy "see own blocks" on public.forum_blocks
+  for select to authenticated using (user_id = auth.uid());
+create policy "add a block" on public.forum_blocks
+  for insert to authenticated with check (user_id = auth.uid());
+create policy "remove a block" on public.forum_blocks
+  for delete to authenticated using (user_id = auth.uid());
+create policy "see own reminder prefs" on public.reminder_prefs
+  for select to authenticated using (user_id = auth.uid());
+create policy "set own reminder prefs" on public.reminder_prefs
+  for insert to authenticated with check (user_id = auth.uid());
+create policy "change own reminder prefs" on public.reminder_prefs
+  for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- Storage: public media for photos that are shared, private documents for the rest.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('pet-media', 'pet-media', true, 8388608, array['image/jpeg','image/png','image/webp','image/gif'])
+on conflict (id) do update set public = true, file_size_limit = 8388608;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('pet-docs', 'pet-docs', false, 10485760, array['application/pdf','image/jpeg','image/png','image/webp','text/plain'])
+on conflict (id) do update set public = false, file_size_limit = 10485760;
+
+create policy "own media upload" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'pet-media' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "own media change" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'pet-media' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "own media delete" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'pet-media' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "media is public" on storage.objects
+  for select to public using (bucket_id = 'pet-media');
+create policy "own doc upload" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'pet-docs' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "own doc read" on storage.objects
+  for select to authenticated
+  using (bucket_id = 'pet-docs' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "own doc delete" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'pet-docs' and (storage.foldername(name))[1] = auth.uid()::text);

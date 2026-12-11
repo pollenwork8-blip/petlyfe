@@ -14,6 +14,7 @@ import {
   createForum,
   findForumByEstate,
   findForumOf,
+  isBlocked,
   joinForum,
   leaveForum,
   removeForumPost,
@@ -21,6 +22,7 @@ import {
   renameForumMember,
   toggleForumLike,
   useCommunity,
+  visiblePosts,
 } from '../lib/community'
 import { forumSeenAt, markForumSeen, postsSince, useForumSeen } from '../lib/forumSeen'
 import { formatAddress } from '../lib/address'
@@ -29,6 +31,7 @@ import { timeAgo } from '../lib/format'
 import { Icon } from '../lib/icons'
 import { usePet } from '../store/PetStore'
 import type { FileData, Forum } from '../types'
+import { PostMenu } from './friends/PostMenu'
 
 const MAX_POST = 500
 const MAX_REPLY = 280
@@ -75,8 +78,8 @@ export function NeighbourhoodScreen() {
   const addressReady = Boolean(homeAddress)
   const member = { email, name: username, address: homeAddress }
   const existing = candidate ? findForumByEstate(community.forums, candidate.estate) : undefined
-  const feed = myForum ? myForum.posts : []
-  const fresh = postsSince(myForum, myId, since)
+  const feed = visiblePosts(community, myForum ? myForum.posts : [])
+  const fresh = visiblePosts(community, postsSince(myForum, myId, since))
   // Posts arrive newest first, so the divider sits after the last new one.
   const freshIds = new Set(fresh.map((item) => item.id))
   const lastFresh = feed.reduce(
@@ -420,6 +423,7 @@ export function NeighbourhoodScreen() {
               <span className="note">
                 {text.length}/{MAX_POST}
               </span>
+              <span className="note">Everyone in this group can see this.</span>
               <span style={{ display: 'flex', gap: 6 }}>
                 <Button variant="ghost" type="button" onClick={cancelPost}>
                   Cancel
@@ -450,7 +454,8 @@ export function NeighbourhoodScreen() {
 
       {feed.map((item, index) => {
         const liked = item.likes.includes(myId)
-        const count = item.replies.length
+        const replies = item.replies.filter((reply) => !isBlocked(community, reply.email))
+        const count = replies.length
         const postAuthor = nameOf(item.email, item.author)
         return (
           <Fragment key={item.id}>
@@ -472,6 +477,9 @@ export function NeighbourhoodScreen() {
                   >
                     <Icon name="trash" size={15} />
                   </button>
+                )}
+                {item.email && item.email !== myId && (
+                  <PostMenu postId={item.id} authorId={item.email} author={postAuthor} />
                 )}
               </div>
 
@@ -527,7 +535,7 @@ export function NeighbourhoodScreen() {
 
               {count > 0 && (
                 <div className="fb-comments">
-                  {item.replies.map((itemReply) => {
+                  {replies.map((itemReply) => {
                     const replyAuthor = nameOf(itemReply.email, itemReply.author)
                     return (
                       <div className="fb-comment" key={itemReply.id}>

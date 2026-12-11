@@ -260,11 +260,16 @@ export function AdminConsole() {
                 )}
               </div>
             )}
-            {listing.proof && (
-              <a className="proof" href={listing.proof.data} download={listing.proof.name}>
-                Open proof — {listing.proof.name}
-              </a>
-            )}
+            {listing.proof &&
+              (listing.proof.path ? (
+                <span className="proof">
+                  Proof stored privately: open {listing.proof.name} in Supabase Storage.
+                </span>
+              ) : (
+                <a className="proof" href={listing.proof.data} download={listing.proof.name}>
+                  Open proof — {listing.proof.name}
+                </a>
+              ))}
 
             {listing.status === 'pending' && (
               <input

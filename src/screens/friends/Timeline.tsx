@@ -9,16 +9,19 @@ import {
   TIMELINE_ID,
   addForumPost,
   addForumReply,
+  isBlocked,
   removeForumPost,
   removeForumReply,
   toggleForumLike,
   useCommunity,
+  visiblePosts,
 } from '../../lib/community'
 import { readImage } from '../../lib/file'
 import { timeAgo } from '../../lib/format'
 import { Icon } from '../../lib/icons'
 import { usePet } from '../../store/PetStore'
 import { UpcomingEvents } from '../activity/UpcomingEvents'
+import { PostMenu } from './PostMenu'
 import type { FileData } from '../../types'
 
 const MAX_POST = 500
@@ -37,7 +40,7 @@ export function FriendsTimeline() {
   const myId = community.userId ?? ''
   const username = state.acct.username
   const forum = community.forums.find((item) => item.id === TIMELINE_ID)
-  const feed = forum?.posts ?? []
+  const feed = visiblePosts(community, forum?.posts ?? [])
 
   const [composing, setComposing] = useState(false)
   const [text, setText] = useState('')
@@ -128,6 +131,7 @@ export function FriendsTimeline() {
                 <span className="note">
                   {text.length}/{MAX_POST}
                 </span>
+                <span className="note">Everyone with an account can see this.</span>
                 <span style={{ display: 'flex', gap: 6 }}>
                   <Button variant="ghost" type="button" onClick={cancelPost}>
                     Cancel
@@ -159,7 +163,8 @@ export function FriendsTimeline() {
 
       {feed.map((item) => {
         const liked = item.likes.includes(myId)
-        const count = item.replies.length
+        const replies = item.replies.filter((reply) => !isBlocked(community, reply.email))
+        const count = replies.length
         return (
           <Card className="fb-post" key={item.id}>
             <div className="fb-post-head">
@@ -181,6 +186,9 @@ export function FriendsTimeline() {
                 >
                   <Icon name="trash" size={15} />
                 </button>
+              )}
+              {item.email && item.email !== myId && (
+                <PostMenu postId={item.id} authorId={item.email} author={item.author} />
               )}
             </div>
 
@@ -237,7 +245,7 @@ export function FriendsTimeline() {
 
             {count > 0 && (
               <div className="fb-comments">
-                {item.replies.map((itemReply) => (
+                {replies.map((itemReply) => (
                   <div className="fb-comment" key={itemReply.id}>
                     <span className="fb-av sm">{initial(itemReply.author)}</span>
                     <div className="fb-bubble">
