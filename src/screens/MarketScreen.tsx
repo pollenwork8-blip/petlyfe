@@ -15,6 +15,7 @@ import { useToast } from '../components/ui/Toast'
 import { formText } from '../lib/file'
 import { fmt, wa } from '../lib/format'
 import { Icon } from '../lib/icons'
+import { SEED_GROOMERS } from '../lib/groomers'
 import { approvedProviders, providerWhatsApp, type MarketProvider } from '../lib/market'
 import { usePet } from '../store/PetStore'
 import type { MarketListing, MarketSuggestion } from '../types'
@@ -280,10 +281,12 @@ export function MarketScreen() {
               <Icon name="users" size={12} />
               Groomers in the Market
             </div>
-            {providers.length > 0 && <Tag>{providers.length}</Tag>}
+            {(providers.length > 0 || SEED_GROOMERS.length > 0) && (
+              <Tag>{providers.length + SEED_GROOMERS.length}</Tag>
+            )}
           </div>
 
-          {providers.length === 0 ? (
+          {providers.length === 0 && SEED_GROOMERS.length === 0 ? (
             <div className="market-empty">
               <Empty
                 icon="users"
@@ -295,7 +298,55 @@ export function MarketScreen() {
               </Button>
             </div>
           ) : (
-            providers.map(({ key, listing: groomer }) => (
+            <>
+            {SEED_GROOMERS.map((groomer) => (
+              <div className="market-provider-card" key={groomer.id}>
+                <div className="market-provider-open">
+                  <img
+                    className="market-provider-cover"
+                    src={groomer.photo}
+                    alt={'A photo from ' + groomer.business}
+                    loading="lazy"
+                  />
+                  <span className="market-provider-id">
+                    <span className="market-avatar" aria-hidden="true">
+                      {initials(groomer.business)}
+                    </span>
+                    <b>{groomer.business}</b>
+                  </span>
+                </div>
+
+                <div className="market-facts-line">
+                  <Tag>
+                    <Icon name="map" size={10} />
+                    {groomer.areas}
+                  </Tag>
+                  <Tag>{groomer.services}</Tag>
+                </div>
+
+                <div className="market-provider-actions">
+                  <a
+                    className="btn market-provider-book"
+                    href={'tel:' + groomer.phone.replace(/\s+/g, '')}
+                    aria-label={'Call ' + groomer.business}
+                  >
+                    <Icon name="comment" size={14} />
+                    {groomer.phone}
+                  </a>
+                  <a
+                    className="btn market-provider-book"
+                    href={groomer.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={'Open ' + groomer.business + ' website'}
+                  >
+                    Website
+                  </a>
+                </div>
+              </div>
+            ))}
+
+            {providers.map(({ key, listing: groomer }) => (
               <div className="market-provider-card" key={key}>
                 <button
                   type="button"
@@ -362,7 +413,8 @@ export function MarketScreen() {
                   </a>
                 </div>
               </div>
-            ))
+            ))}
+            </>
           )}
         </Card>
       )}
