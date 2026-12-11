@@ -629,9 +629,12 @@ a.btn:hover{filter:brightness(.97)}
 .bill-what .note{display:block;margin-top:2px;overflow-wrap:anywhere}
 .bill-money{display:grid;justify-items:end;gap:3px;flex:none}
 .bill-money b{font-size:13.5px}
-.market-filter{display:flex;align-items:center;gap:8px;margin:11px 0 2px}
-.market-filter>.k{flex:none;margin:0}
-.market-filter>select{flex:1;min-width:0;font-weight:700}
+.market-filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:11px 0 2px}
+.market-filter-pick{display:flex;align-items:center;gap:8px;flex:1 1 210px;min-width:0}
+.market-filter-pick>.k{flex:none;margin:0}
+.market-filter-pick>select{flex:1;min-width:0;font-weight:700}
+.market-area-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font-size:11px;font-weight:700}
+.market-area-chip.on{background:var(--acc-soft);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .market-empty>button{width:100%}
 .market-listing-link{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .market-listing-link .note{flex:1 1 180px}

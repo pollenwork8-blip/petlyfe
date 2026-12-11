@@ -20,6 +20,7 @@ import {
   withdrawListing,
   type MarketProvider,
 } from '../lib/market'
+import { MARKET_AREA_KEY } from '../lib/storage'
 import { usePet } from '../store/PetStore'
 import type { MarketListing, MarketSuggestion } from '../types'
 import { BookingForm } from './market/BookingForm'
@@ -138,7 +139,24 @@ export function MarketScreen() {
   const [showForm, setShowForm] = useState(false)
   const [showListing, setShowListing] = useState(false)
   /** The suburb or town the customer wants a groomer to travel to. */
-  const [area, setArea] = useState('')
+  const [area, setArea] = useState(() => {
+    try {
+      return localStorage.getItem(MARKET_AREA_KEY) ?? ''
+    } catch {
+      return ''
+    }
+  })
+
+  /** Pick an area and keep it, so the next visit opens on the same place. */
+  const chooseArea = (next: string) => {
+    setArea(next)
+    try {
+      if (next) localStorage.setItem(MARKET_AREA_KEY, next)
+      else localStorage.removeItem(MARKET_AREA_KEY)
+    } catch {
+      // A browser with storage blocked still filters for this visit.
+    }
+  }
   /** The groomer whose booking form is open, if any. */
   const [booking, setBooking] = useState<BookingTarget | null>(null)
   /** The pick card whose claim form is open. */
@@ -154,8 +172,12 @@ export function MarketScreen() {
   // never shows the same groomer twice.
   const seeds = seedsWithoutListing(providers.map((entry) => entry.listing.business))
 
+  /** The suburb saved on this account, if the customer added one. */
+  const ownSuburb = state.acct.address.suburb.trim()
+
   // The suburbs and towns the groomers say they travel to, plus the customer's
-  // own suburb, so they can pick it even when no one covers it yet.
+  // own suburb and the area they last picked, so the picker still shows a place
+  // that no groomer names.
   const places = (() => {
     const names = new Set<string>()
     for (const areas of [
@@ -167,8 +189,7 @@ export function MarketScreen() {
         if (name) names.add(name)
       }
     }
-    const own = state.acct.address.suburb.trim()
-    if (own) names.add(own)
+    for (const extra of [ownSuburb, area.trim()]) if (extra) names.add(extra)
     return [...names].sort((a, b) => a.localeCompare(b))
   })()
 
@@ -410,21 +431,35 @@ export function MarketScreen() {
             )}
           </div>
 
-          {places.length > 1 && (
-            <label className="market-filter">
-              <span className="k with-ic">
-                <Icon name="map" size={12} />
-                Show groomers in
-              </span>
-              <select value={area} onChange={(event) => setArea(event.target.value)}>
-                <option value="">All suburbs</option>
-                {places.map((place) => (
-                  <option key={place} value={place}>
-                    {place}
-                  </option>
-                ))}
-              </select>
-            </label>
+          {(places.length > 1 || ownSuburb) && (
+            <div className="market-filter">
+              {places.length > 1 && (
+                <label className="market-filter-pick">
+                  <span className="k with-ic">
+                    <Icon name="map" size={12} />
+                    Show groomers in
+                  </span>
+                  <select value={area} onChange={(event) => chooseArea(event.target.value)}>
+                    <option value="">All suburbs</option>
+                    {places.map((place) => (
+                      <option key={place} value={place}>
+                        {place}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {ownSuburb && (
+                <button
+                  type="button"
+                  className={area === ownSuburb ? 'market-area-chip on' : 'market-area-chip'}
+                  aria-pressed={area === ownSuburb}
+                  onClick={() => chooseArea(area === ownSuburb ? '' : ownSuburb)}
+                >
+                  <Icon name="map" size={11} /> My suburb: {ownSuburb}
+                </button>
+              )}
+            </div>
           )}
 
           {shownProviders.length === 0 && shownSeeds.length === 0 ? (
@@ -436,7 +471,7 @@ export function MarketScreen() {
                     title={'No groomers in ' + area + ' yet'}
                     hint="Pick another area, or suggest a groomer who travels to you."
                   />
-                  <Button variant="ghost" type="button" onClick={() => setArea('')}>
+                  <Button variant="ghost" type="button" onClick={() => chooseArea('')}>
                     Show all suburbs
                   </Button>
                   <Button variant="ghost" type="button" onClick={() => setShowForm(true)}>
