@@ -16,6 +16,48 @@ export type SeedGroomer = {
   photo: string
 }
 
+/** Words that say what kind of business it is, not which business it is. */
+const FILLER = [
+  'mobile',
+  'grooming',
+  'groomer',
+  'groomers',
+  'pet',
+  'pets',
+  'salon',
+  'pty',
+  'ltd',
+  'the',
+  'and',
+  'professional',
+]
+
+/** The name with filler words, spacing and punctuation removed. */
+function nameKey(name: string): string {
+  let key = ' ' + name.toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ') + ' '
+  for (const word of FILLER) key = key.split(' ' + word + ' ').join(' ')
+  return key.replace(/ /g, '')
+}
+
+/**
+ * True when a listing and a seed entry are the same business. A groomer often
+ * applies as "Pup in a Tub Mobile Grooming (Pty) Ltd" while the seed says
+ * "Pup in a Tub", so the names match once the trade words come off.
+ */
+export function sameGroomer(a: string, b: string): boolean {
+  const ka = nameKey(a)
+  const kb = nameKey(b)
+  if (ka.length < 4 || kb.length < 4) return false
+  return ka === kb || ka.includes(kb) || kb.includes(ka)
+}
+
+/** Seed entries with no approved listing from the same business. */
+export function seedsWithoutListing(businesses: string[]): SeedGroomer[] {
+  return SEED_GROOMERS.filter(
+    (seed) => !businesses.some((business) => sameGroomer(business, seed.business)),
+  )
+}
+
 export const SEED_GROOMERS: SeedGroomer[] = [
   {
     id: 'pup-in-a-tub',

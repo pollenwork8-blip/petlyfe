@@ -15,7 +15,7 @@ import { useToast } from '../components/ui/Toast'
 import { formText } from '../lib/file'
 import { fmt, wa } from '../lib/format'
 import { Icon } from '../lib/icons'
-import { SEED_GROOMERS } from '../lib/groomers'
+import { seedsWithoutListing } from '../lib/groomers'
 import { approvedProviders, providerWhatsApp, type MarketProvider } from '../lib/market'
 import { usePet } from '../store/PetStore'
 import type { MarketListing, MarketSuggestion } from '../types'
@@ -134,6 +134,9 @@ export function MarketScreen() {
   const listing = state.listings[0]
   const where = [state.acct.address.suburb, state.acct.address.city].filter(Boolean).join(', ')
   const openProvider = providers.find((entry) => entry.key === openKey) ?? null
+  // A business with an approved listing keeps that card only, so the Market
+  // never shows the same groomer twice.
+  const seeds = seedsWithoutListing(providers.map((entry) => entry.listing.business))
 
   // A decision made in the admin console in another tab lands in the store, so
   // re-read the approved listings when this tab comes back into view.
@@ -281,12 +284,12 @@ export function MarketScreen() {
               <Icon name="users" size={12} />
               Groomers in the Market
             </div>
-            {(providers.length > 0 || SEED_GROOMERS.length > 0) && (
-              <Tag>{providers.length + SEED_GROOMERS.length}</Tag>
+            {(providers.length > 0 || seeds.length > 0) && (
+              <Tag>{providers.length + seeds.length}</Tag>
             )}
           </div>
 
-          {providers.length === 0 && SEED_GROOMERS.length === 0 ? (
+          {providers.length === 0 && seeds.length === 0 ? (
             <div className="market-empty">
               <Empty
                 icon="users"
@@ -299,7 +302,7 @@ export function MarketScreen() {
             </div>
           ) : (
             <>
-            {SEED_GROOMERS.map((groomer) => (
+            {seeds.map((groomer) => (
               <div className="market-provider-card" key={groomer.id}>
                 <div className="market-provider-open">
                   <img
