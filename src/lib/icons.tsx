@@ -310,6 +310,24 @@ const ICONS = {
     fill: <path d="M20.2 14.8A8.2 8.2 0 0 1 9.2 3.8a8.2 8.2 0 1 0 11 11Z" />,
     line: <path d="M20.2 14.8A8.2 8.2 0 0 1 9.2 3.8a8.2 8.2 0 1 0 11 11Z" />,
   },
+  arrowLeft: {
+    fill: null,
+    line: (
+      <>
+        <path d="M19 12H5" />
+        <path d="m11 6-6 6 6 6" />
+      </>
+    ),
+  },
+  arrowRight: {
+    fill: null,
+    line: (
+      <>
+        <path d="M5 12h14" />
+        <path d="m13 6 6 6-6 6" />
+      </>
+    ),
+  },
 } satisfies Record<string, Glyph>
 
 export type IconName = keyof typeof ICONS

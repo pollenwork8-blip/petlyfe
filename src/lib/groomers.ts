@@ -4,19 +4,30 @@
  * itself: name, areas, services, phone, website and one photo from its site.
  * Their own Market application replaces a seed entry when they send one.
  */
+import { waNum } from './format'
+
 export type SeedGroomer = {
   id: string
   business: string
   /** Suburbs or towns the business says it travels to. */
   areas: string
   services: string
-  /** The business's own number, kept for PetLyfe to invite it to claim the profile.
-   *  The app does not show it or link to it. */
+  /** The business's own number. The app never shows it, but "Send a WhatsApp"
+   *  opens a chat on it. */
   phone: string
   /** The business's own site, kept as a reference only. The app does not link to it. */
   website: string
   /** Photo in public/market/groomers, credited in its CREDITS.md. */
   photo: string
+}
+
+/**
+ * A WhatsApp chat on the groomer's own number. The message names PetLyfe, so the
+ * groomer sees where the customer found them. The number itself is never shown.
+ */
+export function seedWhatsApp(groomer: SeedGroomer): string {
+  const text = `Hi ${groomer.business}, I found you on PetLyfe. I’d like to book a mobile groom at home for my pet.`
+  return 'https://wa.me/' + waNum(groomer.phone) + '?text=' + encodeURIComponent(text)
 }
 
 /** Words that say what kind of business it is, not which business it is. */

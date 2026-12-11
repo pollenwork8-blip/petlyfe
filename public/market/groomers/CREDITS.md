@@ -1,19 +1,21 @@
 # Groomer photo credits
 
-Featured photos used by the seed groomer cards in the Market.
+The cover photo of each PetLyfe pick is `public/market/groomers/<id>.webp`. The
+extra photos sit in `public/market/groomers/<id>/` and the photo slider on the
+pick card steps through them.
 
-| File | Groomer | Source |
-| --- | --- | --- |
-| `pup-in-a-tub.webp` | Pup in a Tub | petmobile.co.za |
-| `little-companions.webp` | Little Companions | Google business photo |
-| `royal-r-us.webp` | Royal R Us Mobile Pet Grooming | royalrus.co.za |
-| `hotdogs-grooming.webp` | HotDogs Mobile Dog Grooming Salon | hotdogsgrooming.co.za |
-| `puppify.webp` | Puppify | puppify.co.za |
-| `clean-paws.webp` | Clean Paws | cleanpaws.co.za |
-| `fur-buddys.webp` | Fur Buddys | furbuddys.co.za |
-| `bow-wow-buggy.webp` | Bow Wow Buggy | bowwowbuggy.co.za |
-| `posh-pals.webp` | Posh Pals | poshpals.co.za |
-| `wow-tails.webp` | Wow Tails | wowtailssalon.co.za |
+| Folder | Business | Source | Licence |
+| --- | --- | --- | --- |
+| `pup-in-a-tub/1-4` | Pup in a Tub | petmobile.co.za | Business photos |
+| `little-companions/1-4` | Little Companions | littlecompanions.co.za | Business photos |
+| `royal-r-us/1` | Royal R Us | royalrus.co.za | Business photo |
+| `hotdogs-grooming/1-4` | HotDogs Mobile Dog Grooming Salon | hotdogsgrooming.co.za | Business photos |
+| `clean-paws/1-4` | Clean Paws | cleanpaws.co.za | Business photos |
+| `fur-buddys/1-4` | Fur Buddys | furbuddys.co.za | Business photos |
 
-Each photo comes from a picture the business publishes itself. Replace a photo
-with PetLyfe's own shot when there is one, and update the row.
+These businesses still need extra photos: Posh Pals (its site loads photos with
+script), Bow Wow Buggy and Puppify (their sites show only logos), Wow Tails (a
+stock dog on white).
+
+The photos come from each business's own website. PetLyfe needs the business's
+permission before it publishes them in a live listing.

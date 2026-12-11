@@ -15,8 +15,10 @@ import { useToast } from '../components/ui/Toast'
 import { formText } from '../lib/file'
 import { fmt, wa } from '../lib/format'
 import { Icon } from '../lib/icons'
-import { seedsWithoutListing, type SeedGroomer } from '../lib/groomers'
-import { sendEnquiry } from '../lib/marketEnquiries'
+import { GROOMER_PHOTOS } from '../lib/photos'
+import { PhotoSlider } from '../components/ui/PhotoSlider'
+import { seedWhatsApp, seedsWithoutListing, type SeedGroomer } from '../lib/groomers'
+import { sendClaim } from '../lib/marketEnquiries'
 import { approvedProviders, providerWhatsApp, type MarketProvider } from '../lib/market'
 import { usePet } from '../store/PetStore'
 import type { MarketListing, MarketSuggestion } from '../types'
@@ -129,10 +131,8 @@ export function MarketScreen() {
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [showListing, setShowListing] = useState(false)
-  /** The pick card whose enquiry form is open, and what it asks for. */
-  const [enquiry, setEnquiry] = useState<{ groomer: SeedGroomer; kind: 'enquiry' | 'claim' } | null>(
-    null,
-  )
+  /** The pick card whose claim form is open. */
+  const [claimFor, setClaimFor] = useState<SeedGroomer | null>(null)
   const [sending, setSending] = useState(false)
   const [headerHeight, setHeaderHeight] = useState(0)
   const formRef = useRef<HTMLDivElement>(null)
@@ -215,9 +215,9 @@ export function MarketScreen() {
     notify('Suggestion added')
   }
 
-  const sendToPetLyfe = async (event: FormEvent<HTMLFormElement>) => {
+  const submitClaim = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (!enquiry) return
+    if (!claimFor) return
     const form = event.currentTarget
     const data = new FormData(form)
     const name = formText(data, 'name')
@@ -230,12 +230,10 @@ export function MarketScreen() {
       notify('Add your number or email')
       return
     }
-    const claim = enquiry.kind === 'claim'
     setSending(true)
-    const outcome = await sendEnquiry({
-      business: enquiry.groomer.business,
-      groomerId: enquiry.groomer.id,
-      kind: enquiry.kind,
+    const outcome = await sendClaim({
+      business: claimFor.business,
+      groomerId: claimFor.id,
       name,
       contact,
       suburb: formText(data, 'suburb'),
@@ -247,8 +245,8 @@ export function MarketScreen() {
       return
     }
     form.reset()
-    setEnquiry(null)
-    notify(claim ? 'Claim sent to PetLyfe' : 'Enquiry sent to PetLyfe')
+    setClaimFor(null)
+    notify('Claim sent to PetLyfe')
   }
 
   const remove = (item: MarketSuggestion) => {
@@ -283,7 +281,7 @@ export function MarketScreen() {
   }
 
   return (
-    <>
+    <div className="market-page">
       {!openProvider && (
       <Card
         className="market-cover"
@@ -307,6 +305,14 @@ export function MarketScreen() {
             )}
           </div>
           <b className="market-headline">Mobile grooming, from independent groomers</b>
+          <div className="market-stat-row">
+            <span className="market-stat">
+              <b>{providers.length + seeds.length}</b> groomers
+            </span>
+            <span className="market-stat">
+              <b>WhatsApp</b> the groomer direct
+            </span>
+          </div>
           <Button className="market-cta" type="button" onClick={() => setShowForm(true)}>
             <Icon name="sparkle" size={14} />
             Suggest a groomer
@@ -345,12 +351,18 @@ export function MarketScreen() {
           ) : (
             <>
             {seeds.length > 0 && (
-              <Note>
-                PetLyfe picks. Book through PetLyfe and we pass your enquiry to the groomer.
-              </Note>
+              <div className="market-picks-ribbon">
+                <span className="market-picks-icon" aria-hidden="true">
+                  <Icon name="sparkle" size={13} />
+                </span>
+                <span className="market-picks-text">
+                  <b>PetLyfe picks</b>
+                  Message the groomer on WhatsApp. PetLyfe checks every pick.
+                </span>
+              </div>
             )}
-            {seeds.map((groomer) => (
-              <div className="market-provider-card" key={groomer.id}>
+            {seeds.map((groomer, index) => (
+              <div className="market-provider-card is-pick" key={groomer.id}>
                 <div className="market-provider-open">
                   <img
                     className="market-provider-cover"
@@ -361,6 +373,9 @@ export function MarketScreen() {
                   <span className="market-provider-badge pick">
                     <Icon name="check" size={10} />
                     PetLyfe pick
+                  </span>
+                  <span className="market-provider-rank" aria-hidden="true">
+                    {String(index + 1).padStart(2, '0')}
                   </span>
                   <span className="market-provider-id">
                     <span className="market-avatar" aria-hidden="true">
@@ -378,28 +393,31 @@ export function MarketScreen() {
                   <Tag>{groomer.services}</Tag>
                 </div>
 
-                {enquiry?.groomer.id === groomer.id ? (
-                  <form className="market-enquiry" onSubmit={sendToPetLyfe}>
+                {GROOMER_PHOTOS[groomer.id]?.length > 0 && (
+                  <PhotoSlider
+                    className="market-photos"
+                    label="Photos"
+                    photos={GROOMER_PHOTOS[groomer.id].map((src, index) => ({
+                      src,
+                      alt: groomer.business + ' photo ' + (index + 1),
+                    }))}
+                  />
+                )}
+
+                {claimFor?.id === groomer.id ? (
+                  <form className="market-enquiry" onSubmit={submitClaim}>
                     <div className="market-enquiry-head">
-                      <b>
-                        {enquiry.kind === 'claim'
-                          ? 'Claim ' + groomer.business
-                          : 'Ask PetLyfe to book ' + groomer.business}
-                      </b>
+                      <b>{'Claim ' + groomer.business}</b>
                       <button
                         type="button"
                         className="market-close"
-                        aria-label="Close the enquiry form"
-                        onClick={() => setEnquiry(null)}
+                        aria-label="Close the claim form"
+                        onClick={() => setClaimFor(null)}
                       >
                         ✕
                       </button>
                     </div>
-                    <Note>
-                      {enquiry.kind === 'claim'
-                        ? 'PetLyfe checks the business, then hands the profile to you.'
-                        : 'PetLyfe receives this and passes it to the groomer.'}
-                    </Note>
+                    <Note>PetLyfe checks the business, then hands the profile to you.</Note>
                     <Field label="Your name">
                       <Input name="name" defaultValue={state.acct.owner} />
                     </Field>
@@ -412,41 +430,37 @@ export function MarketScreen() {
                     <Field label="Your suburb">
                       <Input name="suburb" defaultValue={state.acct.address.suburb} />
                     </Field>
-                    <Field label={enquiry.kind === 'claim' ? 'Anything else' : 'About your pet'}>
-                      <Input
-                        name="message"
-                        placeholder={
-                          enquiry.kind === 'claim'
-                            ? 'Your role at the business'
-                            : 'Breed, size and what you need'
-                        }
-                      />
+                    <Field label="Anything else">
+                      <Input name="message" placeholder="Your role at the business" />
                     </Field>
                     <div className="cart-actions">
-                      <Button variant="ghost" type="button" onClick={() => setEnquiry(null)}>
+                      <Button variant="ghost" type="button" onClick={() => setClaimFor(null)}>
                         Cancel
                       </Button>
                       <Button type="submit" disabled={sending}>
-                        {sending ? 'Sending…' : enquiry.kind === 'claim' ? 'Send claim' : 'Send enquiry'}
+                        {sending ? 'Sending…' : 'Send claim'}
                       </Button>
                     </div>
                   </form>
                 ) : (
                   <div className="market-provider-actions">
-                    <Button
-                      type="button"
-                      onClick={() => setEnquiry({ groomer, kind: 'enquiry' })}
+                    <a
+                      className="btn market-provider-book"
+                      href={seedWhatsApp(groomer)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={'Send ' + groomer.business + ' a WhatsApp message'}
                     >
                       <Icon name="comment" size={14} />
-                      Enquire through PetLyfe
-                    </Button>
+                      Send a WhatsApp
+                    </a>
                   </div>
                 )}
-                {enquiry?.groomer.id !== groomer.id && (
+                {claimFor?.id !== groomer.id && (
                   <button
                     type="button"
                     className="link-btn market-claim"
-                    onClick={() => setEnquiry({ groomer, kind: 'claim' })}
+                    onClick={() => setClaimFor(groomer)}
                   >
                     Is this your business? Claim this profile
                   </button>
@@ -656,6 +670,6 @@ export function MarketScreen() {
           </Button>
         </Card>
       )}
-    </>
+    </div>
   )
 }

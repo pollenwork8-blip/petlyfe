@@ -9,6 +9,8 @@ import { PetIcon } from '../components/ui/PetIcon'
 import { petTypeOf } from '../lib/petTypes'
 import { Icon } from '../lib/icons'
 import { PlaceMedia } from '../components/ui/PlaceThumb'
+import { PhotoSlider } from '../components/ui/PhotoSlider'
+import { PLACE_PHOTOS } from '../lib/photos'
 import { PlaceReviews, PlaceVotes } from '../components/ui/PlaceReviews'
 import { Stars } from '../components/ui/Stars'
 import { loadPlaceBoard, ratingSummary, usePlaceBoard } from '../lib/placeReviews'
@@ -862,7 +864,15 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
         )}
         {selected && (
           <div className="place-panel" ref={panelRef}>
-            <PlaceMedia className="place-hero" src={selected.photo} alt={selected.name} />
+            <PhotoSlider
+              photos={[
+                ...(selected.photo ? [{ src: selected.photo, alt: selected.name }] : []),
+                ...(PLACE_PHOTOS[selected.id] ?? []).map((src, index) => ({
+                  src,
+                  alt: selected.name + ' photo ' + (index + 2),
+                })),
+              ]}
+            />
             {selected.credit && (
               <a
                 className="place-credit"
@@ -870,7 +880,7 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                {selected.credit.label}
+                Main photo: {selected.credit.label.replace(/^Photo:\s*/, '')}
               </a>
             )}
             <div className="place-panel-head">

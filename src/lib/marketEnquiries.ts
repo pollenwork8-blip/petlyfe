@@ -1,9 +1,9 @@
 import { supabase } from './supabase'
 
 /**
- * A groomer enquiry or claim, sent from a PetLyfe pick card. It goes to the
- * PetLyfe database and is read in the admin console, so a booking is never
- * handed to the business until the business claims its profile.
+ * A groomer's claim of a PetLyfe pick profile. Bookings now start from the
+ * groomer's own WhatsApp, so the only message the app sends is a claim. It goes
+ * to the PetLyfe database and is read in the admin console.
  *
  * Anyone may send one. The list and the close action go through the admin
  * function, which checks the admin key, so contact details stay private.
@@ -12,6 +12,7 @@ export type MarketEnquiry = {
   id: string
   /** Business the enquiry is about, as the seed card shows it. */
   business: string
+  /** Older rows may still say 'enquiry'; the app only sends claims now. */
   kind: 'enquiry' | 'claim'
   /** The person's name and how to reach them. */
   name: string
@@ -25,7 +26,6 @@ export type MarketEnquiry = {
 export type EnquiryDraft = {
   business: string
   groomerId: string
-  kind: 'enquiry' | 'claim'
   name: string
   contact: string
   suburb: string
@@ -56,20 +56,20 @@ const toEnquiry = (row: EnquiryRow): MarketEnquiry => ({
   status: row.status,
 })
 
-/** Sends one enquiry. It holds who wrote it, when the account is signed in. */
-export async function sendEnquiry(draft: EnquiryDraft): Promise<'sent' | 'failed'> {
+/** Sends one claim. It holds who wrote it, when the account is signed in. */
+export async function sendClaim(draft: EnquiryDraft): Promise<'sent' | 'failed'> {
   let email = ''
   try {
     const { data } = await supabase.auth.getSession()
     email = data.session?.user.email ?? ''
   } catch {
-    /* no session: the enquiry still goes, without a reply address */
+    /* no session: the claim still goes, without a reply address */
   }
   try {
     const { error } = await supabase.from('market_enquiries').insert({
       business: draft.business,
       groomer_id: draft.groomerId,
-      kind: draft.kind,
+      kind: 'claim',
       name: draft.name.trim(),
       contact: draft.contact.trim(),
       suburb: draft.suburb.trim(),

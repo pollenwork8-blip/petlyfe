@@ -1,6 +1,6 @@
-:root{--bg:#FBF4E4;--card:#FFFDF8;--ink:#292D29;--mute:#4E554B;--line:#E8DCC4;--line-strong:#CFBE9E;--field:#F8F1DF;--card-edge:rgba(20,30,20,.05);--acc:#145C42;--acc-soft:#E5EDDF;--acc-ink:#FFFFFF;--seg:#F5EBD6;--bar:#7B9C6E;--nav-on:#FBEFC9;--map:#F3EFD9;--park:#CFE6B4;--water:#BEE2F2;--mint:#E5EDDF;--butter:#FBEFC9;--blush:#F9E2D3;--sun:#F2C84B;--brown:#8E4F12;--brown-soft:#F6E9DA;--road:#FFFFFF;--ok:#1E8656;--danger:#B23A26;--star:#8F6410;--tap-feed:#A9621A;--tap-feed-soft:#FBF0DC;--tap-feed-ink:#FFFFFF;--tap-meds:#A93C5F;--tap-meds-soft:#FBE7EC;--tap-meds-ink:#FFFFFF;--tap-walk:#145C42;--tap-walk-soft:#E5EDDF;--tap-walk-ink:#FFFFFF;--font-head:"Bricolage Grotesque","Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--radius:22px;--radius-sm:14px;--shadow:0 1px 2px rgba(20,30,20,.04),0 14px 30px -24px rgba(20,30,20,.38),0 3px 8px -6px rgba(20,30,20,.10);--shadow-pop:0 2px 4px rgba(20,30,20,.05),0 20px 40px -28px rgba(20,30,20,.45);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12140F;--card:#1A1D18;--ink:#F2F5EE;--mute:#B0B7AB;--line:#343A32;--line-strong:#3D4739;--field:#20251D;--card-edge:rgba(242,245,238,.07);--acc:#C8F39A;--acc-soft:#1F2A22;--acc-ink:#16200F;--seg:#22271F;--bar:#667856;--nav-on:#2E2A16;--map:#1B211A;--park:#2A4A31;--water:#1C3947;--road:#39432F;--mint:#1F2A22;--butter:#2E2A16;--blush:#33211B;--sun:#F0C075;--brown:#EFC69B;--brown-soft:#33261B;--ok:#4CC98A;--danger:#FF7A61;--star:#E2BE5F;--tap-feed:#F0C075;--tap-feed-soft:#322819;--tap-feed-ink:#20180B;--tap-meds:#F492B0;--tap-meds-soft:#3A222B;--tap-meds-ink:#2A0F18;--tap-walk:#C8F39A;--tap-walk-soft:#1F2A22;--tap-walk-ink:#16200F;--shadow:0 1px 2px rgba(0,0,0,.35),0 16px 32px -24px rgba(0,0,0,.8);--shadow-pop:0 2px 6px rgba(0,0,0,.4),0 24px 44px -28px rgba(0,0,0,.9);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#12140F;--card:#1A1D18;--ink:#F2F5EE;--mute:#B0B7AB;--line:#343A32;--line-strong:#3D4739;--field:#20251D;--card-edge:rgba(242,245,238,.07);--acc:#C8F39A;--acc-soft:#1F2A22;--acc-ink:#16200F;--seg:#22271F;--bar:#667856;--nav-on:#2E2A16;--map:#1B211A;--park:#2A4A31;--water:#1C3947;--road:#39432F;--mint:#1F2A22;--butter:#2E2A16;--blush:#33211B;--sun:#F0C075;--brown:#EFC69B;--brown-soft:#33261B;--ok:#4CC98A;--danger:#FF7A61;--star:#E2BE5F;--tap-feed:#F0C075;--tap-feed-soft:#322819;--tap-feed-ink:#20180B;--tap-meds:#F492B0;--tap-meds-soft:#3A222B;--tap-meds-ink:#2A0F18;--tap-walk:#C8F39A;--tap-walk-soft:#1F2A22;--tap-walk-ink:#16200F;--shadow:0 1px 2px rgba(0,0,0,.35),0 16px 32px -24px rgba(0,0,0,.8);--shadow-pop:0 2px 6px rgba(0,0,0,.4),0 24px 44px -28px rgba(0,0,0,.9);color-scheme:dark}
+:root{--bg:#FBF4E4;--card:#FFFDF8;--ink:#292D29;--mute:#4E554B;--line:#E8DCC4;--line-strong:#CFBE9E;--field:#F8F1DF;--card-edge:rgba(20,30,20,.05);--acc:#145C42;--acc-soft:#E5EDDF;--acc-ink:#FFFFFF;--seg:#F5EBD6;--bar:#7B9C6E;--nav-on:#FBEFC9;--map:#F3EFD9;--park:#CFE6B4;--water:#BEE2F2;--mint:#E5EDDF;--butter:#FBEFC9;--blush:#F9E2D3;--sun:#F2C84B;--brown:#B01B52;--road:#FFFFFF;--ok:#1E8656;--danger:#B23A26;--star:#8F6410;--tap-feed:#A9621A;--tap-feed-soft:#FBF0DC;--tap-feed-ink:#FFFFFF;--tap-meds:#A93C5F;--tap-meds-soft:#FBE7EC;--tap-meds-ink:#FFFFFF;--tap-walk:#145C42;--tap-walk-soft:#E5EDDF;--tap-walk-ink:#FFFFFF;--font-head:"Bricolage Grotesque","Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--radius:22px;--radius-sm:14px;--shadow:0 1px 2px rgba(20,30,20,.04),0 14px 30px -24px rgba(20,30,20,.38),0 3px 8px -6px rgba(20,30,20,.10);--shadow-pop:0 2px 4px rgba(20,30,20,.05),0 20px 40px -28px rgba(20,30,20,.45);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12140F;--card:#1A1D18;--ink:#F2F5EE;--mute:#B0B7AB;--line:#343A32;--line-strong:#3D4739;--field:#20251D;--card-edge:rgba(242,245,238,.07);--acc:#C8F39A;--acc-soft:#1F2A22;--acc-ink:#16200F;--seg:#22271F;--bar:#667856;--nav-on:#2E2A16;--map:#1B211A;--park:#2A4A31;--water:#1C3947;--road:#39432F;--mint:#1F2A22;--butter:#2E2A16;--blush:#33211B;--sun:#F0C075;--brown:#F79BB8;--ok:#4CC98A;--danger:#FF7A61;--star:#E2BE5F;--tap-feed:#F0C075;--tap-feed-soft:#322819;--tap-feed-ink:#20180B;--tap-meds:#F492B0;--tap-meds-soft:#3A222B;--tap-meds-ink:#2A0F18;--tap-walk:#C8F39A;--tap-walk-soft:#1F2A22;--tap-walk-ink:#16200F;--shadow:0 1px 2px rgba(0,0,0,.35),0 16px 32px -24px rgba(0,0,0,.8);--shadow-pop:0 2px 6px rgba(0,0,0,.4),0 24px 44px -28px rgba(0,0,0,.9);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12140F;--card:#1A1D18;--ink:#F2F5EE;--mute:#B0B7AB;--line:#343A32;--line-strong:#3D4739;--field:#20251D;--card-edge:rgba(242,245,238,.07);--acc:#C8F39A;--acc-soft:#1F2A22;--acc-ink:#16200F;--seg:#22271F;--bar:#667856;--nav-on:#2E2A16;--map:#1B211A;--park:#2A4A31;--water:#1C3947;--road:#39432F;--mint:#1F2A22;--butter:#2E2A16;--blush:#33211B;--sun:#F0C075;--brown:#F79BB8;--ok:#4CC98A;--danger:#FF7A61;--star:#E2BE5F;--tap-feed:#F0C075;--tap-feed-soft:#322819;--tap-feed-ink:#20180B;--tap-meds:#F492B0;--tap-meds-soft:#3A222B;--tap-meds-ink:#2A0F18;--tap-walk:#C8F39A;--tap-walk-soft:#1F2A22;--tap-walk-ink:#16200F;--shadow:0 1px 2px rgba(0,0,0,.35),0 16px 32px -24px rgba(0,0,0,.8);--shadow-pop:0 2px 6px rgba(0,0,0,.4),0 24px 44px -28px rgba(0,0,0,.9);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14.5px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 html{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
@@ -845,3 +845,160 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .restock{background:color-mix(in srgb,var(--butter) 60%,var(--card))}
 .profile-tag{background:var(--butter);color:var(--brown)}
 .profile-tag .k{color:var(--brown)}
+
+/* Market: the app's green leads, as before. Lime is a small accent only — a dot
+   by the eyebrow, the count in the hero, a bar on the picks note, the pick badge
+   and the rank chip. Text on lime stays near-black so contrast holds. */
+.market-page{
+  --mk-lime:#CDF34F;
+  --mk-lime-ink:#1B2A07;
+}
+
+.market-page .market-eyebrow{display:inline-flex;align-items:center;gap:6px}
+.market-page .market-eyebrow::before{
+  content:"";
+  flex:none;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--mk-lime);
+}
+.market-page .market-headline{font-size:20px;line-height:1.14;letter-spacing:-.028em}
+.market-stat-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.market-stat{
+  display:inline-flex;
+  align-items:baseline;
+  gap:4px;
+  padding:3px 8px;
+  border-radius:999px;
+  background:color-mix(in srgb,var(--acc-ink) 12%,transparent);
+  color:inherit;
+  font-size:10.5px;
+  font-weight:600;
+  line-height:1.35;
+}
+.market-stat b{font-size:11.5px;font-weight:800;color:var(--mk-lime);letter-spacing:-.01em}
+
+/* The picks note stays a quiet card, with one lime bar and a lime icon. */
+.market-picks-ribbon{
+  display:flex;
+  gap:9px;
+  align-items:flex-start;
+  margin-top:10px;
+  padding:11px 12px;
+  border-radius:14px;
+  background:var(--acc-soft);
+  color:var(--ink);
+  box-shadow:inset 3px 0 0 var(--mk-lime);
+}
+.market-picks-icon{
+  flex:none;
+  display:grid;
+  place-items:center;
+  width:26px;
+  height:26px;
+  border-radius:9px;
+  background:var(--mk-lime);
+  color:var(--mk-lime-ink);
+}
+.market-picks-text{display:block;font-size:11.5px;line-height:1.45;font-weight:600;min-width:0;color:var(--mute)}
+.market-picks-text b{
+  display:block;
+  margin-bottom:2px;
+  font-family:var(--font-head);
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.02em;
+  text-transform:uppercase;
+  color:var(--ink);
+}
+
+/* On a pick card only the badge and the rank chip carry the lime. */
+.market-page .market-provider-badge.pick{
+  background:var(--mk-lime);
+  color:var(--mk-lime-ink);
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  box-shadow:0 6px 14px -10px rgba(0,0,0,.6);
+}
+.market-provider-rank{
+  position:absolute;
+  top:8px;
+  right:8px;
+  z-index:2;
+  display:grid;
+  place-items:center;
+  min-width:27px;
+  height:22px;
+  padding:0 6px;
+  border-radius:999px;
+  background:rgba(12,22,8,.55);
+  color:#fff;
+  font-family:var(--font-head);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.05em;
+  backdrop-filter:blur(6px);
+}
+
+/* Market labels and tags use the same pink as the rest of the app, so the page
+   sits with the lime and the mint. */
+.market-page .k,
+.market-page .market-facts-line .tag,
+.market-page .market-list>.row .tag{color:var(--brown)}
+
+/* Photo slider: a left and a right button above the photos, then a swipeable
+   row. Used by the place panel and the Market pick cards. */
+.photo-slider{display:block}
+.photo-slider-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.photo-slider-nav{
+  flex:none;
+  width:30px;
+  height:30px;
+  padding:0;
+  border-radius:999px;
+  background:var(--card);
+  color:var(--ink);
+  box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(20,30,20,.06);
+}
+.photo-slider-nav:not(:disabled):hover{background:var(--acc-soft);color:var(--acc)}
+.photo-slider-nav:disabled{opacity:.32;box-shadow:inset 0 0 0 1px var(--line)}
+.photo-slider-count{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:10.5px;
+  font-weight:700;
+  letter-spacing:.05em;
+  color:var(--mute);
+}
+.photo-slider-label{
+  font-size:9.5px;
+  font-weight:800;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--brown);
+}
+.photo-slider-track{
+  display:flex;
+  overflow-x:auto;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none;
+  border-radius:14px;
+  background:var(--acc-soft);
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+.photo-slider-track::-webkit-scrollbar{display:none}
+.photo-slider-slide{
+  flex:0 0 100%;
+  scroll-snap-align:start;
+  display:block;
+  aspect-ratio:16/9;
+  overflow:hidden;
+}
+.photo-slider-slide img{display:block;width:100%;height:100%;object-fit:cover}
+.place-panel .photo-slider{margin-bottom:10px}
+.market-photos{margin-top:9px}
+.market-photos .photo-slider-track{border-radius:12px}
