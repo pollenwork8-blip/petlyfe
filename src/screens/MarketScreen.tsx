@@ -137,6 +137,8 @@ export function MarketScreen() {
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [showListing, setShowListing] = useState(false)
+  /** The suburb or town the customer wants a groomer to travel to. */
+  const [area, setArea] = useState('')
   /** The groomer whose booking form is open, if any. */
   const [booking, setBooking] = useState<BookingTarget | null>(null)
   /** The pick card whose claim form is open. */
@@ -151,6 +153,37 @@ export function MarketScreen() {
   // A business with an approved listing keeps that card only, so the Market
   // never shows the same groomer twice.
   const seeds = seedsWithoutListing(providers.map((entry) => entry.listing.business))
+
+  // The suburbs and towns the groomers say they travel to, plus the customer's
+  // own suburb, so they can pick it even when no one covers it yet.
+  const places = (() => {
+    const names = new Set<string>()
+    for (const areas of [
+      ...providers.map((entry) => entry.listing.areas),
+      ...seeds.map((entry) => entry.areas),
+    ]) {
+      for (const part of areas.split(',')) {
+        const name = part.trim()
+        if (name) names.add(name)
+      }
+    }
+    const own = state.acct.address.suburb.trim()
+    if (own) names.add(own)
+    return [...names].sort((a, b) => a.localeCompare(b))
+  })()
+
+  // A groomer matches when one of its areas is the picked place, or a longer
+  // name that contains it: "Pretoria" finds "Pretoria East".
+  const travels = (areas: string) => {
+    if (!area) return true
+    const pick = area.toLowerCase()
+    return areas
+      .split(',')
+      .map((part) => part.trim().toLowerCase())
+      .some((part) => part.includes(pick) || pick.includes(part))
+  }
+  const shownProviders = providers.filter((entry) => travels(entry.listing.areas))
+  const shownSeeds = seeds.filter((entry) => travels(entry.areas))
 
   // Approved listings and this account's application live in the database, so
   // a decision made in the admin console reaches this phone. Re-read when the
@@ -372,25 +405,60 @@ export function MarketScreen() {
               <Icon name="users" size={12} />
               Groomers in the Market
             </div>
-            {(providers.length > 0 || seeds.length > 0) && (
-              <Tag>{providers.length + seeds.length}</Tag>
+            {(shownProviders.length > 0 || shownSeeds.length > 0) && (
+              <Tag>{shownProviders.length + shownSeeds.length}</Tag>
             )}
           </div>
 
-          {providers.length === 0 && seeds.length === 0 ? (
+          {places.length > 1 && (
+            <label className="market-filter">
+              <span className="k with-ic">
+                <Icon name="map" size={12} />
+                Show groomers in
+              </span>
+              <select value={area} onChange={(event) => setArea(event.target.value)}>
+                <option value="">All suburbs</option>
+                {places.map((place) => (
+                  <option key={place} value={place}>
+                    {place}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          {shownProviders.length === 0 && shownSeeds.length === 0 ? (
             <div className="market-empty">
-              <Empty
-                icon="users"
-                title="No groomers listed yet"
-                hint="Know a groomer nearby? Suggest them."
-              />
-              <Button variant="ghost" type="button" onClick={() => setShowForm(true)}>
-                Suggest a groomer
-              </Button>
+              {area ? (
+                <>
+                  <Empty
+                    icon="map"
+                    title={'No groomers in ' + area + ' yet'}
+                    hint="Pick another area, or suggest a groomer who travels to you."
+                  />
+                  <Button variant="ghost" type="button" onClick={() => setArea('')}>
+                    Show all suburbs
+                  </Button>
+                  <Button variant="ghost" type="button" onClick={() => setShowForm(true)}>
+                    Suggest a groomer
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Empty
+                    icon="users"
+                    title="No groomers listed yet"
+                    hint="Know a groomer nearby? Suggest them."
+                  />
+                  <Button variant="ghost" type="button" onClick={() => setShowForm(true)}>
+                    Suggest a groomer
+                  </Button>
+                </>
+              )}
             </div>
           ) : (
             <>
-            {seeds.length > 0 && (
+            {shownSeeds.length > 0 && (
               <div className="market-picks-ribbon">
                 <span className="market-picks-icon" aria-hidden="true">
                   <Icon name="sparkle" size={13} />
@@ -401,7 +469,7 @@ export function MarketScreen() {
                 </span>
               </div>
             )}
-            {seeds.map((groomer, index) => (
+            {shownSeeds.map((groomer, index) => (
               <div className="market-provider-card is-pick" key={groomer.id}>
                 <div className="market-provider-open">
                   <img
@@ -518,7 +586,7 @@ export function MarketScreen() {
               </div>
             ))}
 
-            {providers.map(({ key, listing: groomer }) => (
+            {shownProviders.map(({ key, listing: groomer }) => (
               <div className="market-provider-card" key={key}>
                 <button
                   type="button"
