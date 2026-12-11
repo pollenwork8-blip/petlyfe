@@ -1,7 +1,7 @@
 // Offline shell for PetLyfe. Hashed build assets are cached on first use;
 // navigations stay network-first so a new deploy is picked up straight away,
 // with the cached shell as the fallback when there is no signal.
-const CACHE = 'petlyfe-shell-v6'
+const CACHE = 'petlyfe-shell-v7'
 // A weak signal can hang instead of failing, so give the network a short leash
 // before falling back to the cached shell.
 const NETWORK_TIMEOUT = 4000
@@ -37,6 +37,9 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+  // API answers are live data: an enquiry closed a minute ago must not come
+  // back from the cache as still open.
+  if (url.pathname.startsWith('/api/')) return
 
   if (request.mode === 'navigate') {
     // Only the app itself is the offline shell; other pages (the public home
