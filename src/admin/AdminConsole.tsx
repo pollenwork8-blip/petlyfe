@@ -522,7 +522,7 @@ export function AdminConsole() {
         <p className="empty">No enquiries yet.</p>
       ) : (
         <div className="table-wrap">
-          <table>
+          <table className="enquiries-table">
             <thead>
               <tr>
                 <th>Business</th>
