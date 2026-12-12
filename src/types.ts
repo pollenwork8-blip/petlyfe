@@ -92,6 +92,8 @@ export type Account = {
   tapEdits?: Record<string, { label: string; icon: string }>
   /** Default tap buttons this owner removed, by the kind they came from. */
   tapHidden?: string[]
+  /** Tap buttons left out of the daily status, by the kind they came from. */
+  dailyOff?: string[]
 }
 
 export type HealthRecord = {

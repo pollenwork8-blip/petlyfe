@@ -238,6 +238,10 @@ export function HouseholdLog() {
           draft.log = draft.log.map((entry) =>
             entry.what === key ? { ...entry, what: label } : entry,
           )
+          // The daily setting follows the button to its new name.
+          draft.acct.dailyOff = (draft.acct.dailyOff ?? []).map((name) =>
+            name === key ? label : name,
+          )
         }
         draft.acct.logKinds = (draft.acct.logKinds ?? []).map((kind) =>
           kind.what === key ? { ...kind, what: label, label, icon } : kind,
@@ -250,6 +254,22 @@ export function HouseholdLog() {
     setEditing(null)
     setName('')
     setIcon('paw')
+  }
+
+  /** A button counts for today's status unless the owner left it out. */
+  const countsDaily = (what: string): boolean =>
+    !(state.acct.dailyOff ?? []).includes(what)
+
+  /** Take a button in or out of today's status, so an occasional care stays out. */
+  const toggleDaily = (what: string) => {
+    const on = countsDaily(what)
+    update((draft) => {
+      const off = draft.acct.dailyOff ?? []
+      draft.acct.dailyOff = on
+        ? [...off.filter((key) => key !== what), what]
+        : off.filter((key) => key !== what)
+    })
+    notify(kindLabel(what) + (on ? ' left out of today’s status' : ' counts for today’s status'))
   }
 
   /** Bring a removed default button back to the row. */
@@ -286,10 +306,13 @@ export function HouseholdLog() {
 
   // History keeps today only: older days sit on the calendar, one swipe away.
   const todaysLog = state.log.filter((entry) => sameDay(entry.t))
-  /** How many tap buttons are logged today, so the owner sees what is left. */
-  const doneCount = kinds.filter((kind) => loggedToday(state.log, kind.what)).length
-  /** Every tap button was logged today, so the day's care is done. */
-  const doneToday = kinds.length > 0 && doneCount === kinds.length
+  /** Only the buttons the owner counts for the daily status, so an occasional
+   * activity like Bath never holds the day open. */
+  const dailyKinds = kinds.filter((kind) => countsDaily(kind.what))
+  /** How many of those buttons are logged today, so the owner sees what is left. */
+  const doneCount = dailyKinds.filter((kind) => loggedToday(state.log, kind.what)).length
+  /** Every counted button was logged today, so the day's care is done. */
+  const doneToday = dailyKinds.length > 0 && doneCount === dailyKinds.length
 
   return (
     <>
@@ -440,6 +463,15 @@ export function HouseholdLog() {
                             {kind.label}
                             <button
                               type="button"
+                              className={countsDaily(kind.what) ? 'kind-daily on' : 'kind-daily'}
+                              aria-pressed={countsDaily(kind.what)}
+                              aria-label={'Count ' + kind.label + ' for today’s status'}
+                              onClick={() => toggleDaily(kind.what)}
+                            >
+                              {countsDaily(kind.what) ? '✓' : ''}
+                            </button>
+                            <button
+                              type="button"
                               className="kind-edit"
                               aria-label={'Edit ' + kind.label}
                               onClick={() => startEdit(kind)}
@@ -456,6 +488,7 @@ export function HouseholdLog() {
                           </span>
                         ))}
                       </div>
+                      <Note>A ticked button counts for today’s status. Untick it to leave it out.</Note>
                     </>
                   )}
                   {removedKinds.length > 0 && (
@@ -554,9 +587,9 @@ export function HouseholdLog() {
           {doneToday ? (
             <Tag>Done for the day</Tag>
           ) : (
-            kinds.length > 0 && (
+            dailyKinds.length > 0 && (
               <span className="log-progress">
-                {doneCount} of {kinds.length} done
+                {doneCount} of {dailyKinds.length} done
               </span>
             )
           )}

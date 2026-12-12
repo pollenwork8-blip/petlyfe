@@ -836,6 +836,10 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .tap-setup .kind-form{margin-top:10px}
 /* The small buttons on a chip: change the name or the icon, or remove it. */
 .kind-chip .kind-edit{font-size:12px;line-height:1}
+/* A button counts for today's status until the owner unticks it here. */
+.kind-chip .kind-daily{width:16px;height:16px;flex:none;border-radius:5px;background:var(--card);color:transparent;box-shadow:inset 0 0 0 1.5px var(--acc);font-size:10px;font-weight:900;line-height:1}
+.kind-chip .kind-daily.on{background:var(--acc);color:var(--acc-ink);box-shadow:none}
+.kind-chip{max-width:100%;min-width:0}
 /* A default button the owner removed waits here, one tap from the row again. */
 .kind-restore{margin-top:11px}
 .kind-restore .k{margin-bottom:6px}
