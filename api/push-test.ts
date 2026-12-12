@@ -10,7 +10,7 @@
  *
  * Environment variables: the same SUPABASE_* and VAPID_* values as api/reminders.ts.
  */
-import { dropDead, pushReady, sendPush, type PushSub } from './push-shared'
+import { dropDead, pushReady, sendPush, type PushSub } from './push-shared.js'
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store, max-age=0')
