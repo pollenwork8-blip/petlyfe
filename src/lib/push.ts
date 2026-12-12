@@ -138,21 +138,45 @@ export async function enablePush(): Promise<PushResult> {
   return 'on'
 }
 
-/** Send one test message now, so the owner can see push work. */
-export async function sendTestPush(): Promise<'sent' | 'none' | 'signed-out' | 'failed'> {
-  try {
-    const { data } = await supabase.auth.getSession()
-    const token = data.session?.access_token
-    if (!token) return 'signed-out'
-    const response = await fetch('/api/push-test', {
+/**
+ * Send one test message now, so the owner can see push work.
+ * The status number comes back on a failure, so the owner can say what broke.
+ */
+export type TestResult = {
+  state: 'sent' | 'none' | 'signed-out' | 'refused' | 'failed'
+  status?: number
+}
+
+export async function sendTestPush(): Promise<TestResult> {
+  const post = (token: string) =>
+    fetch('/api/push-test', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + token },
     })
-    if (!response.ok) return 'failed'
-    const body = await response.json()
-    return typeof body?.sent === 'number' && body.sent > 0 ? 'sent' : 'none'
+
+  try {
+    const { data } = await supabase.auth.getSession()
+    let token = data.session?.access_token
+    if (!token) return { state: 'signed-out' }
+
+    let response = await post(token)
+    // An old session can be refused. Take a fresh token once, then retry.
+    if (response.status === 401) {
+      const again = await supabase.auth.refreshSession()
+      token = again.data.session?.access_token
+      if (token) response = await post(token)
+    }
+
+    if (!response.ok) return { state: 'failed', status: response.status }
+    const body = await response.json().catch(() => null)
+    if (typeof body?.sent !== 'number') return { state: 'failed', status: response.status }
+    if (body.sent > 0) return { state: 'sent' }
+    if (typeof body?.failed === 'number' && body.failed > 0) {
+      return { state: 'refused', status: typeof body?.lastStatus === 'number' ? body.lastStatus : 0 }
+    }
+    return { state: 'none' }
   } catch {
-    return 'failed'
+    return { state: 'failed' }
   }
 }
 

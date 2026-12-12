@@ -89,19 +89,31 @@ export function PushCard() {
     setTesting(true)
     const result = await sendTestPush()
     setTesting(false)
-    if (result === 'sent') {
+    if (result.state === 'sent') {
       notify('Test message sent. It should arrive in a moment.')
       return
     }
-    if (result === 'none') {
+    if (result.state === 'none') {
       notify('This phone is not saved for push. Turn the switch off, then on again.')
       return
     }
-    if (result === 'signed-out') {
+    if (result.state === 'signed-out') {
       notify('Sign in to get push messages')
       return
     }
-    notify('Could not send the test message. Check your connection and try again.')
+    if (result.state === 'refused') {
+      notify('Your phone refused the message. Error ' + (result.status || 'unknown') + '.')
+      return
+    }
+    if (result.status === 401) {
+      notify('Your sign-in ran out. Sign out, then sign in again.')
+      return
+    }
+    if (result.status) {
+      notify('Could not send the test message. Error ' + result.status + '.')
+      return
+    }
+    notify('Could not reach the app. Check your signal and try again.')
   }
 
   if (!ready) return null

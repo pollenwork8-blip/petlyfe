@@ -34,13 +34,18 @@ export function pushReady(): boolean {
   return true
 }
 
-/** Send to every phone in the list. Returns the count sent and the dead rows. */
+/**
+ * Send to every phone in the list. Returns the count sent, the dead rows, and
+ * the count that the phone service refused, with the last status it gave.
+ */
 export async function sendPush(
   subs: PushSub[],
   message: PushMessage,
-): Promise<{ sent: number; dead: number[] }> {
+): Promise<{ sent: number; dead: number[]; failed: number; lastStatus: number }> {
   const dead: number[] = []
   let sent = 0
+  let failed = 0
+  let lastStatus = 0
   const body = JSON.stringify({ ...message, url: './app' })
 
   for (const sub of subs) {
@@ -51,12 +56,17 @@ export async function sendPush(
       )
       sent++
     } catch (error) {
-      const status = (error as { statusCode?: number })?.statusCode
-      if (status === 404 || status === 410) dead.push(sub.id)
+      const status = (error as { statusCode?: number })?.statusCode ?? 0
+      if (status === 404 || status === 410) {
+        dead.push(sub.id)
+      } else {
+        failed++
+        lastStatus = status
+      }
     }
   }
 
-  return { sent, dead }
+  return { sent, dead, failed, lastStatus }
 }
 
 /** This file is a helper that Vercel also routes. The answer below is only a guard. */

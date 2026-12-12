@@ -8,12 +8,27 @@
  * server asks Supabase who that is, then sends only to that account's phones.
  * No other account can be reached with this route.
  *
+ * GET answers a readiness check, so the keys can be tested without a phone.
+ *
  * Environment variables: the same SUPABASE_* and VAPID_* values as api/reminders.ts.
  */
 import { dropDead, pushReady, sendPush, type PushSub } from './push-shared.js'
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store, max-age=0')
+
+  // Readiness check. It names no key, so it is safe to call from anywhere.
+  if (req.method === 'GET') {
+    let ready = false
+    let problem = ''
+    try {
+      ready = pushReady()
+    } catch (error) {
+      problem = String((error as Error)?.message ?? error)
+    }
+    res.status(200).json({ ok: true, ready, problem: ready ? '' : problem || 'keys not set' })
+    return
+  }
 
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'method not allowed' })
@@ -35,7 +50,15 @@ export default async function handler(req: any, res: any) {
     return
   }
 
-  if (!pushReady()) {
+  let ready = false
+  try {
+    ready = pushReady()
+  } catch (error) {
+    console.error('push-test keys', String((error as Error)?.message ?? error))
+    res.status(503).json({ error: 'push keys are not valid' })
+    return
+  }
+  if (!ready) {
     res.status(503).json({ error: 'push is not set up yet' })
     return
   }
@@ -48,6 +71,7 @@ export default async function handler(req: any, res: any) {
       headers: { apikey: anon, Authorization: 'Bearer ' + token },
     })
     if (!who.ok) {
+      console.error('push-test token', who.status)
       res.status(401).json({ error: 'sign in first' })
       return
     }
@@ -64,12 +88,13 @@ export default async function handler(req: any, res: any) {
       { headers },
     )
     if (!found.ok) {
+      console.error('push-test read', found.status)
       res.status(502).json({ error: 'could not read push phones', status: found.status })
       return
     }
     const subs = (await found.json()) as PushSub[]
     if (subs.length === 0) {
-      res.status(200).json({ ok: true, sent: 0 })
+      res.status(200).json({ ok: true, sent: 0, dropped: 0, failed: 0 })
       return
     }
 
@@ -79,8 +104,16 @@ export default async function handler(req: any, res: any) {
       tag: 'test',
     })
     await dropDead(url, headers, result.dead)
-    res.status(200).json({ ok: true, sent: result.sent, dropped: result.dead.length })
+    console.log('push-test sent', result.sent, 'failed', result.failed, 'last', result.lastStatus)
+    res.status(200).json({
+      ok: true,
+      sent: result.sent,
+      dropped: result.dead.length,
+      failed: result.failed,
+      lastStatus: result.lastStatus,
+    })
   } catch (error) {
-    res.status(500).json({ error: String(error) })
+    console.error('push-test error', String((error as Error)?.message ?? error))
+    res.status(500).json({ error: String((error as Error)?.message ?? error) })
   }
 }
