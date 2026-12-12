@@ -5,7 +5,15 @@ import { supabase } from './supabase'
  * phone's push address, and saves it to the account. A daily job then sends the
  * message, so a reminder arrives even when the app is closed.
  */
-export type PushResult = 'on' | 'off' | 'blocked' | 'unsupported' | 'signed-out' | 'failed'
+export type PushResult =
+  | 'on'
+  | 'off'
+  | 'blocked'
+  | 'denied'
+  | 'needs-install'
+  | 'unsupported'
+  | 'signed-out'
+  | 'failed'
 
 /** Push needs a service worker, the Push API and the Notification API. */
 export const pushSupported = (): boolean =>
@@ -13,6 +21,18 @@ export const pushSupported = (): boolean =>
   'serviceWorker' in navigator &&
   'PushManager' in window &&
   'Notification' in window
+
+/** On iPhone the app must sit on the Home Screen first, or the phone says no. */
+export const needsInstall = (): boolean => {
+  if (typeof navigator === 'undefined') return false
+  const mac = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
+  const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || mac
+  if (!ios) return false
+  const standalone =
+    (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+    (typeof window !== 'undefined' && window.matchMedia('(display-mode: standalone)').matches)
+  return !standalone
+}
 
 /** The service worker that takes the message, or null when none is running. */
 async function worker(): Promise<ServiceWorkerRegistration | null> {
@@ -76,16 +96,22 @@ export async function loadPush(): Promise<{ on: boolean; allowed: boolean }> {
 /** Ask the phone for permission, subscribe, and save the address. */
 export async function enablePush(): Promise<PushResult> {
   if (!pushSupported()) return 'unsupported'
+  if (needsInstall()) return 'needs-install'
+
+  // Ask the phone first. Some browsers ignore the question when the tap is old,
+  // and a wait for the network makes the tap old.
+  let granted = Notification.permission
+  if (granted === 'denied') return 'denied'
+  if (granted !== 'granted') granted = await Notification.requestPermission()
+  if (granted === 'denied') return 'denied'
+  if (granted !== 'granted') return 'blocked'
+
   const userId = await accountId()
   if (!userId) return 'signed-out'
   const registration = await worker()
   if (!registration) return 'failed'
   const key = await serverKey()
   if (!key) return 'failed'
-
-  let granted = Notification.permission
-  if (granted !== 'granted') granted = await Notification.requestPermission()
-  if (granted !== 'granted') return 'blocked'
 
   let sub: PushSubscription | null = null
   try {

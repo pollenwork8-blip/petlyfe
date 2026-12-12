@@ -3,7 +3,7 @@ import { Card } from '../../components/ui/Card'
 import { Note } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import { Toggle } from '../../components/ui/Toggle'
-import { disablePush, enablePush, loadPush, pushSupported } from '../../lib/push'
+import { disablePush, enablePush, loadPush, needsInstall, pushSupported } from '../../lib/push'
 import { usePet } from '../../store/PetStore'
 
 /**
@@ -51,7 +51,15 @@ export function PushCard() {
       return
     }
     if (result === 'blocked') {
-      notify('Allow notifications in your browser, then try again')
+      notify('Tap the switch again and choose Allow when your phone asks')
+      return
+    }
+    if (result === 'denied') {
+      notify('This site is blocked on your phone. Open the site settings and set Notifications to Allow.')
+      return
+    }
+    if (result === 'needs-install') {
+      notify('Add PetLyfe to your Home Screen first')
       return
     }
     if (result === 'unsupported') {
@@ -71,6 +79,18 @@ export function PushCard() {
     return (
       <Card>
         <Note>This browser cannot get push messages. Open the app in Chrome or Safari on your phone.</Note>
+      </Card>
+    )
+  }
+
+  // iPhone sends push messages only to an app on the Home Screen.
+  if (needsInstall()) {
+    return (
+      <Card style={{ paddingTop: 4 }}>
+        <Note>
+          On iPhone, add PetLyfe to your Home Screen first. Tap Share, then Add to Home Screen.
+          Open PetLyfe from the new icon and turn this switch on there.
+        </Note>
       </Card>
     )
   }
