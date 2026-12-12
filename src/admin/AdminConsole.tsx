@@ -5,6 +5,7 @@ import { loadDownloads, type DownloadRow } from '../lib/downloads'
 import { closeEnquiry, loadEnquiries, type MarketEnquiry } from '../lib/marketEnquiries'
 import { decideListing, loadListingRequests } from '../lib/marketAdmin'
 import { loadStore, normalizeUserData, saveStore, type Stored } from '../lib/storage'
+import { loadLaunchSignups, type LaunchSignup } from '../lib/waitlist'
 import type { MarketListing } from '../types'
 
 const STATUS_LABEL: Record<MarketListing['status'], string> = {
@@ -49,6 +50,10 @@ export function AdminConsole() {
   const [downloads, setDownloads] = useState<DownloadRow[] | null>(null)
   const [downloadsError, setDownloadsError] = useState('')
   const [loadingDownloads, setLoadingDownloads] = useState(false)
+  /** Sign-ups from the launch page. Null means the read was refused. */
+  const [signups, setSignups] = useState<LaunchSignup[] | null>(null)
+  const [signupError, setSignupError] = useState('')
+  const [loadingSignups, setLoadingSignups] = useState(false)
 
   const accounts = useMemo(
     () =>
@@ -228,6 +233,23 @@ export function AdminConsole() {
     )
   }
 
+  const refreshSignups = async () => {
+    if (!adminKey.trim()) {
+      setSignups(null)
+      setSignupError('Add the admin key to read the launch waitlist.')
+      return
+    }
+    setLoadingSignups(true)
+    const list = await loadLaunchSignups(adminKey.trim())
+    setLoadingSignups(false)
+    setSignups(list)
+    setSignupError(
+      list === null
+        ? 'Could not read the launch waitlist. Check the admin key and the connection.'
+        : '',
+    )
+  }
+
   const finishEnquiry = async (id: string) => {
     const ok = await closeEnquiry(adminKey.trim(), id)
     if (!ok) {
@@ -354,6 +376,54 @@ export function AdminConsole() {
       {downloads !== null && downloadsError && (
         <p className="declined-reason">{downloadsError}</p>
       )}
+
+      <h2>
+        Launch waitlist <span className="count">{signups === null ? '—' : signups.length}</span>
+      </h2>
+      <div className="event-form">
+        <button
+          type="button"
+          className="ghost"
+          disabled={loadingSignups}
+          onClick={() => void refreshSignups()}
+        >
+          {loadingSignups ? 'Loading…' : 'Refresh waitlist'}
+        </button>
+      </div>
+      {signups === null ? (
+        <p className="empty">
+          {signupError ||
+            'The launch page saves sign-ups to the PetLyfe database. Add the admin key above to read them.'}
+        </p>
+      ) : signups.length === 0 ? (
+        <p className="empty">No sign-ups yet.</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="enquiries-table">
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Joined</th>
+              </tr>
+            </thead>
+            <tbody>
+              {signups.map((entry) => (
+                <tr key={entry.id}>
+                  <td>
+                    <a href={'mailto:' + entry.email}>{entry.email}</a>
+                  </td>
+                  <td>
+                    <a href={'tel:' + entry.phone}>{entry.phone}</a>
+                  </td>
+                  <td>{timeAgo(entry.created)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {signups !== null && signupError && <p className="declined-reason">{signupError}</p>}
 
       <h2>
         Listing requests <span className="count">{rows.length}</span>

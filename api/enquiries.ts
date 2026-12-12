@@ -139,10 +139,13 @@ export default async function handler(req: any, res: any) {
 
   try {
     if (req.method === 'GET') {
-      const response = await fetch(
-        `${url}/rest/v1/market_enquiries?select=${SELECT}&order=created_at.desc&limit=200`,
-        { headers },
-      )
+      // The launch page writes to its own small table. The admin reads it the
+      // same way, behind the same key, so nobody else can see a phone number.
+      const launch = req.query?.route === 'waitlist'
+      const path = launch
+        ? 'launch_waitlist?select=id,email,phone,created_at&order=created_at.desc&limit=200'
+        : `market_enquiries?select=${SELECT}&order=created_at.desc&limit=200`
+      const response = await fetch(`${url}/rest/v1/${path}`, { headers })
       const body = await response.json()
       res.status(response.status).json(body)
       return
