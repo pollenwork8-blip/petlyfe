@@ -19,6 +19,9 @@ create index if not exists push_subs_by_user on public.push_subs (user_id);
 alter table public.push_subs enable row level security;
 
 grant select, insert, update, delete on public.push_subs to authenticated;
+-- The server reads every phone with its own key. That role needs the rights
+-- too: row level security does not work around a missing table grant.
+grant select, insert, update, delete on public.push_subs to service_role;
 
 create policy "read own push phones" on public.push_subs
   for select to authenticated using (user_id = auth.uid());
