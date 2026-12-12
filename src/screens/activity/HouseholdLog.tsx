@@ -1,4 +1,11 @@
-import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Field, Input } from '../../components/ui/Field'
@@ -54,6 +61,8 @@ type SlideProps = {
   label: string
   active: boolean
   onEnter: () => void
+  /** The box that holds the slide's content, measured to size the block. */
+  contentRef?: (node: HTMLDivElement | null) => void
   children: ReactNode
 }
 
@@ -62,7 +71,7 @@ type SlideProps = {
  * a key, and a reader does not read it: it is inert and hidden. If a focus still
  * lands in it, the block moves that slide into view.
  */
-function Slide({ id, label, active, onEnter, children }: SlideProps) {
+function Slide({ id, label, active, onEnter, contentRef, children }: SlideProps) {
   return (
     <div
       className="log-pane"
@@ -78,7 +87,9 @@ function Slide({ id, label, active, onEnter, children }: SlideProps) {
         else node.setAttribute('inert', '')
       }}
     >
-      {children}
+      <div className="log-pane-inner" ref={contentRef}>
+        {children}
+      </div>
     </div>
   )
 }
@@ -125,6 +136,24 @@ export function HouseholdLog() {
   /** Care is slide one; the calendar sits on slide two, to its right. */
   const [slide, setSlide] = useState(0)
   const trackRef = useRef<HTMLDivElement | null>(null)
+  const careRef = useRef<HTMLDivElement | null>(null)
+  const calendarRef = useRef<HTMLDivElement | null>(null)
+  /** The height of the slide in view, so the block never leaves empty space. */
+  const [paneHeight, setPaneHeight] = useState<number | null>(null)
+
+  useLayoutEffect(() => {
+    const care = careRef.current
+    const calendar = calendarRef.current
+    if (!care || !calendar) return
+    const shown = slide === 0 ? care : calendar
+    const measure = () => setPaneHeight(shown.offsetHeight)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(measure)
+    observer.observe(care)
+    observer.observe(calendar)
+    return () => observer.disconnect()
+  }, [slide])
 
   const showSlide = (index: number) => {
     setSlide(index)
@@ -330,12 +359,20 @@ export function HouseholdLog() {
           </button>
         </div>
 
-        <div className="log-slide" ref={trackRef} onScroll={syncSlide}>
+        <div
+          className="log-slide"
+          ref={trackRef}
+          onScroll={syncSlide}
+          style={paneHeight === null ? undefined : { height: paneHeight }}
+        >
           <Slide
             id="log-care"
             label="Latest care"
             active={slide === 0}
             onEnter={() => showSlide(0)}
+            contentRef={(node) => {
+              careRef.current = node
+            }}
           >
             {primary.length > 0 && (
               <div
@@ -358,13 +395,19 @@ export function HouseholdLog() {
               </div>
             )}
 
-            <div className={state.log.length === 0 ? 'tap-card log-tap is-ready' : 'tap-card log-tap'}>
+            <div
+              className={`tap-card${primary.length > 0 ? ' log-tap' : ''}${
+                state.log.length === 0 ? ' is-ready' : ''
+              }`}
+            >
               <div className="tap-head">
                 <div>
                   <div className="k">One tap</div>
-                  <div className="tap-title">Tap a button to log it</div>
+                  <div className="tap-title">
+                    {kinds.length === 0 ? 'Add your first tap button' : 'Tap a button to log it'}
+                  </div>
                 </div>
-                <span className="tag">No typing</span>
+                {kinds.length > 0 && <span className="tag">No typing</span>}
               </div>
               <div className="tap-row">
                 {kinds.map((item) => {
@@ -408,43 +451,51 @@ export function HouseholdLog() {
                   <span className="tap-plus" aria-hidden="true">
                     {own ? '−' : '+'}
                   </span>
-                  <b>Edit taps</b>
+                  <b>{kinds.length === 0 ? 'Add a button' : 'Edit taps'}</b>
                 </button>
               </div>
-              <p className="tap-hint">Ticks stay filled until midnight.</p>
+              {kinds.length > 0 && (
+                <p className="tap-hint">Ticks stay filled until midnight.</p>
+              )}
               <Note>Logging as {who}.</Note>
 
               {own && (
                 <div className="tap-setup" id="own-taps">
-                  <div className="k with-ic">
-                    <Icon name="sparkle" size={12} />
-                    <span>
-                      {editing ? 'Change ' + kindLabel(editing) : 'Your tap buttons'}
-                    </span>
-                  </div>
-                  <div className="kind-list">
-                    {kinds.map((kind) => (
-                      <span className="kind-chip" key={kind.what}>
-                        <Icon name={kind.icon} size={12} />
-                        {kind.label}
-                        <button
-                          type="button"
-                          className="kind-edit"
-                          aria-label={'Edit ' + kind.label}
-                          onClick={() => startEdit(kind)}
-                        >
-                          ✎
-                        </button>
-                        <button
-                          type="button"
-                          aria-label={'Remove ' + kind.label}
-                          onClick={() => removeKind(kind.what)}
-                        >
-                          ×
-                        </button>
-                      </span>
-                    ))}
-                  </div>
+                  {/* With no buttons on the row, the list and its heading would
+                      be an empty label above the form, so neither is drawn. */}
+                  {kinds.length > 0 && (
+                    <>
+                      <div className="k with-ic">
+                        <Icon name="sparkle" size={12} />
+                        <span>
+                          {editing ? 'Change ' + kindLabel(editing) : 'Your tap buttons'}
+                        </span>
+                      </div>
+                      <div className="kind-list">
+                        {kinds.map((kind) => (
+                          <span className="kind-chip" key={kind.what}>
+                            <Icon name={kind.icon} size={12} />
+                            {kind.label}
+                            <button
+                              type="button"
+                              className="kind-edit"
+                              aria-label={'Edit ' + kind.label}
+                              onClick={() => startEdit(kind)}
+                            >
+                              ✎
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={'Remove ' + kind.label}
+                              onClick={() => removeKind(kind.what)}
+                            >
+                              ×
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    </>
+                  )}
                   {removedKinds.length > 0 && (
                     <div className="kind-restore">
                       <div className="k">Removed</div>
@@ -519,6 +570,9 @@ export function HouseholdLog() {
             label="Care calendar"
             active={slide === 1}
             onEnter={() => showSlide(1)}
+            contentRef={(node) => {
+              calendarRef.current = node
+            }}
           >
             <CareCalendar embedded />
           </Slide>

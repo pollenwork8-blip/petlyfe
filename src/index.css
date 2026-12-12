@@ -823,9 +823,10 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .log-tab{padding:6px 12px;border-radius:999px;background:var(--seg);color:var(--mute);font-size:11.5px;font-weight:700;box-shadow:none}
 .log-tab:hover{filter:none;background:var(--acc-soft)}
 .log-tab.on{background:var(--acc);color:var(--acc-ink)}
-.log-slide{display:flex;margin:12px 0 0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.log-slide{display:flex;align-items:flex-start;margin:12px 0 0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;transition:height .26s cubic-bezier(.2,.8,.2,1)}
 .log-slide::-webkit-scrollbar{display:none}
 .log-pane{flex:0 0 100%;min-width:0;scroll-snap-align:start}
+.log-pane-inner{width:100%}
 .log-tap{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 /* The owner's own tile sits after the three defaults and opens the setup, so
    a custom activity is made where the tap buttons are. */
