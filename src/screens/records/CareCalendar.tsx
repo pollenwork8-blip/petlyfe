@@ -3,6 +3,7 @@ import { Card } from '../../components/ui/Card'
 import { SectionTitle } from '../../components/ui/SectionTitle'
 import { Note, Tag } from '../../components/ui/Tag'
 import { dleft, fmt, today, ymd } from '../../lib/format'
+import { CARE_KINDS, careKindsFor } from '../../lib/careLog'
 import { usePet } from '../../store/PetStore'
 
 type CareEvent = { date: string; label: string; kind: 'due' | 'done' | 'logged' }
@@ -22,6 +23,16 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
   const [cursor, setCursor] = useState({ y: now.getFullYear(), m: now.getMonth() })
   const [selected, setSelected] = useState<string | null>(current)
 
+  // A renamed tap button shows its new name on the calendar, not the stored one.
+  // A default button the owner removed keeps the name it was given, so the
+  // entries it already logged still read the same.
+  const names = new Map(careKindsFor(state.acct).map((kind) => [kind.what, kind.label]))
+  for (const base of CARE_KINDS) {
+    if (!names.has(base.what)) {
+      names.set(base.what, state.acct.tapEdits?.[base.what]?.label ?? base.label)
+    }
+  }
+
   const events: CareEvent[] = []
   for (const vax of state.vax) {
     if (vax.date) events.push({ date: vax.date, label: vax.name + ' given', kind: 'done' })
@@ -37,7 +48,11 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
     const when = new Date(entry.t)
     if (Number.isNaN(when.getTime())) continue
     const time = when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
-    events.push({ date: ymd(when), label: entry.what + ' · ' + time, kind: 'logged' })
+    events.push({
+      date: ymd(when),
+      label: (names.get(entry.what) ?? entry.what) + ' · ' + time,
+      kind: 'logged',
+    })
   }
 
   const byDate = new Map<string, CareEvent[]>()

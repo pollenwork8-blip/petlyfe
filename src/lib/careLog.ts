@@ -30,10 +30,19 @@ export const ICON_CHOICES: IconName[] = [
   'clip',
 ]
 
-/** The three defaults, then the activities this owner added, each with its icon. */
+/**
+ * The three defaults the owner kept, then the activities the owner added, each
+ * with its icon. A default keeps its stored name in `what`, so old entries still
+ * match after a rename; only the name and icon on the tile change.
+ */
 export function careKindsFor(acct: Account): CareKind[] {
+  const edits = acct.tapEdits ?? {}
+  const hidden = acct.tapHidden ?? []
   return [
-    ...CARE_KINDS,
+    ...CARE_KINDS.filter((kind) => !hidden.includes(kind.what)).map((kind) => {
+      const edit = edits[kind.what]
+      return edit ? { ...kind, label: edit.label, icon: edit.icon as IconName } : kind
+    }),
     ...(acct.logKinds ?? []).map((kind) => ({ ...kind, icon: kind.icon as IconName })),
   ]
 }

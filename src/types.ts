@@ -88,6 +88,10 @@ export type Account = {
   marketArea?: string
   /** Activities this owner added to the household log, each with its own icon. */
   logKinds?: LogKind[]
+  /** New names and icons for the default tap buttons, keyed by the kind they keep. */
+  tapEdits?: Record<string, { label: string; icon: string }>
+  /** Default tap buttons this owner removed, by the kind they came from. */
+  tapHidden?: string[]
 }
 
 export type HealthRecord = {

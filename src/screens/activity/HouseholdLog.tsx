@@ -5,7 +5,7 @@ import { Field, Input } from '../../components/ui/Field'
 import { SectionTitle } from '../../components/ui/SectionTitle'
 import { Note } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
-import { CARE_KINDS, ICON_CHOICES, careKindsFor, logTone } from '../../lib/careLog'
+import { CARE_KINDS, ICON_CHOICES, careKindsFor, logTone, type CareKind } from '../../lib/careLog'
 import { today, ymd } from '../../lib/format'
 import { Icon, type IconName } from '../../lib/icons'
 import { usePet } from '../../store/PetStore'
@@ -89,6 +89,28 @@ export function HouseholdLog() {
   const who = state.acct.owner.trim() || 'You'
   const kinds = careKindsFor(state.acct)
   const custom = state.acct.logKinds ?? []
+  /** The default buttons still on the row: Latest care shows only these. */
+  const primary = kinds.filter((kind) =>
+    CARE_KINDS.some((base) => base.what === kind.what),
+  )
+  /** Default buttons the owner removed, with the name they were given. */
+  const removedKinds = CARE_KINDS.filter((kind) =>
+    (state.acct.tapHidden ?? []).includes(kind.what),
+  ).map((kind) => {
+    const edit = state.acct.tapEdits?.[kind.what]
+    return edit ? { ...kind, label: edit.label, icon: edit.icon as IconName } : kind
+  })
+  /**
+   * The name a stored entry shows: the tap button's current name. A default
+   * button that was removed still keeps the name it was given, so its old
+   * entries do not fall back to the original word.
+   */
+  const kindLabel = (what: string): string => {
+    const shown = kinds.find((kind) => kind.what === what)
+    if (shown) return shown.label
+    const base = CARE_KINDS.find((kind) => kind.what === what)
+    return base ? (state.acct.tapEdits?.[what]?.label ?? base.label) : what
+  }
   // The tile that was just tapped, so every tap replays the press animation
   // even when that kind was already logged today.
   const [popped, setPopped] = useState('')
@@ -98,6 +120,8 @@ export function HouseholdLog() {
   const [error, setError] = useState('')
   /** The setup for the owner's own tap buttons stays shut until asked for. */
   const [own, setOwn] = useState(false)
+  /** The tap button being changed, if one is. */
+  const [editing, setEditing] = useState<string | null>(null)
   /** Care is slide one; the calendar sits on slide two, to its right. */
   const [slide, setSlide] = useState(0)
   const trackRef = useRef<HTMLDivElement | null>(null)
@@ -133,39 +157,116 @@ export function HouseholdLog() {
     })
   }
 
-  const addKind = (event: FormEvent<HTMLFormElement>) => {
+  /** Fill the form with a tap button, so its name and icon can be changed. */
+  const startEdit = (kind: CareKind) => {
+    setEditing(kind.what)
+    setName(kind.label)
+    setIcon(kind.icon)
+    setError('')
+  }
+
+  const cancelEdit = () => {
+    setEditing(null)
+    setName('')
+    setIcon('paw')
+    setError('')
+  }
+
+  const submitKind = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const label = name.trim().replace(/\s+/g, ' ')
     if (label.length < 2) {
       setError('Give the activity a name.')
       return
     }
-    if (kinds.some((kind) => kind.label.toLowerCase() === label.toLowerCase())) {
-      setError('That activity is already in the log.')
+    if (
+      kinds.some(
+        (kind) => kind.what !== editing && kind.label.toLowerCase() === label.toLowerCase(),
+      )
+    ) {
+      setError(editing ? 'Another tap button uses that name.' : 'That activity is already in the log.')
       return
     }
     setError('')
+
+    if (!editing) {
+      // A name that belongs to a removed default brings that button back, so the
+      // owner never gets two buttons with one name.
+      const back = removedKinds.find((kind) => kind.label.toLowerCase() === label.toLowerCase())
+      if (back) {
+        update((draft) => {
+          draft.acct.tapHidden = (draft.acct.tapHidden ?? []).filter((key) => key !== back.what)
+          draft.acct.tapEdits = { ...(draft.acct.tapEdits ?? {}), [back.what]: { label, icon } }
+        })
+        setName('')
+        setIcon('paw')
+        notify(label + ' added back')
+        return
+      }
+      update((draft) => {
+        draft.acct.logKinds = [
+          ...(draft.acct.logKinds ?? []),
+          { what: label, label, icon, tone: 'other' },
+        ]
+      })
+      setName('')
+      setIcon('paw')
+      notify(label + ' added to the log')
+      return
+    }
+
+    const key = editing
+    const own = custom.some((kind) => kind.what === key)
     update((draft) => {
-      draft.acct.logKinds = [
-        ...(draft.acct.logKinds ?? []),
-        { what: label, label, icon, tone: 'other' },
-      ]
+      if (own) {
+        // The owner's own button carries its name in the log, so old entries
+        // move to the new name with it.
+        if (label !== key) {
+          draft.log = draft.log.map((entry) =>
+            entry.what === key ? { ...entry, what: label } : entry,
+          )
+        }
+        draft.acct.logKinds = (draft.acct.logKinds ?? []).map((kind) =>
+          kind.what === key ? { ...kind, what: label, label, icon } : kind,
+        )
+      } else {
+        draft.acct.tapEdits = { ...(draft.acct.tapEdits ?? {}), [key]: { label, icon } }
+      }
     })
+    notify(label + ' updated')
+    setEditing(null)
     setName('')
     setIcon('paw')
-    notify(label + ' added to the log')
+  }
+
+  /** Bring a removed default button back to the row. */
+  const restoreKind = (what: string) => {
+    const label = removedKinds.find((kind) => kind.what === what)?.label ?? what
+    update((draft) => {
+      draft.acct.tapHidden = (draft.acct.tapHidden ?? []).filter((key) => key !== what)
+    })
+    notify(label + ' added back')
   }
 
   const removeKind = (what: string) => {
+    // A default button is only hidden, so the entries it logged keep their kind.
+    const base = CARE_KINDS.some((kind) => kind.what === what)
     const removed = custom.find((kind) => kind.what === what)
+    const label = kindLabel(what)
+    if (editing === what) cancelEdit()
     update((draft) => {
-      draft.acct.logKinds = (draft.acct.logKinds ?? []).filter((kind) => kind.what !== what)
+      if (base) draft.acct.tapHidden = [...(draft.acct.tapHidden ?? []), what]
+      else draft.acct.logKinds = (draft.acct.logKinds ?? []).filter((kind) => kind.what !== what)
     })
-    notify(what + ' removed', {
+    notify(label + ' removed', {
       label: 'Undo',
       run: () =>
         update((draft) => {
-          if (removed) draft.acct.logKinds = [...(draft.acct.logKinds ?? []), removed]
+          if (base) {
+            draft.acct.tapHidden = (draft.acct.tapHidden ?? []).filter((key) => key !== what)
+          } else if (removed) {
+            draft.acct.logKinds = [...(draft.acct.logKinds ?? []), removed]
+          }
         }),
     })
   }
@@ -236,21 +337,26 @@ export function HouseholdLog() {
             active={slide === 0}
             onEnter={() => showSlide(0)}
           >
-            <div className="grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
-              {CARE_KINDS.map((item) => {
-                const entry = latest(state.log, item.what)
-                return (
-                  <div key={item.what}>
-                    <div className="k with-ic">
-                      <Icon name={item.icon} size={12} />
-                      <span>{item.label}</span>
+            {primary.length > 0 && (
+              <div
+                className="grid"
+                style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))', gap: 10 }}
+              >
+                {primary.map((item) => {
+                  const entry = latest(state.log, item.what)
+                  return (
+                    <div key={item.what}>
+                      <div className="k with-ic">
+                        <Icon name={item.icon} size={12} />
+                        <span>{item.label}</span>
+                      </div>
+                      <div className="v">{entry ? clock(entry.t) : 'Not yet'}</div>
+                      {entry && <Note>{entry.who}</Note>}
                     </div>
-                    <div className="v">{entry ? clock(entry.t) : 'Not yet'}</div>
-                    {entry && <Note>{entry.who}</Note>}
-                  </div>
-                )
-              })}
-            </div>
+                  )
+                })}
+              </div>
+            )}
 
             <div className={state.log.length === 0 ? 'tap-card log-tap is-ready' : 'tap-card log-tap'}>
               <div className="tap-head">
@@ -302,7 +408,7 @@ export function HouseholdLog() {
                   <span className="tap-plus" aria-hidden="true">
                     {own ? '−' : '+'}
                   </span>
-                  <b>Your own</b>
+                  <b>Edit taps</b>
                 </button>
               </div>
               <p className="tap-hint">Ticks stay filled until midnight.</p>
@@ -312,9 +418,54 @@ export function HouseholdLog() {
                 <div className="tap-setup" id="own-taps">
                   <div className="k with-ic">
                     <Icon name="sparkle" size={12} />
-                    <span>Your own tap buttons</span>
+                    <span>
+                      {editing ? 'Change ' + kindLabel(editing) : 'Your tap buttons'}
+                    </span>
                   </div>
-                  <form className="kind-form" onSubmit={addKind} noValidate>
+                  <div className="kind-list">
+                    {kinds.map((kind) => (
+                      <span className="kind-chip" key={kind.what}>
+                        <Icon name={kind.icon} size={12} />
+                        {kind.label}
+                        <button
+                          type="button"
+                          className="kind-edit"
+                          aria-label={'Edit ' + kind.label}
+                          onClick={() => startEdit(kind)}
+                        >
+                          ✎
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={'Remove ' + kind.label}
+                          onClick={() => removeKind(kind.what)}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                  {removedKinds.length > 0 && (
+                    <div className="kind-restore">
+                      <div className="k">Removed</div>
+                      <div className="kind-list">
+                        {removedKinds.map((kind) => (
+                          <span className="kind-chip is-off" key={kind.what}>
+                            <Icon name={kind.icon} size={12} />
+                            {kind.label}
+                            <button
+                              type="button"
+                              aria-label={'Add back ' + kind.label}
+                              onClick={() => restoreKind(kind.what)}
+                            >
+                              +
+                            </button>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <form className="kind-form" onSubmit={submitKind} noValidate>
                     <Field label="Activity">
                       <Input
                         name="label"
@@ -351,25 +502,13 @@ export function HouseholdLog() {
                         {error}
                       </p>
                     )}
-                    <Button type="submit">Add tap button</Button>
+                    <Button type="submit">{editing ? 'Save changes' : 'Add tap button'}</Button>
+                    {editing && (
+                      <Button type="button" variant="ghost" onClick={cancelEdit}>
+                        Cancel
+                      </Button>
+                    )}
                   </form>
-                  {custom.length > 0 && (
-                    <div className="kind-list">
-                      {custom.map((kind) => (
-                        <span className="kind-chip" key={kind.what}>
-                          <Icon name={kind.icon as IconName} size={12} />
-                          {kind.label}
-                          <button
-                            type="button"
-                            aria-label={'Remove ' + kind.label}
-                            onClick={() => removeKind(kind.what)}
-                          >
-                            ×
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                  )}
                 </div>
               )}
             </div>
@@ -410,7 +549,7 @@ export function HouseholdLog() {
                       aria-hidden="true"
                     />
                     <div className="log-what">
-                      <b>{entry.what}</b>
+                      <b>{kindLabel(entry.what)}</b>
                       <span>{entry.who}</span>
                     </div>
                     <span className="log-when">{clock(entry.t)}</span>
