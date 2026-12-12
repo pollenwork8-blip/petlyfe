@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type FormEvent } from 'react'
+import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Field, Input } from '../../components/ui/Field'
@@ -48,6 +48,40 @@ const clock = (iso: string): string =>
 
 /** The log holds enough days to look back through, not only this morning. */
 const LOG_LIMIT = 200
+
+type SlideProps = {
+  id: string
+  label: string
+  active: boolean
+  onEnter: () => void
+  children: ReactNode
+}
+
+/**
+ * One slide of the log block. The slide that is off screen cannot take a tap or
+ * a key, and a reader does not read it: it is inert and hidden. If a focus still
+ * lands in it, the block moves that slide into view.
+ */
+function Slide({ id, label, active, onEnter, children }: SlideProps) {
+  return (
+    <div
+      className="log-pane"
+      id={id}
+      role="tabpanel"
+      aria-label={label}
+      aria-hidden={active ? undefined : true}
+      onFocus={active ? undefined : onEnter}
+      ref={(node) => {
+        if (!node) return
+        // Set during commit, so the slide is out of reach before the first paint.
+        if (active) node.removeAttribute('inert')
+        else node.setAttribute('inert', '')
+      }}
+    >
+      {children}
+    </div>
+  )
+}
 
 export function HouseholdLog() {
   const { state, update } = usePet()
@@ -157,12 +191,22 @@ export function HouseholdLog() {
 
   return (
     <>
-      <SectionTitle>Household log</SectionTitle>
+      <div className="log-title">
+        <SectionTitle>Today’s log</SectionTitle>
+        <p className="log-date">
+          {new Date().toLocaleDateString(undefined, {
+            weekday: 'long',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          })}
+        </p>
+      </div>
 
       {/* One block for care: latest care and one tap fill the first slide, and
           the calendar waits one swipe to the right. */}
       <Card className="log-block">
-        <div className="log-tabs" role="tablist" aria-label="Household log views">
+        <div className="log-tabs" role="tablist" aria-label="Today’s log views">
           <button
             type="button"
             role="tab"
@@ -186,7 +230,12 @@ export function HouseholdLog() {
         </div>
 
         <div className="log-slide" ref={trackRef} onScroll={syncSlide}>
-          <div className="log-pane" id="log-care" role="tabpanel" aria-label="Latest care">
+          <Slide
+            id="log-care"
+            label="Latest care"
+            active={slide === 0}
+            onEnter={() => showSlide(0)}
+          >
             <div className="grid" style={{ gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
               {CARE_KINDS.map((item) => {
                 const entry = latest(state.log, item.what)
@@ -324,20 +373,22 @@ export function HouseholdLog() {
                 </div>
               )}
             </div>
-          </div>
+          </Slide>
 
-          <div className="log-pane" id="log-calendar" role="tabpanel" aria-label="Care calendar">
+          <Slide
+            id="log-calendar"
+            label="Care calendar"
+            active={slide === 1}
+            onEnter={() => showSlide(1)}
+          >
             <CareCalendar embedded />
-          </div>
+          </Slide>
         </div>
       </Card>
 
       <Card>
-        <div className="tap-head">
-          <div>
-            <div className="k">History</div>
-            <div className="tap-title">Every log, newest first</div>
-          </div>
+        <div className="log-history">
+          <div className="tap-title">History</div>
           <button type="button" className="cal-today" onClick={() => showSlide(1)}>
             Calendar
           </button>
@@ -347,7 +398,7 @@ export function HouseholdLog() {
         ) : (
           <div className="log-list">
             {history.map((group) => (
-              <div key={group.key}>
+              <div className="log-group" key={group.key}>
                 <div className="log-day">
                   <b>{group.label}</b>
                   <span>{group.date}</span>

@@ -772,13 +772,25 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .price-row b{font-variant-numeric:tabular-nums}
 .price-row.best b{color:var(--ok)}
 
-/* Household log: one card of rows, so recent care reads as a scannable list
+/* Today’s log: the title names the day, with the full date under it, so the
+   owner reads the day before the rows. */
+.log-title h2{margin-bottom:2px}
+.log-date{margin:0;font-size:12.5px;font-weight:600;color:var(--mute);letter-spacing:.005em;font-variant-numeric:tabular-nums}
+/* History: a short title and the calendar link, nothing else. */
+.log-history{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* The log itself: one card of rows, so recent care reads as a scannable list
    instead of one card per entry. The newest entry sits on top. */
-.log-list{display:grid;margin-top:5px}
-.log-row{display:grid;grid-template-columns:9px 1fr auto;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.log-list{display:grid;margin-top:8px}
+/* Each day is its own block, with a line above it, so the days are easy to
+   find while scrolling. */
+.log-group{border-top:1px solid var(--line);margin-top:14px;padding-top:10px}
+.log-group:first-child{border-top:0;margin-top:0;padding-top:0}
+.log-row{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .log-row:first-child{border-top:0;padding-top:2px}
+.log-day + .log-row{border-top:0;padding-top:4px}
 .log-row:last-child{padding-bottom:0}
-.log-dot{width:9px;height:9px;border-radius:50%;background:var(--acc)}
+.log-dot{width:10px;height:10px;border-radius:50%;background:var(--acc)}
 /* Each dot is filled with the same colour as the One Tap tile for that entry,
    so the row is identified before it is read. */
 .log-dot-feed{background:var(--tap-feed)}
@@ -786,13 +798,13 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .log-dot-walk{background:var(--tap-walk)}
 .log-dot-other{background:var(--acc)}
 .log-what{min-width:0}
-.log-what b{display:block;font-size:13.5px;font-weight:700;line-height:1.3;letter-spacing:-.01em}
-.log-what span{display:block;margin-top:1px;font-size:11.5px;font-weight:600;color:var(--mute)}
-.log-when{font-size:11px;font-weight:700;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
-/* A day of history: “Today” and the date, then that day's entries. */
-.log-day{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;margin:12px 0 2px;font-size:11px;color:var(--mute)}
-.log-day:first-child{margin-top:4px}
-.log-day b{font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.log-what b{display:block;font-size:14.5px;font-weight:750;line-height:1.3;letter-spacing:-.012em}
+.log-what span{display:block;margin-top:1px;font-size:12px;font-weight:600;color:var(--mute)}
+.log-when{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* A day of history: “Today” in a larger size and the date beside it, so the
+   day is found at a glance. */
+.log-day{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:0 0 2px;font-size:12px;color:var(--mute)}
+.log-day b{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
 .log-day span{font-variant-numeric:tabular-nums}
 /* Make it yours: one name, one icon, and the activities already added. */
 .kind-form{display:grid;gap:9px;margin-top:9px}
