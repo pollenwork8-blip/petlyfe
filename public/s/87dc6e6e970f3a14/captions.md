@@ -19,7 +19,7 @@ _Three cards that introduce the product, in order: what it is, what is inside it
 
 ### 01 · Meet PetLyfe · n-01-meet
 
-![PetLyfe intro post on cream. Headline: “Meet PetLyfe.” Body copy describes one app for the whole of a pet’s care.](exports/n-01-meet.png)
+![PetLyfe intro post on cream. Headline: “Meet PetLyfe.” Body copy says the jabs, the chip, the files and the photo are one record, ready before the vet asks.](exports/n-01-meet.png)
 
 **Caption**
 
@@ -42,7 +42,7 @@ PetLyfe is live. Start with your pet at petlyfe.co.za
 **Alt text**
 
 ```
-PetLyfe intro post on cream. Headline: “Meet PetLyfe.” Body copy describes one app for the whole of a pet’s care.
+PetLyfe intro post on cream. Headline: “Meet PetLyfe.” Body copy says the jabs, the chip, the files and the photo are one record, ready before the vet asks.
 ```
 
 ### 02 · What’s inside · n-02-file
