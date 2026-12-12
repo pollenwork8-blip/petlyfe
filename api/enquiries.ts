@@ -20,12 +20,75 @@ const env = () => ({
 
 const SELECT = 'id,created_at,business,kind,name,contact,suburb,message,status'
 
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+// A country code, then 9 to 15 digits. Spaces, dashes and brackets are allowed
+// in what a person types and are stripped before the check.
+const PHONE = /^\+?\d{9,15}$/
+
+/**
+ * A launch waitlist sign-up, from the launch page. The rewrite in vercel.json
+ * sends /api/launch-waitlist here: the project may run twelve server functions,
+ * so the waitlist shares this one. It only inserts, and it never reads back.
+ */
+async function joinLaunchWaitlist(req: any, res: any, url: string, service: string) {
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'method not allowed' })
+    return
+  }
+
+  const body = req.body ?? {}
+  const email = String(body.email ?? '').trim().toLowerCase()
+  const phone = String(body.phone ?? '').trim().replace(/[\s()-]/g, '')
+
+  if (!EMAIL.test(email)) {
+    res.status(400).json({ error: 'Enter an email address.' })
+    return
+  }
+  if (!PHONE.test(phone)) {
+    res.status(400).json({ error: 'Enter a phone number, with the country code.' })
+    return
+  }
+
+  try {
+    const response = await fetch(`${url}/rest/v1/launch_waitlist?on_conflict=email`, {
+      method: 'POST',
+      headers: {
+        apikey: service,
+        Authorization: 'Bearer ' + service,
+        'Content-Type': 'application/json',
+        // A second sign-up with the same email is not an error: the person is
+        // already on the list, which is the answer the page gives them.
+        Prefer: 'resolution=ignore-duplicates,return=minimal',
+      },
+      body: JSON.stringify([{ email, phone }]),
+    })
+
+    if (response.ok) {
+      res.status(200).json({ ok: true })
+      return
+    }
+    res.status(502).json({ error: 'We could not save your details. Try again.' })
+  } catch {
+    res.status(502).json({ error: 'We could not reach the list. Try again.' })
+  }
+}
+
 export default async function handler(req: any, res: any) {
   // The list must never come from a cache: an entry closed a moment ago has to
   // read as done on the next refresh.
   res.setHeader('Cache-Control', 'no-store, max-age=0')
 
   const { url, service, admin } = env()
+
+  if (req.query?.route === 'launch') {
+    if (!url || !service) {
+      res.status(500).json({ error: 'the waitlist is not set up yet' })
+      return
+    }
+    await joinLaunchWaitlist(req, res, url, service)
+    return
+  }
+
   if (!url || !service) {
     res.status(500).json({ error: 'missing environment variables', missing: ['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'] })
     return

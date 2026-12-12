@@ -1,5 +1,8 @@
 {
   "cleanUrls": true,
+  "rewrites": [
+    { "source": "/api/launch-waitlist", "destination": "/api/enquiries?route=launch" }
+  ],
   "headers": [
     {
       "source": "/s/(.*)",
