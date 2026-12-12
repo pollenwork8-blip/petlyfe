@@ -10,9 +10,55 @@ import {
   loadPush,
   needsInstall,
   pushSupported,
+  savedPhones,
   sendTestPush,
+  type TestResult,
 } from '../../lib/push'
 import { usePet } from '../../store/PetStore'
+
+/** The last test result stays on screen, so the owner can read it out later. */
+const LAST_KEY = 'petlyfe.push.lastTest'
+
+const readLast = (): string => {
+  try {
+    const raw = localStorage.getItem(LAST_KEY)
+    if (!raw) return ''
+    const saved = JSON.parse(raw) as { text?: string }
+    return typeof saved?.text === 'string' ? saved.text : ''
+  } catch {
+    return ''
+  }
+}
+
+const saveLast = (text: string): void => {
+  try {
+    localStorage.setItem(LAST_KEY, JSON.stringify({ text }))
+  } catch {
+    // A full or blocked store only costs the line, not the test.
+  }
+}
+
+/** The cause of a test result, in words the owner can read to someone. */
+const testWords = (result: TestResult): string => {
+  if (result.state === 'sent') return 'sent. It should arrive in a moment.'
+  if (result.state === 'none') return 'the server has no phone saved for this account.'
+  if (result.state === 'signed-out') return 'you are not signed in.'
+  if (result.state === 'refused') {
+    return 'your phone service refused it. Error ' + (result.status || 'unknown') + '.'
+  }
+  if (result.status === 401) return 'your sign-in ran out. Sign out, then sign in again.'
+  if (result.status) return 'the server said error ' + result.status + '.'
+  return 'the app could not reach the server. Check your signal.'
+}
+
+/** Whether the server holds a phone for this account. */
+const savedWords = (count: number | null, signedIn: boolean): string => {
+  if (!signedIn) return 'Sign in to get push messages.'
+  if (count === null) return 'Could not check the saved phone.'
+  if (count === 0) return 'This phone is not saved for push. Turn the switch off, then on again.'
+  if (count === 1) return 'This phone is saved for push.'
+  return count + ' phones are saved for push.'
+}
 
 /**
  * The switch for push on this phone. It sits with the email switch, because it
@@ -26,7 +72,14 @@ export function PushCard() {
   const [on, setOn] = useState(false)
   const [busy, setBusy] = useState(false)
   const [testing, setTesting] = useState(false)
+  const [saved, setSaved] = useState<number | null>(null)
+  const [last, setLast] = useState(readLast)
   const supported = pushSupported()
+
+  const refreshSaved = async () => {
+    const count = await savedPhones()
+    setSaved(count)
+  }
 
   useEffect(() => {
     let live = true
@@ -35,10 +88,11 @@ export function PushCard() {
       setOn(state.on)
       setReady(true)
     })
+    if (session) void refreshSaved()
     return () => {
       live = false
     }
-  }, [])
+  }, [session])
 
   const change = async () => {
     if (busy) return
@@ -52,11 +106,13 @@ export function PushCard() {
     if (result === 'on') {
       setOn(true)
       notify('Push is on for this phone')
+      void refreshSaved()
       return
     }
     if (result === 'off') {
       setOn(false)
       notify('Push is off for this phone')
+      void refreshSaved()
       return
     }
     if (result === 'blocked') {
@@ -83,12 +139,19 @@ export function PushCard() {
   }
 
   // Send one message now, so the owner sees push work without waiting for a
-  // daily job.
+  // daily job. The line stays on screen after the tap.
   const sendTest = async () => {
     if (testing) return
     setTesting(true)
     const result = await sendTestPush()
     setTesting(false)
+    const at = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    const line = 'Last test at ' + at + ': ' + testWords(result)
+    setLast(line)
+    saveLast(line)
+    if (result.state === 'sent' || result.state === 'none' || result.state === 'refused') {
+      void refreshSaved()
+    }
     if (result.state === 'sent') {
       notify('Test message sent. It should arrive in a moment.')
       return
@@ -163,6 +226,12 @@ export function PushCard() {
         >
           {testing ? 'Sending…' : 'Send a test message'}
         </Button>
+      )}
+      {on && (
+        <div style={{ marginTop: 8 }}>
+          <Note>{savedWords(saved, Boolean(session))}</Note>
+          {last ? <Note>{last}</Note> : null}
+        </div>
       )}
     </Card>
   )

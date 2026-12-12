@@ -180,6 +180,23 @@ export async function sendTestPush(): Promise<TestResult> {
   }
 }
 
+/** How many phones of this account the server has saved. Null means unknown. */
+export async function savedPhones(): Promise<number | null> {
+  try {
+    const { data } = await supabase.auth.getSession()
+    const token = data.session?.access_token
+    if (!token) return null
+    const response = await fetch('/api/push-test', {
+      headers: { Authorization: 'Bearer ' + token },
+    })
+    if (!response.ok) return null
+    const body = await response.json().catch(() => null)
+    return typeof body?.saved === 'number' ? body.saved : null
+  } catch {
+    return null
+  }
+}
+
 /** Drop the row, then let the phone forget the subscription. */
 export async function disablePush(): Promise<PushResult> {
   const registration = await worker()
