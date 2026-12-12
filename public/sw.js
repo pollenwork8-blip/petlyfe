@@ -1,7 +1,7 @@
 // Offline shell for PetLyfe. Hashed build assets are cached on first use;
 // navigations stay network-first so a new deploy is picked up straight away,
 // with the cached shell as the fallback when there is no signal.
-const CACHE = 'petlyfe-shell-v8'
+const CACHE = 'petlyfe-shell-v9'
 // A weak signal can hang instead of failing, so give the network a short leash
 // before falling back to the cached shell.
 const NETWORK_TIMEOUT = 4000
