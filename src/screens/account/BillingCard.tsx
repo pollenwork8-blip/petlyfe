@@ -56,9 +56,9 @@ export function BillingCard() {
           ))}
         </div>
       )}
-      <Note>
-        Payments go through Ozow. PetLyfe never sees or stores your bank details.
-      </Note>
+      <div style={{ marginTop: 8 }}>
+        <Note>Payments go through Ozow. PetLyfe never sees or stores your bank details.</Note>
+      </div>
     </Card>
   )
 }

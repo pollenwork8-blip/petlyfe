@@ -39,7 +39,7 @@ export function PlusCard() {
     setBusy(false)
     setNote(
       result.state === 'closed'
-        ? 'The plan is not open for payment yet.'
+        ? 'Payment is not open yet.'
         : result.state === 'signed-out'
           ? 'Sign in again to pay.'
           : 'Could not start the payment. Check your connection and try again.',
@@ -55,46 +55,52 @@ export function PlusCard() {
     : ''
 
   return (
-    <div id="plus">
-      <Card>
-        <div className="row">
-          <b>PetLyfe Plus</b>
-          <Tag>{plan.active ? 'On' : 'Not on'}</Tag>
-        </div>
-        <Note>
-          {plan.active
-            ? 'Your plan is on until ' + until + '.'
-            : 'The daily care dates, the push message and the safety tools stay free. Plus adds the rest.'}
-        </Note>
-        <div className="plus-perks">
-          {PERKS.map((perk) => (
-            <div className="plus-perk" key={perk}>
-              <span aria-hidden="true">✓</span>
-              {perk}
-            </div>
-          ))}
-        </div>
+    <Card>
+      <div className="row">
+        <b>Your plan</b>
+        <Tag>{plan.active ? 'On' : 'Not on'}</Tag>
+      </div>
+      <Note>
+        {plan.active
+          ? 'Your plan is on until ' + until + '.'
+          : 'The daily care dates, the push message and the safety tools stay free. Plus adds the rest.'}
+      </Note>
 
-        {!plan.active && (
-          <>
-            {info?.ready && info.price ? (
-              <Button type="button" disabled={busy} onClick={() => void pay()}>
-                {busy ? 'Opening Ozow…' : 'Pay ' + rand(info.price) + ' a month'}
+      {!plan.active && info?.price ? (
+        <div className="plus-price">
+          <b>{rand(info.price)}</b>
+          <span>a month</span>
+        </div>
+      ) : null}
+
+      <div className="plus-perks">
+        {PERKS.map((perk) => (
+          <div className="plus-perk" key={perk}>
+            <span aria-hidden="true">✓</span>
+            {perk}
+          </div>
+        ))}
+      </div>
+
+      {!plan.active && (
+        <>
+          {info?.ready && info.price ? (
+            <Button type="button" disabled={busy} onClick={() => void pay()}>
+              {busy ? 'Opening Ozow…' : 'Pay with Ozow'}
+            </Button>
+          ) : (
+            <Note>The plan is not open for payment yet.</Note>
+          )}
+          {returning && (
+            <div style={{ marginTop: 8 }}>
+              <Button type="button" variant="ghost" onClick={() => void refreshPlan()}>
+                I have paid — check again
               </Button>
-            ) : (
-              <Note>The plan is not open for payment yet.</Note>
-            )}
-            {returning && (
-              <div style={{ marginTop: 8 }}>
-                <Button type="button" variant="ghost" onClick={() => void refreshPlan()}>
-                  I have paid — check again
-                </Button>
-              </div>
-            )}
-            {note && <Note>{note}</Note>}
-          </>
-        )}
-      </Card>
-    </div>
+            </div>
+          )}
+          {note && <Note>{note}</Note>}
+        </>
+      )}
+    </Card>
   )
 }

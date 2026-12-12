@@ -71,6 +71,7 @@ export function ReminderEmailCard({ onOpenPlus }: { onOpenPlus?: () => void }) {
               : 'Add an email to your details first'
         }
         on={locked ? false : enabled}
+        disabled={saving}
         onToggle={() => {
           if (locked) {
             onOpenPlus?.()

@@ -217,6 +217,7 @@ export function PushCard() {
         label="Push on this phone"
         description="Care dates and the tap buttons still open today"
         on={on}
+        disabled={busy}
         onToggle={() => {
           void change()
         }}

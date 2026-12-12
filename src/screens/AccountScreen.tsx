@@ -30,6 +30,23 @@ const THEMES: { value: Theme; label: string }[] = [
   { value: 'dark', label: 'Dark' },
 ]
 
+// One chip per section, so the long page can be reached without a long scroll.
+const JUMP = [
+  { id: 'account-details', label: 'Details' },
+  { id: 'plus', label: 'Plus' },
+  { id: 'account-alerts', label: 'Alerts' },
+  { id: 'account-app', label: 'App' },
+  { id: 'account-payments', label: 'Payments' },
+  { id: 'account-data', label: 'Data' },
+]
+
+const jumpTo = (id: string) => {
+  const target = document.getElementById(id)
+  if (!target) return
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
+}
+
 type AccountScreenProps = { email: string; onSignOut: () => void }
 
 export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
@@ -38,6 +55,7 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
   const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const account = state.acct
+  const initial = (account.owner || email).trim().charAt(0).toUpperCase()
 
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -62,10 +80,6 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
   }
 
   const reset = () => {
-    if (!confirming) {
-      setConfirming(true)
-      return
-    }
     localStorage.removeItem(STORAGE_KEY)
     localStorage.removeItem(TAB_KEY)
     signOut()
@@ -75,173 +89,231 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
   return (
     <>
       <SectionTitle>Account</SectionTitle>
-      <Card>
-        <div className="row">
-          <div>
-            <div className="k">Signed in as</div>
-            <div className="v" style={{ fontSize: 14 }}>
-              {email}
-            </div>
+
+      <div className="jump" role="group" aria-label="Jump to a section">
+        {JUMP.map((item) => (
+          <button key={item.id} type="button" className="jump-chip" onClick={() => jumpTo(item.id)}>
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <Card className="acct-hero">
+        <div className="acct-id">
+          <span className="av acct-av" aria-hidden="true">
+            {initial || '?'}
+          </span>
+          <div className="acct-who">
+            <b>{account.owner || 'Your account'}</b>
+            <Note>{email}</Note>
           </div>
           <Button variant="ghost" type="button" onClick={onSignOut}>
             Sign out
           </Button>
         </div>
-        <div style={{ marginTop: 10 }}>
-          <div className="k">Pet Friends username</div>
-          <div className="v" style={{ fontSize: 14 }}>
-            {account.username ? '@' + account.username : 'Not set yet'}
+        <div className="facts acct-meta">
+          <div className="fact">
+            <span className="k">Pet Friends</span>
+            <span className="fact-v">
+              {account.username ? '@' + account.username : 'Not set yet'}
+            </span>
           </div>
-          {account.username ? <Note>Usernames are permanent.</Note> : null}
         </div>
+        {account.username ? <Note>Usernames are permanent.</Note> : null}
       </Card>
-      <FormCard
-        title="Your details"
-        action="Edit"
-        open={editing}
-        onOpen={() => setEditing(true)}
-        summary={
-          <>
-            <div className="v" style={{ fontSize: 14 }}>
-              {account.owner || 'Owner name not set'}
+
+      <div id="account-details" className="jump-target">
+        <FormCard
+          title="Your details"
+          action="Edit"
+          open={editing}
+          onOpen={() => setEditing(true)}
+          summary={
+            <div className="facts" style={{ marginTop: 10 }}>
+              <div className="fact">
+                <span className="k">Owner name</span>
+                <span className="fact-v">{account.owner || 'Not set'}</span>
+              </div>
+              <div className="fact">
+                <span className="k">Email</span>
+                <span className="fact-v">{account.email || email}</span>
+              </div>
+              <div className="fact">
+                <span className="k">Phone</span>
+                <span className="fact-v">{account.phone || 'Not set'}</span>
+              </div>
+              <div className="fact">
+                <span className="k">Address</span>
+                <span className="fact-v">{formatAddress(account.address) || 'Not set'}</span>
+              </div>
             </div>
-            <Note>
-              {[account.phone, formatAddress(account.address)].filter(Boolean).join(' · ') ||
-                'No phone or address yet'}
-            </Note>
-          </>
-        }
-      >
-        <form onSubmit={save}>
-          <Field label="Owner name">
-            <Input name="owner" defaultValue={account.owner} autoComplete="name" />
-          </Field>
-          <Field label="Email">
-            <Input name="email" type="email" defaultValue={account.email} autoComplete="email" />
-          </Field>
-          <Field label="Phone">
-            <Input name="phone" type="tel" defaultValue={account.phone} autoComplete="tel" />
-          </Field>
-          <Field label="Street address">
-            <Input
-              name="street"
-              defaultValue={account.address.street}
-              placeholder="14 Elm Street"
-              autoComplete="address-line1"
-            />
-          </Field>
-          <Field label="Suburb">
-            <Input
-              name="suburb"
-              defaultValue={account.address.suburb}
-              placeholder="Bryanston"
-              autoComplete="address-line2"
-            />
-          </Field>
-          <Field label="City / town">
-            <Input
-              name="city"
-              defaultValue={account.address.city}
-              placeholder="Johannesburg"
-              autoComplete="address-level2"
-            />
-          </Field>
-          <Field label="Province">
-            <Input
-              name="province"
-              defaultValue={account.address.province}
-              placeholder="Gauteng"
-              autoComplete="address-level1"
-            />
-          </Field>
-          <Field label="Postal code">
-            <Input
-              name="postal"
-              defaultValue={account.address.postal}
-              placeholder="2191"
-              inputMode="numeric"
-              autoComplete="postal-code"
-            />
-          </Field>
-          <FormActions onCancel={() => setEditing(false)}>
-            <Button type="submit">Save account</Button>
-          </FormActions>
-        </form>
-      </FormCard>
+          }
+        >
+          <form onSubmit={save}>
+            <Field label="Owner name">
+              <Input name="owner" defaultValue={account.owner} autoComplete="name" />
+            </Field>
+            <Field label="Email">
+              <Input name="email" type="email" defaultValue={account.email} autoComplete="email" />
+            </Field>
+            <Field label="Phone">
+              <Input name="phone" type="tel" defaultValue={account.phone} autoComplete="tel" />
+            </Field>
+            <Field label="Street address">
+              <Input
+                name="street"
+                defaultValue={account.address.street}
+                placeholder="14 Elm Street"
+                autoComplete="address-line1"
+              />
+            </Field>
+            <Field label="Suburb">
+              <Input
+                name="suburb"
+                defaultValue={account.address.suburb}
+                placeholder="Bryanston"
+                autoComplete="address-line2"
+              />
+            </Field>
+            <Field label="City / town">
+              <Input
+                name="city"
+                defaultValue={account.address.city}
+                placeholder="Johannesburg"
+                autoComplete="address-level2"
+              />
+            </Field>
+            <Field label="Province">
+              <Input
+                name="province"
+                defaultValue={account.address.province}
+                placeholder="Gauteng"
+                autoComplete="address-level1"
+              />
+            </Field>
+            <Field label="Postal code">
+              <Input
+                name="postal"
+                defaultValue={account.address.postal}
+                placeholder="2191"
+                inputMode="numeric"
+                autoComplete="postal-code"
+              />
+            </Field>
+            <FormActions onCancel={() => setEditing(false)}>
+              <Button type="submit">Save account</Button>
+            </FormActions>
+          </form>
+        </FormCard>
+      </div>
 
-      <SectionTitle>PetLyfe Plus</SectionTitle>
-      <PlusCard />
+      <div id="plus" className="jump-target">
+        <SectionTitle>PetLyfe Plus</SectionTitle>
+        <PlusCard />
+      </div>
 
-      <SectionTitle>Notifications</SectionTitle>
-      <Card style={{ paddingTop: 4 }}>
-        <Toggle
-          label="Location alerts"
-          description={`Get notified when ${petName(state.pet)} moves`}
-          on={account.alerts}
-          onToggle={() => update((draft) => { draft.acct.alerts = !draft.acct.alerts })}
-        />
-        <Toggle
-          label="Leaves home area"
-          description="Alert when outside the safe zone"
-          on={account.geofence}
-          onToggle={() => update((draft) => { draft.acct.geofence = !draft.acct.geofence })}
-        />
-        <Toggle
-          label="Vaccine reminders"
-          description="Remind me before a vaccination is due"
-          on={account.reminders}
-          onToggle={() => update((draft) => { draft.acct.reminders = !draft.acct.reminders })}
-        />
-      </Card>
+      <div id="account-alerts" className="jump-target">
+        <SectionTitle>Notifications</SectionTitle>
+        <Card style={{ paddingTop: 4 }}>
+          <Toggle
+            label="Location alerts"
+            description={`Get notified when ${petName(state.pet)} moves`}
+            on={account.alerts}
+            onToggle={() => update((draft) => { draft.acct.alerts = !draft.acct.alerts })}
+          />
+          <Toggle
+            label="Leaves home area"
+            description="Alert when outside the safe zone"
+            on={account.geofence}
+            onToggle={() => update((draft) => { draft.acct.geofence = !draft.acct.geofence })}
+          />
+          <Toggle
+            label="Vaccine reminders"
+            description="Remind me before a vaccination is due"
+            on={account.reminders}
+            onToggle={() => update((draft) => { draft.acct.reminders = !draft.acct.reminders })}
+          />
+        </Card>
 
-      <PushCard />
+        <PushCard />
 
-      <ReminderEmailCard
-        onOpenPlus={() =>
-          document.getElementById('plus')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-        }
-      />
+        <ReminderEmailCard onOpenPlus={() => jumpTo('plus')} />
+      </div>
 
       <BlockedPeople />
 
-      <SectionTitle>Appearance</SectionTitle>
-      <Card>
-        <Segmented
-          options={THEMES}
-          value={account.theme}
-          onChange={(theme) => update((draft) => { draft.acct.theme = theme })}
-        />
-      </Card>
+      <div id="account-app" className="jump-target">
+        <SectionTitle>App</SectionTitle>
+        <Card>
+          <div className="k">Theme</div>
+          <Segmented
+            options={THEMES}
+            value={account.theme}
+            onChange={(theme) => update((draft) => { draft.acct.theme = theme })}
+          />
+          <div style={{ marginTop: 12 }}>
+            <Toggle
+              label="Haptic feedback"
+              description="A short buzz when you tap a control, on phones that support it"
+              on={account.haptics !== false}
+              onToggle={() => {
+                const next = account.haptics === false
+                update((draft) => {
+                  draft.acct.haptics = next
+                })
+                setHapticsEnabled(next)
+                if (next) haptic()
+              }}
+            />
+          </div>
+        </Card>
+      </div>
 
-      <SectionTitle>Feedback</SectionTitle>
-      <Card style={{ paddingTop: 4 }}>
-        <Toggle
-          label="Haptic feedback"
-          description="A short buzz when you tap a control, on phones that support it"
-          on={account.haptics !== false}
-          onToggle={() => {
-            const next = account.haptics === false
-            update((draft) => {
-              draft.acct.haptics = next
-            })
-            setHapticsEnabled(next)
-            if (next) haptic()
-          }}
-        />
-      </Card>
+      <div id="account-payments" className="jump-target">
+        <SectionTitle>Purchases</SectionTitle>
+        <BillingCard />
+      </div>
 
-      <SectionTitle>Purchases</SectionTitle>
-      <BillingCard />
-
-      <SectionTitle>Data</SectionTitle>
-      <BackupCard />
-      <Card>
-        <div style={{ marginTop: 8 }}>
-          <Button variant="ghost" style={{ color: 'var(--danger)' }} onClick={reset}>
-            {confirming ? 'Tap again to confirm reset' : 'Reset all data'}
-          </Button>
-        </div>
-      </Card>
+      <div id="account-data" className="jump-target">
+        <SectionTitle>Data</SectionTitle>
+        <BackupCard />
+        <Card className="acct-danger">
+          <div className="k">Reset this device</div>
+          <Note>
+            This deletes your pet’s records, photos and settings on this device. It cannot be
+            undone.
+          </Note>
+          {confirming ? (
+            <div className="row" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
+              <Button variant="ghost" type="button" onClick={() => setConfirming(false)}>
+                Keep my data
+              </Button>
+              <Button
+                variant="ghost"
+                type="button"
+                style={{
+                  color: 'var(--danger)',
+                  background: 'color-mix(in srgb, var(--danger) 14%, transparent)',
+                }}
+                onClick={() => reset()}
+              >
+                Reset everything
+              </Button>
+            </div>
+          ) : (
+            <div style={{ marginTop: 10 }}>
+              <Button
+                variant="ghost"
+                type="button"
+                style={{ color: 'var(--danger)' }}
+                onClick={() => setConfirming(true)}
+              >
+                Reset all data
+              </Button>
+            </div>
+          )}
+        </Card>
+      </div>
 
       <div className="brand-foot">
         <a className="brand-link" href="/home.html">
