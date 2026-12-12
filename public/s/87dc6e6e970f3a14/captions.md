@@ -28,7 +28,7 @@ The vet asks for the file. You are still scrolling.
 
 The microchip number is in a photo. The vaccination card is in a drawer. The one picture you would need is somewhere in the camera roll.
 
-PetLyfe puts it all on one record — vaccinations, microchip, files and the photo — on your phone, ready when someone asks.
+One record would end that: the jabs, the chip, the files and the photo, together on the phone in your hand, ready before anyone asks.
 
 PetLyfe is live. Start with your pet at petlyfe.co.za
 ```
@@ -58,7 +58,7 @@ Everything else is made from it: an ID card for the vet's desk, vaccination reco
 
 Four things from one form, there before you need them.
 
-PetLyfe is live at petlyfe.co.za
+PetLyfe is live. Start your pet's record at petlyfe.co.za
 ```
 
 **Hashtags**
@@ -210,6 +210,8 @@ Would this help someone who loves their pet?
 
 If the answer was no, it did not make it in. Not a social network with a vet tab, not a shop with an app attached — just the things that matter when it matters: your pet's records, their ID card, the lost-pet poster you hope you never need, and the people on your street who would help you look.
 
+That is what care looks like when it has to work at 6pm on a Sunday.
+
 PetLyfe is live. Start with your pet at petlyfe.co.za
 ```
 
@@ -237,6 +239,8 @@ Care is easy to write on a landing page. It is harder to build.
 You can tell what an app cares about by what it does when things go wrong: the signal drops, the vet asks for the file, the dog gets out at 6pm on a Sunday.
 
 We built for those hours first. Everything else followed.
+
+What you get is the quieter version of that day: the answer on your phone, before the panic sets in.
 
 See what it holds at petlyfe.co.za
 ```
@@ -294,7 +298,7 @@ So the poster is made on your phone, from what you already saved: the photo, the
 
 No server, no app store, no waiting. We hope you never open this screen.
 
-Fill in the profile now, so the poster is ready at petlyfe.co.za
+Fill in the profile now, at petlyfe.co.za, so the poster is ready
 ```
 
 **Hashtags**
@@ -321,6 +325,8 @@ PetLyfe post on lime green, with the lost-pet alert screen shown on a phone at t
 It is the question that finds you at the worst time — a new vet, a new groomer, a boarding kennel the week you are flying out.
 
 Keep the dates, the files and the next one due in one place, with a reminder before it comes around.
+
+The next time someone asks, you answer in one tap.
 
 Keep the next date at petlyfe.co.za
 ```
@@ -404,9 +410,9 @@ A collar that can tell you where they are.
 
 The PetLyfe 4G GPS tracker clips to the collar and pairs with the app for location and routes.
 
-The waitlist is open: pick a colour, leave an email. No payment is taken, and the price is confirmed before launch — we would rather say nothing than guess at a number.
+A pet that slips out becomes something you can find, not just worry about.
 
-Join the waitlist at petlyfe.co.za/tracker
+Join the waitlist at petlyfe.co.za/tracker. No payment now, and the price is confirmed before launch.
 ```
 
 **Hashtags**
@@ -434,7 +440,7 @@ Add them once — name, photo, microchip, the vet's number — and the ID card a
 
 That is the whole trick. Everything else is there when you need it, not before.
 
-Begin at petlyfe.co.za
+Begin at petlyfe.co.za.
 
 PetLyfe Group (Pty) Ltd · Gauteng, South Africa
 ```
@@ -470,7 +476,7 @@ The adoption form you filled in twice because you got a question wrong. The frie
 
 We want the whole story — the version you tell at braais.
 
-Tell us in the comments. And if you're reading this with a pet asleep on your feet: go on, tell us about them.
+Tell us in the comments. And if you are reading this with a pet asleep on your feet, start their record free at petlyfe.co.za
 ```
 
 **Hashtags**
@@ -498,7 +504,9 @@ For some of us it was the eyes. For some, a name on a shelter page. For a few, i
 
 And sometimes there was no reason at all. A friend needed someone to take the dog, and suddenly you had a dog.
 
-What tipped it for you?
+The reason is worth keeping, next to the photo and the day they came home.
+
+Tell us in the comments, and keep their record at petlyfe.co.za
 ```
 
 **Hashtags**
@@ -526,7 +534,9 @@ Not the big answer. The small one.
 
 You wake up earlier and you don't mind. The walk after supper became the best part of the day. Your camera roll is 90% one face. You plan around a creature who has no idea what a plan is.
 
-What's the small thing that changed for you? We read every reply.
+The small things are the ones you forget first. A record keeps the dates, the photos and the firsts.
+
+Tell us the small thing in the comments.
 ```
 
 **Hashtags**
@@ -554,7 +564,9 @@ Purebred with papers. A rescue special. A mix the vet wrote down as "other" and 
 
 Tell us the breed, and the one thing that gives it away — the nose that never leaves the ground, the herding of children, the bark that arrives before the doorbell.
 
-(And if you're not sure, "very good dog" is a breed.)
+Whatever the paperwork says, the record holds the truth: the breed, the birthday, the chip, the photo.
+
+Tell us below, and put theirs on record at petlyfe.co.za
 ```
 
 **Hashtags**
@@ -582,7 +594,9 @@ Some are named after a grandparent who would have loved them. Some after a song,
 
 And the second question, the important one: do they actually come when you call it, or only when they feel like it?
 
-Tell us in the comments.
+The name and the story are worth keeping, next to the photo and the dates.
+
+Tell us in the comments, and put theirs on record at petlyfe.co.za
 ```
 
 **Hashtags**
@@ -607,6 +621,8 @@ PetLyfe post on lime green. Headline: “Their name. And the story behind it.”
 What's the one thing only they do?
 
 The three spins before dinner. The paw on your arm the second you pick up the phone. The specific spot on the couch that has been theirs since day one. The greeting at the gate that could wake the street.
+
+Those are also the things you would want the sitter to know, and the ones you never think to write down.
 
 Tell us the thing you'd recognise from a hundred dogs. We want the ones that make no sense to anyone else.
 ```
@@ -636,7 +652,7 @@ Patience, for a start. That a walk fixes more than it has any right to. That bei
 
 Ours taught us to slow down at the corner, every single time, because that's where the interesting smells are.
 
-What did yours teach you? We're taking notes.
+Tell us what yours taught you in the comments — we're taking notes.
 ```
 
 **Hashtags**
@@ -662,9 +678,9 @@ Show us the goodest one.
 
 The dog who waits by the gate from 4pm. The cat who runs the house and lets you live in it. The one on your lock screen, your wallpaper and your mother's fridge.
 
-Tag them. Post them. Bring them into the comments. We are not above begging for pet photos.
+That photo is already the best one you have. It belongs on their record, not only on your phone.
 
-petlyfe.co.za
+Tag them, post them, bring them into the comments. And add the photo at petlyfe.co.za
 ```
 
 **Hashtags**
@@ -694,7 +710,7 @@ A friend who sent the link. The vet's waiting room, with somebody showing the ID
 
 None of those answers are wrong — and the boring ones are the useful ones. "A friend" and "a post" tell us two very different things about where to put the next bit of work.
 
-So: where did you find us? And if you have been here since the first week, say so. We would like to know who you are.
+So tell us where you found us. And if you have been here since the first week, say so. We would like to know who you are.
 ```
 
 **Hashtags**
@@ -782,9 +798,9 @@ Did you know? Dogs sweat through their paws.
 
 Almost all of a dog's cooling happens through panting. The sweat glands they do have sit in their paw pads — which is why you'll sometimes see little damp paw prints on a hot day.
 
-It's also a decent test: if the tar is too hot for the back of your hand, it's too hot for their feet. Walk early, walk late, carry water.
+Those prints are also a decent test. If the tar is too hot for the back of your hand, it's too hot for their feet. Walk early, walk late, carry water.
 
-Save this one for the group chat.
+Save this one, and test the tar before the next walk.
 ```
 
 **Hashtags**
@@ -1016,7 +1032,7 @@ The head tilt. The ears. The sudden, total recall of every command they have eve
 
 Every dog has that one word. For most of them it is "walk". For some it is "car". For one we know, it is "cheese". One word does all that, so it is worth knowing exactly which one.
 
-What is yours? We are collecting them.
+Tell us yours. We are collecting them.
 ```
 
 **Hashtags**
@@ -1100,7 +1116,7 @@ The dent in the cushion. The warm patch you find when you get up. The seat that 
 
 We design for households that have a spot like this in every room, and a pet who believes it is hers by law.
 
-Who owns the best seat in your house?
+Tell us who owns the best seat in your house.
 ```
 
 **Hashtags**
@@ -1128,7 +1144,7 @@ You are late. The day was long. There is nothing in the fridge. And then the doo
 
 The chin scratch. The lean into your leg. The full body wag that knocks the keys out of your hand. It is the same every day, which is exactly why it works.
 
-How long is your hello?
+Tell us how long your hello is.
 ```
 
 **Hashtags**
@@ -1156,7 +1172,7 @@ The flop. The paws curling over. The grin that says the negotiation is already o
 
 Some days the plan is a route and a lead. Some days the plan is the grass, the sun, and being a cushion with legs. Both are part of the care.
 
-Is your pet the one who asks, or the one who decides?
+Tell us: is your pet the one who asks, or the one who decides?
 ```
 
 **Hashtags**
@@ -1182,9 +1198,11 @@ Dogs. Cats. The ones in between.
 
 A household rarely has just the one. There is the dog who runs the place, the cat who disagrees, and a small furry someone in the corner that everybody has agreed not to mention.
 
-Each one needs the same record: name, photo, microchip, the vet's number, the next date due. PetLyfe keeps one for each.
+Each one needs the same record: name, photo, microchip, the vet's number, the next date due. PetLyfe keeps one for each of them.
 
-Who else lives with you? Introduce them below.
+One household, one place to keep every one of them straight.
+
+Introduce them in the comments, and add their records at petlyfe.co.za
 ```
 
 **Hashtags**
@@ -1210,7 +1228,7 @@ Dressed up. Deeply unimpressed.
 
 Antlers on the retriever. A hat on the spaniel. A bow on the cat, who has already worked out that this is temporary and is simply waiting you out.
 
-Every December, the same negotiation, the same photographs, the same face that says “I am doing this for you”. It is the photo you will still have in ten years.
+Every December, the same negotiation, the same photographs, the same face that says "I am doing this for you". It is the photo you will still have in ten years.
 
 Show us this year's photo. Antlers, hats, tinsel — we will not judge.
 ```
@@ -1268,7 +1286,7 @@ She knows the route. She knows the gate with the cat behind it. She knows exactl
 
 Small pets are not smaller members of the household. They are the whole household, in a smaller coat.
 
-What is the smallest one in your house, and what do they run?
+Tell us about the smallest one in your house, and tell us what they run.
 ```
 
 **Hashtags**
@@ -1296,7 +1314,7 @@ And then, somewhere between the first lead-tangle and the fourth Sunday in a row
 
 Nobody tells you a dog comes with a social life. It is the best part of the deal.
 
-Who did your pet introduce you to?
+Who did your pet introduce you to? Tag them.
 ```
 
 **Hashtags**
@@ -1324,7 +1342,7 @@ The nose in your ear while you are on a call. The chin on your shoulder the seco
 
 They are not being rude. They are completely sure they belong next to you.
 
-Where do they sit when you are working?
+Tell us where they sit when you are working.
 ```
 
 **Hashtags**
@@ -1352,7 +1370,7 @@ Dogs do the introduction properly: a curve in, a turn of the head, a sniff, a pa
 
 The calm hello is the kind one. It also happens to be the one that lasts, so give them the minute.
 
-How did your pet meet their best friend?
+Tell us how your pet met their best friend.
 ```
 
 **Hashtags**
@@ -1380,7 +1398,7 @@ Fresh from the groomer, brushed to a cloud, and completely aware of it. The lead
 
 You booked the appointment for the knots and the nails. You got this face for the rest of the week.
 
-Do they know when they look good? Be honest.
+Tell us the truth: do they know when they look good?
 ```
 
 **Hashtags**
@@ -1436,7 +1454,7 @@ Not the route, not the training, not the step count. The air, the field, the twe
 
 The dog gets the walk. You get the quiet. Nobody has to book it.
 
-What does your walk fix?
+Tell us what your walk fixes.
 ```
 
 **Hashtags**
@@ -1464,7 +1482,7 @@ The hair on everything. The pile that grows beside you. The bit where they lean 
 
 Coat care is not only about the coat. It is ten minutes of being looked at closely and enjoying every second of it.
 
-What is your routine — the brush, the nails, the bath-time negotiation?
+Tell us your routine — the brush, the nails, the bath-time negotiation.
 ```
 
 **Hashtags**
@@ -1492,7 +1510,7 @@ The coat by the door. The lead you put on with gloves. The first fifty metres wh
 
 Winter walks are shorter. They still count, and they still go on the record.
 
-What is the coldest walk you have done for them?
+Tell us the coldest walk you have done for them.
 ```
 
 **Hashtags**
@@ -1520,7 +1538,7 @@ Nails are not the glamorous part. They are the part where someone has to be stil
 
 Slow, calm, a break if they need one. Two nails today is still two nails, and the next person should know that.
 
-How do you and your dog handle the clippers?
+That is the kind of detail worth writing down. Start their record at petlyfe.co.za, then tell us how you and your dog handle the clippers.
 ```
 
 **Hashtags**
@@ -1576,7 +1594,7 @@ A hand under the chin, one paw at a time, and no hurry. Some dogs need a break h
 
 Vet visits and the next date due go on one record, so the next person knows what your dog will and will not sit for.
 
-What is the job your dog would vote to skip?
+Tell us: what is the job your dog would vote to skip?
 ```
 
 **Hashtags**
@@ -1604,7 +1622,7 @@ No walk to finish, no cue to learn, nothing to prove. A puppy, a patch of low wi
 
 Rest is part of care too. It just does not show up on a list.
 
-What does your dog do when nobody needs them?
+Tell us what your dog does when nobody needs them.
 ```
 
 **Hashtags**
@@ -1660,7 +1678,7 @@ Nobody taught them that. They tried it once, the room laughed, and it became a p
 
 Every dog invents one thing the household cannot explain, and every one of them is worth a photo.
 
-What is your dog's?
+Tell us what your dog's is.
 ```
 
 **Hashtags**
@@ -1688,7 +1706,7 @@ The greeting that starts before you are through the door: the whole body, the le
 
 It is the same every day, which is exactly why it works.
 
-Who greets you like this?
+Tell us who greets you like this.
 ```
 
 **Hashtags**
@@ -1716,7 +1734,7 @@ A puppy who decides you are the most interesting thing on the street is not luck
 
 Inside first, then the garden, then the road with a lead on. Slow steps are still progress.
 
-How did you teach yours to come?
+Tell us how you taught yours to come.
 ```
 
 **Hashtags**
@@ -1772,7 +1790,7 @@ A new place, a new person, a new noise. The kindest thing you can do is not pull
 
 Crouch, wait, let them come the last step on their own. Confidence is built at the pace of the dog, and a shy one may need more than one visit.
 
-What does your shy one need?
+Tell us what your shy one needs.
 ```
 
 **Hashtags**
@@ -1828,7 +1846,7 @@ Ten minutes on a bench. A call that could have been a message. A lead looped rou
 
 They are not keeping score. That is the whole point, and it is why the ten minutes are worth more than the call.
 
-What do they do while you are on the phone?
+Tell us what they do while you are on the phone.
 ```
 
 **Hashtags**
@@ -1856,7 +1874,7 @@ Head tilted, eyes on your face, one question on repeat: is this for me?
 
 Nobody teaches a dog to ask. They ask from the first week. All they need is someone who notices, and who answers the same way every time.
 
-What does yours ask for most?
+Tell us what yours asks for most.
 ```
 
 **Hashtags**
@@ -1884,7 +1902,7 @@ It was a bed for a fortnight. Now it is a place to stand with your paws over the
 
 They do that fast, so take the photo while the paws still fit.
 
-What did yours outgrow first, the bed or the basket?
+Tell us what yours outgrew first, the bed or the basket?
 ```
 
 **Hashtags**
@@ -1912,7 +1930,7 @@ A hand up, a treat, a voice that means it. That is the whole method: something w
 
 Praise is not a reward you run out of. It is the cheapest thing in the house and the one that works.
 
-What is the trick your dog is proudest of?
+Tell us the trick your dog is proudest of.
 ```
 
 **Hashtags**
@@ -1964,7 +1982,7 @@ Start with your pet.
 
 One profile — name, breed, birthday, the microchip — and the rest of the app fills itself in: the ID card, the vaccine dates, the paperwork the vet asks for.
 
-Five screens, five minutes, and it is done.
+Five screens, five minutes, and it is done. That is the whole setup, and then it is there when someone asks.
 
 Start at petlyfe.co.za
 ```
@@ -2008,7 +2026,9 @@ Nobody opens an app on a good day. They open it at the vet's desk, at the gate, 
 
 So it is already saved: the whole history, the microchip, the printable poster that works with no signal, and the walk on the map.
 
-petlyfe.co.za
+That is the point of doing it now, while the day is quiet.
+
+Start at petlyfe.co.za
 ```
 
 **Hashtags**
@@ -2050,7 +2070,7 @@ One group per estate, for the people a few doors away: a vet tip, the groomer wh
 
 No algorithm. Just neighbours.
 
-petlyfe.co.za
+Find yours at petlyfe.co.za
 ```
 
 **Hashtags**
@@ -2092,7 +2112,7 @@ Not "do you have the card?" — the whole file. Every vaccination with the date 
 
 It is already on the pet. Three screens, and you hand over the phone.
 
-petlyfe.co.za
+Start the record at petlyfe.co.za, so the next visit takes three screens.
 ```
 
 **Hashtags**
@@ -2134,7 +2154,7 @@ The second one takes a minute — name, photo, birthday — and then nothing get
 
 Two vaccine histories. Two sets of files. Two posters, each with the right face on it. The vet asks about one dog and you are not scrolling past the other one's records to find the answer.
 
-petlyfe.co.za
+Add the second one at petlyfe.co.za
 ```
 
 **Hashtags**
@@ -2176,7 +2196,7 @@ Nobody builds a lost-pet poster calmly. It gets done at nine at night, on a phon
 
 So make it on a good day. The profile has the photo and the microchip, the alert fills the rest in, and the poster prints with no signal at all. Then it sits there, finished, until the one day you need it.
 
-petlyfe.co.za
+Make yours at petlyfe.co.za, on a good day.
 ```
 
 **Hashtags**
@@ -2218,9 +2238,7 @@ There is no price yet, so there is nothing to buy. The waitlist asks for two thi
 
 No payment and no card details. Delivery details come when the price is set, live tracking switches on only when you activate the tracker in the app, and the colour and email stay on your device.
 
-Three screens. That is the whole thing.
-
-petlyfe.co.za/tracker
+Join the waitlist at petlyfe.co.za/tracker
 ```
 
 **Hashtags**
