@@ -10,7 +10,7 @@
  *   OZOW_CLIENT_ID      One API client id
  *   OZOW_CLIENT_SECRET  One API client secret, kept on the server only
  *   OZOW_PRIVATE_KEY    private key, used to check notifications
- *   PLUS_PRICE_ZAR      the price of one month in rand, e.g. 49
+ *   PLUS_PRICE_ZAR      the price of one month in rand (default 49.99)
  *   OZOW_ENV            "staging" or "production" (default production)
  *   APP_URL             https://www.petlyfe.co.za, for the return and notify URLs
  *   SUPABASE_URL        project URL
@@ -38,7 +38,7 @@ const NEEDED = [
 
 function env() {
   const test = (process.env.OZOW_ENV ?? '').toLowerCase() === 'staging'
-  const price = Number(process.env.PLUS_PRICE_ZAR ?? '')
+  const price = Number(process.env.PLUS_PRICE_ZAR ?? '49.99')
   return {
     site: process.env.OZOW_SITE_CODE ?? '',
     id: process.env.OZOW_CLIENT_ID ?? '',

@@ -32,9 +32,9 @@ const LABELS: Record<string, string> = {
 /** The words a customer reads, not Ozow's status names. */
 export const paymentStatus = (status: string): string => LABELS[status] ?? status
 
-/** Rand, with two decimals and no invented space. */
+/** Rand, with two decimals and a comma before the cents, as in R49,99. */
 export const rand = (amount: number): string =>
-  'R' + (Number.isFinite(amount) ? amount : 0).toFixed(2)
+  'R' + (Number.isFinite(amount) ? amount : 0).toFixed(2).replace('.', ',')
 
 /**
  * This account's payments, newest first. The table has a policy that shows a
