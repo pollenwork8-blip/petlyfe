@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>PetLyfe — every record your pet needs, in one place</title>
-  <meta name="description" content="PetLyfe is four things in one account: the app that keeps every pet record, the 4G GPS tracker for the collar, the community group for your street, and PetLyfe Cares for pets who need a hand.">
+  <meta name="description" content="The vet asks for the file. You have it. PetLyfe keeps your pet's vaccinations, microchip, files and photo on one record, and turns it into an ID card and a lost-pet poster you can print. Free to start.">
   <link rel="canonical" href="https://www.petlyfe.co.za/">
   <meta name="google-site-verification" content="a0xvk3w_-YkE4SEkLkefXkPdwtFVvhREEaae12hxehc">
   <script type="application/ld+json">
@@ -555,6 +555,8 @@
       box-shadow:0 10px 20px -12px rgba(169,98,26,.75)}
     .step b{display:block;margin-top:16px;font-size:18px;letter-spacing:-.015em;font-family:var(--font-head);font-weight:700}
     .step p{color:var(--muted);font-size:14.5px;margin-top:7px}
+    /* the why cards open on a heading instead of a number */
+    .step b:first-child{margin-top:0}
     @media (prefers-color-scheme:dark){ .num{color:#241708} }
     .how-head{display:flex;align-items:flex-end;justify-content:space-between;gap:clamp(18px,4vw,56px);
       margin-bottom:clamp(26px,3.4vw,44px)}
@@ -841,8 +843,8 @@
       </video>
       <div class="wrap">
         <div class="hero-copy" data-reveal>
-          <h1>Feel connected with your Pet. <span class="mark">Get on PetLyfe</span></h1>
-          <p class="lede">The app, the collar tracker, your community and PetLyfe Cares — one account for all of it.</p>
+          <h1>The vet asks for the file. <span class="mark">You have it.</span></h1>
+          <p class="lede">Vaccinations, microchip, files and the photo you would need if they got out — one record on your phone, turned into an ID card and a lost-pet poster you can print.</p>
           <div class="hero-actions">
             <span class="hero-emblem" aria-hidden="true">
               <svg viewBox="0 0 24 24" focusable="false">
@@ -974,6 +976,31 @@
       </div>
     </section>
 
+    <!-- why: the payoff, before the steps ask for anything -->
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="kicker">Why it stays open</span>
+          <h2>What you stop worrying about.</h2>
+          <p class="lede">The app is not the point. Being ready is.</p>
+        </div>
+        <div class="steps">
+          <div class="step" data-reveal>
+            <b>The vet’s desk</b>
+            <p>Show the ID card and the vaccination dates on your phone. No folder to find, no call home for the file.</p>
+          </div>
+          <div class="step" data-reveal>
+            <b>A gate left open</b>
+            <p>The lost-pet poster is built from the profile — photo, microchip and your number — ready to print or share.</p>
+          </div>
+          <div class="step" data-reveal>
+            <b>The bag running low</b>
+            <p>The food plan and the month’s budget sit with the rest, so the next bag is on the list before it is empty.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- steps -->
     <section class="section" id="how">
       <div class="wrap">
@@ -1010,7 +1037,7 @@
         <div class="cta-band" data-reveal>
           <div>
             <h2>Start with one pet. Keep everything after.</h2>
-            <p>Free, offline-friendly, and printed from your own browser.</p>
+            <p>Free to start, works offline, and prints from your own browser.</p>
             <div class="actions">
               <a class="btn btn-primary" href="/app" data-install>Download PetLyfe</a>
               <a class="btn btn-ghost" href="#product">Back to the app</a>
