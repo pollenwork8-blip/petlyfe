@@ -132,6 +132,9 @@ export async function enablePush(): Promise<PushResult> {
       { onConflict: 'endpoint' },
     )
     if (error) return 'failed'
+    // One phone has one row. Drop the older addresses of this account, so the
+    // Account screen counts one phone and the phone gets one message.
+    await supabase.from('push_subs').delete().eq('user_id', userId).neq('endpoint', sub.endpoint)
   } catch {
     return 'failed'
   }
