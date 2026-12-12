@@ -21,9 +21,6 @@ export const SESSION_KEY = 'pawtrack.session'
 // Set once this browser installs the app, so the public homepage can offer
 // “Open app” where the related-apps query cannot answer.
 export const INSTALLED_KEY = 'petlyfe.installed'
-// The area the customer last picked in the Market, so it is still selected on
-// the next visit.
-export const MARKET_AREA_KEY = 'petlyfe.market.area'
 
 /** A profile before a name or birthday has been added. */
 export const DEFAULT_PET: Pet = {

@@ -9,15 +9,19 @@ const clamp = (value: number, max: number) => Math.max(0, Math.min(max, value))
  * A row of photos with four ways to move it: a left and a right button above
  * the photos, a dot for each photo below them, a swipe on a phone and a drag
  * with a mouse. Each move is one photo, so a short row still reads as a set.
+ * With `overlay`, the buttons and dots sit on the photos instead, so a card can
+ * use the same carousel as its top picture.
  */
 export function PhotoSlider({
   photos,
   className,
   label,
+  overlay = false,
 }: {
   photos: Slide[]
   className?: string
   label?: string
+  overlay?: boolean
 }) {
   const track = useRef<HTMLDivElement>(null)
   const drag = useRef<{ startX: number; startLeft: number } | null>(null)
@@ -112,6 +116,83 @@ export function PhotoSlider({
     }
   }
 
+  const trackEl = (
+    <div
+      className={dragging ? 'photo-slider-track is-dragging' : 'photo-slider-track'}
+      ref={track}
+      onScroll={onScroll}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={endDrag}
+      onPointerCancel={endDrag}
+      onKeyDown={onKeyDown}
+      tabIndex={count > 1 ? 0 : -1}
+      role="group"
+      aria-roledescription="Photo carousel"
+      aria-label={label ?? 'Photos'}
+    >
+      {photos.map((photo, i) => (
+        <span className="photo-slider-slide" key={photo.src + i}>
+          <img
+            src={photo.src}
+            alt={photo.alt}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+            draggable={false}
+          />
+        </span>
+      ))}
+    </div>
+  )
+
+  const dots = count > 1 && (
+    <div className={overlay ? 'photo-slider-dots is-overlay' : 'photo-slider-dots'}>
+      {photos.map((photo, i) => (
+        <button
+          key={photo.src + i}
+          type="button"
+          className={i === index ? 'photo-slider-dot on' : 'photo-slider-dot'}
+          aria-label={'Photo ' + (i + 1) + ' of ' + count}
+          aria-current={i === index ? 'true' : undefined}
+          onClick={() => go(i)}
+        >
+          <i aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  )
+
+  if (overlay) {
+    return (
+      <div className={className ? 'photo-slider is-overlay ' + className : 'photo-slider is-overlay'}>
+        {trackEl}
+        {count > 1 && (
+          <>
+            <button
+              type="button"
+              className="photo-slider-step prev"
+              aria-label="Previous photo"
+              disabled={index === 0}
+              onClick={() => go(index - 1)}
+            >
+              <Icon name="arrowLeft" size={14} />
+            </button>
+            <button
+              type="button"
+              className="photo-slider-step next"
+              aria-label="Next photo"
+              disabled={index === count - 1}
+              onClick={() => go(index + 1)}
+            >
+              <Icon name="arrowRight" size={14} />
+            </button>
+            {dots}
+          </>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div className={className ? 'photo-slider ' + className : 'photo-slider'}>
       <div className="photo-slider-bar">
@@ -138,48 +219,8 @@ export function PhotoSlider({
           <Icon name="arrowRight" size={15} />
         </button>
       </div>
-      <div
-        className={dragging ? 'photo-slider-track is-dragging' : 'photo-slider-track'}
-        ref={track}
-        onScroll={onScroll}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={endDrag}
-        onPointerCancel={endDrag}
-        onKeyDown={onKeyDown}
-        tabIndex={count > 1 ? 0 : -1}
-        role="group"
-        aria-roledescription="Photo gallery"
-        aria-label={label ?? 'Photos'}
-      >
-        {photos.map((photo, i) => (
-          <span className="photo-slider-slide" key={photo.src + i}>
-            <img
-              src={photo.src}
-              alt={photo.alt}
-              loading={i === 0 ? 'eager' : 'lazy'}
-              decoding="async"
-              draggable={false}
-            />
-          </span>
-        ))}
-      </div>
-      {count > 1 && (
-        <div className="photo-slider-dots">
-          {photos.map((photo, i) => (
-            <button
-              key={photo.src + i}
-              type="button"
-              className={i === index ? 'photo-slider-dot on' : 'photo-slider-dot'}
-              aria-label={'Photo ' + (i + 1) + ' of ' + count}
-              aria-current={i === index ? 'true' : undefined}
-              onClick={() => go(i)}
-            >
-              <i aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      )}
+      {trackEl}
+      {dots}
     </div>
   )
 }

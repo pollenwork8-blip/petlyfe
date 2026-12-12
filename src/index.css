@@ -1047,5 +1047,15 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .photo-slider-dot:not(:disabled):hover i{background:var(--acc)}
 @media (prefers-reduced-motion:reduce){.photo-slider-track{scroll-behavior:auto}}
 .place-panel .photo-slider{margin-bottom:10px}
-.market-photos{margin-top:10px}
-.market-photos .photo-slider-track{border-radius:12px}
+.market-card-slider .photo-slider-slide{height:150px;aspect-ratio:auto}
+.photo-slider.is-overlay{position:relative}
+.photo-slider.is-overlay .photo-slider-track{border-radius:12px}
+.photo-slider.is-overlay .photo-slider-slide{background:var(--acc-soft)}
+.photo-slider-step{position:absolute;top:50%;transform:translateY(-50%);z-index:3;display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:999px;background:rgba(255,255,255,.93);color:#1F3A29;box-shadow:0 2px 8px rgba(0,0,0,.22);touch-action:manipulation}
+.photo-slider-step.prev{left:7px}
+.photo-slider-step.next{right:7px}
+.photo-slider-step:disabled{opacity:0;pointer-events:none}
+.photo-slider-step:not(:disabled):active{transform:translateY(-50%) scale(.94)}
+.photo-slider-dots.is-overlay{position:absolute;left:0;right:0;bottom:0;z-index:3;margin:0;padding:6px 0 4px;background:linear-gradient(to top,rgba(0,0,0,.34),rgba(0,0,0,0))}
+.photo-slider-dots.is-overlay .photo-slider-dot i{background:rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.photo-slider-dots.is-overlay .photo-slider-dot.on i{background:#fff}

@@ -80,6 +80,9 @@ export type Account = {
   reminders: boolean
   /** A short buzz when a control is tapped, where the phone supports it. */
   haptics: boolean
+  /** The Market area this account last picked, so another account on the same
+   * phone keeps its own. */
+  marketArea?: string
 }
 
 export type HealthRecord = {

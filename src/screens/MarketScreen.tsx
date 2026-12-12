@@ -20,7 +20,6 @@ import {
   withdrawListing,
   type MarketProvider,
 } from '../lib/market'
-import { MARKET_AREA_KEY } from '../lib/storage'
 import { usePet } from '../store/PetStore'
 import type { MarketListing, MarketSuggestion } from '../types'
 import { BookingForm } from './market/BookingForm'
@@ -44,6 +43,20 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase()
 
+/** The cover and the gallery of a listing as one set of slides. */
+function listingPhotos(listing: MarketListing): { src: string; alt: string }[] {
+  return [
+    ...(listing.cover?.data
+      ? [{ src: listing.cover.data, alt: 'A photo from ' + listing.business }]
+      : []),
+    ...(listing.gallery ?? []).flatMap((photo, index) =>
+      photo?.data
+        ? [{ src: photo.data, alt: listing.business + ' photo ' + (index + 1) }]
+        : [],
+    ),
+  ]
+}
+
 /** Everything an approved groomer sent, shown in full rather than as a card summary. */
 function ProviderProfile({
   provider,
@@ -57,16 +70,7 @@ function ProviderProfile({
   const { listing } = provider
   // The cover and the gallery read as one set of slides at the top of the
   // profile, so the photos are not repeated further down the card.
-  const photos: { src: string; alt: string }[] = [
-    ...(listing.cover?.data
-      ? [{ src: listing.cover.data, alt: 'A photo from ' + listing.business }]
-      : []),
-    ...(listing.gallery ?? []).flatMap((photo, index) =>
-      photo?.data
-        ? [{ src: photo.data, alt: listing.business + ' photo ' + (index + 1) }]
-        : [],
-    ),
-  ]
+  const photos = listingPhotos(listing)
   const facts = [
     { label: 'Areas', value: listing.areas },
     { label: 'Services', value: listing.services },
@@ -138,24 +142,15 @@ export function MarketScreen() {
   const [openKey, setOpenKey] = useState<string | null>(null)
   const [showForm, setShowForm] = useState(false)
   const [showListing, setShowListing] = useState(false)
-  /** The suburb or town the customer wants a groomer to travel to. */
-  const [area, setArea] = useState(() => {
-    try {
-      return localStorage.getItem(MARKET_AREA_KEY) ?? ''
-    } catch {
-      return ''
-    }
-  })
+  /** The suburb or town this account wants a groomer to travel to. It is kept
+   * on the account, so two accounts on one phone do not share a pick. */
+  const area = state.acct.marketArea ?? ''
 
-  /** Pick an area and keep it, so the next visit opens on the same place. */
+  /** Pick an area and keep it on this account. */
   const chooseArea = (next: string) => {
-    setArea(next)
-    try {
-      if (next) localStorage.setItem(MARKET_AREA_KEY, next)
-      else localStorage.removeItem(MARKET_AREA_KEY)
-    } catch {
-      // A browser with storage blocked still filters for this visit.
-    }
+    update((draft) => {
+      draft.acct.marketArea = next
+    })
   }
   /** The groomer whose booking form is open, if any. */
   const [booking, setBooking] = useState<BookingTarget | null>(null)
@@ -507,12 +502,21 @@ export function MarketScreen() {
             {shownSeeds.map((groomer, index) => (
               <div className="market-provider-card is-pick" key={groomer.id}>
                 <div className="market-provider-open">
-                  <img
-                    className="market-provider-cover"
-                    src={groomer.photo}
-                    alt={'A photo from ' + groomer.business}
-                    loading="lazy"
-                  />
+                  {GROOMER_PHOTOS[groomer.id]?.length > 0 ? (
+                    <PhotoSlider
+                      overlay
+                      className="market-card-slider"
+                      label={groomer.business}
+                      photos={GROOMER_PHOTOS[groomer.id].map((src, index) => ({
+                        src,
+                        alt: groomer.business + ' photo ' + (index + 1),
+                      }))}
+                    />
+                  ) : (
+                    <span className="market-provider-cover fallback" aria-hidden="true">
+                      <Icon name="shop" size={26} />
+                    </span>
+                  )}
                   <span className="market-provider-badge pick">
                     <Icon name="check" size={10} />
                     PetLyfe pick
@@ -539,17 +543,6 @@ export function MarketScreen() {
                   <div className="market-facts-line">
                     <Tag>{groomer.services}</Tag>
                   </div>
-                )}
-
-                {GROOMER_PHOTOS[groomer.id]?.length > 0 && (
-                  <PhotoSlider
-                    className="market-photos"
-                    label="Photos"
-                    photos={GROOMER_PHOTOS[groomer.id].map((src, index) => ({
-                      src,
-                      alt: groomer.business + ' photo ' + (index + 1),
-                    }))}
-                  />
                 )}
 
                 {claimFor?.id === groomer.id ? (
@@ -623,17 +616,13 @@ export function MarketScreen() {
 
             {shownProviders.map(({ key, listing: groomer }) => (
               <div className="market-provider-card" key={key}>
-                <button
-                  type="button"
-                  className="market-provider-open"
-                  onClick={() => openProfile(key)}
-                  aria-label={'Open ' + groomer.business + ' profile'}
-                >
-                  {groomer.cover?.data ? (
-                    <img
-                      className="market-provider-cover"
-                      src={groomer.cover.data}
-                      alt={'A photo from ' + groomer.business}
+                <div className="market-provider-open">
+                  {listingPhotos(groomer).length > 0 ? (
+                    <PhotoSlider
+                      overlay
+                      className="market-card-slider"
+                      label={groomer.business}
+                      photos={listingPhotos(groomer)}
                     />
                   ) : (
                     <span className="market-provider-cover fallback" aria-hidden="true">
@@ -644,7 +633,7 @@ export function MarketScreen() {
                     <Icon name="check" size={10} />
                     Checked by PetLyfe
                   </span>
-                </button>
+                </div>
 
                 <div className="market-provider-head">
                   {groomer.logo?.data ? (
