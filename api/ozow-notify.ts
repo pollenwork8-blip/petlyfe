@@ -147,15 +147,16 @@ export default async function handler(req: any, res: any) {
       return
     }
 
-    // A PetLyfe Plus month. The plan is added once per payment reference, so a
-    // repeated notification cannot add the same month twice.
-    if (
-      status === 'Complete' &&
-      before?.status !== 'Complete' &&
-      reference.startsWith('PLP') &&
-      before?.user_id
-    ) {
-      const granted = await fetch(`${url}/rest/v1/rpc/grant_plus`, {
+    // A paid month is added once per payment reference, so a repeated
+    // notification cannot add the same month twice. PLP is PetLyfe Plus and
+    // MKL is a Market business listing; they are two separate charges.
+    const grant = reference.startsWith('PLP')
+      ? 'grant_plus'
+      : reference.startsWith('MKL')
+        ? 'grant_listing'
+        : ''
+    if (status === 'Complete' && before?.status !== 'Complete' && grant && before?.user_id) {
+      const granted = await fetch(`${url}/rest/v1/rpc/${grant}`, {
         method: 'POST',
         headers,
         body: JSON.stringify({
@@ -166,7 +167,7 @@ export default async function handler(req: any, res: any) {
         }),
       })
       if (!granted.ok) {
-        console.error('plus grant', granted.status, await granted.text())
+        console.error('grant', grant, granted.status, await granted.text())
         res.status(500).json({ error: 'could not open the plan' })
         return
       }

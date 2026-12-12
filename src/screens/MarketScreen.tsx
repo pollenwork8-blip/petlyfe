@@ -3,14 +3,20 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Empty } from '../components/ui/Empty'
 import { Field, Input } from '../components/ui/Field'
-import { PlusLock } from '../components/ui/PlusLock'
 import { Note, Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { formText } from '../lib/file'
 import { fmt, wa } from '../lib/format'
 import { Icon } from '../lib/icons'
 import { GROOMER_PHOTOS } from '../lib/photos'
-import { usePlan } from '../lib/plus'
+import { rand } from '../lib/billing'
+import {
+  listingInfo,
+  refreshListing,
+  startListing,
+  useListing,
+  type ListingInfo,
+} from '../lib/listing'
 import { PhotoSlider } from '../components/ui/PhotoSlider'
 import { seedsWithoutListing, type SeedGroomer } from '../lib/groomers'
 import { sendClaim } from '../lib/marketEnquiries'
@@ -132,12 +138,20 @@ function ProviderProfile({
   )
 }
 
-export function MarketScreen({ onOpenPlus }: { onOpenPlus?: () => void }) {
+export function MarketScreen() {
   const { state, update } = usePet()
   const { notify } = useToast()
-  const plan = usePlan()
-  // Browsing and booking stay free; a business listing needs the plan.
-  const locked = plan.ready && !plan.active
+  // Browsing and booking stay free. A business listing is its own charge, one
+  // month at a time, and it is not part of the PetLyfe Plus plan.
+  const month = useListing()
+  const [charge, setCharge] = useState<ListingInfo | null>(null)
+  const [paying, setPaying] = useState(false)
+  const [payNote, setPayNote] = useState('')
+  const [returning] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).has('listing'),
+  )
   const [providers, setProviders] = useState<MarketProvider[]>([])
   /** The account's own application, read from the shared queue. */
   const [myListing, setMyListing] = useState<MarketListing | null>(
@@ -229,6 +243,10 @@ export function MarketScreen({ onOpenPlus }: { onOpenPlus?: () => void }) {
 
   // Opening the suggestion form should bring it into view, not leave it below the fold.
   useEffect(() => {
+    void listingInfo().then(setCharge)
+  }, [])
+
+  useEffect(() => {
     if (!showForm) return
     formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     formRef.current?.querySelector('input')?.focus({ preventScroll: true })
@@ -245,6 +263,26 @@ export function MarketScreen({ onOpenPlus }: { onOpenPlus?: () => void }) {
     setOpenKey(key)
     setBooking(null)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  /** Start one month of the listing charge. */
+  const payListing = async () => {
+    if (paying) return
+    setPaying(true)
+    setPayNote('')
+    const result = await startListing()
+    if (result.state === 'started') {
+      window.location.href = result.url
+      return
+    }
+    setPaying(false)
+    setPayNote(
+      result.state === 'closed'
+        ? 'The listing charge is not open for payment yet.'
+        : result.state === 'signed-out'
+          ? 'Sign in again to pay.'
+          : 'Could not start the payment. Check your connection and try again.',
+    )
   }
 
   const share = (text: string) =>
@@ -773,7 +811,7 @@ export function MarketScreen({ onOpenPlus }: { onOpenPlus?: () => void }) {
         )}
       </Card>
 
-      {showListing && !locked ? (
+      {showListing && month.active ? (
         <ProviderListingForm
           place={where}
           previous={listing?.status === 'rejected' ? listing : undefined}
@@ -820,29 +858,57 @@ export function MarketScreen({ onOpenPlus }: { onOpenPlus?: () => void }) {
                   <span>{listing.declineReason}</span>
                 </div>
               )}
-              {locked ? (
-                <Note>A Market listing is part of PetLyfe Plus.</Note>
-              ) : (
+              {month.active ? (
                 <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
                   Send details again
                 </Button>
+              ) : (
+                <Note>Your listing month has ended. Pay for a month to send details again.</Note>
               )}
             </>
           )}
         </Card>
-      ) : locked ? (
-        <PlusLock title="A Market listing is part of PetLyfe Plus" onOpenPlus={onOpenPlus}>
-          Join the plan to send your business details to PetLyfe. Browsing and booking stay free.
-        </PlusLock>
       ) : (
         <Card className="market-owner">
-          <div className="k with-ic">
-            <Icon name="shop" size={12} />
-            Are you a mobile groomer?
+          <div className="row">
+            <div className="k with-ic">
+              <Icon name="shop" size={12} />
+              Are you a mobile groomer?
+            </div>
+            <Tag>Business</Tag>
           </div>
-          <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
-            Ask to be listed
-          </Button>
+          {month.active ? (
+            <>
+              <Note>
+                Your listing month is on
+                {month.until ? ' until ' + fmt(month.until.slice(0, 10)) : ''}. Send your
+                business details to PetLyfe.
+              </Note>
+              <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
+                Ask to be listed
+              </Button>
+            </>
+          ) : (
+            <>
+              <Note>
+                A listing in the Market is its own charge, one month at a time. Browsing and
+                booking stay free for pet owners.
+              </Note>
+              {charge?.ready && charge.price ? (
+                <Button type="button" disabled={paying} onClick={() => void payListing()}>
+                  {paying ? 'Opening Ozow…' : 'Pay ' + rand(charge.price) + ' for one month'}
+                </Button>
+              ) : (
+                <Note>The listing charge is not open for payment yet.</Note>
+              )}
+              {returning && (
+                <Button variant="ghost" type="button" onClick={() => void refreshListing()}>
+                  I have paid — check again
+                </Button>
+              )}
+              {payNote && <Note>{payNote}</Note>}
+            </>
+          )}
         </Card>
       )}
     </div>

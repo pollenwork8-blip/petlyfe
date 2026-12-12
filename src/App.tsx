@@ -270,7 +270,7 @@ export function App() {
                   onTargetDone={() => setSafetyTarget(null)}
                 />
               )}
-              {tab === 'market' && <MarketScreen onOpenPlus={() => setTab('settings')} />}
+              {tab === 'market' && <MarketScreen />}
               {tab === 'neighbourhood' && <FriendsScreen />}
               {tab === 'shop' && <ShopScreen />}
               {tab === 'budget' && <BudgetScreen />}

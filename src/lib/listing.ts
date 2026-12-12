@@ -1,0 +1,151 @@
+import { useEffect, useSyncExternalStore } from 'react'
+import { supabase } from './supabase'
+
+/**
+ * The paid month of a Market business listing on this account. This is its own
+ * charge, not PetLyfe Plus. The database holds the end date; this file reads it
+ * and keeps one copy for the Market screen.
+ */
+export type ListingMonth = { active: boolean; until: string | null }
+
+/** The month, and whether the first read has finished. */
+export type ListingState = ListingMonth & { ready: boolean }
+
+/** Whether one month can be bought now, and for how much. */
+export type ListingInfo = { ready: boolean; price: number | null; test: boolean }
+
+const CACHE_KEY = 'petlyfe.listing.'
+
+let state: ListingState = { ready: false, active: false, until: null }
+const listeners = new Set<() => void>()
+let loading: Promise<void> | null = null
+
+const isOn = (until: string | null): boolean =>
+  Boolean(until) && new Date(until as string).getTime() > Date.now()
+
+function set(next: ListingState): void {
+  state = next
+  for (const listener of listeners) listener()
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => {
+    listeners.delete(listener)
+  }
+}
+
+/** The last known end date for this account, so a weak signal still shows it. */
+function cached(user: string): string | null {
+  try {
+    const value = localStorage.getItem(CACHE_KEY + user)
+    return value ? value : null
+  } catch {
+    return null
+  }
+}
+
+function keep(user: string, until: string | null): void {
+  try {
+    if (until) localStorage.setItem(CACHE_KEY + user, until)
+    else localStorage.removeItem(CACHE_KEY + user)
+  } catch {
+    /* storage unavailable: the network copy still works */
+  }
+}
+
+/** Read the listing month again. Calls made together share one read. */
+export function refreshListing(): Promise<void> {
+  if (loading) return loading
+  loading = (async () => {
+    try {
+      const { data } = await supabase.auth.getSession()
+      const id = data.session?.user.id
+      if (!id) {
+        set({ ready: true, active: false, until: null })
+        return
+      }
+      const { data: row, error } = await supabase
+        .from('listing_subs')
+        .select('until')
+        .eq('user_id', id)
+        .maybeSingle()
+      if (error) {
+        const until = cached(id)
+        set({ ready: true, active: isOn(until), until })
+        return
+      }
+      const until = typeof row?.until === 'string' ? row.until : null
+      keep(id, until)
+      set({ ready: true, active: isOn(until), until })
+    } catch {
+      set({ ...state, ready: true })
+    } finally {
+      loading = null
+    }
+  })()
+  return loading
+}
+
+/** The listing month for the screen. */
+export function useListing(): ListingState {
+  const month = useSyncExternalStore(subscribe, () => state, () => state)
+  useEffect(() => {
+    void refreshListing()
+  }, [])
+  return month
+}
+
+/** Whether a month can be bought now, and the price the server set. */
+export async function listingInfo(): Promise<ListingInfo | null> {
+  try {
+    const response = await fetch('/api/listing')
+    if (!response.ok) return null
+    const body = await response.json().catch(() => null)
+    return {
+      ready: body?.ready === true,
+      price: typeof body?.price === 'number' ? body.price : null,
+      test: body?.test === true,
+    }
+  } catch {
+    return null
+  }
+}
+
+export type StartResult =
+  | { state: 'started'; url: string }
+  | { state: 'closed' }
+  | { state: 'signed-out' }
+  | { state: 'failed'; status?: number }
+
+/** Start one listing month. The browser opens the Ozow link the server returns. */
+export async function startListing(): Promise<StartResult> {
+  const post = (token: string) =>
+    fetch('/api/listing', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+    })
+
+  try {
+    const { data } = await supabase.auth.getSession()
+    let token = data.session?.access_token
+    if (!token) return { state: 'signed-out' }
+
+    let response = await post(token)
+    // An old session can be refused. Take a fresh token once, then retry.
+    if (response.status === 401) {
+      const again = await supabase.auth.refreshSession()
+      token = again.data.session?.access_token
+      if (token) response = await post(token)
+    }
+
+    if (response.status === 503) return { state: 'closed' }
+    if (!response.ok) return { state: 'failed', status: response.status }
+    const body = await response.json().catch(() => null)
+    return typeof body?.url === 'string' && body.url
+      ? { state: 'started', url: body.url }
+      : { state: 'failed', status: response.status }
+  } catch {
+    return { state: 'failed' }
+  }
+}

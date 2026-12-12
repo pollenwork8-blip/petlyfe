@@ -10,7 +10,6 @@ const PERKS = [
   'Reminders by email, 7 days before a date is due',
   'Pet files: insurance, pedigree and vet papers',
   'More than one pet on the same account',
-  'A Market listing for a grooming business',
 ]
 
 /** The one paid plan, and the way to start it. */
