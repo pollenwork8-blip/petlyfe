@@ -1,0 +1,2491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PetLyfe social — preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F7F7F2; --card:#fff; --ink:#292D29; --mute:#4E554B; --acc:#145C42; --soft:#E5EDDF; --line:#D8E1CF; color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  a { color: var(--acc); }
+  .ribbon { display: flex; height: 4px; }
+  .ribbon span:nth-child(1) { width: 62%; background: #C8F39A; }
+  .ribbon span:nth-child(2) { width: 20%; background: #F28A3C; }
+  .ribbon span:nth-child(3) { width: 18%; background: #E8A9B0; }
+  .top { position: sticky; top: 0; z-index: 5; background: rgba(247,247,242,.94); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+  .top-in { max-width: 1080px; margin: 0 auto; padding: 13px 24px; display: flex; align-items: center; gap: 10px; }
+  .brand { margin-right: auto; font-family: 'Bricolage Grotesque','Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size: 21px; font-weight: 800; letter-spacing: -.035em; color: var(--acc); text-decoration: none; display: inline-flex; align-items: baseline; gap: 10px; }
+  .brand span { font-family: 'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size: 10.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .top a.dl { font-size: 12px; font-weight: 800; text-decoration: none; padding: 8px 12px; border-radius: 999px; background: var(--soft); color: var(--acc); }
+  main { max-width: 1080px; margin: 0 auto; padding: 34px 24px 80px; }
+  .intro h1 { margin: 0; font-family: 'Bricolage Grotesque','Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size: 40px; font-weight: 800; line-height: 1.04; letter-spacing: -.04em; }
+  .intro p { max-width: 68ch; margin: 14px 0 0; font-size: 14.5px; color: var(--mute); }
+  .stats { display: flex; gap: 26px; margin: 22px 0 0; flex-wrap: wrap; }
+  .stats div { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .stats b { display: block; font-family: 'Bricolage Grotesque','Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size: 26px; letter-spacing: -.03em; color: var(--acc); }
+  .track { margin-top: 44px; }
+  .track-head { display: flex; align-items: baseline; gap: 12px; border-top: 1px solid var(--line); padding-top: 22px; }
+  .track-head h2 { margin: 0; font-family: 'Bricolage Grotesque','Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size: 27px; font-weight: 800; letter-spacing: -.035em; }
+  .track-count { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .track-note { max-width: 68ch; margin: 8px 0 0; font-size: 13.5px; color: var(--mute); }
+  .grid { margin-top: 22px; display: grid; gap: 22px; }
+  .post { display: grid; grid-template-columns: 300px 1fr; gap: 26px; padding: 22px; background: var(--card); border-radius: 22px; box-shadow: 0 1px 2px rgba(20,30,20,.04), 0 18px 34px -30px rgba(20,30,20,.4), inset 0 0 0 1px rgba(20,30,20,.05); }
+  .shot { display: block; border-radius: 14px; overflow: hidden; background: var(--soft); box-shadow: 0 10px 24px -18px rgba(20,30,20,.6), inset 0 0 0 1px rgba(20,30,20,.06); }
+  .shot img { display: block; width: 100%; height: auto; }
+  .who { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .num { font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--acc); }
+  .layout { font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); padding: 2px 8px; border-radius: 999px; background: #F1F3EA; }
+  h3 { margin: 6px 0 0; font-family: 'Bricolage Grotesque','Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
+  .caption { margin: 14px 0 0; padding: 14px 16px; border-radius: 14px; background: #FAFAF6; box-shadow: inset 0 0 0 1px var(--line); font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .tags { margin: 10px 0 0; font-size: 12.5px; font-weight: 600; color: var(--acc); }
+  .alt { margin: 10px 0 0; font-size: 12px; line-height: 1.55; color: var(--mute); }
+  .alt b { color: var(--ink); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; font-size: 10.5px; }
+  .acts { display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .acts button, .acts a { font: inherit; font-size: 12px; font-weight: 800; border: 0; border-radius: 999px; padding: 8px 13px; cursor: pointer; text-decoration: none; }
+  .acts button { background: var(--acc); color: #fff; }
+  .acts button:hover { background: #0F4A35; }
+  .acts a { background: var(--soft); color: var(--acc); }
+  .acts button:focus-visible, .acts a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+  .strip { margin-top: 20px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .strip a { display: block; border-radius: 12px; overflow: hidden; background: var(--soft); box-shadow: 0 8px 20px -16px rgba(20,30,20,.6), inset 0 0 0 1px rgba(20,30,20,.06); }
+  .strip img { display: block; width: 100%; height: auto; }
+  .strip-wrap .acts { margin-top: 12px; }
+  .strip-wrap .tags { margin-top: 8px; }
+  .calendar { margin-top: 54px; border-top: 1px solid var(--line); padding-top: 24px; }
+  .calendar h2 { margin: 0; font-family: 'Bricolage Grotesque','Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size: 27px; font-weight: 800; letter-spacing: -.035em; }
+  .calendar > p { max-width: 68ch; margin: 8px 0 0; font-size: 13.5px; color: var(--mute); }
+  .month { margin-top: 26px; }
+  .month-head { display: flex; align-items: baseline; gap: 10px; }
+  .month-head h3 { margin: 0; font-size: 17px; }
+  .month-head span { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+  .month-note { margin: 4px 0 10px; font-size: 12.5px; color: var(--mute); }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; }
+  th { text-align: left; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); padding: 10px 12px; background: #FAFAF6; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 12px; border-bottom: 1px solid #F0F2EA; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.date { white-space: nowrap; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #F1F3EA; color: var(--mute); white-space: nowrap; }
+  .pill.done { background: var(--soft); color: var(--acc); }
+  .foot { margin: 44px 0 0; font-size: 12px; line-height: 1.7; color: var(--mute); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+  @media (max-width: 800px) {
+    .post { grid-template-columns: 1fr; }
+    .shot { max-width: 320px; }
+    .intro h1 { font-size: 30px; }
+    table { font-size: 12px; }
+    td, th { padding: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="ribbon" aria-hidden="true"><span></span><span></span><span></span></div>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="#top">PetLyfe<span>Social</span></a>
+    <a class="dl" href="calendar.md">Calendar</a>
+    <a class="dl" href="captions.md">Captions</a>
+  </div>
+</header>
+<main id="top">
+  <div class="intro">
+    <h1>67 posts. Eleven months of calendar.</h1>
+    <p>Six tracks that share one design language: the three-card introduction, the teasers that open the account, the launch set, the questions that fill the comments, and the facts people save. Every card is the actual 1080 × 1350 image in <code>exports/</code>, with its caption, hashtags and alt text beside it. Everything is generated by <code>scripts/build-social.mjs</code>.</p>
+    <div class="stats">
+      <div><b>67</b>Designed posts</div>
+      <div><b>15</b>Planned slots</div>
+      <div><b>6</b>Months</div>
+      <div><b>2×</b>Supersampled</div>
+    </div>
+  </div>
+    <section class="track" id="intro">
+      <div class="track-head">
+        <h2>Intro</h2>
+        <span class="track-count">3 posts</span>
+      </div>
+      <p class="track-note">Three cards that introduce the product, in order: what it is, what is inside it, and who it is for. The set to post first.</p>
+      <div class="grid">
+        <section class="post">
+          <a class="shot" href="exports/n-01-meet.jpg" target="_blank" rel="noopener">
+            <img src="exports/n-01-meet.jpg" alt="PetLyfe intro post on cream. Headline: “Meet PetLyfe.” Body copy describes one app for the whole of a pet’s care." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">01 · Meet PetLyfe</span><span class="layout">high</span></div>
+            <h3>Meet PetLyfe.</h3>
+            <p class="caption" data-caption>The vet asks for the file. You are still scrolling.
+
+The microchip number is in a photo. The vaccination card is in a drawer. The one picture you would need is somewhere in the camera roll.
+
+PetLyfe puts it all on one record — vaccinations, microchip, files and the photo — on your phone, ready when someone asks.
+
+PetLyfe is live. Start with your pet at petlyfe.co.za</p>
+            <p class="tags">#PetLyfe #PetCare #SouthAfricanPets #DogsofSouthAfrica #CatsOfInstagram</p>
+            <p class="alt"><b>Alt text</b> PetLyfe intro post on cream. Headline: “Meet PetLyfe.” Body copy describes one app for the whole of a pet’s care.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="The vet asks for the file. You are still scrolling.
+
+The microchip number is in a photo. The vaccination card is in a drawer. The one picture you would need is somewhere in the camera roll.
+
+PetLyfe puts it all on one record — vaccinations, microchip, files and the photo — on your phone, ready when someone asks.
+
+PetLyfe is live. Start with your pet at petlyfe.co.za">Copy caption</button>
+              <a href="exports/n-01-meet.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/n-01-meet.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/n-02-file.jpg" target="_blank" rel="noopener">
+            <img src="exports/n-02-file.jpg" alt="PetLyfe intro post on lime green, with the pet profile screen shown on a phone at the right. Headline: “Their whole file, in your hand.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">02 · What’s inside</span><span class="layout">device</span></div>
+            <h3>Their whole file, in your hand.</h3>
+            <p class="caption" data-caption>You fill in the profile once — photo, breed, microchip, your number.
+
+Everything else is made from it: an ID card for the vet's desk, vaccination records with the next date due, a lost-pet poster you can print, and a group for your street.
+
+Four things from one form, there before you need them.
+
+PetLyfe is live at petlyfe.co.za</p>
+            <p class="tags">#PetLyfe #PetID #PetCare #SouthAfricanPets #DogsofSouthAfrica</p>
+            <p class="alt"><b>Alt text</b> PetLyfe intro post on lime green, with the pet profile screen shown on a phone at the right. Headline: “Their whole file, in your hand.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="You fill in the profile once — photo, breed, microchip, your number.
+
+Everything else is made from it: an ID card for the vet's desk, vaccination records with the next date due, a lost-pet poster you can print, and a group for your street.
+
+Four things from one form, there before you need them.
+
+PetLyfe is live at petlyfe.co.za">Copy caption</button>
+              <a href="exports/n-02-file.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/n-02-file.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/n-03-care.jpg" target="_blank" rel="noopener">
+            <img src="exports/n-03-care.jpg" alt="PetLyfe intro post on orange. Headline: “Built for the one who cares.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">03 · Why we built it</span><span class="layout">split</span></div>
+            <h3>Built for the one who cares.</h3>
+            <p class="caption" data-caption>The gate is open and the street is quiet.
+
+That is the moment PetLyfe is built for. The poster already has their photo, their microchip and your number on it. Print it, post it, and the neighbours who would help you look are already in the group.
+
+You do not want to need an app like this. You want it to be there if you do.
+
+PetLyfe is free to start at petlyfe.co.za</p>
+            <p class="tags">#PetLyfe #PetCare #PetSafety #SouthAfricanPets #DogsofSouthAfrica</p>
+            <p class="alt"><b>Alt text</b> PetLyfe intro post on orange. Headline: “Built for the one who cares.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="The gate is open and the street is quiet.
+
+That is the moment PetLyfe is built for. The poster already has their photo, their microchip and your number on it. Print it, post it, and the neighbours who would help you look are already in the group.
+
+You do not want to need an app like this. You want it to be there if you do.
+
+PetLyfe is free to start at petlyfe.co.za">Copy caption</button>
+              <a href="exports/n-03-care.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/n-03-care.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="track" id="teaser">
+      <div class="track-head">
+        <h2>Teaser</h2>
+        <span class="track-count">3 posts</span>
+      </div>
+      <p class="track-note">The three cards that run, one a day, before launch: three days, two, one. One brand colour each, and the promise in two words.</p>
+      <div class="grid">
+        <section class="post">
+          <a class="shot" href="exports/x-01-teaser.jpg" target="_blank" rel="noopener">
+            <img src="exports/x-01-teaser.jpg" alt="PetLyfe teaser: a lime-green panel across the cream card reading “Three days. We care.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">01 · Teaser · Three days</span><span class="layout">teaser</span></div>
+            <h3>Three days. We care.</h3>
+            <p class="caption" data-caption>Three days. We care.
+
+On Tuesday, the vaccination card stops living in a drawer. The microchip number stops being a photo. The one picture you would need is already on the record.
+
+One app on your phone holds all of it, ready when someone asks.
+
+PetLyfe opens Tuesday 1 December at petlyfe.co.za</p>
+            <p class="tags">#PetLyfe #ComingSoon #SouthAfricanPets #DogsofSouthAfrica #CatsOfInstagram #PetCare</p>
+            <p class="alt"><b>Alt text</b> PetLyfe teaser: a lime-green panel across the cream card reading “Three days. We care.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Three days. We care.
+
+On Tuesday, the vaccination card stops living in a drawer. The microchip number stops being a photo. The one picture you would need is already on the record.
+
+One app on your phone holds all of it, ready when someone asks.
+
+PetLyfe opens Tuesday 1 December at petlyfe.co.za">Copy caption</button>
+              <a href="exports/x-01-teaser.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/x-01-teaser.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/x-02-teaser.jpg" target="_blank" rel="noopener">
+            <img src="exports/x-02-teaser.jpg" alt="PetLyfe teaser: an orange panel across the cream card reading “Two days. We care.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">02 · Teaser · Two days</span><span class="layout">teaser</span></div>
+            <h3>Two days. We care.</h3>
+            <p class="caption" data-caption>Two days. We care.
+
+The gate is open and the street is quiet. That is the hour this app is built for.
+
+The lost-pet poster is made on the phone in your hand: no signal, no printer, no missing details. Print it, or send it to your street.
+
+PetLyfe opens Tuesday 1 December at petlyfe.co.za</p>
+            <p class="tags">#LostPet #PetSafety #PetLyfe #ComingSoon #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe teaser: an orange panel across the cream card reading “Two days. We care.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Two days. We care.
+
+The gate is open and the street is quiet. That is the hour this app is built for.
+
+The lost-pet poster is made on the phone in your hand: no signal, no printer, no missing details. Print it, or send it to your street.
+
+PetLyfe opens Tuesday 1 December at petlyfe.co.za">Copy caption</button>
+              <a href="exports/x-02-teaser.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/x-02-teaser.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/x-03-teaser.jpg" target="_blank" rel="noopener">
+            <img src="exports/x-03-teaser.jpg" alt="PetLyfe teaser: a rose-pink panel across the cream card reading “One day. We care.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">03 · Teaser · One day</span><span class="layout">teaser</span></div>
+            <h3>One day. We care.</h3>
+            <p class="caption" data-caption>One day. We care.
+
+Built for the person who fills in the forms a pet cannot: the microchip number, the vet's file, the next jab due.
+
+All of it on one record, on your phone, at the vet, the gate or the shelter.
+
+PetLyfe opens tomorrow, Tuesday 1 December, at petlyfe.co.za</p>
+            <p class="tags">#PetLyfe #ComingSoon #PetCare #SouthAfricanPets #DogsofSouthAfrica</p>
+            <p class="alt"><b>Alt text</b> PetLyfe teaser: a rose-pink panel across the cream card reading “One day. We care.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="One day. We care.
+
+Built for the person who fills in the forms a pet cannot: the microchip number, the vet's file, the next jab due.
+
+All of it on one record, on your phone, at the vet, the gate or the shelter.
+
+PetLyfe opens tomorrow, Tuesday 1 December, at petlyfe.co.za">Copy caption</button>
+              <a href="exports/x-03-teaser.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/x-03-teaser.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="track" id="launch">
+      <div class="track-head">
+        <h2>Launch</h2>
+        <span class="track-count">9 posts</span>
+      </div>
+      <p class="track-note">The nine posts that open the account. One idea, said nine ways: we care.</p>
+      <div class="grid">
+        <section class="post">
+          <a class="shot" href="exports/01-launch.jpg" target="_blank" rel="noopener">
+            <img src="exports/01-launch.jpg" alt="PetLyfe launch post. A puggle against a pale grey background, over the headline “We care. That’s the whole idea.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">01 · Launch</span><span class="layout">photo-top</span></div>
+            <h3>We care. That’s the whole idea.</h3>
+            <p class="caption" data-caption>We started PetLyfe with one question.
+
+Would this help someone who loves their pet?
+
+If the answer was no, it did not make it in. Not a social network with a vet tab, not a shop with an app attached — just the things that matter when it matters: your pet's records, their ID card, the lost-pet poster you hope you never need, and the people on your street who would help you look.
+
+PetLyfe is live. Start with your pet at petlyfe.co.za</p>
+            <p class="tags">#PetLyfe #PetCare #SouthAfricanPets #DogsofSouthAfrica #CatsOfInstagram #PetSafety</p>
+            <p class="alt"><b>Alt text</b> PetLyfe launch post. A puggle against a pale grey background, over the headline “We care. That’s the whole idea.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="We started PetLyfe with one question.
+
+Would this help someone who loves their pet?
+
+If the answer was no, it did not make it in. Not a social network with a vet tab, not a shop with an app attached — just the things that matter when it matters: your pet's records, their ID card, the lost-pet poster you hope you never need, and the people on your street who would help you look.
+
+PetLyfe is live. Start with your pet at petlyfe.co.za">Copy caption</button>
+              <a href="exports/01-launch.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/01-launch.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/02-belief.jpg" target="_blank" rel="noopener">
+            <img src="exports/02-belief.jpg" alt="PetLyfe post. A ginger poodle looking up against black, framed in the cream card under the headline “Care isn’t a feature.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">02 · What we believe</span><span class="layout">photo-inset</span></div>
+            <h3>Care isn’t a feature.</h3>
+            <p class="caption" data-caption>Care is easy to write on a landing page. It is harder to build.
+
+You can tell what an app cares about by what it does when things go wrong: the signal drops, the vet asks for the file, the dog gets out at 6pm on a Sunday.
+
+We built for those hours first. Everything else followed.
+
+See what it holds at petlyfe.co.za</p>
+            <p class="tags">#PetLyfe #PetCare #SouthAfricanPets #PetSafety</p>
+            <p class="alt"><b>Alt text</b> PetLyfe post. A ginger poodle looking up against black, framed in the cream card under the headline “Care isn’t a feature.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Care is easy to write on a landing page. It is harder to build.
+
+You can tell what an app cares about by what it does when things go wrong: the signal drops, the vet asks for the file, the dog gets out at 6pm on a Sunday.
+
+We built for those hours first. Everything else followed.
+
+See what it holds at petlyfe.co.za">Copy caption</button>
+              <a href="exports/02-belief.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/02-belief.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/03-id-card.jpg" target="_blank" rel="noopener">
+            <img src="exports/03-id-card.jpg" alt="PetLyfe post on cream, with the pet profile and ID card shown on a phone at the right. Headline: “Everything they ask for, in one card.” Body copy describes the pet ID card with photo, breed, microchip and contact number." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">03 · Pet ID</span><span class="layout">device</span></div>
+            <h3>Everything they ask for, in one card.</h3>
+            <p class="caption" data-caption>At the vet's desk, nobody wants to scroll.
+
+Your pet's photo, breed, microchip number and your contact number in one card, made from the profile you already filled in.
+
+Show it at the vet, the gate, the shelter, or to the groomer who needs to know your dog is nervous. It is already waiting in PetLyfe.
+
+Make the card yours at petlyfe.co.za</p>
+            <p class="tags">#PetID #PetSafety #PetLyfe #SouthAfricanPets #VetCare</p>
+            <p class="alt"><b>Alt text</b> PetLyfe post on cream, with the pet profile and ID card shown on a phone at the right. Headline: “Everything they ask for, in one card.” Body copy describes the pet ID card with photo, breed, microchip and contact number.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="At the vet's desk, nobody wants to scroll.
+
+Your pet's photo, breed, microchip number and your contact number in one card, made from the profile you already filled in.
+
+Show it at the vet, the gate, the shelter, or to the groomer who needs to know your dog is nervous. It is already waiting in PetLyfe.
+
+Make the card yours at petlyfe.co.za">Copy caption</button>
+              <a href="exports/03-id-card.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/03-id-card.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/04-lost-poster.jpg" target="_blank" rel="noopener">
+            <img src="exports/04-lost-poster.jpg" alt="PetLyfe post on lime green, with the lost-pet alert screen shown on a phone at the right. Headline: “No signal. Still a poster.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">04 · If the worst happens</span><span class="layout">device</span></div>
+            <h3>No signal. Still a poster.</h3>
+            <p class="caption" data-caption>The worst hour of owning a pet has no signal.
+
+So the poster is made on your phone, from what you already saved: the photo, the name, the microchip, the number to call. Add where they were last seen, save the PDF, print it at the corner shop.
+
+No server, no app store, no waiting. We hope you never open this screen.
+
+Fill in the profile now, so the poster is ready at petlyfe.co.za</p>
+            <p class="tags">#LostPet #PetSafety #PetLyfe #SouthAfricanPets #DogsofSouthAfrica</p>
+            <p class="alt"><b>Alt text</b> PetLyfe post on lime green, with the lost-pet alert screen shown on a phone at the right. Headline: “No signal. Still a poster.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="The worst hour of owning a pet has no signal.
+
+So the poster is made on your phone, from what you already saved: the photo, the name, the microchip, the number to call. Add where they were last seen, save the PDF, print it at the corner shop.
+
+No server, no app store, no waiting. We hope you never open this screen.
+
+Fill in the profile now, so the poster is ready at petlyfe.co.za">Copy caption</button>
+              <a href="exports/04-lost-poster.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/04-lost-poster.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/05-records.jpg" target="_blank" rel="noopener">
+            <img src="exports/05-records.jpg" alt="PetLyfe post on cream, with the records timeline shown on a phone at the right. Headline: “The card, the file, the date.” Body copy describes vaccination records, attachments and due-date reminders." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">05 · Health records</span><span class="layout">device</span></div>
+            <h3>The card, the file, the date.</h3>
+            <p class="caption" data-caption>"Where's the vaccination card?"
+
+It is the question that finds you at the worst time — a new vet, a new groomer, a boarding kennel the week you are flying out.
+
+Keep the dates, the files and the next one due in one place, with a reminder before it comes around.
+
+Keep the next date at petlyfe.co.za</p>
+            <p class="tags">#PetHealth #Vaccinations #PetLyfe #SouthAfricanPets #VetCare</p>
+            <p class="alt"><b>Alt text</b> PetLyfe post on cream, with the records timeline shown on a phone at the right. Headline: “The card, the file, the date.” Body copy describes vaccination records, attachments and due-date reminders.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="&quot;Where's the vaccination card?&quot;
+
+It is the question that finds you at the worst time — a new vet, a new groomer, a boarding kennel the week you are flying out.
+
+Keep the dates, the files and the next one due in one place, with a reminder before it comes around.
+
+Keep the next date at petlyfe.co.za">Copy caption</button>
+              <a href="exports/05-records.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/05-records.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/06-places.jpg" target="_blank" rel="noopener">
+            <img src="exports/06-places.jpg" alt="PetLyfe post. A person walking a poodle along a sunny street, under the headline “Places other owners vouch for.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">06 · Pet-friendly places</span><span class="layout">photo-bottom</span></div>
+            <h3>Places other owners vouch for.</h3>
+            <p class="caption" data-caption>Your dog does not care about star ratings. You do, a little, when it is 4pm, the car is hot, and you need somewhere they are welcome.
+
+Pet-friendly places near your home pin, nearest first, rated by owners who take their pets there.
+
+No guessing, and no drive across town to a gate with a "no dogs" sign.
+
+Find them at petlyfe.co.za</p>
+            <p class="tags">#DogFriendly #PetFriendly #PetLyfe #SouthAfrica #DogsofSouthAfrica</p>
+            <p class="alt"><b>Alt text</b> PetLyfe post. A person walking a poodle along a sunny street, under the headline “Places other owners vouch for.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Your dog does not care about star ratings. You do, a little, when it is 4pm, the car is hot, and you need somewhere they are welcome.
+
+Pet-friendly places near your home pin, nearest first, rated by owners who take their pets there.
+
+No guessing, and no drive across town to a gate with a &quot;no dogs&quot; sign.
+
+Find them at petlyfe.co.za">Copy caption</button>
+              <a href="exports/06-places.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/06-places.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/07-neighbourhood.jpg" target="_blank" rel="noopener">
+            <img src="exports/07-neighbourhood.jpg" alt="PetLyfe post on cream, with the neighbourhood groups screen shown on a phone at the right. Headline: “A street that knows your dog’s name.” Body copy describes one neighbourhood group per estate." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">07 · Neighbourhood groups</span><span class="layout">device</span></div>
+            <h3>A street that knows your dog’s name.</h3>
+            <p class="caption" data-caption>Someone's dog gets out. The group chat goes quiet, then it does not.
+
+One group for your estate: a hello, a vet tip, a recommendation for the groomer who is good with anxious dogs — and the twenty people who will walk the block when it matters.
+
+You will not need it every week. You will be glad it is there the week you do.
+
+Find yours at petlyfe.co.za</p>
+            <p class="tags">#PetCommunity #EstateLife #PetLyfe #SouthAfricanPets #Neighbours</p>
+            <p class="alt"><b>Alt text</b> PetLyfe post on cream, with the neighbourhood groups screen shown on a phone at the right. Headline: “A street that knows your dog’s name.” Body copy describes one neighbourhood group per estate.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Someone's dog gets out. The group chat goes quiet, then it does not.
+
+One group for your estate: a hello, a vet tip, a recommendation for the groomer who is good with anxious dogs — and the twenty people who will walk the block when it matters.
+
+You will not need it every week. You will be glad it is there the week you do.
+
+Find yours at petlyfe.co.za">Copy caption</button>
+              <a href="exports/07-neighbourhood.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/07-neighbourhood.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/08-tracker.jpg" target="_blank" rel="noopener">
+            <img src="exports/08-tracker.jpg" alt="PetLyfe post on orange, with the tracker’s waitlist screen shown on a phone at the right. Headline: “For the ones who wander.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">08 · The tracker</span><span class="layout">device</span></div>
+            <h3>For the ones who wander.</h3>
+            <p class="caption" data-caption>A collar that can tell you where they are.
+
+The PetLyfe 4G GPS tracker clips to the collar and pairs with the app for location and routes.
+
+The waitlist is open: pick a colour, leave an email. No payment is taken, and the price is confirmed before launch — we would rather say nothing than guess at a number.
+
+Join the waitlist at petlyfe.co.za/tracker</p>
+            <p class="tags">#PetTracker #GPSCollar #PetLyfe #PetSafety #DogsofSouthAfrica</p>
+            <p class="alt"><b>Alt text</b> PetLyfe post on orange, with the tracker’s waitlist screen shown on a phone at the right. Headline: “For the ones who wander.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="A collar that can tell you where they are.
+
+The PetLyfe 4G GPS tracker clips to the collar and pairs with the app for location and routes.
+
+The waitlist is open: pick a colour, leave an email. No payment is taken, and the price is confirmed before launch — we would rather say nothing than guess at a number.
+
+Join the waitlist at petlyfe.co.za/tracker">Copy caption</button>
+              <a href="exports/08-tracker.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/08-tracker.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/09-start.jpg" target="_blank" rel="noopener">
+            <img src="exports/09-start.jpg" alt="PetLyfe closing post. A group of dogs on leads with their owners on a city walkway, over the headline “Start with the pet you’d do anything for.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">09 · Start here</span><span class="layout">photo-top</span></div>
+            <h3>Start with the pet you’d do anything for.</h3>
+            <p class="caption" data-caption>Start with the pet you would do anything for.
+
+Add them once — name, photo, microchip, the vet's number — and the ID card and lost-pet poster fill themselves in from there.
+
+That is the whole trick. Everything else is there when you need it, not before.
+
+Begin at petlyfe.co.za
+
+PetLyfe Group (Pty) Ltd · Gauteng, South Africa</p>
+            <p class="tags">#PetLyfe #PetCare #SouthAfricanPets #DogsofSouthAfrica #CatsOfInstagram</p>
+            <p class="alt"><b>Alt text</b> PetLyfe closing post. A group of dogs on leads with their owners on a city walkway, over the headline “Start with the pet you’d do anything for.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Start with the pet you would do anything for.
+
+Add them once — name, photo, microchip, the vet's number — and the ID card and lost-pet poster fill themselves in from there.
+
+That is the whole trick. Everything else is there when you need it, not before.
+
+Begin at petlyfe.co.za
+
+PetLyfe Group (Pty) Ltd · Gauteng, South Africa">Copy caption</button>
+              <a href="exports/09-start.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/09-start.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="track" id="tellus">
+      <div class="track-head">
+        <h2>Tell us</h2>
+        <span class="track-count">9 posts</span>
+      </div>
+      <p class="track-note">Questions, not features. The caption asks, the comments answer — every reply is a story worth reposting.</p>
+      <div class="grid">
+        <section class="post">
+          <a class="shot" href="exports/t-01-meet.jpg" target="_blank" rel="noopener">
+            <img src="exports/t-01-meet.jpg" alt="PetLyfe “Tell us” post on cream. Large headline: “How did you two meet?” with “meet” underlined in forest green, and body copy inviting people to share their story in the comments." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">01 · Tell us</span><span class="layout">high</span></div>
+            <h3>How did you two meet?</h3>
+            <p class="caption" data-caption>How did you two meet?
+
+The adoption form you filled in twice because you got a question wrong. The friend whose dog had puppies. A car park at 9pm and a decision you made in about four seconds. The shelter dog who walked past everyone else and sat down in front of you.
+
+We want the whole story — the version you tell at braais.
+
+Tell us in the comments. And if you're reading this with a pet asleep on your feet: go on, tell us about them.</p>
+            <p class="tags">#PetLyfe #HowWeMet #RescueDog #PetStories #DogsofSouthAfrica #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe “Tell us” post on cream. Large headline: “How did you two meet?” with “meet” underlined in forest green, and body copy inviting people to share their story in the comments.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="How did you two meet?
+
+The adoption form you filled in twice because you got a question wrong. The friend whose dog had puppies. A car park at 9pm and a decision you made in about four seconds. The shelter dog who walked past everyone else and sat down in front of you.
+
+We want the whole story — the version you tell at braais.
+
+Tell us in the comments. And if you're reading this with a pet asleep on your feet: go on, tell us about them.">Copy caption</button>
+              <a href="exports/t-01-meet.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/t-01-meet.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/t-02-choose.jpg" target="_blank" rel="noopener">
+            <img src="exports/t-02-choose.jpg" alt="PetLyfe post on rose pink. Headline: “What made you choose them?”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">02 · Tell us</span><span class="layout">high</span></div>
+            <h3>What made you choose them?</h3>
+            <p class="caption" data-caption>Be honest: what actually made you choose them?
+
+For some of us it was the eyes. For some, a name on a shelter page. For a few, it was that nobody else wanted the anxious one, and that felt like a good enough reason.
+
+And sometimes there was no reason at all. A friend needed someone to take the dog, and suddenly you had a dog.
+
+What tipped it for you?</p>
+            <p class="tags">#PetLyfe #AdoptDontShop #RescueDog #PetStories #DogsofSouthAfrica</p>
+            <p class="alt"><b>Alt text</b> PetLyfe post on rose pink. Headline: “What made you choose them?”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Be honest: what actually made you choose them?
+
+For some of us it was the eyes. For some, a name on a shelter page. For a few, it was that nobody else wanted the anxious one, and that felt like a good enough reason.
+
+And sometimes there was no reason at all. A friend needed someone to take the dog, and suddenly you had a dog.
+
+What tipped it for you?">Copy caption</button>
+              <a href="exports/t-02-choose.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/t-02-choose.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/t-03-changed.jpg" target="_blank" rel="noopener">
+            <img src="exports/t-03-changed.jpg" alt="PetLyfe “Tell us” post on cream. Headline: “How has your life changed since?” with “changed” underlined in forest green." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">03 · Tell us</span><span class="layout">low</span></div>
+            <h3>How has your life changed since?</h3>
+            <p class="caption" data-caption>How has your life changed since they arrived?
+
+Not the big answer. The small one.
+
+You wake up earlier and you don't mind. The walk after supper became the best part of the day. Your camera roll is 90% one face. You plan around a creature who has no idea what a plan is.
+
+What's the small thing that changed for you? We read every reply.</p>
+            <p class="tags">#PetLyfe #PetParent #PetStories #DogsofSouthAfrica #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe “Tell us” post on cream. Headline: “How has your life changed since?” with “changed” underlined in forest green.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="How has your life changed since they arrived?
+
+Not the big answer. The small one.
+
+You wake up earlier and you don't mind. The walk after supper became the best part of the day. Your camera roll is 90% one face. You plan around a creature who has no idea what a plan is.
+
+What's the small thing that changed for you? We read every reply.">Copy caption</button>
+              <a href="exports/t-03-changed.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/t-03-changed.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/t-04-breed.jpg" target="_blank" rel="noopener">
+            <img src="exports/t-04-breed.jpg" alt="PetLyfe “Tell us” post on cream. Headline: “So what’s their breed?” with “breed” underlined in forest green." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">04 · Tell us</span><span class="layout">split</span></div>
+            <h3>So what’s their breed?</h3>
+            <p class="caption" data-caption>So what's their breed? And what do they think they are?
+
+Purebred with papers. A rescue special. A mix the vet wrote down as "other" and moved on. Or a small dog who is absolutely certain they're a wolf.
+
+Tell us the breed, and the one thing that gives it away — the nose that never leaves the ground, the herding of children, the bark that arrives before the doorbell.
+
+(And if you're not sure, "very good dog" is a breed.)</p>
+            <p class="tags">#PetLyfe #DogBreeds #RescueDog #DogsofSouthAfrica #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe “Tell us” post on cream. Headline: “So what’s their breed?” with “breed” underlined in forest green.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="So what's their breed? And what do they think they are?
+
+Purebred with papers. A rescue special. A mix the vet wrote down as &quot;other&quot; and moved on. Or a small dog who is absolutely certain they're a wolf.
+
+Tell us the breed, and the one thing that gives it away — the nose that never leaves the ground, the herding of children, the bark that arrives before the doorbell.
+
+(And if you're not sure, &quot;very good dog&quot; is a breed.)">Copy caption</button>
+              <a href="exports/t-04-breed.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/t-04-breed.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/t-05-name.jpg" target="_blank" rel="noopener">
+            <img src="exports/t-05-name.jpg" alt="PetLyfe post on lime green. Headline: “Their name. And the story behind it.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">05 · Tell us</span><span class="layout">low</span></div>
+            <h3>Their name. And the story behind it.</h3>
+            <p class="caption" data-caption>Their name. And the story behind it.
+
+Some are named after a grandparent who would have loved them. Some after a song, a food, a character, the street where they were found. One of us knows a dog called Kitchen, and honestly, it suits him.
+
+And the second question, the important one: do they actually come when you call it, or only when they feel like it?
+
+Tell us in the comments.</p>
+            <p class="tags">#PetLyfe #DogNames #PetStories #DogsofSouthAfrica #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe post on lime green. Headline: “Their name. And the story behind it.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Their name. And the story behind it.
+
+Some are named after a grandparent who would have loved them. Some after a song, a food, a character, the street where they were found. One of us knows a dog called Kitchen, and honestly, it suits him.
+
+And the second question, the important one: do they actually come when you call it, or only when they feel like it?
+
+Tell us in the comments.">Copy caption</button>
+              <a href="exports/t-05-name.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/t-05-name.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/t-06-quirk.jpg" target="_blank" rel="noopener">
+            <img src="exports/t-06-quirk.jpg" alt="PetLyfe “Tell us” post on cream. Headline: “What’s the one thing only they do?” with “do” underlined in forest green." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">06 · Tell us</span><span class="layout">split</span></div>
+            <h3>What’s the one thing only they do?</h3>
+            <p class="caption" data-caption>What's the one thing only they do?
+
+The three spins before dinner. The paw on your arm the second you pick up the phone. The specific spot on the couch that has been theirs since day one. The greeting at the gate that could wake the street.
+
+Tell us the thing you'd recognise from a hundred dogs. We want the ones that make no sense to anyone else.</p>
+            <p class="tags">#PetLyfe #PetQuirks #PetStories #DogsofSouthAfrica #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe “Tell us” post on cream. Headline: “What’s the one thing only they do?” with “do” underlined in forest green.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="What's the one thing only they do?
+
+The three spins before dinner. The paw on your arm the second you pick up the phone. The specific spot on the couch that has been theirs since day one. The greeting at the gate that could wake the street.
+
+Tell us the thing you'd recognise from a hundred dogs. We want the ones that make no sense to anyone else.">Copy caption</button>
+              <a href="exports/t-06-quirk.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/t-06-quirk.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/t-07-taught.jpg" target="_blank" rel="noopener">
+            <img src="exports/t-07-taught.jpg" alt="PetLyfe post on orange. Headline: “What did they teach you?”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">07 · Tell us</span><span class="layout">high</span></div>
+            <h3>What did they teach you?</h3>
+            <p class="caption" data-caption>What did they teach you?
+
+Patience, for a start. That a walk fixes more than it has any right to. That being needed and being wanted are two different things, and you'll take either.
+
+Ours taught us to slow down at the corner, every single time, because that's where the interesting smells are.
+
+What did yours teach you? We're taking notes.</p>
+            <p class="tags">#PetLyfe #PetParent #PetStories #DogsofSouthAfrica #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe post on orange. Headline: “What did they teach you?”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="What did they teach you?
+
+Patience, for a start. That a walk fixes more than it has any right to. That being needed and being wanted are two different things, and you'll take either.
+
+Ours taught us to slow down at the corner, every single time, because that's where the interesting smells are.
+
+What did yours teach you? We're taking notes.">Copy caption</button>
+              <a href="exports/t-07-taught.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/t-07-taught.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/t-08-goodest.jpg" target="_blank" rel="noopener">
+            <img src="exports/t-08-goodest.jpg" alt="PetLyfe “Tell us” post on cream. Headline: “Show us the goodest one you know.” with “goodest” underlined in forest green." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">08 · Tell us</span><span class="layout">high</span></div>
+            <h3>Show us the goodest one you know.</h3>
+            <p class="caption" data-caption>Show us the goodest one.
+
+The dog who waits by the gate from 4pm. The cat who runs the house and lets you live in it. The one on your lock screen, your wallpaper and your mother's fridge.
+
+Tag them. Post them. Bring them into the comments. We are not above begging for pet photos.
+
+petlyfe.co.za</p>
+            <p class="tags">#PetLyfe #GoodDog #PetStories #DogsofSouthAfrica #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe “Tell us” post on cream. Headline: “Show us the goodest one you know.” with “goodest” underlined in forest green.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Show us the goodest one.
+
+The dog who waits by the gate from 4pm. The cat who runs the house and lets you live in it. The one on your lock screen, your wallpaper and your mother's fridge.
+
+Tag them. Post them. Bring them into the comments. We are not above begging for pet photos.
+
+petlyfe.co.za">Copy caption</button>
+              <a href="exports/t-08-goodest.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/t-08-goodest.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/t-09-heard.jpg" target="_blank" rel="noopener">
+            <img src="exports/t-09-heard.jpg" alt="PetLyfe post on orange. Headline: “Where did you hear about us?”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">09 · Tell us</span><span class="layout">low</span></div>
+            <h3>Where did you hear about us?</h3>
+            <p class="caption" data-caption>Where did you hear about us?
+
+We are asking properly, because it is the one thing we cannot see from here.
+
+A friend who sent the link. The vet's waiting room, with somebody showing the ID card on their phone. A groomer who will not stop talking about it. The poster at the park gate. A comment under a photo of a dog who looked exactly like yours.
+
+None of those answers are wrong — and the boring ones are the useful ones. "A friend" and "a post" tell us two very different things about where to put the next bit of work.
+
+So: where did you find us? And if you have been here since the first week, say so. We would like to know who you are.</p>
+            <p class="tags">#PetLyfe #PetCommunity #SouthAfricanPets #DogsofSouthAfrica #PetCare</p>
+            <p class="alt"><b>Alt text</b> PetLyfe post on orange. Headline: “Where did you hear about us?”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Where did you hear about us?
+
+We are asking properly, because it is the one thing we cannot see from here.
+
+A friend who sent the link. The vet's waiting room, with somebody showing the ID card on their phone. A groomer who will not stop talking about it. The poster at the park gate. A comment under a photo of a dog who looked exactly like yours.
+
+None of those answers are wrong — and the boring ones are the useful ones. &quot;A friend&quot; and &quot;a post&quot; tell us two very different things about where to put the next bit of work.
+
+So: where did you find us? And if you have been here since the first week, say so. We would like to know who you are.">Copy caption</button>
+              <a href="exports/t-09-heard.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/t-09-heard.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="track" id="dyk">
+      <div class="track-head">
+        <h2>Did you know</h2>
+        <span class="track-count">8 posts</span>
+      </div>
+      <p class="track-note">One true fact per card, checked against the sources named at the bottom of this page. Made to be saved.</p>
+      <div class="grid">
+        <section class="post">
+          <a class="shot" href="exports/d-01-nose.jpg" target="_blank" rel="noopener">
+            <img src="exports/d-01-nose.jpg" alt="PetLyfe “Did you know” post on cream. Headline: “No two dog noses are the same.” with “same” underlined in forest green, and a short explanation about nose prints." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">01 · Did you know</span><span class="layout">low</span></div>
+            <h3>No two dog noses are the same.</h3>
+            <p class="caption" data-caption>Did you know? No two dog noses are the same.
+
+The pattern of ridges and creases on a dog's nose is as individual as a human fingerprint — individual enough that a nose print can be used to identify a dog. Researchers have photographed the same dogs months apart and found the pattern unchanged.
+
+So the next time they shove that nose into your face at 6am: that's a one-off. Nobody else has one.
+
+Save this for the group chat.</p>
+            <p class="tags">#DidYouKnow #DogFacts #PetLyfe #DogsofSouthAfrica #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe “Did you know” post on cream. Headline: “No two dog noses are the same.” with “same” underlined in forest green, and a short explanation about nose prints.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Did you know? No two dog noses are the same.
+
+The pattern of ridges and creases on a dog's nose is as individual as a human fingerprint — individual enough that a nose print can be used to identify a dog. Researchers have photographed the same dogs months apart and found the pattern unchanged.
+
+So the next time they shove that nose into your face at 6am: that's a one-off. Nobody else has one.
+
+Save this for the group chat.">Copy caption</button>
+              <a href="exports/d-01-nose.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/d-01-nose.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/d-02-eyelids.jpg" target="_blank" rel="noopener">
+            <img src="exports/d-02-eyelids.jpg" alt="PetLyfe “Did you know” post on cream. Headline: “Dogs have three eyelids.” with “eyelids” underlined in forest green." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">02 · Did you know</span><span class="layout">split</span></div>
+            <h3>Dogs have three eyelids.</h3>
+            <p class="caption" data-caption>Did you know? Dogs have three eyelids.
+
+Two you can see, and a third tucked into the inner corner of each eye — the haw, or nictitating membrane. It sweeps across the surface to clear dust and keep the eye moist.
+
+Watch a sleepy dog and you'll catch it. It's also the thing your vet is gently checking when they look at the inner corner.
+
+Save this one for the group chat.</p>
+            <p class="tags">#DidYouKnow #DogFacts #PetHealth #PetLyfe #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe “Did you know” post on cream. Headline: “Dogs have three eyelids.” with “eyelids” underlined in forest green.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Did you know? Dogs have three eyelids.
+
+Two you can see, and a third tucked into the inner corner of each eye — the haw, or nictitating membrane. It sweeps across the surface to clear dust and keep the eye moist.
+
+Watch a sleepy dog and you'll catch it. It's also the thing your vet is gently checking when they look at the inner corner.
+
+Save this one for the group chat.">Copy caption</button>
+              <a href="exports/d-02-eyelids.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/d-02-eyelids.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/d-03-paws.jpg" target="_blank" rel="noopener">
+            <img src="exports/d-03-paws.jpg" alt="PetLyfe post on rose pink. Headline: “They sweat through their paws.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">03 · Did you know</span><span class="layout">high</span></div>
+            <h3>They sweat through their paws.</h3>
+            <p class="caption" data-caption>Did you know? Dogs sweat through their paws.
+
+Almost all of a dog's cooling happens through panting. The sweat glands they do have sit in their paw pads — which is why you'll sometimes see little damp paw prints on a hot day.
+
+It's also a decent test: if the tar is too hot for the back of your hand, it's too hot for their feet. Walk early, walk late, carry water.
+
+Save this one for the group chat.</p>
+            <p class="tags">#DidYouKnow #DogFacts #PetSafety #PetLyfe #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe post on rose pink. Headline: “They sweat through their paws.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Did you know? Dogs sweat through their paws.
+
+Almost all of a dog's cooling happens through panting. The sweat glands they do have sit in their paw pads — which is why you'll sometimes see little damp paw prints on a hot day.
+
+It's also a decent test: if the tar is too hot for the back of your hand, it's too hot for their feet. Walk early, walk late, carry water.
+
+Save this one for the group chat.">Copy caption</button>
+              <a href="exports/d-03-paws.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/d-03-paws.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/d-04-born.jpg" target="_blank" rel="noopener">
+            <img src="exports/d-04-born.jpg" alt="PetLyfe “Did you know” post on cream. Headline: “Puppies are born deaf and blind.” with “deaf” underlined in forest green." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">04 · Did you know</span><span class="layout">high</span></div>
+            <h3>Puppies are born deaf and blind.</h3>
+            <p class="caption" data-caption>Did you know? Puppies are born deaf and blind.
+
+Their eyes usually open at around two weeks old, and their hearing arrives shortly after. Until then, the whole world is smell, warmth and touch.
+
+It's why the first weeks are all about a calm space and gentle handling — and why a puppy who seems unbothered by noise at eight weeks may still startle at twelve.
+
+Save this one for the group chat.</p>
+            <p class="tags">#DidYouKnow #Puppies #DogFacts #PetLyfe #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe “Did you know” post on cream. Headline: “Puppies are born deaf and blind.” with “deaf” underlined in forest green.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Did you know? Puppies are born deaf and blind.
+
+Their eyes usually open at around two weeks old, and their hearing arrives shortly after. Until then, the whole world is smell, warmth and touch.
+
+It's why the first weeks are all about a calm space and gentle handling — and why a puppy who seems unbothered by noise at eight weeks may still startle at twelve.
+
+Save this one for the group chat.">Copy caption</button>
+              <a href="exports/d-04-born.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/d-04-born.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/d-05-taste.jpg" target="_blank" rel="noopener">
+            <img src="exports/d-05-taste.jpg" alt="PetLyfe “Did you know” post on cream. Headline: “1,700 taste buds. We have 9,000.” with “1,700” underlined in forest green." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">05 · Did you know</span><span class="layout">low</span></div>
+            <h3>1,700 taste buds. We have 9,000.</h3>
+            <p class="caption" data-caption>Did you know? Dogs have about 1,700 taste buds. We have around 9,000.
+
+They're not under-equipped — they're built differently. Far fewer taste buds, and a nose with hundreds of millions of scent receptors against our few million.
+
+Which explains a lot: the roll in something unmentionable, the obsession with the smelliest thing in the fridge, the complete indifference to the expensive food you researched for a week.
+
+Save this one for the group chat.</p>
+            <p class="tags">#DidYouKnow #DogFacts #PetLyfe #DogsofSouthAfrica #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe “Did you know” post on cream. Headline: “1,700 taste buds. We have 9,000.” with “1,700” underlined in forest green.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Did you know? Dogs have about 1,700 taste buds. We have around 9,000.
+
+They're not under-equipped — they're built differently. Far fewer taste buds, and a nose with hundreds of millions of scent receptors against our few million.
+
+Which explains a lot: the roll in something unmentionable, the obsession with the smelliest thing in the fridge, the complete indifference to the expensive food you researched for a week.
+
+Save this one for the group chat.">Copy caption</button>
+              <a href="exports/d-05-taste.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/d-05-taste.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/d-06-faces.jpg" target="_blank" rel="noopener">
+            <img src="exports/d-06-faces.jpg" alt="PetLyfe post on lime green. Headline: “They can read your face.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">06 · Did you know</span><span class="layout">split</span></div>
+            <h3>They can read your face.</h3>
+            <p class="caption" data-caption>Did you know? Dogs can read your face.
+
+Give a dog a choice between a happy human face and an angry one, and they'll look at the happy one.
+
+Researchers think it isn't just training. Thousands of years of living alongside us seem to have tuned dogs to human expressions in a way they aren't tuned to other dogs.
+
+So the face you make when you come home? They noticed. They've always noticed.
+
+Save this one for the group chat.</p>
+            <p class="tags">#DidYouKnow #DogFacts #PetLyfe #DogsofSouthAfrica #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe post on lime green. Headline: “They can read your face.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Did you know? Dogs can read your face.
+
+Give a dog a choice between a happy human face and an angry one, and they'll look at the happy one.
+
+Researchers think it isn't just training. Thousands of years of living alongside us seem to have tuned dogs to human expressions in a way they aren't tuned to other dogs.
+
+So the face you make when you come home? They noticed. They've always noticed.
+
+Save this one for the group chat.">Copy caption</button>
+              <a href="exports/d-06-faces.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/d-06-faces.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/d-07-dream.jpg" target="_blank" rel="noopener">
+            <img src="exports/d-07-dream.jpg" alt="PetLyfe “Did you know” post on cream. Headline: “They dream, too.” with “dream” underlined in forest green." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">07 · Did you know</span><span class="layout">low</span></div>
+            <h3>They dream, too.</h3>
+            <p class="caption" data-caption>Did you know? Dogs dream, too.
+
+They go through the same stages of sleep we do, including REM — which is when the paws start twitching, the muffled barks happen, and the tail moves while they're flat out.
+
+Puppies and senior dogs tend to dream more often than adult dogs. The usual advice: let them finish. Waking a dreaming dog can leave them disoriented.
+
+Save this one for the group chat.</p>
+            <p class="tags">#DidYouKnow #DogFacts #PetLyfe #DogsofSouthAfrica #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe “Did you know” post on cream. Headline: “They dream, too.” with “dream” underlined in forest green.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Did you know? Dogs dream, too.
+
+They go through the same stages of sleep we do, including REM — which is when the paws start twitching, the muffled barks happen, and the tail moves while they're flat out.
+
+Puppies and senior dogs tend to dream more often than adult dogs. The usual advice: let them finish. Waking a dreaming dog can leave them disoriented.
+
+Save this one for the group chat.">Copy caption</button>
+              <a href="exports/d-07-dream.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/d-07-dream.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/d-08-whiskers.jpg" target="_blank" rel="noopener">
+            <img src="exports/d-08-whiskers.jpg" alt="PetLyfe “Did you know” post on cream. Headline: “Whiskers are touch sensors.” with “touch” underlined in forest green." width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">08 · Did you know</span><span class="layout">split</span></div>
+            <h3>Whiskers are touch sensors.</h3>
+            <p class="caption" data-caption>Did you know? A dog's whiskers are touch sensors.
+
+They pick up tiny movements of air, which helps a dog judge gaps, corners and what's in front of them in the dark. They sit deeper in the skin than ordinary hairs and are wired to nerves.
+
+Which is the short version of: never trim them. They're equipment, not decoration.
+
+Save this one for the group chat.</p>
+            <p class="tags">#DidYouKnow #DogFacts #PetCare #PetLyfe #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe “Did you know” post on cream. Headline: “Whiskers are touch sensors.” with “touch” underlined in forest green.</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Did you know? A dog's whiskers are touch sensors.
+
+They pick up tiny movements of air, which helps a dog judge gaps, corners and what's in front of them in the dark. They sit deeper in the skin than ordinary hairs and are wired to nerves.
+
+Which is the short version of: never trim them. They're equipment, not decoration.
+
+Save this one for the group chat.">Copy caption</button>
+              <a href="exports/d-08-whiskers.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/d-08-whiskers.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="track" id="photo">
+      <div class="track-head">
+        <h2>Photo</h2>
+        <span class="track-count">35 posts</span>
+      </div>
+      <p class="track-note">Real pictures, one line each. The image takes the top of the card and the type sits under it, so a photo never crops a headline.</p>
+      <div class="grid">
+        <section class="post">
+          <a class="shot" href="exports/p-01-walk.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-01-walk.jpg" alt="PetLyfe photo post. A person walking a small grey dog along a tree-lined path, shot from behind in warm light. The cream panel below reads “Same route. Same friend.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">01 · The evening walk</span><span class="layout">photo-inset</span></div>
+            <h3>Same route. Same friend.</h3>
+            <p class="caption" data-caption>Same route. Same friend.
+
+The corner where they have to stop. The tree that is somehow new every morning. The gate with the cat behind it. You could do this walk with your eyes closed, and some days you do.
+
+The walk is not the chore in this house. It is the part of the day that belongs to both of you, and it is worth keeping: the route, the dates, the photos.
+
+Where is yours? Show us the route in the comments.</p>
+            <p class="tags">#PetLyfe #EveningWalk #DogsofSouthAfrica #PetParent #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A person walking a small grey dog along a tree-lined path, shot from behind in warm light. The cream panel below reads “Same route. Same friend.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Same route. Same friend.
+
+The corner where they have to stop. The tree that is somehow new every morning. The gate with the cat behind it. You could do this walk with your eyes closed, and some days you do.
+
+The walk is not the chore in this house. It is the part of the day that belongs to both of you, and it is worth keeping: the route, the dates, the photos.
+
+Where is yours? Show us the route in the comments.">Copy caption</button>
+              <a href="exports/p-01-walk.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-01-walk.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-02-street.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-02-street.jpg" alt="PetLyfe photo post. A group of dogs on leads with their owners gathered on a leafy suburban street. The cream panel below reads “The street turns up.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">02 · Neighbourhood</span><span class="layout">photo-bottom</span></div>
+            <h3>The street turns up.</h3>
+            <p class="caption" data-caption>The street turns up.
+
+A lead from every second house, a dog who knows exactly which gate has the friendly one, and the same twenty people you see every evening without ever planning it.
+
+That is the whole idea behind a neighbourhood group: not a feed, just the people a few doors away, already outside.
+
+Find yours at petlyfe.co.za</p>
+            <p class="tags">#PetLyfe #EstateLife #DogWalk #Neighbours #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A group of dogs on leads with their owners gathered on a leafy suburban street. The cream panel below reads “The street turns up.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="The street turns up.
+
+A lead from every second house, a dog who knows exactly which gate has the friendly one, and the same twenty people you see every evening without ever planning it.
+
+That is the whole idea behind a neighbourhood group: not a feed, just the people a few doors away, already outside.
+
+Find yours at petlyfe.co.za">Copy caption</button>
+              <a href="exports/p-02-street.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-02-street.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-03-name.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-03-name.jpg" alt="PetLyfe photo post. A ginger curly-haired dog against a black background, head tilted up. The cream panel below reads “Say ‘walk’ and watch.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">03 · The word</span><span class="layout">photo-inset</span></div>
+            <h3>Say “walk” and watch.</h3>
+            <p class="caption" data-caption>Say "walk" and watch.
+
+The head tilt. The ears. The sudden, total recall of every command they have ever ignored. You have not even picked up the lead yet.
+
+Every dog has that one word. For most of them it is "walk". For some it is "car". For one we know, it is "cheese". One word does all that, so it is worth knowing exactly which one.
+
+What is yours? We are collecting them.</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #PetStories #DogWalk #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A ginger curly-haired dog against a black background, head tilted up. The cream panel below reads “Say ‘walk’ and watch.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Say &quot;walk&quot; and watch.
+
+The head tilt. The ears. The sudden, total recall of every command they have ever ignored. You have not even picked up the lead yet.
+
+Every dog has that one word. For most of them it is &quot;walk&quot;. For some it is &quot;car&quot;. For one we know, it is &quot;cheese&quot;. One word does all that, so it is worth knowing exactly which one.
+
+What is yours? We are collecting them.">Copy caption</button>
+              <a href="exports/p-03-name.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-03-name.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-04-photo.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-04-photo.jpg" alt="PetLyfe photo post. A small black-and-tan dog photographed against a plain studio background. The cream panel below reads “The most important photo on your phone.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">04 · The photo that matters</span><span class="layout">photo-bottom</span></div>
+            <h3>The most important photo on your phone.</h3>
+            <p class="caption" data-caption>The most important photo on your phone is the one you took by accident.
+
+Not the one with the good light. The one where they are mid-yawn, or staring at you like you owe them money.
+
+That is the face that goes on the ID card — the one someone shows at the gate, the vet or the shelter if the worst happens. It should not be somewhere in the camera roll.
+
+Fill it in once at petlyfe.co.za, and it is there when you need it. Not before.</p>
+            <p class="tags">#PetLyfe #PetID #PetSafety #DogsofSouthAfrica #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A small black-and-tan dog photographed against a plain studio background. The cream panel below reads “The most important photo on your phone.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="The most important photo on your phone is the one you took by accident.
+
+Not the one with the good light. The one where they are mid-yawn, or staring at you like you owe them money.
+
+That is the face that goes on the ID card — the one someone shows at the gate, the vet or the shelter if the worst happens. It should not be somewhere in the camera roll.
+
+Fill it in once at petlyfe.co.za, and it is there when you need it. Not before.">Copy caption</button>
+              <a href="exports/p-04-photo.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-04-photo.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-05-face.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-05-face.jpg" alt="PetLyfe photo post. A studio portrait of a small brown dog with a serious expression. The cream panel below reads “A whole personality with ears.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">05 · The face</span><span class="layout">photo-inset</span></div>
+            <h3>A whole personality with ears.</h3>
+            <p class="caption" data-caption>A whole personality with ears.
+
+The serious face that has never done anything wrong in its life. The one who looks personally betrayed by a bath. The one who knows exactly what they are doing and is choosing chaos anyway.
+
+That is the face you would want on a poster, and the one the vet asks to see. One good photo covers both.
+
+Tell us about the face you come home to. One photo, one line — we are not asking for much.</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #PetStories #SouthAfricanPets #GoodDog</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A studio portrait of a small brown dog with a serious expression. The cream panel below reads “A whole personality with ears.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="A whole personality with ears.
+
+The serious face that has never done anything wrong in its life. The one who looks personally betrayed by a bath. The one who knows exactly what they are doing and is choosing chaos anyway.
+
+That is the face you would want on a poster, and the one the vet asks to see. One good photo covers both.
+
+Tell us about the face you come home to. One photo, one line — we are not asking for much.">Copy caption</button>
+              <a href="exports/p-05-face.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-05-face.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-06-corgi.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-06-corgi.jpg" alt="PetLyfe photo post. A corgi lying on a green couch with its head tipped back and tongue out. The panel reads “Nobody sits here but her.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">06 · The couch</span><span class="layout">photo-bottom</span></div>
+            <h3>Nobody sits here but her.</h3>
+            <p class="caption" data-caption>Nobody sits here but her.
+
+The dent in the cushion. The warm patch you find when you get up. The seat that is somehow always already taken, usually by someone upside down with her tongue out.
+
+We design for households that have a spot like this in every room, and a pet who believes it is hers by law.
+
+Who owns the best seat in your house?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #Corgi #PetParent #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A corgi lying on a green couch with its head tipped back and tongue out. The panel reads “Nobody sits here but her.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Nobody sits here but her.
+
+The dent in the cushion. The warm patch you find when you get up. The seat that is somehow always already taken, usually by someone upside down with her tongue out.
+
+We design for households that have a spot like this in every room, and a pet who believes it is hers by law.
+
+Who owns the best seat in your house?">Copy caption</button>
+              <a href="exports/p-06-corgi.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-06-corgi.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-07-hello.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-07-hello.jpg" alt="PetLyfe photo post. A white fluffy dog leaning into a hand scratching its cheek in warm low light. The panel reads “The ten-minute hello.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">07 · Coming home</span><span class="layout">photo-top</span></div>
+            <h3>The ten-minute hello.</h3>
+            <p class="caption" data-caption>The ten-minute hello.
+
+You are late. The day was long. There is nothing in the fridge. And then the door opens and none of it counts, because someone has been rehearsing this greeting since lunchtime.
+
+The chin scratch. The lean into your leg. The full body wag that knocks the keys out of your hand. It is the same every day, which is exactly why it works.
+
+How long is your hello?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #PetParent #GoodDog #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A white fluffy dog leaning into a hand scratching its cheek in warm low light. The panel reads “The ten-minute hello.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="The ten-minute hello.
+
+You are late. The day was long. There is nothing in the fridge. And then the door opens and none of it counts, because someone has been rehearsing this greeting since lunchtime.
+
+The chin scratch. The lean into your leg. The full body wag that knocks the keys out of your hand. It is the same every day, which is exactly why it works.
+
+How long is your hello?">Copy caption</button>
+              <a href="exports/p-07-hello.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-07-hello.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-08-belly.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-08-belly.jpg" alt="PetLyfe photo post. A white puppy on its back in green grass with its mouth open. The panel reads “Belly up means the walk can wait.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">08 · The ask</span><span class="layout">photo-inset</span></div>
+            <h3>Belly up means the walk can wait.</h3>
+            <p class="caption" data-caption>Belly up means the walk can wait.
+
+The flop. The paws curling over. The grin that says the negotiation is already over and you lost it in the first three seconds.
+
+Some days the plan is a route and a lead. Some days the plan is the grass, the sun, and being a cushion with legs. Both are part of the care.
+
+Is your pet the one who asks, or the one who decides?</p>
+            <p class="tags">#PetLyfe #PuppyLove #DogsofSouthAfrica #PetParent #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A white puppy on its back in green grass with its mouth open. The panel reads “Belly up means the walk can wait.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Belly up means the walk can wait.
+
+The flop. The paws curling over. The grin that says the negotiation is already over and you lost it in the first three seconds.
+
+Some days the plan is a route and a lead. Some days the plan is the grass, the sun, and being a cushion with legs. Both are part of the care.
+
+Is your pet the one who asks, or the one who decides?">Copy caption</button>
+              <a href="exports/p-08-belly.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-08-belly.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-09-trio.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-09-trio.jpg" alt="PetLyfe photo post. A collage of a cat, two dogs, a kitten and a guinea pig on white. The panel reads “Dogs. Cats. The ones in between.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">09 · Every pet</span><span class="layout">photo-top</span></div>
+            <h3>Dogs. Cats. The ones in between.</h3>
+            <p class="caption" data-caption>Dogs. Cats. The ones in between.
+
+A household rarely has just the one. There is the dog who runs the place, the cat who disagrees, and a small furry someone in the corner that everybody has agreed not to mention.
+
+Each one needs the same record: name, photo, microchip, the vet's number, the next date due. PetLyfe keeps one for each.
+
+Who else lives with you? Introduce them below.</p>
+            <p class="tags">#PetLyfe #CatsOfInstagram #DogsofSouthAfrica #PetFamily #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A collage of a cat, two dogs, a kitten and a guinea pig on white. The panel reads “Dogs. Cats. The ones in between.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Dogs. Cats. The ones in between.
+
+A household rarely has just the one. There is the dog who runs the place, the cat who disagrees, and a small furry someone in the corner that everybody has agreed not to mention.
+
+Each one needs the same record: name, photo, microchip, the vet's number, the next date due. PetLyfe keeps one for each.
+
+Who else lives with you? Introduce them below.">Copy caption</button>
+              <a href="exports/p-09-trio.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-09-trio.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-10-christmas.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-10-christmas.jpg" alt="PetLyfe photo post. A golden retriever in reindeer antlers, a cocker spaniel in a Santa hat and a white cat beside a Christmas tree. The panel reads “Dressed up. Deeply unimpressed.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">10 · December</span><span class="layout">photo-top</span></div>
+            <h3>Dressed up. Deeply unimpressed.</h3>
+            <p class="caption" data-caption>Dressed up. Deeply unimpressed.
+
+Antlers on the retriever. A hat on the spaniel. A bow on the cat, who has already worked out that this is temporary and is simply waiting you out.
+
+Every December, the same negotiation, the same photographs, the same face that says “I am doing this for you”. It is the photo you will still have in ten years.
+
+Show us this year's photo. Antlers, hats, tinsel — we will not judge.</p>
+            <p class="tags">#PetLyfe #ChristmasWithPets #DogsofSouthAfrica #PetParent #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A golden retriever in reindeer antlers, a cocker spaniel in a Santa hat and a white cat beside a Christmas tree. The panel reads “Dressed up. Deeply unimpressed.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Dressed up. Deeply unimpressed.
+
+Antlers on the retriever. A hat on the spaniel. A bow on the cat, who has already worked out that this is temporary and is simply waiting you out.
+
+Every December, the same negotiation, the same photographs, the same face that says “I am doing this for you”. It is the photo you will still have in ten years.
+
+Show us this year's photo. Antlers, hats, tinsel — we will not judge.">Copy caption</button>
+              <a href="exports/p-10-christmas.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-10-christmas.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-11-family.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-11-family.jpg" alt="PetLyfe photo post. A couple on a dark couch, one holding a baby, the other holding a ginger doodle. The panel reads “The family photo, plus one.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">11 · The family photo</span><span class="layout">photo-top</span></div>
+            <h3>The family photo, plus one.</h3>
+            <p class="caption" data-caption>The family photo, plus one.
+
+The dog who was the whole family, and then had to make room. The one who now sits slightly to the side of the pram, taking the job of watching very seriously.
+
+Nothing about the household got smaller. It just got one more person to look after, and one more looking after all of you. PetLyfe keeps a record for each of them.
+
+Tell us how your pet took to a new baby — the good, the jealous, the funny.</p>
+            <p class="tags">#PetLyfe #PetFamily #DogsofSouthAfrica #NewParents #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A couple on a dark couch, one holding a baby, the other holding a ginger doodle. The panel reads “The family photo, plus one.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="The family photo, plus one.
+
+The dog who was the whole family, and then had to make room. The one who now sits slightly to the side of the pram, taking the job of watching very seriously.
+
+Nothing about the household got smaller. It just got one more person to look after, and one more looking after all of you. PetLyfe keeps a record for each of them.
+
+Tell us how your pet took to a new baby — the good, the jealous, the funny.">Copy caption</button>
+              <a href="exports/p-11-family.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-11-family.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-12-small.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-12-small.jpg" alt="PetLyfe photo post. A small cream poodle on a lead trotting ahead of its owner on a sunlit path. The panel reads “Small dog. Full-sized opinion.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">12 · The small one</span><span class="layout">photo-top</span></div>
+            <h3>Small dog. Full-sized opinion.</h3>
+            <p class="caption" data-caption>Small dog. Full-sized opinion.
+
+She knows the route. She knows the gate with the cat behind it. She knows exactly where the walk is supposed to end, and she has a view about going any further.
+
+Small pets are not smaller members of the household. They are the whole household, in a smaller coat.
+
+What is the smallest one in your house, and what do they run?</p>
+            <p class="tags">#PetLyfe #SmallDog #DogsofSouthAfrica #PetParent #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A small cream poodle on a lead trotting ahead of its owner on a sunlit path. The panel reads “Small dog. Full-sized opinion.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Small dog. Full-sized opinion.
+
+She knows the route. She knows the gate with the cat behind it. She knows exactly where the walk is supposed to end, and she has a view about going any further.
+
+Small pets are not smaller members of the household. They are the whole household, in a smaller coat.
+
+What is the smallest one in your house, and what do they run?">Copy caption</button>
+              <a href="exports/p-12-small.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-12-small.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-13-park.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-13-park.jpg" alt="PetLyfe photo post. A group of owners and their dogs on the grass in a park at golden hour. The panel reads “You came for the dog.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">13 · The park</span><span class="layout">photo-bottom</span></div>
+            <h3>You came for the dog.</h3>
+            <p class="caption" data-caption>You came for the dog.
+
+And then, somewhere between the first lead-tangle and the fourth Sunday in a row, they became your people. The ones who know your pet's name before yours. The ones who hold the lead while you get a coffee.
+
+Nobody tells you a dog comes with a social life. It is the best part of the deal.
+
+Who did your pet introduce you to?</p>
+            <p class="tags">#PetLyfe #DogPark #DogsofSouthAfrica #PetCommunity #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A group of owners and their dogs on the grass in a park at golden hour. The panel reads “You came for the dog.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="You came for the dog.
+
+And then, somewhere between the first lead-tangle and the fourth Sunday in a row, they became your people. The ones who know your pet's name before yours. The ones who hold the lead while you get a coffee.
+
+Nobody tells you a dog comes with a social life. It is the best part of the deal.
+
+Who did your pet introduce you to?">Copy caption</button>
+              <a href="exports/p-13-park.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-13-park.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-14-space.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-14-space.jpg" alt="PetLyfe photo post. A ginger curly-haired dog with its tongue out, chin against a person’s shoulder. The panel reads “No such thing as personal space.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">14 · Personal space</span><span class="layout">photo-bottom</span></div>
+            <h3>No such thing as personal space.</h3>
+            <p class="caption" data-caption>No such thing as personal space.
+
+The nose in your ear while you are on a call. The chin on your shoulder the second you sit down. The stare from four centimetres away, at your plate, with total confidence.
+
+They are not being rude. They are completely sure they belong next to you.
+
+Where do they sit when you are working?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #PetParent #GoodDog #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A ginger curly-haired dog with its tongue out, chin against a person’s shoulder. The panel reads “No such thing as personal space.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="No such thing as personal space.
+
+The nose in your ear while you are on a call. The chin on your shoulder the second you sit down. The stare from four centimetres away, at your plate, with total confidence.
+
+They are not being rude. They are completely sure they belong next to you.
+
+Where do they sit when you are working?">Copy caption</button>
+              <a href="exports/p-14-space.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-14-space.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-15-intro.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-15-intro.jpg" alt="PetLyfe photo post. Four dogs greeting nose to nose on a grey court. The panel reads “Nose to nose, then friends.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">15 · The introduction</span><span class="layout">photo-inset</span></div>
+            <h3>Nose to nose, then friends.</h3>
+            <p class="caption" data-caption>Nose to nose, then friends.
+
+Dogs do the introduction properly: a curve in, a turn of the head, a sniff, a pause. No reaching over the top, no lead pulled tight, no rush.
+
+The calm hello is the kind one. It also happens to be the one that lasts, so give them the minute.
+
+How did your pet meet their best friend?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #DogFriends #PetCare #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. Four dogs greeting nose to nose on a grey court. The panel reads “Nose to nose, then friends.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Nose to nose, then friends.
+
+Dogs do the introduction properly: a curve in, a turn of the head, a sniff, a pause. No reaching over the top, no lead pulled tight, no rush.
+
+The calm hello is the kind one. It also happens to be the one that lasts, so give them the minute.
+
+How did your pet meet their best friend?">Copy caption</button>
+              <a href="exports/p-15-intro.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-15-intro.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-16-strut.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-16-strut.jpg" alt="PetLyfe photo post. A white samoyed on a lead on a sunny path, looking straight at the camera. The panel reads “Not a walk. A strut.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">16 · The strut</span><span class="layout">photo-inset</span></div>
+            <h3>Not a walk. A strut.</h3>
+            <p class="caption" data-caption>Not a walk. A strut.
+
+Fresh from the groomer, brushed to a cloud, and completely aware of it. The lead is now a formality. This is a parade with one guest.
+
+You booked the appointment for the knots and the nails. You got this face for the rest of the week.
+
+Do they know when they look good? Be honest.</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #Grooming #Samoyed #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A white samoyed on a lead on a sunny path, looking straight at the camera. The panel reads “Not a walk. A strut.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Not a walk. A strut.
+
+Fresh from the groomer, brushed to a cloud, and completely aware of it. The lead is now a formality. This is a parade with one guest.
+
+You booked the appointment for the knots and the nails. You got this face for the rest of the week.
+
+Do they know when they look good? Be honest.">Copy caption</button>
+              <a href="exports/p-16-strut.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-16-strut.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-17-second.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-17-second.jpg" alt="PetLyfe photo post. Two women in a golden field, one holding a white fluffy dog up against her chest with another dog lying in front. The panel reads “Your dog has a second human.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">17 · The second human</span><span class="layout">photo-top</span></div>
+            <h3>Your dog has a second human.</h3>
+            <p class="caption" data-caption>Your dog has a second human.
+
+The friend who looks after them when you are away, the neighbour who checks the gate, the one your dog hears before you do and loses their mind over.
+
+Care is rarely one person. It is a small circle that knows the food, the vet, the fear of thunder and the spot on the couch, and every one of them should know the same facts.
+
+Who is your pet's second human? Tag them — they have earned it.</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #PetCommunity #PetFamily #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. Two women in a golden field, one holding a white fluffy dog up against her chest with another dog lying in front. The panel reads “Your dog has a second human.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Your dog has a second human.
+
+The friend who looks after them when you are away, the neighbour who checks the gate, the one your dog hears before you do and loses their mind over.
+
+Care is rarely one person. It is a small circle that knows the food, the vet, the fear of thunder and the spot on the couch, and every one of them should know the same facts.
+
+Who is your pet's second human? Tag them — they have earned it.">Copy caption</button>
+              <a href="exports/p-17-second.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-17-second.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-18-walkforyou.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-18-walkforyou.jpg" alt="PetLyfe photo post. A woman crouching in tall golden grass, laughing, with a white dog resting its paws on her arm. The panel reads “Some days the walk is for you.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">18 · The good half hour</span><span class="layout">photo-inset</span></div>
+            <h3>Some days the walk is for you.</h3>
+            <p class="caption" data-caption>Some days the walk is for you.
+
+Not the route, not the training, not the step count. The air, the field, the twenty minutes where nothing is asking anything of you and someone is very happy to be beside you.
+
+The dog gets the walk. You get the quiet. Nobody has to book it.
+
+What does your walk fix?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #DailyWalk #PetParent #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A woman crouching in tall golden grass, laughing, with a white dog resting its paws on her arm. The panel reads “Some days the walk is for you.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Some days the walk is for you.
+
+Not the route, not the training, not the step count. The air, the field, the twenty minutes where nothing is asking anything of you and someone is very happy to be beside you.
+
+The dog gets the walk. You get the quiet. Nobody has to book it.
+
+What does your walk fix?">Copy caption</button>
+              <a href="exports/p-18-walkforyou.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-18-walkforyou.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-19-brush.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-19-brush.jpg" alt="PetLyfe photo post. A woman brushing a fluffy white dog in a dry autumn field. The panel reads “Ten minutes with the brush.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">19 · The brush</span><span class="layout">photo-top</span></div>
+            <h3>Ten minutes with the brush.</h3>
+            <p class="caption" data-caption>Ten minutes with the brush.
+
+The hair on everything. The pile that grows beside you. The bit where they lean in and forget they were ever unsure about it.
+
+Coat care is not only about the coat. It is ten minutes of being looked at closely and enjoying every second of it.
+
+What is your routine — the brush, the nails, the bath-time negotiation?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #PetGrooming #PetCare #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A woman brushing a fluffy white dog in a dry autumn field. The panel reads “Ten minutes with the brush.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Ten minutes with the brush.
+
+The hair on everything. The pile that grows beside you. The bit where they lean in and forget they were ever unsure about it.
+
+Coat care is not only about the coat. It is ten minutes of being looked at closely and enjoying every second of it.
+
+What is your routine — the brush, the nails, the bath-time negotiation?">Copy caption</button>
+              <a href="exports/p-19-brush.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-19-brush.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-20-cold.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-20-cold.jpg" alt="PetLyfe photo post. A woman in a beanie walking a white dog across a dry winter field. The panel reads “Cold hands. Warm dog.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">20 · The cold walk</span><span class="layout">photo-bottom</span></div>
+            <h3>Cold hands. Warm dog.</h3>
+            <p class="caption" data-caption>Cold hands. Warm dog.
+
+The coat by the door. The lead you put on with gloves. The first fifty metres where you question every choice, and then the dog finds something worth sniffing and you both forget the temperature.
+
+Winter walks are shorter. They still count, and they still go on the record.
+
+What is the coldest walk you have done for them?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #WinterWalks #PetCare #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A woman in a beanie walking a white dog across a dry winter field. The panel reads “Cold hands. Warm dog.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Cold hands. Warm dog.
+
+The coat by the door. The lead you put on with gloves. The first fifty metres where you question every choice, and then the dog finds something worth sniffing and you both forget the temperature.
+
+Winter walks are shorter. They still count, and they still go on the record.
+
+What is the coldest walk you have done for them?">Copy caption</button>
+              <a href="exports/p-20-cold.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-20-cold.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-21-nails.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-21-nails.jpg" alt="PetLyfe photo post. Two hands holding a brown and white dog’s paw with clippers, the dog’s nose in sharp focus above. The panel reads “Small job. Big trust.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">21 · The nail trim</span><span class="layout">photo-top</span></div>
+            <h3>Small job. Big trust.</h3>
+            <p class="caption" data-caption>Small job. Big trust.
+
+Nails are not the glamorous part. They are the part where someone has to be still, and where a dog has to decide you are safe to hold their paw.
+
+Slow, calm, a break if they need one. Two nails today is still two nails, and the next person should know that.
+
+How do you and your dog handle the clippers?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #PetCare #DogNails #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. Two hands holding a brown and white dog’s paw with clippers, the dog’s nose in sharp focus above. The panel reads “Small job. Big trust.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Small job. Big trust.
+
+Nails are not the glamorous part. They are the part where someone has to be still, and where a dog has to decide you are safe to hold their paw.
+
+Slow, calm, a break if they need one. Two nails today is still two nails, and the next person should know that.
+
+How do you and your dog handle the clippers?">Copy caption</button>
+              <a href="exports/p-21-nails.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-21-nails.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-22-teeth.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-22-teeth.jpg" alt="PetLyfe photo post. A brown and white dog’s face leaning on denim jeans, teeth showing in a wide grin. The panel reads “You know this face.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">22 · That face</span><span class="layout">photo-bottom</span></div>
+            <h3>You know this face.</h3>
+            <p class="caption" data-caption>You know this face.
+
+Half smile, half reminder that they have teeth and opinions, usually delivered from your knee.
+
+It is also the face that would go on the poster, which is why one good photo on the record matters.
+
+Drop yours in the comments. Extra credit for the ones where the eyes disagree with each other.</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #DogFaces #PetCommunity #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A brown and white dog’s face leaning on denim jeans, teeth showing in a wide grin. The panel reads “You know this face.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="You know this face.
+
+Half smile, half reminder that they have teeth and opinions, usually delivered from your knee.
+
+It is also the face that would go on the poster, which is why one good photo on the record matters.
+
+Drop yours in the comments. Extra credit for the ones where the eyes disagree with each other.">Copy caption</button>
+              <a href="exports/p-22-teeth.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-22-teeth.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-23-hands.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-23-hands.jpg" alt="PetLyfe photo post. A dog’s head held gently under the chin while a paw is trimmed with clippers. The panel reads “The bit they don’t love.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">23 · The gentle part</span><span class="layout">photo-inset</span></div>
+            <h3>The bit they don’t love.</h3>
+            <p class="caption" data-caption>The bit they do not love, done gently.
+
+A hand under the chin, one paw at a time, and no hurry. Some dogs need a break halfway; some need the clippers to be the least interesting thing in the room.
+
+Vet visits and the next date due go on one record, so the next person knows what your dog will and will not sit for.
+
+What is the job your dog would vote to skip?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #PetGrooming #GentleHandling #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A dog’s head held gently under the chin while a paw is trimmed with clippers. The panel reads “The bit they don’t love.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="The bit they do not love, done gently.
+
+A hand under the chin, one paw at a time, and no hurry. Some dogs need a break halfway; some need the clippers to be the least interesting thing in the room.
+
+Vet visits and the next date due go on one record, so the next person knows what your dog will and will not sit for.
+
+What is the job your dog would vote to skip?">Copy caption</button>
+              <a href="exports/p-23-hands.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-23-hands.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-24-puppy.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-24-puppy.jpg" alt="PetLyfe photo post. A pale golden labrador puppy lying in sunlit dry grass, looking off to one side. The panel reads “Nowhere to be.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">24 · Nowhere to be</span><span class="layout">photo-top</span></div>
+            <h3>Nowhere to be.</h3>
+            <p class="caption" data-caption>Nowhere to be.
+
+No walk to finish, no cue to learn, nothing to prove. A puppy, a patch of low winter sun, and the two minutes where the day stops asking for anything.
+
+Rest is part of care too. It just does not show up on a list.
+
+What does your dog do when nobody needs them?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #PuppyDays #RestDay #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A pale golden labrador puppy lying in sunlit dry grass, looking off to one side. The panel reads “Nowhere to be.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Nowhere to be.
+
+No walk to finish, no cue to learn, nothing to prove. A puppy, a patch of low winter sun, and the two minutes where the day stops asking for anything.
+
+Rest is part of care too. It just does not show up on a list.
+
+What does your dog do when nobody needs them?">Copy caption</button>
+              <a href="exports/p-24-puppy.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-24-puppy.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-25-studio.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-25-studio.jpg" alt="PetLyfe photo post. Studio portrait of a golden retriever against a blue painted backdrop, tongue out. The panel reads “Worth framing.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">25 · The portrait</span><span class="layout">photo-bottom</span></div>
+            <h3>Worth framing.</h3>
+            <p class="caption" data-caption>Worth framing.
+
+A good photo is not vanity. It is the face that goes on the record, on the card, on the poster nobody wants to make, and on the wall ten years from now.
+
+A plain wall, soft light, a treat in your hand and twenty minutes of patience.
+
+Do you have a proper portrait of yours, or only camera-roll chaos? Put the best one on the record at petlyfe.co.za</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #DogPortrait #GoldenRetriever #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. Studio portrait of a golden retriever against a blue painted backdrop, tongue out. The panel reads “Worth framing.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Worth framing.
+
+A good photo is not vanity. It is the face that goes on the record, on the card, on the poster nobody wants to make, and on the wall ten years from now.
+
+A plain wall, soft light, a treat in your hand and twenty minutes of patience.
+
+Do you have a proper portrait of yours, or only camera-roll chaos? Put the best one on the record at petlyfe.co.za">Copy caption</button>
+              <a href="exports/p-25-studio.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-25-studio.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-26-corgi.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-26-corgi.jpg" alt="PetLyfe photo post. A corgi standing upright on its hind legs on a brick path, tongue out. The panel reads “Up on two.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">26 · Up on two</span><span class="layout">photo-inset</span></div>
+            <h3>Up on two.</h3>
+            <p class="caption" data-caption>Up on two.
+
+Nobody taught them that. They tried it once, the room laughed, and it became a personality.
+
+Every dog invents one thing the household cannot explain, and every one of them is worth a photo.
+
+What is your dog's?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #Corgi #DogQuirks #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A corgi standing upright on its hind legs on a brick path, tongue out. The panel reads “Up on two.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Up on two.
+
+Nobody taught them that. They tried it once, the room laughed, and it became a personality.
+
+Every dog invents one thing the household cannot explain, and every one of them is worth a photo.
+
+What is your dog's?">Copy caption</button>
+              <a href="exports/p-26-corgi.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-26-corgi.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-27-collie.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-27-collie.jpg" alt="PetLyfe photo post. A border collie standing up against a laughing girl, nose to her cheek. The panel reads “Face to face.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">27 · The welcome</span><span class="layout">photo-top</span></div>
+            <h3>Face to face.</h3>
+            <p class="caption" data-caption>Face to face.
+
+The greeting that starts before you are through the door: the whole body, the lean, the nose in your ear.
+
+It is the same every day, which is exactly why it works.
+
+Who greets you like this?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #BorderCollie #TheGreeting #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A border collie standing up against a laughing girl, nose to her cheek. The panel reads “Face to face.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Face to face.
+
+The greeting that starts before you are through the door: the whole body, the lean, the nose in your ear.
+
+It is the same every day, which is exactly why it works.
+
+Who greets you like this?">Copy caption</button>
+              <a href="exports/p-27-collie.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-27-collie.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-28-apricot.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-28-apricot.jpg" alt="PetLyfe photo post. An apricot puppy on a lead walking toward the camera on a sunlit road. The panel reads “Coming toward you.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">28 · The recall</span><span class="layout">photo-bottom</span></div>
+            <h3>Coming toward you.</h3>
+            <p class="caption" data-caption>Coming toward you.
+
+A puppy who decides you are the most interesting thing on the street is not luck. It is a hundred small rewards, a name said kindly, and never a telling-off for coming back.
+
+Inside first, then the garden, then the road with a lead on. Slow steps are still progress.
+
+How did you teach yours to come?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #PuppyTraining #Recall #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. An apricot puppy on a lead walking toward the camera on a sunlit road. The panel reads “Coming toward you.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Coming toward you.
+
+A puppy who decides you are the most interesting thing on the street is not luck. It is a hundred small rewards, a name said kindly, and never a telling-off for coming back.
+
+Inside first, then the garden, then the road with a lead on. Slow steps are still progress.
+
+How did you teach yours to come?">Copy caption</button>
+              <a href="exports/p-28-apricot.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-28-apricot.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-29-bowl.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-29-bowl.jpg" alt="PetLyfe photo post. A golden retriever puppy sitting inside a metal food bowl on grass. The panel reads “Started out in a bowl.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">29 · They grow</span><span class="layout">photo-inset</span></div>
+            <h3>Started out in a bowl.</h3>
+            <p class="caption" data-caption>Started out in a bowl.
+
+Same dog, same bowl, a couple of years apart. The bowl stayed the same size. They did not.
+
+Take the photo now: the paws, the ears, the way they fit in your arms. Put the birthday on the record, so the next vet visit does not have to guess their age.
+
+Send us the before and after.</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #PuppyDays #ThenAndNow #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A golden retriever puppy sitting inside a metal food bowl on grass. The panel reads “Started out in a bowl.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Started out in a bowl.
+
+Same dog, same bowl, a couple of years apart. The bowl stayed the same size. They did not.
+
+Take the photo now: the paws, the ears, the way they fit in your arms. Put the birthday on the record, so the next vet visit does not have to guess their age.
+
+Send us the before and after.">Copy caption</button>
+              <a href="exports/p-29-bowl.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-29-bowl.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-30-peek.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-30-peek.jpg" alt="PetLyfe photo post. A brown puppy peeking from behind a wooden fence, one eye and nose showing. The panel reads “Half in, half out.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">30 · The first step</span><span class="layout">photo-top</span></div>
+            <h3>Half in, half out.</h3>
+            <p class="caption" data-caption>Half in, half out.
+
+A new place, a new person, a new noise. The kindest thing you can do is not pull.
+
+Crouch, wait, let them come the last step on their own. Confidence is built at the pace of the dog, and a shy one may need more than one visit.
+
+What does your shy one need?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #ShyDogs #PetCare #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A brown puppy peeking from behind a wooden fence, one eye and nose showing. The panel reads “Half in, half out.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Half in, half out.
+
+A new place, a new person, a new noise. The kindest thing you can do is not pull.
+
+Crouch, wait, let them come the last step on their own. Confidence is built at the pace of the dog, and a shy one may need more than one visit.
+
+What does your shy one need?">Copy caption</button>
+              <a href="exports/p-30-peek.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-30-peek.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-31-teal.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-31-teal.jpg" alt="PetLyfe photo post. A small fluffy dog in a teal coat standing on a brick path beside a hedge. The panel reads “Dressed for it.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">31 · Dressed for it</span><span class="layout">photo-bottom</span></div>
+            <h3>Dressed for it.</h3>
+            <p class="caption" data-caption>Dressed for it.
+
+A coat is not a costume when the dog is small and the morning has teeth. Short legs, thin coat, low body: three reasons a jersey earns its place by the door.
+
+Fit matters more than the colour: it should cover the back, leave the tail and the toilet clear, and never rub under the arms.
+
+Does yours wear one? Show us the fit.</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #WinterWalks #SmallDogs #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A small fluffy dog in a teal coat standing on a brick path beside a hedge. The panel reads “Dressed for it.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Dressed for it.
+
+A coat is not a costume when the dog is small and the morning has teeth. Short legs, thin coat, low body: three reasons a jersey earns its place by the door.
+
+Fit matters more than the colour: it should cover the back, leave the tail and the toilet clear, and never rub under the arms.
+
+Does yours wear one? Show us the fit.">Copy caption</button>
+              <a href="exports/p-31-teal.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-31-teal.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-32-bench.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-32-bench.jpg" alt="PetLyfe photo post. A woman on a green park bench on her phone with a small white dog sniffing her shoe. The panel reads “They wait for you.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">32 · The phone call</span><span class="layout">photo-top</span></div>
+            <h3>They wait for you.</h3>
+            <p class="caption" data-caption>They wait for you.
+
+Ten minutes on a bench. A call that could have been a message. A lead looped round your wrist and a dog who has decided that this, right here, is still the best part of the day.
+
+They are not keeping score. That is the whole point, and it is why the ten minutes are worth more than the call.
+
+What do they do while you are on the phone?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #ParkBench #PetParent #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A woman on a green park bench on her phone with a small white dog sniffing her shoe. The panel reads “They wait for you.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="They wait for you.
+
+Ten minutes on a bench. A call that could have been a message. A lead looped round your wrist and a dog who has decided that this, right here, is still the best part of the day.
+
+They are not keeping score. That is the whole point, and it is why the ten minutes are worth more than the call.
+
+What do they do while you are on the phone?">Copy caption</button>
+              <a href="exports/p-32-bench.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-32-bench.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-33-vizsla.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-33-vizsla.jpg" alt="PetLyfe photo post. A vizsla looking up at the camera, head tilted, on a dark studio backdrop. The panel reads “The look up.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">33 · The ask</span><span class="layout">photo-inset</span></div>
+            <h3>The look up.</h3>
+            <p class="caption" data-caption>The look up.
+
+Head tilted, eyes on your face, one question on repeat: is this for me?
+
+Nobody teaches a dog to ask. They ask from the first week. All they need is someone who notices, and who answers the same way every time.
+
+What does yours ask for most?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #Vizsla #DogPortrait #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A vizsla looking up at the camera, head tilted, on a dark studio backdrop. The panel reads “The look up.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="The look up.
+
+Head tilted, eyes on your face, one question on repeat: is this for me?
+
+Nobody teaches a dog to ask. They ask from the first week. All they need is someone who notices, and who answers the same way every time.
+
+What does yours ask for most?">Copy caption</button>
+              <a href="exports/p-33-vizsla.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-33-vizsla.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-34-crate.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-34-crate.jpg" alt="PetLyfe photo post. A tan puppy resting its front paws over the edge of a wooden crate. The panel reads “Outgrew the box.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">34 · The box</span><span class="layout">photo-bottom</span></div>
+            <h3>Outgrew the box.</h3>
+            <p class="caption" data-caption>Outgrew the box.
+
+It was a bed for a fortnight. Now it is a place to stand with your paws over the edge and complain about the service.
+
+They do that fast, so take the photo while the paws still fit.
+
+What did yours outgrow first, the bed or the basket?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #PuppyDays #TheyGrowUp #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A tan puppy resting its front paws over the edge of a wooden crate. The panel reads “Outgrew the box.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Outgrew the box.
+
+It was a bed for a fortnight. Now it is a place to stand with your paws over the edge and complain about the service.
+
+They do that fast, so take the photo while the paws still fit.
+
+What did yours outgrow first, the bed or the basket?">Copy caption</button>
+              <a href="exports/p-34-crate.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-34-crate.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+        <section class="post">
+          <a class="shot" href="exports/p-35-highfive.jpg" target="_blank" rel="noopener">
+            <img src="exports/p-35-highfive.jpg" alt="PetLyfe photo post. A woman crouching on a cobbled street giving a labrador a high five. The panel reads “Good job.”" width="1080" height="1350" loading="lazy">
+          </a>
+          <div>
+            <div class="who"><span class="num">35 · The good job</span><span class="layout">photo-inset</span></div>
+            <h3>Good job.</h3>
+            <p class="caption" data-caption>Good job.
+
+A hand up, a treat, a voice that means it. That is the whole method: something worth doing, and someone glad you did it.
+
+Praise is not a reward you run out of. It is the cheapest thing in the house and the one that works.
+
+What is the trick your dog is proudest of?</p>
+            <p class="tags">#PetLyfe #DogsofSouthAfrica #PuppyTraining #Labrador #SouthAfricanPets</p>
+            <p class="alt"><b>Alt text</b> PetLyfe photo post. A woman crouching on a cobbled street giving a labrador a high five. The panel reads “Good job.”</p>
+            <div class="acts">
+              <button class="copy" type="button" data-copy="Good job.
+
+A hand up, a treat, a voice that means it. That is the whole method: something worth doing, and someone glad you did it.
+
+Praise is not a reward you run out of. It is the cheapest thing in the house and the one that works.
+
+What is the trick your dog is proudest of?">Copy caption</button>
+              <a href="exports/p-35-highfive.jpg" target="_blank" rel="noopener">Open PNG</a>
+              <a href="posts/p-35-highfive.html" target="_blank" rel="noopener">Open design</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section class="track" id="car-setup">
+      <div class="track-head"><h2>Start with your pet</h2><span class="track-count">Carousel · 5 slides</span></div>
+      <p class="track-note">The five-slide invitation: one profile, and every other screen fills itself in.</p>
+      <div class="strip-wrap">
+        <div class="strip">
+          <a href="exports/car-setup-01.jpg" target="_blank" rel="noopener"><img src="exports/car-setup-01.jpg" alt="PetLyfe carousel, slide 1 of 5. Cream background, the PetLyfe logo and the headline “Start with your pet.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-setup-02.jpg" target="_blank" rel="noopener"><img src="exports/car-setup-02.jpg" alt="PetLyfe carousel, slide 2 of 5. The pet profile screen: photo, name, breed, age, home address and microchip, with the PetLyfe ID card below. Headline: “Everything about them, in one place.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-setup-03.jpg" target="_blank" rel="noopener"><img src="exports/car-setup-03.jpg" alt="PetLyfe carousel, slide 3 of 5. The vaccines screen listing rabies, the DHPP booster and kennel cough with given and due dates. Headline: “The dates, kept.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-setup-04.jpg" target="_blank" rel="noopener"><img src="exports/car-setup-04.jpg" alt="PetLyfe carousel, slide 4 of 5, on forest green. The pet files screen with a vaccination card and adoption papers. Headline: “The paperwork, findable.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-setup-05.jpg" target="_blank" rel="noopener"><img src="exports/car-setup-05.jpg" alt="PetLyfe carousel, slide 5 of 5, on forest green: the logo, “Start with your pet.” and petlyfe.co.za." width="1080" height="1350" loading="lazy"></a>
+        </div>
+        <div class="acts">
+          <button class="copy" type="button" data-copy="Start with your pet.
+
+One profile — name, breed, birthday, the microchip — and the rest of the app fills itself in: the ID card, the vaccine dates, the paperwork the vet asks for.
+
+Five screens, five minutes, and it is done.
+
+Start at petlyfe.co.za">Copy caption</button>
+          <a href="captions.md">Caption in captions.md</a>
+        </div>
+        <p class="tags">#PetLyfe #PetCare #PetApp #SouthAfricanPets #DogsofSouthAfrica #PetRecords</p>
+      </div>
+    </section>
+    <section class="track" id="car-day">
+      <div class="track-head"><h2>For the day it matters</h2><span class="track-count">Carousel · 5 slides</span></div>
+      <p class="track-note">Safety first: the records, the lost-pet poster and the tracker, shown on the screens that hold them.</p>
+      <div class="strip-wrap">
+        <div class="strip">
+          <a href="exports/car-day-01.jpg" target="_blank" rel="noopener"><img src="exports/car-day-01.jpg" alt="PetLyfe carousel, slide 1 of 5. Cream background, the PetLyfe logo and the headline “For the day it matters.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-day-02.jpg" target="_blank" rel="noopener"><img src="exports/car-day-02.jpg" alt="PetLyfe carousel, slide 2 of 5. The health timeline screen with a deworming entry and an annual check-up. Headline: “The whole history.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-day-03.jpg" target="_blank" rel="noopener"><img src="exports/car-day-03.jpg" alt="PetLyfe carousel, slide 3 of 5, on forest green. The lost-pet alert screen with a poster preview, Share on WhatsApp and Print poster. Headline: “A poster, not a panic.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-day-04.jpg" target="_blank" rel="noopener"><img src="exports/car-day-04.jpg" alt="PetLyfe carousel, slide 4 of 5. The tracking screen with a map of the walk, the pet card and the household log. Headline: “Where they are.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-day-05.jpg" target="_blank" rel="noopener"><img src="exports/car-day-05.jpg" alt="PetLyfe carousel, slide 5 of 5, on forest green: the logo, “Ready before you need it.” and petlyfe.co.za." width="1080" height="1350" loading="lazy"></a>
+        </div>
+        <div class="acts">
+          <button class="copy" type="button" data-copy="For the day it matters.
+
+Nobody opens an app on a good day. They open it at the vet's desk, at the gate, or the hour a dog gets out.
+
+So it is already saved: the whole history, the microchip, the printable poster that works with no signal, and the walk on the map.
+
+petlyfe.co.za">Copy caption</button>
+          <a href="captions.md">Caption in captions.md</a>
+        </div>
+        <p class="tags">#PetLyfe #PetSafety #LostPet #PetID #SouthAfricanPets #DogsofSouthAfrica</p>
+      </div>
+    </section>
+    <section class="track" id="car-street">
+      <div class="track-head"><h2>Your street, not a feed</h2><span class="track-count">Carousel · 5 slides</span></div>
+      <p class="track-note">The neighbourhood carousel: groups, vetted services and what the month actually costs.</p>
+      <div class="strip-wrap">
+        <div class="strip">
+          <a href="exports/car-street-01.jpg" target="_blank" rel="noopener"><img src="exports/car-street-01.jpg" alt="PetLyfe carousel, slide 1 of 5. Cream background, the PetLyfe logo and the headline “Your street, not a feed.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-street-02.jpg" target="_blank" rel="noopener"><img src="exports/car-street-02.jpg" alt="PetLyfe carousel, slide 2 of 5. The neighbourhood screen with a group for the estate and a list of nearby groups. Headline: “Ask the street.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-street-03.jpg" target="_blank" rel="noopener"><img src="exports/car-street-03.jpg" alt="PetLyfe carousel, slide 3 of 5. The Market screen: mobile grooming from independent groomers, with a call to suggest a groomer. Headline: “Vouched for by neighbours.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-street-04.jpg" target="_blank" rel="noopener"><img src="exports/car-street-04.jpg" alt="PetLyfe carousel, slide 4 of 5, on forest green. The budget screen with expenses for December and a food plan. Headline: “What it costs, written down.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-street-05.jpg" target="_blank" rel="noopener"><img src="exports/car-street-05.jpg" alt="PetLyfe carousel, slide 5 of 5, on forest green: the logo, “Meet the street.” and petlyfe.co.za." width="1080" height="1350" loading="lazy"></a>
+        </div>
+        <div class="acts">
+          <button class="copy" type="button" data-copy="Your street, not a feed.
+
+One group per estate, for the people a few doors away: a vet tip, the groomer who is good with anxious dogs, and twenty people who will walk the block when it matters.
+
+No algorithm. Just neighbours.
+
+petlyfe.co.za">Copy caption</button>
+          <a href="captions.md">Caption in captions.md</a>
+        </div>
+        <p class="tags">#PetLyfe #Neighbourhood #PetCommunity #PetCare #SouthAfricanPets #DogsofSouthAfrica</p>
+      </div>
+    </section>
+    <section class="track" id="car-vet">
+      <div class="track-head"><h2>Hand over the phone</h2><span class="track-count">Walkthrough · 5 slides</span></div>
+      <p class="track-note">A walkthrough for the vet’s desk: the history, the scans and the date they will ask about next — three steps, numbered, on the screens that hold them.</p>
+      <div class="strip-wrap">
+        <div class="strip">
+          <a href="exports/car-vet-01.jpg" target="_blank" rel="noopener"><img src="exports/car-vet-01.jpg" alt="PetLyfe walkthrough, slide 1 of 5. Cream background, the PetLyfe logo and the headline “The vet asks for the file.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-vet-02.jpg" target="_blank" rel="noopener"><img src="exports/car-vet-02.jpg" alt="PetLyfe walkthrough, slide 2 of 5. The records screen with a deworming entry and an annual check-up, and a three-part step rail with step 1 marked. Headline: “Everything in order.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-vet-03.jpg" target="_blank" rel="noopener"><img src="exports/car-vet-03.jpg" alt="PetLyfe walkthrough, slide 3 of 5. The pet files screen with a vaccination card and the adoption papers, and the step rail marking step 2. Headline: “The paper, not the camera roll.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-vet-04.jpg" target="_blank" rel="noopener"><img src="exports/car-vet-04.jpg" alt="PetLyfe walkthrough, slide 4 of 5, on forest green. The vaccines screen listing rabies, the DHPP booster and kennel cough with given and due dates, and the step rail marking step 3. Headline: “And what is due next.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-vet-05.jpg" target="_blank" rel="noopener"><img src="exports/car-vet-05.jpg" alt="PetLyfe walkthrough, slide 5 of 5, on forest green: the logo, “Hand over the phone.” and petlyfe.co.za." width="1080" height="1350" loading="lazy"></a>
+        </div>
+        <div class="acts">
+          <button class="copy" type="button" data-copy="The vet asks for the file.
+
+Not &quot;do you have the card?&quot; — the whole file. Every vaccination with the date on it, the treatments, the weight they wrote down last time, and the scan of the adoption papers.
+
+It is already on the pet. Three screens, and you hand over the phone.
+
+petlyfe.co.za">Copy caption</button>
+          <a href="captions.md">Caption in captions.md</a>
+        </div>
+        <p class="tags">#PetLyfe #VetVisit #PetRecords #SouthAfricanPets #DogsofSouthAfrica</p>
+      </div>
+    </section>
+    <section class="track" id="car-multi">
+      <div class="track-head"><h2>Two pets, one account</h2><span class="track-count">Walkthrough · 5 slides</span></div>
+      <p class="track-note">The second pet, in three steps: the switcher, their own records, and the alert that has to know which one is missing.</p>
+      <div class="strip-wrap">
+        <div class="strip">
+          <a href="exports/car-multi-01.jpg" target="_blank" rel="noopener"><img src="exports/car-multi-01.jpg" alt="PetLyfe walkthrough, slide 1 of 5. Cream background, the PetLyfe logo and the headline “Two pets. One account.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-multi-02.jpg" target="_blank" rel="noopener"><img src="exports/car-multi-02.jpg" alt="PetLyfe walkthrough, slide 2 of 5. The pet profile screen with a photo, name, breed, age, home address and microchip, the pet switcher above it, and the step rail marking step 1. Headline: “Another one, same place.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-multi-03.jpg" target="_blank" rel="noopener"><img src="exports/car-multi-03.jpg" alt="PetLyfe walkthrough, slide 3 of 5. The vaccines screen listing rabies, the DHPP booster and kennel cough with given and due dates, and the step rail marking step 2. Headline: “Two cards, two sets.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-multi-04.jpg" target="_blank" rel="noopener"><img src="exports/car-multi-04.jpg" alt="PetLyfe walkthrough, slide 4 of 5, on forest green. The lost-pet alert screen with a poster preview, Share on WhatsApp and Print poster, and the step rail marking step 3. Headline: “The right face on it.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-multi-05.jpg" target="_blank" rel="noopener"><img src="exports/car-multi-05.jpg" alt="PetLyfe walkthrough, slide 5 of 5, on forest green: the logo, “Two pets. One account.” and petlyfe.co.za." width="1080" height="1350" loading="lazy"></a>
+        </div>
+        <div class="acts">
+          <button class="copy" type="button" data-copy="Two pets, one account.
+
+The second one takes a minute — name, photo, birthday — and then nothing gets mixed up.
+
+Two vaccine histories. Two sets of files. Two posters, each with the right face on it. The vet asks about one dog and you are not scrolling past the other one's records to find the answer.
+
+petlyfe.co.za">Copy caption</button>
+          <a href="captions.md">Caption in captions.md</a>
+        </div>
+        <p class="tags">#PetLyfe #MultiPet #PetRecords #SouthAfricanPets #DogsofSouthAfrica</p>
+      </div>
+    </section>
+    <section class="track" id="car-poster">
+      <div class="track-head"><h2>The poster, before you need it</h2><span class="track-count">Walkthrough · 5 slides</span></div>
+      <p class="track-note">The lost-pet poster made on a good day: the profile it is built from, the alert itself, and the last place they were seen.</p>
+      <div class="strip-wrap">
+        <div class="strip">
+          <a href="exports/car-poster-01.jpg" target="_blank" rel="noopener"><img src="exports/car-poster-01.jpg" alt="PetLyfe walkthrough, slide 1 of 5. Cream background, the PetLyfe logo and the headline “The poster, before you need it.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-poster-02.jpg" target="_blank" rel="noopener"><img src="exports/car-poster-02.jpg" alt="PetLyfe walkthrough, slide 2 of 5. The pet profile screen with a photo, name, breed, age, home address and microchip, and the step rail marking step 1. Headline: “The photo and the chip.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-poster-03.jpg" target="_blank" rel="noopener"><img src="exports/car-poster-03.jpg" alt="PetLyfe walkthrough, slide 3 of 5. The lost-pet alert screen with a poster preview, Share on WhatsApp and Print poster, and the step rail marking step 2. Headline: “The poster, filled in.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-poster-04.jpg" target="_blank" rel="noopener"><img src="exports/car-poster-04.jpg" alt="PetLyfe walkthrough, slide 4 of 5, on forest green. The tracking screen with a map of the walk, the pet card and the household log, and the step rail marking step 3. Headline: “And where they last were.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-poster-05.jpg" target="_blank" rel="noopener"><img src="exports/car-poster-05.jpg" alt="PetLyfe walkthrough, slide 5 of 5, on forest green: the logo, “Printed before you need it.” and petlyfe.co.za." width="1080" height="1350" loading="lazy"></a>
+        </div>
+        <div class="acts">
+          <button class="copy" type="button" data-copy="The poster, made before you need it.
+
+Nobody builds a lost-pet poster calmly. It gets done at nine at night, on a phone, with a photo that is the wrong shape and a number typed from memory.
+
+So make it on a good day. The profile has the photo and the microchip, the alert fills the rest in, and the poster prints with no signal at all. Then it sits there, finished, until the one day you need it.
+
+petlyfe.co.za">Copy caption</button>
+          <a href="captions.md">Caption in captions.md</a>
+        </div>
+        <p class="tags">#PetLyfe #LostPet #PetSafety #PetID #DogsofSouthAfrica</p>
+      </div>
+    </section>
+    <section class="track" id="car-track">
+      <div class="track-head"><h2>The waitlist, in three steps</h2><span class="track-count">Walkthrough · 5 slides</span></div>
+      <p class="track-note">The tracker has no price yet, so the shop is a waitlist: the device, the colour and the email, and the confirmation — nothing charged at any point.</p>
+      <div class="strip-wrap">
+        <div class="strip">
+          <a href="exports/car-track-01.jpg" target="_blank" rel="noopener"><img src="exports/car-track-01.jpg" alt="PetLyfe walkthrough, slide 1 of 5. Cream background, the PetLyfe logo and the headline “Join the waitlist.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-track-02.jpg" target="_blank" rel="noopener"><img src="exports/car-track-02.jpg" alt="PetLyfe walkthrough, slide 2 of 5. The shop screen showing the lime 4G tracker with its charging cable and an “In development” tag, and the step rail marking step 1. Headline: “The tracker, up close.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-track-03.jpg" target="_blank" rel="noopener"><img src="exports/car-track-03.jpg" alt="PetLyfe walkthrough, slide 3 of 5. The shop screen with the price set before launch, six collar colours with lime picked, the email field and Join the waitlist, and the step rail marking step 2. Headline: “Pick the collar colour.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-track-04.jpg" target="_blank" rel="noopener"><img src="exports/car-track-04.jpg" alt="PetLyfe walkthrough, slide 4 of 5, on forest green. The shop screen confirming the lime tracker waitlist entry and the email the launch note will go to, with the step rail marking step 3. Headline: “And that is it.”" width="1080" height="1350" loading="lazy"></a>
+          <a href="exports/car-track-05.jpg" target="_blank" rel="noopener"><img src="exports/car-track-05.jpg" alt="PetLyfe walkthrough, slide 5 of 5, on forest green: the logo, “Launching in March.” and petlyfe.co.za." width="1080" height="1350" loading="lazy"></a>
+        </div>
+        <div class="acts">
+          <button class="copy" type="button" data-copy="The tracker, before it goes on sale.
+
+There is no price yet, so there is nothing to buy. The waitlist asks for two things: the collar colour you want, and an email to tell you when it launches in March.
+
+No payment and no card details. Delivery details come when the price is set, live tracking switches on only when you activate the tracker in the app, and the colour and email stay on your device.
+
+Three screens. That is the whole thing.
+
+petlyfe.co.za/tracker">Copy caption</button>
+          <a href="captions.md">Caption in captions.md</a>
+        </div>
+        <p class="tags">#PetLyfe #PetTracker #GPSCollar #PetSafety #DogsofSouthAfrica</p>
+      </div>
+    </section>
+    <section class="calendar" id="calendar">
+      <h2>November 2026 – May 2027</h2>
+      <p>Two posts a week, Tuesday and Friday. The first five months are the designed set; May through September mix the last of the pictures with the ideas still to write, in <a href="calendar.md">calendar.md</a>. Never two of the same track back to back.</p>
+    <section class="month">
+      <div class="month-head"><h3>November 2026</h3><span>3 posts</span></div>
+      <p class="month-note">Pre-launch. Three cards, one a day, one brand colour each: the countdown to Tuesday.</p>
+      <table>
+        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="date">Sat 28 Nov</td><td>Teaser</td><td><a href="posts/x-01-teaser.html" target="_blank" rel="noopener">01 · Three days. We care.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Sun 29 Nov</td><td>Teaser</td><td><a href="posts/x-02-teaser.html" target="_blank" rel="noopener">02 · Two days. We care.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Mon 30 Nov</td><td>Teaser</td><td><a href="posts/x-03-teaser.html" target="_blank" rel="noopener">03 · One day. We care.</a></td><td><span class="pill done">Designed</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="month">
+      <div class="month-head"><h3>December 2026</h3><span>8 posts</span></div>
+      <p class="month-note">Launch month. Two text posts to open, then the first photo card and the Christmas one before the tree comes down.</p>
+      <table>
+        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="date">Tue 1 Dec</td><td>Launch</td><td><a href="posts/01-launch.html" target="_blank" rel="noopener">01 · We care. That’s the whole idea.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 4 Dec</td><td>Launch</td><td><a href="posts/02-belief.html" target="_blank" rel="noopener">02 · Care isn’t a feature.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 8 Dec</td><td>Photo</td><td><a href="posts/p-01-walk.html" target="_blank" rel="noopener">01 · Same route. Same friend.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 11 Dec</td><td>Launch</td><td><a href="posts/03-id-card.html" target="_blank" rel="noopener">03 · Everything they ask for, in one card.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 15 Dec</td><td>Tell us</td><td><a href="posts/t-01-meet.html" target="_blank" rel="noopener">01 · How did you two meet?</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 18 Dec</td><td>Photo</td><td><a href="posts/p-10-christmas.html" target="_blank" rel="noopener">10 · Dressed up. Deeply unimpressed.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 22 Dec</td><td>Launch</td><td><a href="posts/04-lost-poster.html" target="_blank" rel="noopener">04 · No signal. Still a poster.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 25 Dec</td><td>Launch</td><td><a href="posts/05-records.html" target="_blank" rel="noopener">05 · The card, the file, the date.</a></td><td><span class="pill done">Designed</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="month">
+      <div class="month-head"><h3>January 2027</h3><span>8 posts</span></div>
+      <p class="month-note">New year, same dog. Three pictures this month, each with a different composition, so the grid never looks like a template.</p>
+      <table>
+        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="date">Fri 1 Jan</td><td>Photo</td><td><a href="posts/p-06-corgi.html" target="_blank" rel="noopener">06 · Nobody sits here but her.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 5 Jan</td><td>Launch</td><td><a href="posts/06-places.html" target="_blank" rel="noopener">06 · Places other owners vouch for.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 8 Jan</td><td>Launch</td><td><a href="posts/07-neighbourhood.html" target="_blank" rel="noopener">07 · A street that knows your dog’s name.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 12 Jan</td><td>Photo</td><td><a href="posts/p-07-hello.html" target="_blank" rel="noopener">07 · The ten-minute hello.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 15 Jan</td><td>Launch</td><td><a href="posts/08-tracker.html" target="_blank" rel="noopener">08 · For the ones who wander.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 19 Jan</td><td>Launch</td><td><a href="posts/09-start.html" target="_blank" rel="noopener">09 · Start with the pet you’d do anything for.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 22 Jan</td><td>Photo</td><td><a href="posts/p-08-belly.html" target="_blank" rel="noopener">08 · Belly up means the walk can wait.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 26 Jan</td><td>Did you know</td><td><a href="posts/d-01-nose.html" target="_blank" rel="noopener">01 · No two dog noses are the same.</a></td><td><span class="pill done">Designed</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="month">
+      <div class="month-head"><h3>February 2027</h3><span>8 posts</span></div>
+      <p class="month-note">Stories month. Names, quirks and lessons — the posts that get saved and sent to a friend.</p>
+      <table>
+        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="date">Tue 2 Feb</td><td>Tell us</td><td><a href="posts/t-02-choose.html" target="_blank" rel="noopener">02 · What made you choose them?</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 5 Feb</td><td>Photo</td><td><a href="posts/p-09-trio.html" target="_blank" rel="noopener">09 · Dogs. Cats. The ones in between.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 9 Feb</td><td>Did you know</td><td><a href="posts/d-02-eyelids.html" target="_blank" rel="noopener">02 · Dogs have three eyelids.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 12 Feb</td><td>Tell us</td><td><a href="posts/t-03-changed.html" target="_blank" rel="noopener">03 · How has your life changed since?</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 16 Feb</td><td>Photo</td><td><a href="posts/p-02-street.html" target="_blank" rel="noopener">02 · The street turns up.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 19 Feb</td><td>Did you know</td><td><a href="posts/d-03-paws.html" target="_blank" rel="noopener">03 · They sweat through their paws.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 23 Feb</td><td>Tell us</td><td><a href="posts/t-04-breed.html" target="_blank" rel="noopener">04 · So what’s their breed?</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 26 Feb</td><td>Photo</td><td><a href="posts/p-03-name.html" target="_blank" rel="noopener">03 · Say “walk” and watch.</a></td><td><span class="pill done">Designed</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="month">
+      <div class="month-head"><h3>March 2027</h3><span>8 posts</span></div>
+      <p class="month-note">The last fully designed month in the middle of the plan: names, quirks and lessons, with three pictures in different compositions.</p>
+      <table>
+        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="date">Tue 2 Mar</td><td>Tell us</td><td><a href="posts/t-05-name.html" target="_blank" rel="noopener">05 · Their name. And the story behind it.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 5 Mar</td><td>Did you know</td><td><a href="posts/d-04-born.html" target="_blank" rel="noopener">04 · Puppies are born deaf and blind.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 9 Mar</td><td>Photo</td><td><a href="posts/p-11-family.html" target="_blank" rel="noopener">11 · The family photo, plus one.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 12 Mar</td><td>Tell us</td><td><a href="posts/t-06-quirk.html" target="_blank" rel="noopener">06 · What’s the one thing only they do?</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 16 Mar</td><td>Did you know</td><td><a href="posts/d-05-taste.html" target="_blank" rel="noopener">05 · 1,700 taste buds. We have 9,000.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 19 Mar</td><td>Photo</td><td><a href="posts/p-04-photo.html" target="_blank" rel="noopener">04 · The most important photo on your phone.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 23 Mar</td><td>Tell us</td><td><a href="posts/t-07-taught.html" target="_blank" rel="noopener">07 · What did they teach you?</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 26 Mar</td><td>Did you know</td><td><a href="posts/d-06-faces.html" target="_blank" rel="noopener">06 · They can read your face.</a></td><td><span class="pill done">Designed</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="month">
+      <div class="month-head"><h3>April 2027</h3><span>8 posts</span></div>
+      <p class="month-note">Autumn, and the fullest month of pictures: the small one, the park crowd, the park hello and the brush, each in a different composition.</p>
+      <table>
+        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="date">Fri 2 Apr</td><td>Photo</td><td><a href="posts/p-05-face.html" target="_blank" rel="noopener">05 · A whole personality with ears.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 6 Apr</td><td>Did you know</td><td><a href="posts/d-07-dream.html" target="_blank" rel="noopener">07 · They dream, too.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 9 Apr</td><td>Tell us</td><td><a href="posts/t-08-goodest.html" target="_blank" rel="noopener">08 · Show us the goodest one you know.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 13 Apr</td><td>Photo</td><td><a href="posts/p-12-small.html" target="_blank" rel="noopener">12 · Small dog. Full-sized opinion.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 16 Apr</td><td>Did you know</td><td><a href="posts/d-08-whiskers.html" target="_blank" rel="noopener">08 · Whiskers are touch sensors.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 20 Apr</td><td>Photo</td><td><a href="posts/p-13-park.html" target="_blank" rel="noopener">13 · You came for the dog.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 23 Apr</td><td>Photo</td><td><a href="posts/p-15-intro.html" target="_blank" rel="noopener">15 · Nose to nose, then friends.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 27 Apr</td><td>Photo</td><td><a href="posts/p-19-brush.html" target="_blank" rel="noopener">19 · Ten minutes with the brush.</a></td><td><span class="pill done">Designed</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="month">
+      <div class="month-head"><h3>May 2027</h3><span>8 posts</span></div>
+      <p class="month-note">Winter. The cold walk, the strut, the second human and the half hour that belongs to you, around the tracker waitlist and the next date on the card.</p>
+      <table>
+        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="date">Tue 4 May</td><td>Photo</td><td><a href="posts/p-20-cold.html" target="_blank" rel="noopener">20 · Cold hands. Warm dog.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 7 May</td><td>Product</td><td>The tracker waitlist is still open.</td><td><span class="pill ">To write</span></td></tr>
+          <tr><td class="date">Tue 11 May</td><td>Photo</td><td><a href="posts/p-16-strut.html" target="_blank" rel="noopener">16 · Not a walk. A strut.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 14 May</td><td>Did you know</td><td>Most dogs can learn around 165 words.</td><td><span class="pill ">To write</span></td></tr>
+          <tr><td class="date">Tue 18 May</td><td>Photo</td><td><a href="posts/p-17-second.html" target="_blank" rel="noopener">17 · Your dog has a second human.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 21 May</td><td>Product</td><td>The next vaccination date, before it arrives.</td><td><span class="pill ">To write</span></td></tr>
+          <tr><td class="date">Tue 25 May</td><td>Photo</td><td><a href="posts/p-14-space.html" target="_blank" rel="noopener">14 · No such thing as personal space.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 28 May</td><td>Photo</td><td><a href="posts/p-18-walkforyou.html" target="_blank" rel="noopener">18 · Some days the walk is for you.</a></td><td><span class="pill done">Designed</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="month">
+      <div class="month-head"><h3>June 2027</h3><span>8 posts</span></div>
+      <p class="month-note">Midwinter. The small jobs, the faces and the quiet, with the last ideas to write before spring.</p>
+      <table>
+        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="date">Tue 1 Jun</td><td>Photo</td><td><a href="posts/p-21-nails.html" target="_blank" rel="noopener">21 · Small job. Big trust.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 4 Jun</td><td>Product</td><td>One place for the whole file: records, jabs, the ID card.</td><td><span class="pill ">To write</span></td></tr>
+          <tr><td class="date">Tue 8 Jun</td><td>Photo</td><td><a href="posts/p-22-teeth.html" target="_blank" rel="noopener">22 · You know this face.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 11 Jun</td><td>Tell us</td><td><a href="posts/t-09-heard.html" target="_blank" rel="noopener">09 · Where did you hear about us?</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 15 Jun</td><td>Photo</td><td><a href="posts/p-23-hands.html" target="_blank" rel="noopener">23 · The bit they don’t love.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 18 Jun</td><td>Season</td><td>Midwinter: the dry skin, the warm spot, the short walk.</td><td><span class="pill ">To write</span></td></tr>
+          <tr><td class="date">Tue 22 Jun</td><td>Photo</td><td><a href="posts/p-24-puppy.html" target="_blank" rel="noopener">24 · Nowhere to be.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 25 Jun</td><td>Product</td><td>The vet’s number, saved once, there when you need it.</td><td><span class="pill ">To write</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="month">
+      <div class="month-head"><h3>July 2027</h3><span>8 posts</span></div>
+      <p class="month-note">Portraits. Four faces, each framed differently, between the questions still to answer.</p>
+      <table>
+        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="date">Fri 2 Jul</td><td>Photo</td><td><a href="posts/p-25-studio.html" target="_blank" rel="noopener">25 · Worth framing.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 6 Jul</td><td>Product</td><td>The whole history in one place: weights, jabs, the vet notes.</td><td><span class="pill ">To write</span></td></tr>
+          <tr><td class="date">Fri 9 Jul</td><td>Photo</td><td><a href="posts/p-26-corgi.html" target="_blank" rel="noopener">26 · Up on two.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 13 Jul</td><td>Tell us</td><td>Which one photo would you save if the phone died?</td><td><span class="pill ">To write</span></td></tr>
+          <tr><td class="date">Fri 16 Jul</td><td>Photo</td><td><a href="posts/p-27-collie.html" target="_blank" rel="noopener">27 · Face to face.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 20 Jul</td><td>Season</td><td>Spring is coming: the coat, the ticks, the first long walk.</td><td><span class="pill ">To write</span></td></tr>
+          <tr><td class="date">Fri 23 Jul</td><td>Photo</td><td><a href="posts/p-28-apricot.html" target="_blank" rel="noopener">28 · Coming toward you.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 27 Jul</td><td>Tell us</td><td>Show us the sleeping position. All of them.</td><td><span class="pill ">To write</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="month">
+      <div class="month-head"><h3>August 2027</h3><span>4 posts</span></div>
+      <p class="month-note">The last of the pictures: a puppy who outgrew the bowl and two small dogs dressed for the weather.</p>
+      <table>
+        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="date">Tue 3 Aug</td><td>Photo</td><td><a href="posts/p-29-bowl.html" target="_blank" rel="noopener">29 · Started out in a bowl.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 6 Aug</td><td>Season</td><td>The last cold mornings, and the first warm ones.</td><td><span class="pill ">To write</span></td></tr>
+          <tr><td class="date">Tue 10 Aug</td><td>Photo</td><td><a href="posts/p-30-peek.html" target="_blank" rel="noopener">30 · Half in, half out.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Fri 13 Aug</td><td>Photo</td><td><a href="posts/p-31-teal.html" target="_blank" rel="noopener">31 · Dressed for it.</a></td><td><span class="pill done">Designed</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <section class="month">
+      <div class="month-head"><h3>September 2027</h3><span>8 posts</span></div>
+      <p class="month-note">Spring. Four faces, and the questions that come with longer days.</p>
+      <table>
+        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="date">Fri 3 Sep</td><td>Photo</td><td><a href="posts/p-33-vizsla.html" target="_blank" rel="noopener">33 · The look up.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 7 Sep</td><td>Product</td><td>A lost-pet poster in two minutes, not two hours.</td><td><span class="pill ">To write</span></td></tr>
+          <tr><td class="date">Fri 10 Sep</td><td>Photo</td><td><a href="posts/p-32-bench.html" target="_blank" rel="noopener">32 · They wait for you.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 14 Sep</td><td>Tell us</td><td>What is the strangest thing they are afraid of?</td><td><span class="pill ">To write</span></td></tr>
+          <tr><td class="date">Fri 17 Sep</td><td>Photo</td><td><a href="posts/p-34-crate.html" target="_blank" rel="noopener">34 · Outgrew the box.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 21 Sep</td><td>Season</td><td>Spring: the shedding, the ticks, the first swim.</td><td><span class="pill ">To write</span></td></tr>
+          <tr><td class="date">Fri 24 Sep</td><td>Photo</td><td><a href="posts/p-35-highfive.html" target="_blank" rel="noopener">35 · Good job.</a></td><td><span class="pill done">Designed</span></td></tr>
+          <tr><td class="date">Tue 28 Sep</td><td>Product</td><td>Weight, written down once a month, tells you more than memory.</td><td><span class="pill ">To write</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+    </section>
+    <p class="foot">Generated by <code>scripts/build-social.mjs</code>. Images in <code>exports/</code>; designs in <code>posts/</code>. Served from disk — double-clicking this page works.</p>
+</main>
+<script>
+  const copyText = async (text) => {
+    if (navigator.clipboard && window.isSecureContext) {
+      try { await navigator.clipboard.writeText(text); return true } catch (error) { /* fall through */ }
+    }
+    const field = document.createElement('textarea')
+    field.value = text
+    field.setAttribute('readonly', '')
+    field.style.position = 'fixed'
+    field.style.top = '-1000px'
+    document.body.appendChild(field)
+    field.select()
+    let copied = false
+    try { copied = document.execCommand('copy') } catch (error) { /* clipboard blocked */ }
+    document.body.removeChild(field)
+    return copied
+  }
+
+  document.querySelectorAll('.copy').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const copied = await copyText(button.dataset.copy || '')
+      button.textContent = copied ? 'Copied ✓' : 'Copy blocked'
+      setTimeout(() => { button.textContent = 'Copy caption' }, 1800)
+    })
+  })
+</script>
+</body>
+</html>
