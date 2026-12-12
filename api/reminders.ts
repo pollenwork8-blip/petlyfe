@@ -6,17 +6,25 @@
  * record is written before the mail goes out, so a retry cannot send the same
  * reminder twice on the same day.
  *
+ * The same run also sends a push message to every phone that switched push on,
+ * so a reminder arrives without an email address and with the app closed.
+ *
  * Environment variables (set in Vercel → Project → Settings → Environment Variables):
  *   SUPABASE_URL                the project URL
  *   SUPABASE_SERVICE_ROLE_KEY   service role key, server-side only
  *   RESEND_API_KEY              Resend key
  *   REMINDER_FROM               e.g. "PetLyfe <care@petlyfe.co.za>" (verified domain)
+ *   VAPID_PUBLIC_KEY            public push key
+ *   VAPID_PRIVATE_KEY           private push key
+ *   VAPID_SUBJECT               contact for the push service
  *   CRON_SECRET                 optional; Vercel sends it as a bearer token
  *
  * Safety: if CRON_SECRET is not set, the job only runs during the scheduled
  * hour in UTC, so a call at any other time is refused. Vercel Hobby fires a
  * daily cron at some point inside that hour, so the real run still works.
  */
+import { dropDead, pushReady, sendPush, type PushSub } from './_push'
+
 const WINDOW_DAYS = 7
 const SCHEDULE_HOUR_UTC = 5 // keep in step with "0 5 * * *" in vercel.json
 const APP_URL = 'https://www.petlyfe.co.za/app'
@@ -144,7 +152,7 @@ export default async function handler(req: any, res: any) {
   const headers = { apikey: key as string, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }
   const today = saToday()
   const until = addDays(today, WINDOW_DAYS)
-  const report = { checked: 0, mailed: 0, skipped: 0, failed: 0 }
+  const report = { checked: 0, mailed: 0, pushed: 0, skipped: 0, failed: 0 }
 
   try {
     const prefs = await fetch(
@@ -156,13 +164,31 @@ export default async function handler(req: any, res: any) {
       return
     }
     const accounts = (await prefs.json()) as Row[]
+    const mailTo = new Map(accounts.map((row) => [row.user_id, row.email || '']))
 
-    for (const account of accounts) {
+    // The phones that asked for a push, grouped by account. One run covers both
+    // the email and the push, and a date is still mailed or pushed once a day.
+    const subRes = await fetch(
+      (url as string) + '/rest/v1/push_subs?select=id,user_id,endpoint,p256dh,auth&limit=2000',
+      { headers },
+    )
+    const subs = subRes.ok ? ((await subRes.json()) as PushSub[]) : []
+    const phones = new Map<string, PushSub[]>()
+    for (const sub of subs) {
+      const list = phones.get(sub.user_id) ?? []
+      list.push(sub)
+      phones.set(sub.user_id, list)
+    }
+    const canPush = pushReady() && subs.length > 0
+    const dead: number[] = []
+    const users = [...new Set([...mailTo.keys(), ...phones.keys()])]
+
+    for (const userId of users) {
       report.checked++
       const stateRes = await fetch(
         (url as string) +
           '/rest/v1/app_state?select=data&user_id=eq.' +
-          encodeURIComponent(account.user_id) +
+          encodeURIComponent(userId) +
           '&limit=1',
         { headers },
       )
@@ -174,11 +200,16 @@ export default async function handler(req: any, res: any) {
       const items = dueFor(rows[0]?.data, today, until)
       if (items.length === 0) continue
 
+      const to = mailTo.get(userId) ?? ''
+      const userPhones = phones.get(userId) ?? []
+      // Nothing to send to on this account: do not claim the date as sent.
+      if (!to && !(canPush && userPhones.length > 0)) continue
+
       const claim = await fetch((url as string) + '/rest/v1/reminder_sends?on_conflict=user_id,item_key,sent_on', {
         method: 'POST',
         headers: { ...headers, Prefer: 'resolution=ignore-duplicates,return=representation' },
         body: JSON.stringify(
-          items.map((item) => ({ user_id: account.user_id, item_key: item.key, sent_on: today })),
+          items.map((item) => ({ user_id: userId, item_key: item.key, sent_on: today })),
         ),
       })
       if (!claim.ok) {
@@ -191,28 +222,39 @@ export default async function handler(req: any, res: any) {
         continue
       }
 
-      const to = account.email || ''
-      if (!to) {
-        report.skipped++
-        continue
-      }
-
       const pet = items[0].pet
       const subject =
         pet + ': ' + (items.length === 1 ? 'a date is due soon' : items.length + ' dates are due soon')
 
-      const sent = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + resend, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, to, subject, html: emailHtml(items) }),
-      })
-      if (!sent.ok) {
-        report.failed++
-        console.error('resend failed', sent.status, await sent.text())
-        continue
+      // The email and the push are separate: an account can want one or both.
+      if (to) {
+        const sent = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + resend, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from, to, subject, html: emailHtml(items) }),
+        })
+        if (sent.ok) report.mailed++
+        else {
+          report.failed++
+          console.error('resend failed', sent.status, await sent.text())
+        }
       }
-      report.mailed++
+
+      if (canPush && userPhones.length > 0) {
+        const result = await sendPush(userPhones, {
+          title: 'PetLyfe',
+          body:
+            items.length === 1
+              ? pet + ': ' + items[0].label + ' is due ' + pretty(items[0].date)
+              : pet + ': ' + items.length + ' dates are due in the next week',
+          tag: 'care-' + today,
+        })
+        report.pushed += result.sent
+        dead.push(...result.dead)
+      }
     }
+
+    await dropDead(url as string, headers, dead)
 
     res.status(200).json({ ok: true, today, window: until, ...report })
   } catch (error) {

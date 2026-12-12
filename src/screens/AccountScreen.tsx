@@ -20,6 +20,7 @@ import type { Theme } from '../types'
 import { BackupCard } from './account/BackupCard'
 import { BillingCard } from './account/BillingCard'
 import { BlockedPeople } from './account/BlockedPeople'
+import { PushCard } from './account/PushCard'
 import { ReminderEmailCard } from './account/ReminderEmailCard'
 
 const THEMES: { value: Theme; label: string }[] = [
@@ -188,6 +189,8 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
           onToggle={() => update((draft) => { draft.acct.reminders = !draft.acct.reminders })}
         />
       </Card>
+
+      <PushCard />
 
       <ReminderEmailCard />
 
