@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>PetLyfe is launching soon — join the waitlist | PetLyfe</title>
-  <meta name="description" content="PetLyfe is launching soon: one record for your pet's photo, microchip, jabs and lost-pet poster. Join the waitlist with your email and phone number. The first 25 pet owners get PetLyfe Plus for life for R49, once.">
+  <meta name="description" content="PetLyfe is launching soon: one record for your pet's photo, microchip, jabs and lost-pet poster. Join the waitlist with your email and phone number.">
   <link rel="canonical" href="https://www.petlyfe.co.za/launch">
   <meta name="theme-color" content="#FBF4E4">
   <link rel="icon" href="/icons/petlyfe-icon-32.png" sizes="32x32" type="image/png">
@@ -56,6 +56,7 @@
       display:flex; gap:10px; align-items:flex-start; line-height:1.4;
     }
     .offer strong{font-weight:800}
+    .places{display:block; margin-top:4px; font-size:13px; font-weight:600; opacity:.82}
     form{margin:24px 0 0; display:grid; gap:10px}
     label{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
     input{
@@ -98,7 +99,7 @@
       <h1>The vet asks for the file. <em>You already have it.</em></h1>
       <p class="lede">One record for your pet: the photo, the microchip, the jabs and the lost-pet poster. On your phone, ready when someone asks.</p>
 
-      <p class="offer"><span aria-hidden="true">★</span><span><strong>First 25 pet owners on the list:</strong> PetLyfe Plus for life for R49, once.</span></p>
+      <p class="offer" id="offer"><span aria-hidden="true">★</span><span id="offer-text"><strong>First 25 pet owners on the list:</strong> PetLyfe Plus for life for R49, once.</span></p>
 
       <form id="join" novalidate>
         <label for="email">Email address</label>
@@ -128,6 +129,25 @@
       var button = form.querySelector('button')
       var doneText = document.getElementById('done-text')
       var doneTitle = document.getElementById('done-title')
+      var offerText = document.getElementById('offer-text')
+
+      // The offer covers the first 25 sign-ups. The server counts the list, so
+      // the page can say what is left and stop promising a place that is gone.
+      var OFFER = '<strong>First 25 pet owners on the list:</strong> PetLyfe Plus for life for R49, once.'
+      function showPlaces(left, full) {
+        if (full) {
+          offerText.innerHTML = '<strong>The 25 places are taken.</strong> Join the list and we will tell you when PetLyfe opens.'
+          return
+        }
+        offerText.innerHTML = OFFER + (left < 25 ? '<span class="places">' + left + ' of 25 places left</span>' : '')
+      }
+      function loadPlaces() {
+        fetch('/api/launch-waitlist')
+          .then(function (r) { return r.ok ? r.json() : null })
+          .then(function (data) { if (data && typeof data.left === 'number') showPlaces(data.left, data.full) })
+          .catch(function () { /* keep the offer line as written */ })
+      }
+      loadPlaces()
 
       form.addEventListener('submit', function (event) {
         event.preventDefault()
@@ -154,6 +174,7 @@
             doneTitle.textContent = 'You are on the list.'
             doneText.textContent = 'We will message you when PetLyfe opens. Watch your inbox and your phone.'
             body.classList.add('sent')
+            loadPlaces()
           })
           .catch(function (error) {
             msg.textContent = error.message

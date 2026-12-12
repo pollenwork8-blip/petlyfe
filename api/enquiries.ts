@@ -25,12 +25,43 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 // in what a person types and are stripped before the check.
 const PHONE = /^\+?\d{9,15}$/
 
+/** The number of pet owners the launch offer covers. */
+const OFFER = 25
+
 /**
  * A launch waitlist sign-up, from the launch page. The rewrite in vercel.json
  * sends /api/launch-waitlist here: the project may run twelve server functions,
- * so the waitlist shares this one. It only inserts, and it never reads back.
+ * so the waitlist shares this one. It inserts one row, or returns the count of
+ * places used. It never reads a name, an email or a phone number back.
  */
 async function joinLaunchWaitlist(req: any, res: any, url: string, service: string) {
+  const headers = {
+    apikey: service,
+    Authorization: 'Bearer ' + service,
+    'Content-Type': 'application/json',
+  }
+
+  // How many of the 25 places are used, so the page can say what is left and
+  // stop promising the offer once it is gone.
+  if (req.method === 'GET') {
+    try {
+      const response = await fetch(`${url}/rest/v1/launch_waitlist?select=id`, {
+        method: 'HEAD',
+        headers: { ...headers, Prefer: 'count=exact', Range: '0-0' },
+      })
+      const range = response.headers.get('content-range') ?? ''
+      const taken = Number(range.split('/')[1])
+      if (!response.ok || !Number.isFinite(taken)) {
+        res.status(502).json({ error: 'could not count the list' })
+        return
+      }
+      res.status(200).json({ taken, left: Math.max(0, OFFER - taken), full: taken >= OFFER })
+    } catch {
+      res.status(502).json({ error: 'could not reach the list' })
+    }
+    return
+  }
+
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'method not allowed' })
     return
@@ -53,9 +84,7 @@ async function joinLaunchWaitlist(req: any, res: any, url: string, service: stri
     const response = await fetch(`${url}/rest/v1/launch_waitlist?on_conflict=email`, {
       method: 'POST',
       headers: {
-        apikey: service,
-        Authorization: 'Bearer ' + service,
-        'Content-Type': 'application/json',
+        ...headers,
         // A second sign-up with the same email is not an error: the person is
         // already on the list, which is the answer the page gives them.
         Prefer: 'resolution=ignore-duplicates,return=minimal',
