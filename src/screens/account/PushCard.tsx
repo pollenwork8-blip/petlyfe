@@ -1,9 +1,17 @@
 import { useEffect, useState } from 'react'
+import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Note } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import { Toggle } from '../../components/ui/Toggle'
-import { disablePush, enablePush, loadPush, needsInstall, pushSupported } from '../../lib/push'
+import {
+  disablePush,
+  enablePush,
+  loadPush,
+  needsInstall,
+  pushSupported,
+  sendTestPush,
+} from '../../lib/push'
 import { usePet } from '../../store/PetStore'
 
 /**
@@ -17,6 +25,7 @@ export function PushCard() {
   const [ready, setReady] = useState(false)
   const [on, setOn] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [testing, setTesting] = useState(false)
   const supported = pushSupported()
 
   useEffect(() => {
@@ -73,6 +82,28 @@ export function PushCard() {
     notify('Could not turn on push. Check your connection and try again.')
   }
 
+  // Send one message now, so the owner sees push work without waiting for a
+  // daily job.
+  const sendTest = async () => {
+    if (testing) return
+    setTesting(true)
+    const result = await sendTestPush()
+    setTesting(false)
+    if (result === 'sent') {
+      notify('Test message sent. It should arrive in a moment.')
+      return
+    }
+    if (result === 'none') {
+      notify('This phone is not saved for push. Turn the switch off, then on again.')
+      return
+    }
+    if (result === 'signed-out') {
+      notify('Sign in to get push messages')
+      return
+    }
+    notify('Could not send the test message. Check your connection and try again.')
+  }
+
   if (!ready) return null
 
   if (!supported) {
@@ -109,6 +140,18 @@ export function PushCard() {
         Allow notifications when your phone asks. A message arrives when a date is due in the next
         week, and in the evening when tap buttons are still open.
       </Note>
+      {on && (
+        <Button
+          variant="ghost"
+          style={{ marginTop: 10 }}
+          disabled={testing}
+          onClick={() => {
+            void sendTest()
+          }}
+        >
+          {testing ? 'Sending…' : 'Send a test message'}
+        </Button>
+      )}
     </Card>
   )
 }

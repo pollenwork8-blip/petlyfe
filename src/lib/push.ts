@@ -138,6 +138,24 @@ export async function enablePush(): Promise<PushResult> {
   return 'on'
 }
 
+/** Send one test message now, so the owner can see push work. */
+export async function sendTestPush(): Promise<'sent' | 'none' | 'signed-out' | 'failed'> {
+  try {
+    const { data } = await supabase.auth.getSession()
+    const token = data.session?.access_token
+    if (!token) return 'signed-out'
+    const response = await fetch('/api/push-test', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+    })
+    if (!response.ok) return 'failed'
+    const body = await response.json()
+    return typeof body?.sent === 'number' && body.sent > 0 ? 'sent' : 'none'
+  } catch {
+    return 'failed'
+  }
+}
+
 /** Drop the row, then let the phone forget the subscription. */
 export async function disablePush(): Promise<PushResult> {
   const registration = await worker()
