@@ -21,6 +21,9 @@ export const SESSION_KEY = 'pawtrack.session'
 // Set once this browser installs the app, so the public homepage can offer
 // “Open app” where the related-apps query cannot answer.
 export const INSTALLED_KEY = 'petlyfe.installed'
+// Set once this device reports its finished install, so the admin counts one
+// download per device instead of one per launch.
+export const DOWNLOADED_KEY = 'petlyfe.downloaded'
 
 /** A profile before a name or birthday has been added. */
 export const DEFAULT_PET: Pet = {

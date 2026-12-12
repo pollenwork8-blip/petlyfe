@@ -5,6 +5,7 @@ import { ToastProvider } from './components/ui/Toast'
 import { startHaptics } from './lib/haptics'
 import { PetProvider } from './store/PetStore'
 import { INSTALLED_KEY } from './lib/storage'
+import { reportInstalledDownload } from './lib/install'
 import './index.css'
 
 const root = document.getElementById('root')
@@ -19,6 +20,10 @@ window.addEventListener('appinstalled', () => {
     /* storage unavailable: the homepage falls back to its install flow */
   }
 })
+
+// A launch of the installed app also counts as a finished download, which keeps
+// the admin total right when the install event never reached a page.
+reportInstalledDownload()
 
 // Every tap on a control buzzes once, where the phone can feel it.
 startHaptics()

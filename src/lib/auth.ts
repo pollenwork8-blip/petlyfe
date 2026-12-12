@@ -116,6 +116,20 @@ export function isRecoveryLink(): boolean {
   return parts.some((part) => new URLSearchParams(part).get('type') === 'recovery')
 }
 
+/**
+ * True when the page carries the result of an emailed confirmation, reset or
+ * email change link. A mail app always opens a browser, so the install gate
+ * lets these links through once: the link has to finish somewhere.
+ */
+export function emailLink(): boolean {
+  const parts = [window.location.hash.replace(/^#/, ''), window.location.search.replace(/^\?/, '')]
+  const keys = ['access_token', 'refresh_token', 'code', 'token_hash']
+  return parts.some((part) => {
+    const params = new URLSearchParams(part)
+    return keys.some((key) => params.has(key))
+  })
+}
+
 /** An expired or already-used link reports itself in the address bar too. */
 export function linkError(): string | null {
   const parts = [window.location.hash.replace(/^#/, ''), window.location.search.replace(/^\?/, '')]
@@ -130,11 +144,45 @@ export function linkError(): string | null {
   return 'That link could not be used. Request a new one from the sign-in screen.'
 }
 
-/** Drop the tokens a link left in the address bar once they are in use. */
+/** The values a link leaves behind, in the hash or in the query. */
+const LINK_PARAMS = [
+  'access_token',
+  'refresh_token',
+  'expires_in',
+  'expires_at',
+  'token_type',
+  'type',
+  'provider_token',
+  'provider_refresh_token',
+  'code',
+  'error',
+  'error_code',
+  'error_description',
+]
+
+/**
+ * Drop the tokens a link left in the address bar once they are in use, so a
+ * reload cannot replay them and a copied address carries no session.
+ */
 export function clearAuthHash(): void {
-  if (!window.location.hash) return
+  let url: URL
   try {
-    history.replaceState(null, '', window.location.pathname + window.location.search)
+    url = new URL(window.location.href)
+  } catch {
+    return
+  }
+  const hadHash = Boolean(url.hash)
+  if (hadHash) url.hash = ''
+  let hadParam = false
+  for (const key of LINK_PARAMS) {
+    if (url.searchParams.has(key)) {
+      url.searchParams.delete(key)
+      hadParam = true
+    }
+  }
+  if (!hadHash && !hadParam) return
+  try {
+    history.replaceState(null, '', url.pathname + url.search)
   } catch {
     /* history unavailable: the app still works, the tokens just stay in the URL */
   }

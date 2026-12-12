@@ -69,16 +69,21 @@ function manifestOrigin(): Plugin {
   }
 }
 
-// The site root is the public homepage (index.html); the app itself is built
-// from app.html and served at /app, which the dev and preview servers map here
-// so a link to /app behaves the same locally as it does when deployed.
-function appRoute(): Plugin {
+// The site root is the public homepage (index.html); the app is built from
+// app.html and served at /app, and the tracker page is at /tracker. Vercel
+// serves both without the .html suffix (cleanUrls), so the dev and preview
+// servers map them here and a link behaves the same locally as when deployed.
+const CLEAN_URLS: Record<string, string> = {
+  '/app': '/app.html',
+  '/tracker': '/tracker.html',
+}
+
+function cleanUrls(): Plugin {
   const serve = (req: unknown, _res: unknown, next: () => void) => {
     const request = req as { url?: string }
     const [path, query] = (request.url ?? '').split('?')
-    if (path === '/app' || path === '/app/') {
-      request.url = `/app.html${query ? `?${query}` : ''}`
-    }
+    const file = CLEAN_URLS[(path ?? '').replace(/\/+$/, '')]
+    if (file) request.url = `${file}${query ? `?${query}` : ''}`
     next()
   }
 
@@ -104,7 +109,7 @@ export default defineConfig(() => {
   }
 
   return {
-    plugins: [react(), manifestOrigin(), appRoute()],
+    plugins: [react(), manifestOrigin(), cleanUrls()],
     server: { host: '0.0.0.0', port: 3000, strictPort: true },
     build: { rollupOptions: { input } },
   }

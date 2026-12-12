@@ -19,8 +19,8 @@ import { usePet } from '../store/PetStore'
 
 type Mode = 'login' | 'signup' | 'reset'
 
-// The homepage buttons link to /?mode=signup and /?mode=login, so the form opens
-// on the step the visitor asked for instead of guessing from saved accounts.
+// A link can still name the step, so an old install link opens on the form the
+// person asked for instead of guessing from the saved accounts.
 function initialMode(hasAccounts: boolean): Mode {
   const requested = new URLSearchParams(window.location.search).get('mode')
   if (requested === 'signup' || requested === 'login') return requested
@@ -189,9 +189,9 @@ export function AuthScreen() {
   return (
     <div className="auth">
       <div className="auth-panel">
-        <a className="auth-logo" href="/home.html" aria-label="PetLyfe homepage">
+        <span className="auth-logo">
           <Logo height={30} />
-        </a>
+        </span>
 
         <div className="auth-head">
           <h1>{heading}</h1>

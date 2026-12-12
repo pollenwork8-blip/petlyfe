@@ -4,9 +4,11 @@ import { Nav } from './components/layout/Nav'
 import { PetSwitcher } from './components/layout/PetSwitcher'
 import { SubTabs } from './components/layout/SubTabs'
 import { AuthScreen } from './screens/AuthScreen'
+import { InstallScreen } from './screens/InstallScreen'
 import { MapScreen } from './screens/MapScreen'
 import { ResetPasswordScreen } from './screens/ResetPasswordScreen'
-import { isRecoveryLink } from './lib/auth'
+import { emailLink, isRecoveryLink, linkError } from './lib/auth'
+import { isInstalled } from './lib/install'
 import { setHapticsEnabled } from './lib/haptics'
 import { TAB_KEY } from './lib/storage'
 import { isTrackerActive } from './lib/tracker'
@@ -126,6 +128,10 @@ export function App() {
   // Read before Supabase consumes the link's tokens: only a reset link needs
   // the extra step, a confirmation link goes straight into the app.
   const [recovering, setRecovering] = useState(() => isRecoveryLink())
+  // A page opened from an emailed link is let past the install gate: a mail app
+  // always opens a browser, so the link has to finish there. A normal visit
+  // still gets the install steps.
+  const [linked] = useState(() => emailLink())
   // The last sub-tab visited in each group, so tapping a bottom-nav item returns
   // you to where you were (Vaccines, Records, …) instead of resetting to Profile.
   const [recent, setRecent] = useState<Partial<Record<Group, Tab>>>({})
@@ -148,6 +154,21 @@ export function App() {
     }
     if (group) setRecent((prev) => (prev[group] === tab ? prev : { ...prev, [group]: tab }))
   }, [tab, group])
+
+  // Sign up and log in belong to the installed app. A browser tab gets the
+  // install steps instead, so the web never shows the forms. The dev build is
+  // the exception: work on the app, the tracker screens included, runs in a
+  // normal tab and never shows the gate.
+  if (!import.meta.env.DEV && !isInstalled() && !linked) {
+    return (
+      <div className="app auth-shell">
+        <main>
+          {/* An expired link says so here, where the link landed. */}
+          <InstallScreen notice={linkError() ?? undefined} />
+        </main>
+      </div>
+    )
+  }
 
   function goToGroup(next: Group) {
     const target = recent[next] ?? SECTIONS[next][0].tab

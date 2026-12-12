@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { fmt, timeAgo } from '../lib/format'
 import { addEvent, removeEvent, useEvents } from '../lib/events'
+import { loadDownloads, type DownloadRow } from '../lib/downloads'
 import { closeEnquiry, loadEnquiries, type MarketEnquiry } from '../lib/marketEnquiries'
 import { decideListing, loadListingRequests } from '../lib/marketAdmin'
 import { loadStore, normalizeUserData, saveStore, type Stored } from '../lib/storage'
@@ -44,6 +45,10 @@ export function AdminConsole() {
   const [remoteRows, setRemoteRows] = useState<Row[] | null>(null)
   const [listingsError, setListingsError] = useState('')
   const [loadingListings, setLoadingListings] = useState(false)
+  /** Finished installs from every phone and desktop. Null means the read was refused. */
+  const [downloads, setDownloads] = useState<DownloadRow[] | null>(null)
+  const [downloadsError, setDownloadsError] = useState('')
+  const [loadingDownloads, setLoadingDownloads] = useState(false)
 
   const accounts = useMemo(
     () =>
@@ -206,6 +211,23 @@ export function AdminConsole() {
     )
   }
 
+  const refreshDownloads = async () => {
+    if (!adminKey.trim()) {
+      setDownloads(null)
+      setDownloadsError('Add the admin key to read the download count.')
+      return
+    }
+    setLoadingDownloads(true)
+    const rows = await loadDownloads(adminKey.trim())
+    setLoadingDownloads(false)
+    setDownloads(rows)
+    setDownloadsError(
+      rows === null
+        ? 'Could not read the download count. Check the admin key and the connection.'
+        : '',
+    )
+  }
+
   const finishEnquiry = async (id: string) => {
     const ok = await closeEnquiry(adminKey.trim(), id)
     if (!ok) {
@@ -220,6 +242,14 @@ export function AdminConsole() {
         ) ?? list,
     )
   }
+
+  const downloadTotal = downloads?.length ?? 0
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
+  const downloadsThisWeek = (downloads ?? []).filter(
+    (row) => new Date(row.created_at).getTime() >= weekAgo,
+  ).length
+  const onPlatform = (name: string) =>
+    (downloads ?? []).filter((row) => row.platform === name).length
 
   const FILTERS: { id: Filter; label: string }[] = [
     { id: 'pending', label: 'Awaiting approval' },
@@ -269,6 +299,61 @@ export function AdminConsole() {
           <span>Groomer suggestions</span>
         </div>
       </section>
+
+      <h2>
+        Downloads <span className="count">{downloads === null ? '—' : downloadTotal}</span>
+      </h2>
+      <div className="event-form">
+        {!adminKey.trim() && (
+          <input
+            type="password"
+            aria-label="Admin key"
+            placeholder="Admin key (ADMIN_KEY in Vercel)"
+            value={adminKey}
+            onChange={(event) => rememberKey(event.target.value)}
+          />
+        )}
+        <button
+          type="button"
+          className="ghost"
+          disabled={loadingDownloads}
+          onClick={() => void refreshDownloads()}
+        >
+          {loadingDownloads ? 'Loading…' : 'Refresh downloads'}
+        </button>
+      </div>
+      {downloads === null ? (
+        <p className="empty">
+          {downloadsError ||
+            'Add the admin key above, then refresh to read the download count.'}
+        </p>
+      ) : (
+        <section className="stats">
+          <div className="stat">
+            <b>{downloadTotal}</b>
+            <span>Downloads, all time</span>
+          </div>
+          <div className="stat">
+            <b>{downloadsThisWeek}</b>
+            <span>Downloads, last 7 days</span>
+          </div>
+          <div className="stat">
+            <b>{onPlatform('ios')}</b>
+            <span>On iPhone and iPad</span>
+          </div>
+          <div className="stat">
+            <b>{onPlatform('android')}</b>
+            <span>On Android</span>
+          </div>
+          <div className="stat">
+            <b>{onPlatform('desktop')}</b>
+            <span>On desktop</span>
+          </div>
+        </section>
+      )}
+      {downloads !== null && downloadsError && (
+        <p className="declined-reason">{downloadsError}</p>
+      )}
 
       <h2>
         Listing requests <span className="count">{rows.length}</span>

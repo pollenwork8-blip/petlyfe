@@ -11,10 +11,11 @@
  *   data-download-app  store routing only: a configured store listing wins,
  *                      otherwise the link's own href ("/" opens the app).
  *
- * The PetLyfe app is one web app: the same build runs on iPhone and Android,
- * installs to the home screen, opens full-screen without a browser bar, and
- * lands on the auth screen (/?mode=signup or /?mode=login). That is the
- * download today, and it needs no store.
+ * The PetLyfe app is one web app: the same build runs on iPhone, Android and a
+ * desktop, installs to the home screen or desktop, and opens full-screen
+ * without a browser bar. Sign up and log in happen in the installed app only,
+ * so a browser tab at /app shows the install steps instead of the forms. That
+ * is the download today, and it needs no store.
  *
  * When a store listing goes live, put its URL in the matching slot below. Every
  * download button reads this file, so switching from install-in-browser to a
@@ -39,6 +40,30 @@ window.PETLYFE_STORES = {
   var isAndroid = /Android/i.test(ua)
   var platform = isIOS ? 'ios' : isAndroid ? 'android' : 'other'
   var storeUrl = stores[platform] || ''
+
+  // The admin counts finished installs, so one report goes out per device. The
+  // installed app reads the same saved flag, which keeps a launch from counting
+  // the same install twice.
+  var DOWNLOADED_KEY = 'petlyfe.downloaded'
+  function reportDownload() {
+    try {
+      if (localStorage.getItem(DOWNLOADED_KEY) === '1') return
+      localStorage.setItem(DOWNLOADED_KEY, '1')
+    } catch (error) {
+      /* storage blocked: send the count anyway */
+    }
+    try {
+      fetch('/api/downloads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ platform: platform }),
+        keepalive: true,
+      })
+    } catch (error) {
+      /* the download still works without a count */
+    }
+  }
+  addEventListener('appinstalled', reportDownload)
 
   function isStandalone() {
     return (
@@ -106,7 +131,7 @@ window.PETLYFE_STORES = {
   var INSTALL_SHEETS = {
     ios: {
       title: 'Install PetLyfe on your iPhone',
-      lede: 'PetLyfe installs straight from Safari — there is no store download. It then opens full-screen from your home screen.',
+      lede: 'PetLyfe installs straight from Safari — there is no store download. Sign up and log in happen in the app only, so add PetLyfe to your home screen first.',
       steps: [
         'Open PetLyfe in Safari on this device.',
         'Tap the Share button in the toolbar.',
@@ -116,13 +141,23 @@ window.PETLYFE_STORES = {
     },
     android: {
       title: 'Install PetLyfe on your Android phone',
-      lede: 'PetLyfe installs straight from Chrome — there is no store download. It then opens full-screen from your home screen.',
+      lede: 'PetLyfe installs straight from Chrome — there is no store download. Sign up and log in happen in the app only, so add PetLyfe to your home screen first.',
       steps: [
         'Open this page in Chrome on this device.',
         'Tap the ⋮ menu in the top-right corner.',
         'Choose “Install app” or “Add to Home screen”.',
       ],
       note: '',
+    },
+    desktop: {
+      title: 'Install PetLyfe on this computer',
+      lede: 'Sign up and log in happen in the app only. Install PetLyfe on this computer, then open it from your desktop.',
+      steps: [
+        'In Chrome or Edge, click the install icon in the address bar and choose Install.',
+        'In Safari, open the File menu and choose “Add to Dock”.',
+        'Firefox cannot install the app: open this page in Chrome, Edge or Safari.',
+      ],
+      note: 'Already installed? Open PetLyfe from your desktop.',
     },
   }
 
@@ -199,8 +234,8 @@ window.PETLYFE_STORES = {
       var choice = await prompt.userChoice
       if (choice && choice.outcome === 'accepted') return
     }
-    if ((isIOS || isAndroid) && openSheet(isIOS ? 'ios' : 'android', link)) return
-    // Desktop browsers run the app at /app — nothing to install.
+    if (openSheet(isIOS ? 'ios' : isAndroid ? 'android' : 'desktop', link)) return
+    // No sheet on this page: the app's own install page has the steps.
     location.href = '/app'
   }
 

@@ -303,6 +303,10 @@ a.btn:hover{filter:brightness(.97)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .auth-error{color:var(--danger);font-size:12px;font-weight:600;line-height:1.4;margin:8px 0 0}
 .auth-notice{color:var(--acc);font-size:12px;font-weight:600;line-height:1.4;margin:8px 0 0}
+.install-steps{margin:16px 0 0;padding-left:20px;display:grid;gap:8px;font-size:12.5px;line-height:1.5;color:var(--mute)}
+.install-steps li{padding-left:2px}
+.install-steps li::marker{color:var(--acc);font-weight:700}
+.install-already{margin:14px 0 0;text-align:center;font-size:11px;line-height:1.5;color:var(--mute)}
 
 /* Ratings */
 .stars{display:inline-flex;align-items:center;gap:1px;line-height:0;color:color-mix(in srgb,var(--mute) 65%,transparent)}
