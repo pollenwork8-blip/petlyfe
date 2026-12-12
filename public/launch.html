@@ -6,130 +6,146 @@
   <title>PetLyfe is launching soon — join the waitlist | PetLyfe</title>
   <meta name="description" content="PetLyfe is launching soon: one record for your pet's photo, microchip, jabs and lost-pet poster. Join the waitlist with your email and phone number.">
   <link rel="canonical" href="https://www.petlyfe.co.za/launch">
-  <meta name="theme-color" content="#FBF4E4">
+  <meta name="theme-color" content="#0E4430">
   <link rel="icon" href="/icons/petlyfe-icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/icons/petlyfe-icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Manrope:wght@400;500;600;700;800&display=swap">
   <style>
-    /* One screen, one decision: read the line, leave two details, done. */
+    /* One screen, one decision. The photo is the page; the words sit on it. */
     :root{
-      --bg:#FBF4E4; --surface:#FFFDF8;
-      --ink:#292D29; --muted:#5F665D;
-      --forest:#145C42; --lime:#C8F39A; --orange:#F28A3C;
-      --line:rgba(41,45,41,.14);
+      --cream:#FBF4E4; --forest:#145C42; --lime:#C8F39A; --orange:#F28A3C;
       --head:"Bricolage Grotesque","Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-      color-scheme:light;
+      color-scheme:dark;
     }
     *{box-sizing:border-box}
     html{-webkit-text-size-adjust:100%}
     body{
-      margin:0; min-height:100svh; color:var(--ink);
+      margin:0; min-height:100vh; min-height:100svh;
       font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-      font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;
-      display:flex; flex-direction:column; align-items:center;
-      background:var(--bg);
+      font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
+      color:var(--cream);
+      background:var(--forest) url('/launch/hero.jpg') center 20%/cover no-repeat;
+      display:flex; flex-direction:column;
     }
-    /* A real photo band at the top, so the dog is in view on a phone too. The
-       card lifts over it, as the posters put the photo above the words. */
-    .hero{
-      width:100%; flex:none; position:relative;
-      height:clamp(250px,40vh,430px);
-      background:var(--forest) url('/launch/hero.jpg') center 34%/cover no-repeat;
+    /* A forest scrim, not a panel: the photo stays the page, the words stay
+       readable. It is darker at the bottom, where the form sits. */
+    body::before{
+      content:""; position:fixed; inset:0; pointer-events:none;
+      background:linear-gradient(180deg,
+        rgba(8,28,20,.62) 0%,
+        rgba(8,28,20,.20) 26%,
+        rgba(8,28,20,.62) 52%,
+        rgba(8,28,20,.92) 78%,
+        rgba(8,28,20,.96) 100%);
     }
-    .hero::after{
-      content:""; position:absolute; inset:0;
-      background:linear-gradient(180deg,rgba(20,92,66,.05) 0%,rgba(251,244,228,0) 52%,rgba(251,244,228,.92) 100%);
-    }
-
-    /* The three brand colours, in the order the app uses them. */
-    .stripe{display:flex; height:6px; flex:none; width:100%}
+    .stripe{position:fixed; left:0; right:0; top:0; height:5px; display:flex; z-index:3}
     .stripe span{flex:1}
     .stripe .a{background:var(--lime)}
     .stripe .b{background:var(--orange)}
     .stripe .c{background:var(--forest)}
-    .wrap{width:100%; max-width:560px; margin:0 auto; padding:0 24px}
-    main{flex:1; width:100%; display:flex; justify-content:center; align-items:flex-start;
-      margin-top:-64px; padding:0 14px 22px; position:relative; z-index:1}
-    @media (min-width:900px){ main{margin-top:-96px} }
-    .card{
-      width:100%; max-width:560px; background:var(--bg); border-radius:26px;
-      padding:clamp(22px,5.4vw,34px); box-shadow:0 30px 70px -34px rgba(6,26,18,.65);
+    .page{
+      position:relative; z-index:1; flex:1;
+      width:100%; max-width:560px; margin:0 auto;
+      display:flex; flex-direction:column; justify-content:space-between;
+      padding:max(22px,env(safe-area-inset-top)) 22px max(18px,env(safe-area-inset-bottom));
+      gap:26px;
     }
-    .logo{height:36px; width:auto; display:block}
+    .top{display:flex; align-items:center; justify-content:space-between; gap:14px}
+    .logo{height:30px; width:auto; display:block}
     .kicker{
-      display:inline-flex; align-items:center; gap:8px; margin:clamp(26px,5vh,44px) 0 0;
-      font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; color:var(--forest);
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase;
+      color:var(--cream); background:rgba(8,28,20,.42); border:1px solid rgba(251,244,228,.22);
+      padding:7px 12px; border-radius:999px; backdrop-filter:blur(6px);
     }
-    .kicker::before{content:""; width:7px; height:7px; border-radius:50%; background:var(--orange)}
+    .kicker::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--orange)}
+    .bottom{display:flex; flex-direction:column}
     h1{
-      font-family:var(--head); font-size:clamp(30px,7.6vw,42px); line-height:1.05;
-      letter-spacing:-.03em; font-weight:800; margin:14px 0 0;
+      font-family:var(--head); font-weight:800; letter-spacing:-.03em;
+      font-size:clamp(30px,8.2vw,44px); line-height:1.03; margin:0;
+      text-shadow:0 2px 18px rgba(4,18,12,.35);
     }
-    h1 em{font-style:normal; display:block; width:fit-content; color:var(--forest); box-shadow:inset 0 -.16em 0 var(--lime)}
-    .lede{margin:16px 0 0; color:var(--muted); font-size:clamp(16px,4.2vw,17.5px)}
+    h1 em{font-style:normal; display:block; width:fit-content; color:var(--lime)}
+    .lede{margin:12px 0 0; font-size:clamp(14px,3.9vw,16px); line-height:1.5; color:rgba(251,244,228,.86); max-width:44ch}
     .offer{
-      margin:22px 0 0; padding:14px 16px; border-radius:16px;
-      background:var(--lime); color:var(--forest); font-weight:700; font-size:15px;
-      display:flex; gap:10px; align-items:flex-start; line-height:1.4;
+      margin:16px 0 0; padding:11px 14px; border-radius:14px;
+      background:var(--lime); color:var(--forest); font-size:13.5px; font-weight:700; line-height:1.35;
+      display:flex; gap:9px; align-items:flex-start;
     }
     .offer strong{font-weight:800}
-    .places{display:block; margin-top:4px; font-size:13px; font-weight:600; opacity:.82}
-    form{margin:24px 0 0; display:grid; gap:10px}
+    .places{display:block; margin-top:2px; font-size:12px; font-weight:600; opacity:.8}
+    form{margin:14px 0 0; display:grid; gap:9px}
     label{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}
     input{
-      width:100%; padding:15px 16px; border:1px solid var(--line); border-radius:14px;
-      background:var(--surface); color:var(--ink); font:inherit; font-size:16px;
+      width:100%; padding:14px 15px; border:1px solid rgba(251,244,228,.28); border-radius:13px;
+      background:rgba(251,244,228,.96); color:#292D29; font:inherit; font-size:16px;
       -webkit-appearance:none; appearance:none;
     }
-    input::placeholder{color:#8A9086}
-    input:focus{outline:none; border-color:var(--forest); box-shadow:0 0 0 3px rgba(20,92,66,.16)}
+    input::placeholder{color:#6C736A}
+    input:focus{outline:none; border-color:var(--lime); box-shadow:0 0 0 3px rgba(200,243,154,.35)}
     button{
-      width:100%; padding:16px 18px; border:0; border-radius:14px; cursor:pointer;
-      background:var(--forest); color:#fff; font:inherit; font-weight:800; font-size:16px;
+      width:100%; padding:15px 18px; border:0; border-radius:13px; cursor:pointer;
+      background:var(--lime); color:var(--forest); font:inherit; font-weight:800; font-size:16px;
       transition:transform .12s ease, background-color .12s ease;
     }
-    button:active{transform:scale(.985); background:#0E4430}
-    button[disabled]{opacity:.6; cursor:progress}
-    .note{margin:12px 0 0; font-size:13px; color:var(--muted); text-align:center}
-    .msg{margin:12px 0 0; font-size:14px; font-weight:600; color:#A23B2A; min-height:1.2em}
-    .done{display:none; margin-top:24px; padding:20px; border-radius:18px; background:var(--forest); color:#fff}
-    .done h2{font-family:var(--head); font-size:24px; line-height:1.1; margin:0; letter-spacing:-.02em}
-    .done p{margin:8px 0 0; color:#D8E4D0; font-size:15px}
-    .done .tick{
-      width:34px; height:34px; border-radius:50%; background:var(--lime); color:var(--forest);
-      display:flex; align-items:center; justify-content:center; font-weight:800; margin-bottom:12px;
-    }
+    button:active{transform:scale(.985); background:#B9EC85}
+    button[disabled]{opacity:.65; cursor:progress}
+    .note{margin:9px 0 0; font-size:12px; color:rgba(251,244,228,.66); text-align:center}
+    .msg{margin:8px 0 0; font-size:13px; font-weight:600; color:#FFC9A8; min-height:1.1em}
+    .done{display:none; margin-top:14px; padding:16px 18px; border-radius:16px;
+      background:rgba(200,243,154,.96); color:var(--forest)}
+    .done h2{font-family:var(--head); font-size:21px; line-height:1.1; margin:0; letter-spacing:-.02em}
+    .done p{margin:6px 0 0; font-size:14px; color:#24503C}
     .sent form,.sent .note{display:none}
     .sent .done{display:block}
     .sent .msg{min-height:0; margin:0}
-    footer{padding:0 0 max(18px,env(safe-area-inset-bottom)); font-size:12px; color:var(--muted); text-align:center}
+    footer{
+      position:relative; z-index:1; text-align:center; font-size:11px;
+      color:rgba(251,244,228,.6); padding:0 16px max(14px,env(safe-area-inset-bottom));
+    }
     footer a{color:inherit}
-    /* On a wide screen the photo takes its own column, so the portrait frame
-       is shown whole instead of cropped to a strip. */
+    /* A wide screen keeps the photo whole and puts the words on its left side. */
     @media (min-width:900px){
-      body{display:grid; grid-template-columns:minmax(340px,42%) 1fr; grid-template-rows:auto 1fr auto; align-items:stretch}
-      .stripe{grid-column:1 / -1}
-      .hero{grid-column:1; grid-row:2; height:auto; min-height:calc(100svh - 6px); background-position:50% 30%}
-      .hero::after{background:linear-gradient(90deg,rgba(20,92,66,.04) 0%,rgba(251,244,228,0) 72%,rgba(251,244,228,.55) 100%)}
-      main{grid-column:2; grid-row:2; margin-top:0; align-items:flex-start; padding:44px 24px 24px}
-      footer{grid-column:2; grid-row:3}
+      body{background-position:50% 32%}
+      body::before{
+        background:linear-gradient(90deg,
+          rgba(8,28,20,.94) 0%,
+          rgba(8,28,20,.80) 34%,
+          rgba(8,28,20,.30) 62%,
+          rgba(8,28,20,.06) 100%);
+      }
+      .page{max-width:1180px; padding:max(34px,env(safe-area-inset-top)) 56px 26px}
+      .bottom{max-width:520px}
+      h1{font-size:56px}
+      .lede{font-size:17px}
+      .offer{font-size:15px; padding:13px 16px}
+      form{max-width:440px}
+      .note{text-align:left}
+      footer{text-align:left; padding:0 56px 22px}
+    }
+    /* Short screens: let the page scroll rather than cut the form. */
+    @media (max-height:640px){
+      body{min-height:100svh}
+      .page{justify-content:flex-start; gap:18px}
     }
   </style>
 </head>
 <body>
   <div class="stripe" aria-hidden="true"><span class="a"></span><span class="b"></span><span class="c"></span></div>
-  <div class="hero" aria-hidden="true"></div>
-  <main>
-    <div class="card">
-      <a href="/" aria-label="PetLyfe home"><img class="logo" src="/brand/petlyfe-light.svg" alt="PetLyfe" width="220" height="40"></a>
 
+  <div class="page">
+    <div class="top">
+      <a href="/" aria-label="PetLyfe home"><img class="logo" src="/brand/petlyfe-dark.svg" alt="PetLyfe" width="165" height="30"></a>
       <p class="kicker">Launching soon</p>
-      <h1>The vet asks for the file. <em>You already have it.</em></h1>
+    </div>
+
+    <div class="bottom">
+      <h1>The vet asks for the file.<em>You already have it.</em></h1>
       <p class="lede">One record for your pet: the photo, the microchip, the jabs and the lost-pet poster. On your phone, ready when someone asks.</p>
 
-      <p class="offer" id="offer"><span aria-hidden="true">★</span><span id="offer-text"><strong>First 25 pet owners on the list:</strong> PetLyfe Plus for life for R49, once.</span></p>
+      <p class="offer" id="offer"><span aria-hidden="true">★</span><span id="offer-text"><strong>First 25 on the list:</strong> PetLyfe Plus for life for R49, once.</span></p>
 
       <form id="join" novalidate>
         <label for="email">Email address</label>
@@ -142,28 +158,25 @@
       </form>
 
       <div class="done" id="done" role="status" aria-live="polite">
-        <div class="tick" aria-hidden="true">✓</div>
-        <h2 id="done-title">You are on the list.</h2>
-        <p id="done-text">We will message you when PetLyfe opens. Watch your inbox and your phone.</p>
+        <h2>You are on the list.</h2>
+        <p>We will message you when PetLyfe opens. Watch your inbox and your phone.</p>
       </div>
     </div>
-  </main>
-  <footer>
-    <div class="wrap">PetLyfe Group (Pty) Ltd · Gauteng, South Africa · <a href="/">petlyfe.co.za</a></div>
-  </footer>
+  </div>
+
+  <footer>PetLyfe Group (Pty) Ltd · Gauteng, South Africa · <a href="/">petlyfe.co.za</a></footer>
+
   <script>
     (function () {
       var form = document.getElementById('join')
       var msg = document.getElementById('msg')
       var body = document.body
       var button = form.querySelector('button')
-      var doneText = document.getElementById('done-text')
-      var doneTitle = document.getElementById('done-title')
       var offerText = document.getElementById('offer-text')
 
       // The offer covers the first 25 sign-ups. The server counts the list, so
       // the page can say what is left and stop promising a place that is gone.
-      var OFFER = '<strong>First 25 pet owners on the list:</strong> PetLyfe Plus for life for R49, once.'
+      var OFFER = '<strong>First 25 on the list:</strong> PetLyfe Plus for life for R49, once.'
       function showPlaces(left, full) {
         if (full) {
           offerText.innerHTML = '<strong>The 25 places are taken.</strong> Join the list and we will tell you when PetLyfe opens.'
@@ -201,8 +214,6 @@
           })
           .then(function (result) {
             if (!result.ok) throw new Error((result.data && result.data.error) || 'We could not save your details. Try again.')
-            doneTitle.textContent = 'You are on the list.'
-            doneText.textContent = 'We will message you when PetLyfe opens. Watch your inbox and your phone.'
             body.classList.add('sent')
             loadPlaces()
           })
