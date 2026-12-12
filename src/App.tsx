@@ -252,6 +252,7 @@ export function App() {
                     setSafetyTarget('safety-alert')
                     setTab('safety')
                   }}
+                  onOpenPlus={() => setTab('settings')}
                 />
               )}
               {tab === 'vax' && <VaccinesScreen />}
@@ -261,7 +262,7 @@ export function App() {
                   onOpenProfile={() => setTab('profile')}
                 />
               )}
-              {tab === 'files' && <PetFilesScreen />}
+              {tab === 'files' && <PetFilesScreen onOpenPlus={() => setTab('settings')} />}
               {tab === 'safety' && (
                 <SafetyScreen
                   onOpenProfile={() => setTab('profile')}
@@ -269,7 +270,7 @@ export function App() {
                   onTargetDone={() => setSafetyTarget(null)}
                 />
               )}
-              {tab === 'market' && <MarketScreen />}
+              {tab === 'market' && <MarketScreen onOpenPlus={() => setTab('settings')} />}
               {tab === 'neighbourhood' && <FriendsScreen />}
               {tab === 'shop' && <ShopScreen />}
               {tab === 'budget' && <BudgetScreen />}

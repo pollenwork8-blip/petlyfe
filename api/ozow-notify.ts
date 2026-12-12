@@ -114,10 +114,14 @@ export default async function handler(req: any, res: any) {
   try {
     // A Complete payment is final: a later Error or Abandoned must not undo it.
     const current = await fetch(
-      `${url}/rest/v1/ozow_payments?select=reference,status&reference=eq.${encodeURIComponent(reference)}`,
+      `${url}/rest/v1/ozow_payments?select=reference,status,user_id&reference=eq.${encodeURIComponent(reference)}`,
       { headers },
     )
-    const rows = (await current.json().catch(() => [])) as { status?: string }[]
+    const rows = (await current.json().catch(() => [])) as {
+      status?: string
+      user_id?: string | null
+    }[]
+    const before = Array.isArray(rows) ? rows[0] : undefined
     const paid = Array.isArray(rows) && rows.some((row) => row.status === 'Complete')
     if (paid && status !== 'Complete') {
       res.status(200).json({ ok: true })
@@ -141,6 +145,31 @@ export default async function handler(req: any, res: any) {
     if (!response.ok) {
       res.status(500).json({ error: 'could not record the notification' })
       return
+    }
+
+    // A PetLyfe Plus month. The plan is added once per payment reference, so a
+    // repeated notification cannot add the same month twice.
+    if (
+      status === 'Complete' &&
+      before?.status !== 'Complete' &&
+      reference.startsWith('PLP') &&
+      before?.user_id
+    ) {
+      const granted = await fetch(`${url}/rest/v1/rpc/grant_plus`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          p_user: before.user_id,
+          p_months: 1,
+          p_source: 'ozow',
+          p_reference: reference,
+        }),
+      })
+      if (!granted.ok) {
+        console.error('plus grant', granted.status, await granted.text())
+        res.status(500).json({ error: 'could not open the plan' })
+        return
+      }
     }
   } catch {
     res.status(500).json({ error: 'could not reach the database' })

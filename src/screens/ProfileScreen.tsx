@@ -5,6 +5,7 @@ import { Field, Input, Select } from '../components/ui/Field'
 import { BreedPicker } from '../components/ui/BreedPicker'
 import { IdCard } from '../components/ui/IdCard'
 import { Note } from '../components/ui/Tag'
+import { PlusLock } from '../components/ui/PlusLock'
 import { PetAvatar } from '../components/ui/PetAvatar'
 import { PetIcon } from '../components/ui/PetIcon'
 import { PET_TYPES, petTypeOf } from '../lib/petTypes'
@@ -15,17 +16,22 @@ import { age, bdayIn, fmt } from '../lib/format'
 import { formText, readImage } from '../lib/file'
 import { formatAddress } from '../lib/address'
 import { hasPetProfile } from '../lib/pet'
+import { usePlan } from '../lib/plus'
 import { loadPet } from '../lib/storage'
 import { usePet } from '../store/PetStore'
 import type { FileData } from '../types'
 
 const GENDERS = ['Female', 'Male']
 
-type ProfileScreenProps = { onOpenLostAlert: () => void }
+type ProfileScreenProps = { onOpenLostAlert: () => void; onOpenPlus?: () => void }
 
-export function ProfileScreen({ onOpenLostAlert }: ProfileScreenProps) {
+export function ProfileScreen({ onOpenLostAlert, onOpenPlus }: ProfileScreenProps) {
   const { state, update, addPet } = usePet()
   const { notify } = useToast()
+  const plan = usePlan()
+  // One pet is free, every pet after that needs the plan.
+  const locked = plan.ready && !plan.active
+  const [petGate, setPetGate] = useState(false)
   const pet = state.pet
   const address = formatAddress(state.acct.address)
   const ready = hasPetProfile(pet)
@@ -300,10 +306,25 @@ export function ProfileScreen({ onOpenLostAlert }: ProfileScreenProps) {
         <Button type="button" variant="ghost" onClick={onOpenLostAlert}>
           <Icon name="shield" size={15} /> Lost-pet alert
         </Button>
-        <Button type="button" variant="ghost" onClick={addPet}>
+        <Button
+          type="button"
+          variant="ghost"
+          onClick={() => {
+            if (locked) {
+              setPetGate(true)
+              return
+            }
+            addPet()
+          }}
+        >
           Add pet
         </Button>
       </div>
+      {locked && petGate && (
+        <PlusLock title="More than one pet needs PetLyfe Plus" onOpenPlus={onOpenPlus}>
+          One pet stays free. The plan adds every pet after that, each with its own records.
+        </PlusLock>
+      )}
       <IdCard />
       {deletePet && (
         <Card>

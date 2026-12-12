@@ -20,6 +20,7 @@ import type { Theme } from '../types'
 import { BackupCard } from './account/BackupCard'
 import { BillingCard } from './account/BillingCard'
 import { BlockedPeople } from './account/BlockedPeople'
+import { PlusCard } from './account/PlusCard'
 import { PushCard } from './account/PushCard'
 import { ReminderEmailCard } from './account/ReminderEmailCard'
 
@@ -168,6 +169,9 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
         </form>
       </FormCard>
 
+      <SectionTitle>PetLyfe Plus</SectionTitle>
+      <PlusCard />
+
       <SectionTitle>Notifications</SectionTitle>
       <Card style={{ paddingTop: 4 }}>
         <Toggle
@@ -192,7 +196,11 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
 
       <PushCard />
 
-      <ReminderEmailCard />
+      <ReminderEmailCard
+        onOpenPlus={() =>
+          document.getElementById('plus')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        }
+      />
 
       <BlockedPeople />
 

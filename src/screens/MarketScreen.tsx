@@ -3,12 +3,14 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Empty } from '../components/ui/Empty'
 import { Field, Input } from '../components/ui/Field'
+import { PlusLock } from '../components/ui/PlusLock'
 import { Note, Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { formText } from '../lib/file'
 import { fmt, wa } from '../lib/format'
 import { Icon } from '../lib/icons'
 import { GROOMER_PHOTOS } from '../lib/photos'
+import { usePlan } from '../lib/plus'
 import { PhotoSlider } from '../components/ui/PhotoSlider'
 import { seedsWithoutListing, type SeedGroomer } from '../lib/groomers'
 import { sendClaim } from '../lib/marketEnquiries'
@@ -130,9 +132,12 @@ function ProviderProfile({
   )
 }
 
-export function MarketScreen() {
+export function MarketScreen({ onOpenPlus }: { onOpenPlus?: () => void }) {
   const { state, update } = usePet()
   const { notify } = useToast()
+  const plan = usePlan()
+  // Browsing and booking stay free; a business listing needs the plan.
+  const locked = plan.ready && !plan.active
   const [providers, setProviders] = useState<MarketProvider[]>([])
   /** The account's own application, read from the shared queue. */
   const [myListing, setMyListing] = useState<MarketListing | null>(
@@ -768,7 +773,7 @@ export function MarketScreen() {
         )}
       </Card>
 
-      {showListing ? (
+      {showListing && !locked ? (
         <ProviderListingForm
           place={where}
           previous={listing?.status === 'rejected' ? listing : undefined}
@@ -815,12 +820,20 @@ export function MarketScreen() {
                   <span>{listing.declineReason}</span>
                 </div>
               )}
-              <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
-                Send details again
-              </Button>
+              {locked ? (
+                <Note>A Market listing is part of PetLyfe Plus.</Note>
+              ) : (
+                <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
+                  Send details again
+                </Button>
+              )}
             </>
           )}
         </Card>
+      ) : locked ? (
+        <PlusLock title="A Market listing is part of PetLyfe Plus" onOpenPlus={onOpenPlus}>
+          Join the plan to send your business details to PetLyfe. Browsing and booking stay free.
+        </PlusLock>
       ) : (
         <Card className="market-owner">
           <div className="k with-ic">

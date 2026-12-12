@@ -772,6 +772,12 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .price-row b{font-variant-numeric:tabular-nums}
 .price-row.best b{color:var(--ok)}
 
+/* PetLyfe Plus: the plan card, and the card a paid feature shows instead. */
+.plus-perks{display:grid;gap:6px;margin:10px 0;font-size:13px;color:var(--ink)}
+.plus-perk{display:flex;gap:7px;align-items:flex-start;line-height:1.45}
+.plus-perk span{color:var(--ok);font-weight:700}
+.plus-lock{border:1px dashed var(--line)}
+
 /* Today’s log: the title names the day, with the full date under it, so the
    owner reads the day before the rows. */
 .log-title h2{margin-bottom:2px}

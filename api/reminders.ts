@@ -75,7 +75,7 @@ function emailHtml(items: Due[]): string {
     '<p style="margin:16px 0 0;"><a href="' +
     APP_URL +
     '" style="display:inline-block;background:#145C42;color:#FFFDF8;text-decoration:none;padding:11px 18px;border-radius:10px;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;">Open PetLyfe</a></p>' +
-    '<p style="margin:18px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#4E554B;">You get this because reminders by email are on in your PetLyfe account. Turn them off in Account → Notifications.</p>' +
+    '<p style="margin:18px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#4E554B;">You get this because email reminders are on and PetLyfe Plus is active. Turn them off in Account → Notifications.</p>' +
     '</td></tr>' +
     '<tr><td style="padding:14px 22px;background:#F8F1DF;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#4E554B;">PetLyfe Group (Pty) Ltd · Gauteng, South Africa</td></tr>' +
     '</table></td></tr></table></body></html>'
@@ -134,6 +134,22 @@ export default async function handler(req: any, res: any) {
     }
     const accounts = (await prefs.json()) as Row[]
     const mailTo = new Map(accounts.map((row) => [row.user_id, row.email || '']))
+
+    // Email reminders are a PetLyfe Plus feature. Push stays free, so a phone
+    // still gets the care message without the plan. A failed read sends no
+    // email: the push still goes out, and the next daily run tries again.
+    const plans = await fetch(
+      (url as string) +
+        '/rest/v1/plus_subs?select=user_id&until=gt.' +
+        encodeURIComponent(new Date().toISOString()) +
+        '&limit=2000',
+      { headers },
+    )
+    if (!plans.ok) {
+      res.status(502).json({ error: 'could not read the paid plans', status: plans.status })
+      return
+    }
+    const plus = new Set(((await plans.json()) as { user_id: string }[]).map((row) => row.user_id))
 
     // The phones that asked for a push, grouped by account. One run covers both
     // the email and the push, and a date is still mailed or pushed once a day.
@@ -196,7 +212,8 @@ export default async function handler(req: any, res: any) {
         pet + ': ' + (items.length === 1 ? 'a date is due soon' : items.length + ' dates are due soon')
 
       // The email and the push are separate: an account can want one or both.
-      if (to) {
+      // The email needs the paid plan; the push does not.
+      if (to && plus.has(userId)) {
         const sent = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + resend, 'Content-Type': 'application/json' },

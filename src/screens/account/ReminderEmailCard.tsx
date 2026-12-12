@@ -1,24 +1,28 @@
 import { useEffect, useState } from 'react'
+import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Note } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import { Toggle } from '../../components/ui/Toggle'
+import { usePlan } from '../../lib/plus'
 import { loadReminderPrefs, saveReminderPrefs } from '../../lib/reminders'
 import { usePet } from '../../store/PetStore'
 
 /**
  * The switch for email reminders. It is kept apart from the on-device toggles
- * because it is the only one that leaves the browser.
+ * because it is the only one that leaves the browser, and it needs PetLyfe Plus.
  */
-export function ReminderEmailCard() {
+export function ReminderEmailCard({ onOpenPlus }: { onOpenPlus?: () => void }) {
   const { state, session } = usePet()
   const { notify } = useToast()
+  const plan = usePlan()
   const [ready, setReady] = useState(false)
   const [enabled, setEnabled] = useState(false)
   const [email, setEmail] = useState('')
   const [saving, setSaving] = useState(false)
 
   const fallback = state.acct.email || session || ''
+  const locked = plan.ready && !plan.active
 
   useEffect(() => {
     let live = true
@@ -60,19 +64,38 @@ export function ReminderEmailCard() {
       <Toggle
         label="Reminders by email"
         description={
-          fallback
-            ? '7 days before a due date, to ' + (email || fallback)
-            : 'Add an email to your details first'
+          locked
+            ? 'Part of PetLyfe Plus'
+            : fallback
+              ? '7 days before a due date, to ' + (email || fallback)
+              : 'Add an email to your details first'
         }
-        on={enabled}
+        on={locked ? false : enabled}
         onToggle={() => {
+          if (locked) {
+            onOpenPlus?.()
+            return
+          }
           if (!saving) void change(!enabled)
         }}
       />
-      <Note>
-        The email lists every date that is due in the next week. It goes out once a day, and only
-        when something is due. Turn it off here at any time.
-      </Note>
+      {locked ? (
+        <>
+          <Note>Email reminders are part of PetLyfe Plus. Your phone reminders still work.</Note>
+          {onOpenPlus && (
+            <div style={{ marginTop: 8 }}>
+              <Button type="button" variant="ghost" onClick={onOpenPlus}>
+                See PetLyfe Plus
+              </Button>
+            </div>
+          )}
+        </>
+      ) : (
+        <Note>
+          The email lists every date that is due in the next week. It goes out once a day, and only
+          when something is due. Turn it off here at any time.
+        </Note>
+      )}
     </Card>
   )
 }

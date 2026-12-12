@@ -5,12 +5,14 @@ import { Empty } from '../components/ui/Empty'
 import { Field, Input, Select } from '../components/ui/Field'
 import { FormActions } from '../components/ui/FormCard'
 import { ImageViewer } from '../components/ui/ImageViewer'
+import { PlusLock } from '../components/ui/PlusLock'
 import { Note, Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { formFile, formText, readFile, readImage } from '../lib/file'
 import { useFileSrc } from '../lib/useFileSrc'
 import { fmt, today } from '../lib/format'
 import { Icon } from '../lib/icons'
+import { usePlan } from '../lib/plus'
 import { usePet } from '../store/PetStore'
 import type { FileData, PetFile } from '../types'
 
@@ -51,9 +53,12 @@ function DocActions({ file, onView }: { file: FileData; onView: (src: string) =>
   )
 }
 
-export function PetFilesScreen() {
+export function PetFilesScreen({ onOpenPlus }: { onOpenPlus?: () => void }) {
   const { state, update } = usePet()
   const { notify } = useToast()
+  const plan = usePlan()
+  // Documents stay readable; only new ones need the plan.
+  const locked = plan.ready && !plan.active
   const [adding, setAdding] = useState(false)
   const [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState<string | null>(null)
@@ -117,6 +122,12 @@ export function PetFilesScreen() {
     <>
       <h2>Pet files</h2>
 
+      {locked && !adding && (
+        <PlusLock title="Pet files are part of PetLyfe Plus" onOpenPlus={onOpenPlus}>
+          Keep insurance, pedigree and vet papers in one place. Your saved documents stay open.
+        </PlusLock>
+      )}
+
       {state.files.length === 0 && !adding && (
         <Card>
           <Empty
@@ -124,9 +135,11 @@ export function PetFilesScreen() {
             title="No documents yet"
             hint="Keep insurance, pedigree and adoption papers here."
             action={
-              <Button type="button" onClick={() => setAdding(true)}>
-                Add document
-              </Button>
+              locked ? undefined : (
+                <Button type="button" onClick={() => setAdding(true)}>
+                  Add document
+                </Button>
+              )
             }
           />
         </Card>
@@ -203,7 +216,8 @@ export function PetFilesScreen() {
           </form>
         </Card>
       ) : (
-        state.files.length > 0 && (
+        state.files.length > 0 &&
+        !locked && (
           <div style={{ marginTop: 8 }}>
             <Button onClick={() => setAdding(true)}>+ Add document</Button>
           </div>
