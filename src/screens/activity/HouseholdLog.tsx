@@ -47,8 +47,9 @@ const dayLabel = (iso: string): string => {
   return date.toLocaleDateString(undefined, { weekday: 'long' })
 }
 
-const longDate = (iso: string): string =>
-  new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
+/** A short, clear date for the log: “12 Dec 2026”. */
+const shortDate = (date: Date): string =>
+  date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
 const clock = (iso: string): string =>
   new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
@@ -312,7 +313,7 @@ export function HouseholdLog() {
         groups.push({
           key,
           label: dayLabel(entry.t),
-          date: longDate(entry.t),
+          date: shortDate(new Date(entry.t)),
           entries: [entry],
         })
     }
@@ -323,14 +324,7 @@ export function HouseholdLog() {
     <>
       <div className="log-title">
         <SectionTitle>Today’s log</SectionTitle>
-        <p className="log-date">
-          {new Date().toLocaleDateString(undefined, {
-            weekday: 'long',
-            day: 'numeric',
-            month: 'long',
-            year: 'numeric',
-          })}
-        </p>
+        <p className="log-date">{shortDate(new Date())}</p>
       </div>
 
       {/* One block for care: latest care and one tap fill the first slide, and
@@ -409,8 +403,9 @@ export function HouseholdLog() {
                 </div>
                 {kinds.length > 0 && <span className="tag">No typing</span>}
               </div>
-              <div className="tap-row">
-                {kinds.map((item) => {
+              {kinds.length > 0 && (
+                <div className="tap-row">
+                  {kinds.map((item) => {
                   const done = loggedToday(state.log, item.what)
                   return (
                     <button
@@ -432,31 +427,27 @@ export function HouseholdLog() {
                       <span className="tap-plus" aria-hidden="true">
                         {done ? '✓' : '+'}
                       </span>
-                      <b>{item.label}</b>
-                    </button>
-                  )
-                })}
-                {/* The fourth tile is the owner's own: it opens the setup, so a
-                    custom activity is made where the tap buttons are. */}
-                <button
-                  type="button"
-                  className="tap-btn tap-own"
-                  aria-expanded={own}
-                  aria-controls="own-taps"
-                  onClick={() => setOwn((open) => !open)}
-                >
-                  <span className="tap-ic" aria-hidden="true">
-                    <Icon name="sparkle" size={16} />
-                  </span>
-                  <span className="tap-plus" aria-hidden="true">
-                    {own ? '−' : '+'}
-                  </span>
-                  <b>{kinds.length === 0 ? 'Add a button' : 'Edit taps'}</b>
-                </button>
-              </div>
+                        <b>{item.label}</b>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
               {kinds.length > 0 && (
                 <p className="tap-hint">Ticks stay filled until midnight.</p>
               )}
+              {/* Setup is a small text action, not a tile: it changes the row, it
+                  does not log care. */}
+              <button
+                type="button"
+                className="tap-edit"
+                aria-expanded={own}
+                aria-controls="own-taps"
+                onClick={() => setOwn((open) => !open)}
+              >
+                <Icon name="sparkle" size={11} />
+                {own ? 'Hide setup' : kinds.length === 0 ? 'Set up your buttons' : 'Edit tap buttons'}
+              </button>
               <Note>Logging as {who}.</Note>
 
               {own && (
