@@ -9,8 +9,13 @@ type CareEvent = { date: string; label: string; kind: 'due' | 'done' | 'logged' 
 
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
+type CareCalendarProps = {
+  /** Inside the household log block: no section title and no card of its own. */
+  embedded?: boolean
+}
+
 /** A month of care dates drawn from the records that are already stored. */
-export function CareCalendar() {
+export function CareCalendar({ embedded = false }: CareCalendarProps) {
   const { state } = usePet()
   const now = new Date()
   const current = today()
@@ -52,107 +57,111 @@ export function CareCalendar() {
     setSelected(null)
   }
 
+  const body = (
+    <>
+      {events.length === 0 && !embedded && <Note>No care dates yet.</Note>}
+      <div className="cal-head">
+        <b>{monthLabel}</b>
+        <button type="button" className="cal-step" aria-label="Previous month" onClick={() => move(-1)}>
+          ‹
+        </button>
+        <button type="button" className="cal-step" aria-label="Next month" onClick={() => move(1)}>
+          ›
+        </button>
+        <button
+          type="button"
+          className="cal-today"
+          onClick={() => {
+            const day = new Date()
+            setCursor({ y: day.getFullYear(), m: day.getMonth() })
+            setSelected(current)
+          }}
+        >
+          Today
+        </button>
+      </div>
+
+      <div className="cal-grid">
+        {WEEK.map((day, index) => (
+          <span className="cal-w" key={index}>
+            {day}
+          </span>
+        ))}
+        {Array.from({ length: offset }, (_, index) => (
+          <span key={'gap' + index} />
+        ))}
+        {Array.from({ length: days }, (_, index) => {
+          const date = new Date(cursor.y, cursor.m, index + 1)
+          const key = ymd(date)
+          const dayEvents = byDate.get(key) ?? []
+          const on = selected === key
+          return (
+            <button
+              key={key}
+              type="button"
+              className={'cal-day' + (on ? ' on' : '') + (key === current ? ' today' : '')}
+              aria-pressed={on}
+              aria-label={fmt(key) + (dayEvents.length ? ', ' + dayEvents.length + ' entries' : '')}
+              onClick={() => setSelected(key)}
+            >
+              {index + 1}
+              {dayEvents.length > 0 && (
+                <span className="cal-dots">
+                  {dayEvents.slice(0, 3).map((event, dot) => (
+                    <i className={'cal-dot ' + event.kind} key={dot} />
+                  ))}
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="cal-legend">
+        <span>
+          <i className="cal-dot due" /> Due
+        </span>
+        <span>
+          <i className="cal-dot" /> Logged
+        </span>
+      </div>
+
+      <div className="cal-items">
+        {selected ? (
+          shown.length > 0 ? (
+            <>
+              <div className="k">{fmt(selected)}</div>
+              {shown.map((event, index) => {
+                const left = dleft(event.date)
+                return (
+                  <div className="cal-item" key={event.label + index}>
+                    <i className={'cal-dot ' + event.kind} />
+                    <span>{event.label}</span>
+                    {event.kind === 'due' && (
+                      <Tag warn={left < 0}>
+                        {left === 0 ? 'Today' : left > 0 ? 'in ' + left + ' days' : 'overdue'}
+                      </Tag>
+                    )}
+                  </div>
+                )
+              })}
+            </>
+          ) : (
+            <Note>Nothing on this day.</Note>
+          )
+        ) : (
+          <Note>Tap a day to see what’s due.</Note>
+        )}
+      </div>
+    </>
+  )
+
+  if (embedded) return <div className="cal-embed">{body}</div>
+
   return (
     <>
       <SectionTitle>Care calendar</SectionTitle>
-      <Card>
-        {events.length === 0 && (
-          <Note>No care dates yet.</Note>
-        )}
-        <div className="cal-head">
-          <b>{monthLabel}</b>
-          <button type="button" className="cal-step" aria-label="Previous month" onClick={() => move(-1)}>
-            ‹
-          </button>
-          <button type="button" className="cal-step" aria-label="Next month" onClick={() => move(1)}>
-            ›
-          </button>
-          <button
-            type="button"
-            className="cal-today"
-            onClick={() => {
-              const day = new Date()
-              setCursor({ y: day.getFullYear(), m: day.getMonth() })
-              setSelected(current)
-            }}
-          >
-            Today
-          </button>
-        </div>
-
-        <div className="cal-grid">
-          {WEEK.map((day, index) => (
-            <span className="cal-w" key={index}>
-              {day}
-            </span>
-          ))}
-          {Array.from({ length: offset }, (_, index) => (
-            <span key={'gap' + index} />
-          ))}
-          {Array.from({ length: days }, (_, index) => {
-            const date = new Date(cursor.y, cursor.m, index + 1)
-            const key = ymd(date)
-            const dayEvents = byDate.get(key) ?? []
-            const on = selected === key
-            return (
-              <button
-                key={key}
-                type="button"
-                className={'cal-day' + (on ? ' on' : '') + (key === current ? ' today' : '')}
-                aria-pressed={on}
-                aria-label={fmt(key) + (dayEvents.length ? ', ' + dayEvents.length + ' entries' : '')}
-                onClick={() => setSelected(key)}
-              >
-                {index + 1}
-                {dayEvents.length > 0 && (
-                  <span className="cal-dots">
-                    {dayEvents.slice(0, 3).map((event, dot) => (
-                      <i className={'cal-dot ' + event.kind} key={dot} />
-                    ))}
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="cal-legend">
-          <span>
-            <i className="cal-dot due" /> Due
-          </span>
-          <span>
-            <i className="cal-dot" /> Logged
-          </span>
-        </div>
-
-        <div className="cal-items">
-          {selected ? (
-            shown.length > 0 ? (
-              <>
-                <div className="k">{fmt(selected)}</div>
-                {shown.map((event, index) => {
-                  const left = dleft(event.date)
-                  return (
-                    <div className="cal-item" key={event.label + index}>
-                      <i className={'cal-dot ' + event.kind} />
-                      <span>{event.label}</span>
-                      {event.kind === 'due' && (
-                        <Tag warn={left < 0}>
-                          {left === 0 ? 'Today' : left > 0 ? 'in ' + left + ' days' : 'overdue'}
-                        </Tag>
-                      )}
-                    </div>
-                  )
-                })}
-              </>
-            ) : (
-              <Note>Nothing on this day.</Note>
-            )
-          ) : (
-            <Note>Tap a day to see what’s due.</Note>
-          )}
-        </div>
-      </Card>
+      <Card>{body}</Card>
     </>
   )
 }

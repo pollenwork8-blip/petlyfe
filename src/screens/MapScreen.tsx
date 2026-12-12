@@ -488,10 +488,9 @@ function SleepPanel() {
 type MapScreenProps = {
   onOpenProfile: () => void
   onOpenShop: () => void
-  onOpenCalendar: () => void
 }
 
-export function MapScreen({ onOpenProfile, onOpenCalendar }: MapScreenProps) {
+export function MapScreen({ onOpenProfile }: MapScreenProps) {
   const { state, session } = usePet()
   const ready = hasPetProfile(state.pet)
   // Tracking is the tracker's part of the app: activating the device switches
@@ -615,7 +614,7 @@ export function MapScreen({ onOpenProfile, onOpenCalendar }: MapScreenProps) {
       </div>
       {/* One log, above or below the tracker: without a tracker (or before any
           entry) it leads, because care logging is what works on day one. */}
-      {logAbove && <HouseholdLog onOpenCalendar={onOpenCalendar} />}
+      {logAbove && <HouseholdLog />}
 
       {!ready ? (
         <Card className="big">
@@ -760,7 +759,7 @@ export function MapScreen({ onOpenProfile, onOpenCalendar }: MapScreenProps) {
         </>
       )}
 
-      {!logAbove && <HouseholdLog onOpenCalendar={onOpenCalendar} />}
+      {!logAbove && <HouseholdLog />}
 
       <div className="activity-head">
         <SectionTitle>Pet friendly places</SectionTitle>

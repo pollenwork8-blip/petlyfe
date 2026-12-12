@@ -10,7 +10,6 @@ import { fmt } from '../lib/format'
 import { Icon } from '../lib/icons'
 import { usePet } from '../store/PetStore'
 import type { HealthRecord } from '../types'
-import { CareCalendar } from './records/CareCalendar'
 import { CareReminders } from './records/CareReminders'
 import { Passport } from './records/Passport'
 import { TimelineForm } from './records/TimelineForm'
@@ -103,7 +102,6 @@ export function RecordsScreen({ onOpenSafety, onOpenProfile }: RecordsScreenProp
         </div>
       </Card>
 
-      <CareCalendar />
       <CareReminders />
       <Passport onOpenProfile={onOpenProfile} />
 

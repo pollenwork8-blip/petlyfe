@@ -805,6 +805,30 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .kind-chip button{width:20px;height:20px;padding:0;border-radius:50%;background:none;color:inherit;font-size:13px;line-height:1;display:grid;place-items:center}
 .kind-chip button:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 18%,transparent);filter:none}
 
+/* The log block: latest care and one tap on the first slide, and the care
+   calendar one swipe to the right. */
+.log-tabs{display:flex;gap:6px}
+.log-tab{padding:6px 12px;border-radius:999px;background:var(--seg);color:var(--mute);font-size:11.5px;font-weight:700;box-shadow:none}
+.log-tab:hover{filter:none;background:var(--acc-soft)}
+.log-tab.on{background:var(--acc);color:var(--acc-ink)}
+.log-slide{display:flex;margin:12px 0 0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.log-slide::-webkit-scrollbar{display:none}
+.log-pane{flex:0 0 100%;min-width:0;scroll-snap-align:start}
+.log-tap{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+/* The owner's own tile sits after the three defaults and opens the setup, so
+   a custom activity is made where the tap buttons are. */
+.tap-own{--tap:var(--brown);--tap-soft:var(--butter);--tap-ink:var(--card);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--brown) 32%,transparent)}
+.tap-setup{margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.tap-setup .kind-form{margin-top:8px}
+/* Inside the log block the month is tighter, so both slides end near the
+   same place and the swipe never leaves a stretch of empty card. */
+.cal-embed{padding-top:2px}
+.cal-embed .cal-head{margin-bottom:2px}
+.cal-embed .cal-day{height:30px;font-size:11px}
+.cal-embed .cal-legend{display:none}
+.cal-embed .cal-items{margin-top:6px;padding-top:6px}
+.cal-embed .cal-item{font-size:11px}
+
 /* One tap: three colour-coded log buttons that look pressable, say what they
    do, invite the first tap, and confirm it by filling with their highlight. */
 .tap-card{position:relative;overflow:hidden}

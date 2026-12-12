@@ -244,7 +244,6 @@ export function App() {
                 <MapScreen
                   onOpenProfile={() => setTab('profile')}
                   onOpenShop={() => setTab('shop')}
-                  onOpenCalendar={() => setTab('wallet')}
                 />
               )}
               {tab === 'profile' && (
