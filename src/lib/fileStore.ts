@@ -89,6 +89,3 @@ export async function fileUrl(file: FileData): Promise<string | null> {
     return null
   }
 }
-
-/** True when the file sits in the file store rather than in the saved record. */
-export const isStored = (file: FileData): boolean => Boolean(file?.path)

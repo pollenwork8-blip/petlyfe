@@ -15,8 +15,6 @@ export function trackerOrder(orders: Order[]): Order | undefined {
   return orders.find((order) => order.status === 'reserved' && holdsTracker(order))
 }
 
-export const hasTracker = (orders: Order[]): boolean => Boolean(trackerOrder(orders))
-
 /**
  * Tracking only runs while a tracker is activated on this device: a reservation
  * alone does not switch the readings on.
@@ -29,11 +27,3 @@ export function activationFor(order: Order): Tracker | null {
   if (!line) return null
   return { activated: new Date().toISOString(), colour: line.colour, order: order.no }
 }
-
-/** “Active since 5 March 2026” — the day the tracker was switched on. */
-export const activatedOn = (tracker: Tracker): string =>
-  new Date(tracker.activated).toLocaleDateString(undefined, {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })

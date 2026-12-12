@@ -230,8 +230,3 @@ export function bookingWhatsApp(
   const number = waNum(phone)
   return (number ? 'https://wa.me/' + number : 'https://wa.me/') + '?text=' + encodeURIComponent(text)
 }
-
-/** Opens a chat with the groomer, addressed by the number on their listing. */
-export function providerWhatsApp(listing: MarketListing, details?: BookingDetails): string {
-  return bookingWhatsApp(listing.business, listing.phone, details)
-}
