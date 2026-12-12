@@ -23,55 +23,24 @@
  * hour in UTC, so a call at any other time is refused. Vercel Hobby fires a
  * daily cron at some point inside that hour, so the real run still works.
  */
-import { dropDead, pushReady, sendPush, type PushSub } from './push-shared.js'
+import {
+  WINDOW_DAYS,
+  addDays,
+  careMessage,
+  dropDead,
+  dueFor,
+  pretty,
+  pushReady,
+  saToday,
+  sendPush,
+  type Due,
+  type PushSub,
+} from './push-shared.js'
 
-const WINDOW_DAYS = 7
 const SCHEDULE_HOUR_UTC = 5 // keep in step with "0 5 * * *" in vercel.json
 const APP_URL = 'https://www.petlyfe.co.za/app'
 
-type Due = { key: string; pet: string; label: string; date: string }
 type Row = { user_id: string; email: string }
-
-const saToday = (): string =>
-  new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString().slice(0, 10)
-
-const addDays = (date: string, days: number): string => {
-  const [y, m, d] = date.split('-').map(Number)
-  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10)
-}
-
-const pretty = (date: string): string => {
-  const [y, m, d] = date.split('-').map(Number)
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-ZA', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  })
-}
-
-function dueFor(data: any, today: string, until: string): Due[] {
-  const done = data && typeof data.done === 'object' && data.done ? data.done : {}
-  const pets = Array.isArray(data?.pets) ? data.pets : []
-  const items: Due[] = []
-
-  for (const pet of pets) {
-    const name = String(pet?.pet?.name || data?.pet?.name || 'Your pet')
-    for (const vax of Array.isArray(pet?.vax) ? pet.vax : []) {
-      const next = String(vax?.next || '')
-      const key = 'v' + String(vax?.id ?? '') + '|' + next
-      if (!next || next < today || next > until || done[key]) continue
-      items.push({ key, pet: name, label: String(vax?.name || 'Vaccination'), date: next })
-    }
-    for (const rec of Array.isArray(pet?.rec) ? pet.rec : []) {
-      const next = String(rec?.next || '')
-      const key = 'r' + String(rec?.id ?? '') + '|' + next
-      if (!next || next < today || next > until || done[key]) continue
-      items.push({ key, pet: name, label: String(rec?.type || 'Care date'), date: next })
-    }
-  }
-  return items.slice(0, 12)
-}
 
 const esc = (value: string): string =>
   value.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string)
@@ -241,14 +210,7 @@ export default async function handler(req: any, res: any) {
       }
 
       if (canPush && userPhones.length > 0) {
-        const result = await sendPush(userPhones, {
-          title: 'PetLyfe',
-          body:
-            items.length === 1
-              ? pet + ': ' + items[0].label + ' is due ' + pretty(items[0].date)
-              : pet + ': ' + items.length + ' dates are due in the next week',
-          tag: 'care-' + today,
-        })
+        const result = await sendPush(userPhones, careMessage(items, today))
         report.pushed += result.sent
         dead.push(...result.dead)
       }

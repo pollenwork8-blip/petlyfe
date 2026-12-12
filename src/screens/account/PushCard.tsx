@@ -12,6 +12,7 @@ import {
   pushSupported,
   savedPhones,
   sendTestPush,
+  type TestKind,
   type TestResult,
 } from '../../lib/push'
 import { usePet } from '../../store/PetStore'
@@ -71,7 +72,7 @@ export function PushCard() {
   const [ready, setReady] = useState(false)
   const [on, setOn] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [testing, setTesting] = useState(false)
+  const [testing, setTesting] = useState<'' | TestKind>('')
   const [saved, setSaved] = useState<number | null>(null)
   const [last, setLast] = useState(readLast)
   const supported = pushSupported()
@@ -139,14 +140,23 @@ export function PushCard() {
   }
 
   // Send one message now, so the owner sees push work without waiting for a
-  // daily job. The line stays on screen after the tap.
-  const sendTest = async () => {
+  // daily job. A care test uses the words of the daily message. The line stays
+  // on screen after the tap, so the wording can be read at any time.
+  const sendTest = async (kind: TestKind) => {
     if (testing) return
-    setTesting(true)
-    const result = await sendTestPush()
-    setTesting(false)
+    setTesting(kind)
+    const result = await sendTestPush(kind)
+    setTesting('')
     const at = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    const line = 'Last test at ' + at + ': ' + testWords(result)
+    const said = result.body ? ' The message said: "' + result.body + '".' : ''
+    const note = result.sample ? ' No date is due this week, so the date is a sample.' : ''
+    const line =
+      (kind === 'care' ? 'Last care date test at ' : 'Last test at ') +
+      at +
+      ': ' +
+      testWords(result) +
+      said +
+      note
     setLast(line)
     saveLast(line)
     if (result.state === 'sent' || result.state === 'none' || result.state === 'refused') {
@@ -216,16 +226,26 @@ export function PushCard() {
         week, and in the evening when tap buttons are still open.
       </Note>
       {on && (
-        <Button
-          variant="ghost"
-          style={{ marginTop: 10 }}
-          disabled={testing}
-          onClick={() => {
-            void sendTest()
-          }}
-        >
-          {testing ? 'Sending…' : 'Send a test message'}
-        </Button>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
+          <Button
+            variant="ghost"
+            disabled={Boolean(testing)}
+            onClick={() => {
+              void sendTest('test')
+            }}
+          >
+            {testing === 'test' ? 'Sending…' : 'Send a test message'}
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={Boolean(testing)}
+            onClick={() => {
+              void sendTest('care')
+            }}
+          >
+            {testing === 'care' ? 'Sending…' : 'Send a care date test'}
+          </Button>
+        </div>
       )}
       {on && (
         <div style={{ marginTop: 8 }}>

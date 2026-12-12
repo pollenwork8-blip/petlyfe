@@ -145,13 +145,22 @@ export async function enablePush(): Promise<PushResult> {
 export type TestResult = {
   state: 'sent' | 'none' | 'signed-out' | 'refused' | 'failed'
   status?: number
+  /** The words the server sent, so the owner can read them on screen. */
+  title?: string
+  body?: string
+  /** True when no date was due, so one sample date was used. */
+  sample?: boolean
 }
 
-export async function sendTestPush(): Promise<TestResult> {
+/** The kind of test words: the short test, or the daily care-date message. */
+export type TestKind = 'test' | 'care'
+
+export async function sendTestPush(kind: TestKind = 'test'): Promise<TestResult> {
   const post = (token: string) =>
     fetch('/api/push-test', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + token },
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kind }),
     })
 
   try {
@@ -170,11 +179,20 @@ export async function sendTestPush(): Promise<TestResult> {
     if (!response.ok) return { state: 'failed', status: response.status }
     const body = await response.json().catch(() => null)
     if (typeof body?.sent !== 'number') return { state: 'failed', status: response.status }
-    if (body.sent > 0) return { state: 'sent' }
-    if (typeof body?.failed === 'number' && body.failed > 0) {
-      return { state: 'refused', status: typeof body?.lastStatus === 'number' ? body.lastStatus : 0 }
+    const words = {
+      title: typeof body?.title === 'string' ? body.title : undefined,
+      body: typeof body?.body === 'string' ? body.body : undefined,
+      sample: body?.sample === true,
     }
-    return { state: 'none' }
+    if (body.sent > 0) return { state: 'sent', ...words }
+    if (typeof body?.failed === 'number' && body.failed > 0) {
+      return {
+        state: 'refused',
+        status: typeof body?.lastStatus === 'number' ? body.lastStatus : 0,
+        ...words,
+      }
+    }
+    return { state: 'none', ...words }
   } catch {
     return { state: 'failed' }
   }

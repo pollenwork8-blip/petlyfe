@@ -21,6 +21,71 @@ export type PushSub = {
 
 export type PushMessage = { title: string; body: string; tag?: string }
 
+/** One care date that is due in the window. */
+export type Due = { key: string; pet: string; label: string; date: string }
+
+/** How many days ahead the daily job looks. Keep in step with api/reminders.ts. */
+export const WINDOW_DAYS = 7
+
+/** Today in South Africa, as yyyy-mm-dd. */
+export const saToday = (): string =>
+  new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString().slice(0, 10)
+
+export const addDays = (date: string, days: number): string => {
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10)
+}
+
+export const pretty = (date: string): string => {
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-ZA', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  })
+}
+
+/** The care dates of one account that fall inside the window and are not done. */
+export function dueFor(data: any, today: string, until: string): Due[] {
+  const done = data && typeof data.done === 'object' && data.done ? data.done : {}
+  const pets = Array.isArray(data?.pets) ? data.pets : []
+  const items: Due[] = []
+
+  for (const pet of pets) {
+    const name = String(pet?.pet?.name || data?.pet?.name || 'Your pet')
+    for (const vax of Array.isArray(pet?.vax) ? pet.vax : []) {
+      const next = String(vax?.next || '')
+      const key = 'v' + String(vax?.id ?? '') + '|' + next
+      if (!next || next < today || next > until || done[key]) continue
+      items.push({ key, pet: name, label: String(vax?.name || 'Vaccination'), date: next })
+    }
+    for (const rec of Array.isArray(pet?.rec) ? pet.rec : []) {
+      const next = String(rec?.next || '')
+      const key = 'r' + String(rec?.id ?? '') + '|' + next
+      if (!next || next < today || next > until || done[key]) continue
+      items.push({ key, pet: name, label: String(rec?.type || 'Care date'), date: next })
+    }
+  }
+  return items.slice(0, 12)
+}
+
+/**
+ * The words of the daily care-date push. The daily job and the test button both
+ * call this, so the test shows the real wording.
+ */
+export function careMessage(items: Due[], today: string): PushMessage {
+  const pet = items[0]?.pet || 'Your pet'
+  return {
+    title: 'PetLyfe',
+    body:
+      items.length === 1
+        ? pet + ': ' + items[0].label + ' is due ' + pretty(items[0].date)
+        : pet + ': ' + items.length + ' dates are due in the next week',
+    tag: 'care-' + today,
+  }
+}
+
 /** True when both keys are set, so a send can work. */
 export function pushReady(): boolean {
   const publicKey = process.env.VAPID_PUBLIC_KEY

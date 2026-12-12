@@ -1,8 +1,14 @@
 /**
  * One test message to the phones of the signed-in owner.
  *
- * The owner taps "Send a test message" on the Account screen and a push arrives
- * in a moment, so a phone can be checked without waiting for the daily jobs.
+ * The owner taps a test button on the Account screen and a push arrives in a
+ * moment, so a phone can be checked without waiting for the daily jobs.
+ *
+ * Two kinds:
+ *   test  "PetLyfe test" and a short line that push works.
+ *   care  the words of the daily care-date message, taken from this account's
+ *         own dates. When no date is due in the next week, one sample date is
+ *         used and the answer says so.
  *
  * The caller must send the access token from the app as a bearer token. The
  * server asks Supabase who that is, then sends only to that account's phones.
@@ -13,7 +19,71 @@
  *
  * Environment variables: the same SUPABASE_* and VAPID_* values as api/reminders.ts.
  */
-import { dropDead, pushReady, sendPush, type PushSub } from './push-shared.js'
+import {
+  WINDOW_DAYS,
+  addDays,
+  careMessage,
+  dropDead,
+  dueFor,
+  pushReady,
+  saToday,
+  sendPush,
+  type Due,
+  type PushMessage,
+  type PushSub,
+} from './push-shared.js'
+
+/** Which words the caller wants. A missing or odd name means the short test. */
+function readKind(req: any): 'test' | 'care' {
+  let data: any = req.body
+  if (typeof data === 'string') {
+    try {
+      data = JSON.parse(data)
+    } catch {
+      data = null
+    }
+  }
+  return data?.kind === 'care' ? 'care' : 'test'
+}
+
+/** The daily message for this account, or one sample date when none is due. */
+async function carePreview(
+  base: string,
+  headers: Record<string, string>,
+  userId: string,
+): Promise<{ message: PushMessage; sample: boolean }> {
+  const today = saToday()
+  const until = addDays(today, WINDOW_DAYS)
+  let data: any = null
+  try {
+    const found = await fetch(
+      base + '/rest/v1/app_state?select=data&user_id=eq.' + encodeURIComponent(userId) + '&limit=1',
+      { headers },
+    )
+    if (found.ok) {
+      const rows = (await found.json()) as { data: any }[]
+      data = rows[0]?.data ?? null
+    }
+  } catch {
+    data = null
+  }
+
+  const real = dueFor(data, today, until)
+  const sample = real.length === 0
+  const items: Due[] = sample
+    ? [
+        {
+          key: 'sample',
+          pet: String(data?.pet?.name || data?.pets?.[0]?.pet?.name || 'Your pet'),
+          label: 'Vaccination',
+          date: addDays(today, 3),
+        },
+      ]
+    : real
+
+  // A test must not push the real message out of the notification tray.
+  return { message: { ...careMessage(items, today), tag: 'care-test' }, sample }
+}
 
 export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store, max-age=0')
@@ -56,6 +126,7 @@ export default async function handler(req: any, res: any) {
     return
   }
 
+  const kind = readKind(req)
   const headers = { apikey: service, Authorization: 'Bearer ' + service, 'Content-Type': 'application/json' }
 
   try {
@@ -74,6 +145,26 @@ export default async function handler(req: any, res: any) {
       return
     }
 
+    let message: PushMessage = { title: 'PetLyfe test', body: 'Push works on this phone.', tag: 'test' }
+    let sample = false
+    if (kind === 'care') {
+      const preview = await carePreview(url, headers, user.id)
+      message = preview.message
+      sample = preview.sample
+    }
+
+    const reply = {
+      ok: true,
+      kind,
+      title: message.title,
+      body: message.body,
+      sample,
+      sent: 0,
+      dropped: 0,
+      failed: 0,
+      lastStatus: 0,
+    }
+
     const found = await fetch(
       url +
         '/rest/v1/push_subs?select=id,user_id,endpoint,p256dh,auth&user_id=eq.' +
@@ -87,19 +178,15 @@ export default async function handler(req: any, res: any) {
     }
     const subs = (await found.json()) as PushSub[]
     if (subs.length === 0) {
-      res.status(200).json({ ok: true, sent: 0, dropped: 0, failed: 0 })
+      res.status(200).json(reply)
       return
     }
 
-    const result = await sendPush(subs, {
-      title: 'PetLyfe test',
-      body: 'Push works on this phone.',
-      tag: 'test',
-    })
+    const result = await sendPush(subs, message)
     await dropDead(url, headers, result.dead)
-    console.log('push-test sent', result.sent, 'failed', result.failed, 'last', result.lastStatus)
+    console.log('push-test', kind, 'sent', result.sent, 'failed', result.failed, 'last', result.lastStatus)
     res.status(200).json({
-      ok: true,
+      ...reply,
       sent: result.sent,
       dropped: result.dead.length,
       failed: result.failed,
