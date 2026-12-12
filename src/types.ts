@@ -65,6 +65,9 @@ export type Tracker = {
   order: string
 }
 
+/** One activity the owner added to the household log, with the icon it shows. */
+export type LogKind = { what: string; label: string; icon: string; tone: string }
+
 export type Account = {
   owner: string
   email: string
@@ -83,6 +86,8 @@ export type Account = {
   /** The Market area this account last picked, so another account on the same
    * phone keeps its own. */
   marketArea?: string
+  /** Activities this owner added to the household log, each with its own icon. */
+  logKinds?: LogKind[]
 }
 
 export type HealthRecord = {

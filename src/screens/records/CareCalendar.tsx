@@ -5,7 +5,7 @@ import { Note, Tag } from '../../components/ui/Tag'
 import { dleft, fmt, today, ymd } from '../../lib/format'
 import { usePet } from '../../store/PetStore'
 
-type CareEvent = { date: string; label: string; kind: 'due' | 'done' }
+type CareEvent = { date: string; label: string; kind: 'due' | 'done' | 'logged' }
 
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
@@ -25,6 +25,14 @@ export function CareCalendar() {
   for (const record of state.rec) {
     if (record.date) events.push({ date: record.date, label: record.type, kind: 'done' })
     if (record.next) events.push({ date: record.next, label: record.type + ' due', kind: 'due' })
+  }
+  // The household log belongs on the same calendar: each entry sits on the day
+  // it happened, with the time it was logged.
+  for (const entry of state.log) {
+    const when = new Date(entry.t)
+    if (Number.isNaN(when.getTime())) continue
+    const time = when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+    events.push({ date: ymd(when), label: entry.what + ' · ' + time, kind: 'logged' })
   }
 
   const byDate = new Map<string, CareEvent[]>()

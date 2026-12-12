@@ -785,6 +785,21 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .log-what b{display:block;font-size:13.5px;font-weight:700;line-height:1.3;letter-spacing:-.01em}
 .log-what span{display:block;margin-top:1px;font-size:11.5px;font-weight:600;color:var(--mute)}
 .log-when{font-size:11px;font-weight:700;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* A day of history: “Today” and the date, then that day's entries. */
+.log-day{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px;margin:12px 0 2px;font-size:11px;color:var(--mute)}
+.log-day:first-child{margin-top:4px}
+.log-day b{font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.log-day span{font-variant-numeric:tabular-nums}
+/* Make it yours: one name, one icon, and the activities already added. */
+.kind-form{display:grid;gap:9px;margin-top:9px}
+.kind-form>button{width:100%}
+.kind-pick{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-top:2px}
+.kind-pick button{height:34px;padding:0;border-radius:10px;background:var(--field);color:var(--ink);display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line)}
+.kind-pick button.on{background:var(--acc);color:var(--acc-ink);box-shadow:none}
+.kind-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
+.kind-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 6px 5px 9px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-size:11.5px;font-weight:700}
+.kind-chip button{width:20px;height:20px;padding:0;border-radius:50%;background:none;color:inherit;font-size:13px;line-height:1;display:grid;place-items:center}
+.kind-chip button:not(:disabled):hover{background:color-mix(in srgb,var(--acc) 18%,transparent);filter:none}
 
 /* One tap: three colour-coded log buttons that look pressable, say what they
    do, invite the first tap, and confirm it by filling with their highlight. */
@@ -805,6 +820,7 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .tap-feed{--tap:var(--tap-feed);--tap-soft:var(--tap-feed-soft);--tap-ink:var(--tap-feed-ink)}
 .tap-meds{--tap:var(--tap-meds);--tap-soft:var(--tap-meds-soft);--tap-ink:var(--tap-meds-ink)}
 .tap-walk{--tap:var(--tap-walk);--tap-soft:var(--tap-walk-soft);--tap-ink:var(--tap-walk-ink)}
+.tap-other{--tap:var(--acc);--tap-soft:var(--acc-soft);--tap-ink:var(--acc-ink)}
 /* Done for today: a deeper tint of the tile's own colour plus a solid ring,
    rather than a full-bleed fill. Three full fills at once turned the card into
    a wall of colour; the tint keeps the confirmation and the card staying calm. */
