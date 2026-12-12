@@ -9,7 +9,7 @@
  * Environment variables: the same SUPABASE_* and VAPID_* values as api/reminders.ts,
  * plus CRON_SECRET, which Vercel sends as a bearer token.
  */
-import { dropDead, pushReady, sendPush, type PushSub } from './_push'
+import { dropDead, pushReady, sendPush, type PushSub } from './push-shared'
 
 const SCHEDULE_HOUR_UTC = 16 // 18:00 in South Africa; keep in step with vercel.json
 

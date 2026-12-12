@@ -23,7 +23,7 @@
  * hour in UTC, so a call at any other time is refused. Vercel Hobby fires a
  * daily cron at some point inside that hour, so the real run still works.
  */
-import { dropDead, pushReady, sendPush, type PushSub } from './_push'
+import { dropDead, pushReady, sendPush, type PushSub } from './push-shared'
 
 const WINDOW_DAYS = 7
 const SCHEDULE_HOUR_UTC = 5 // keep in step with "0 5 * * *" in vercel.json

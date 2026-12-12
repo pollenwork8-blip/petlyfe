@@ -59,7 +59,7 @@ export async function sendPush(
   return { sent, dead }
 }
 
-/** This file is a helper, not a route. The answer below is only a guard. */
+/** This file is a helper that Vercel also routes. The answer below is only a guard. */
 export default function handler(_req: any, res: any) {
   res.status(404).json({ error: 'not found' })
 }
