@@ -1,19 +1,11 @@
-import {
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type FormEvent,
-  type ReactNode,
-} from 'react'
+import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Field, Input } from '../../components/ui/Field'
 import { SectionTitle } from '../../components/ui/SectionTitle'
-import { Note } from '../../components/ui/Tag'
+import { Note, Tag } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import { CARE_KINDS, ICON_CHOICES, careKindsFor, logTone, type CareKind } from '../../lib/careLog'
-import { today, ymd } from '../../lib/format'
 import { Icon, type IconName } from '../../lib/icons'
 import { usePet } from '../../store/PetStore'
 import type { LogEntry } from '../../types'
@@ -37,15 +29,6 @@ const sameDay = (iso: string): boolean =>
  */
 const loggedToday = (entries: LogEntry[], what: string): boolean =>
   entries.some((entry) => entry.what === what && sameDay(entry.t))
-
-/** "Today" and "Yesterday" name the day; any older day gets its weekday. */
-const dayLabel = (iso: string): string => {
-  const date = new Date(iso)
-  const key = ymd(date)
-  if (key === today()) return 'Today'
-  if (key === ymd(new Date(Date.now() - 864e5))) return 'Yesterday'
-  return date.toLocaleDateString(undefined, { weekday: 'long' })
-}
 
 /** A short, clear date for the log: “12 Dec 2026”. */
 const shortDate = (date: Date): string =>
@@ -301,24 +284,12 @@ export function HouseholdLog() {
     })
   }
 
-  // One group per day, newest first. The stored log is already newest first, so
-  // a new day starts a group and the entries after it belong to that day.
-  const history = useMemo(() => {
-    const groups: { key: string; label: string; date: string; entries: LogEntry[] }[] = []
-    for (const entry of state.log) {
-      const key = ymd(new Date(entry.t))
-      const last = groups[groups.length - 1]
-      if (last && last.key === key) last.entries.push(entry)
-      else
-        groups.push({
-          key,
-          label: dayLabel(entry.t),
-          date: shortDate(new Date(entry.t)),
-          entries: [entry],
-        })
-    }
-    return groups
-  }, [state.log])
+  // History keeps today only: older days sit on the calendar, one swipe away.
+  const todaysLog = state.log.filter((entry) => sameDay(entry.t))
+  /** How many tap buttons are logged today, so the owner sees what is left. */
+  const doneCount = kinds.filter((kind) => loggedToday(state.log, kind.what)).length
+  /** Every tap button was logged today, so the day's care is done. */
+  const doneToday = kinds.length > 0 && doneCount === kinds.length
 
   return (
     <>
@@ -577,29 +548,34 @@ export function HouseholdLog() {
             Calendar
           </button>
         </div>
-        {history.length === 0 ? (
-          <Note>No entries yet. Tap a button above to start the log.</Note>
+        <div className="log-day">
+          <b>Today</b>
+          <span>{shortDate(new Date())}</span>
+          {doneToday ? (
+            <Tag>Done for the day</Tag>
+          ) : (
+            kinds.length > 0 && (
+              <span className="log-progress">
+                {doneCount} of {kinds.length} done
+              </span>
+            )
+          )}
+        </div>
+        {todaysLog.length === 0 ? (
+          <Note>Nothing logged yet today. Tap a button above to start the log.</Note>
         ) : (
           <div className="log-list">
-            {history.map((group) => (
-              <div className="log-group" key={group.key}>
-                <div className="log-day">
-                  <b>{group.label}</b>
-                  <span>{group.date}</span>
+            {todaysLog.map((entry) => (
+              <div className="log-row" key={entry.t + entry.what}>
+                <span
+                  className={`log-dot log-dot-${logTone(entry.what)}`}
+                  aria-hidden="true"
+                />
+                <div className="log-what">
+                  <b>{kindLabel(entry.what)}</b>
+                  <span>{entry.who}</span>
                 </div>
-                {group.entries.map((entry) => (
-                  <div className="log-row" key={entry.t + entry.what}>
-                    <span
-                      className={`log-dot log-dot-${logTone(entry.what)}`}
-                      aria-hidden="true"
-                    />
-                    <div className="log-what">
-                      <b>{kindLabel(entry.what)}</b>
-                      <span>{entry.who}</span>
-                    </div>
-                    <span className="log-when">{clock(entry.t)}</span>
-                  </div>
-                ))}
+                <span className="log-when">{clock(entry.t)}</span>
               </div>
             ))}
           </div>
