@@ -72,6 +72,9 @@
     letter-spacing: -.005em;
     color: #292D29;
   }
+  /* Each line of the body is its own step in the copy: the interest, then the
+     desire. A card with one line passes that line as the interest. */
+  .body .ln { display: block; }
   .foot {
     display: flex;
     align-items: center;
@@ -184,7 +187,7 @@
     <div class="main">
       <h1><span class="ln">What did they</span><span class="ln">teach <span class="hl">you</span>?</span></h1>
     </div>
-    <p class="body">Patience, mostly. That a walk fixes more than it should. What did yours teach you?</p>
+    <p class="body"><span class="ln">Patience, mostly. That a walk fixes more than it should.</span><span class="ln">And the corner with the best smells, every time.</span></p>
     <div class="foot">
       <span class="site">Answer in the comments</span>
     </div>

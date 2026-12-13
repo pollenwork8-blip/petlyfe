@@ -72,6 +72,9 @@
     letter-spacing: -.005em;
     color: #4E554B;
   }
+  /* Each line of the body is its own step in the copy: the interest, then the
+     desire. A card with one line passes that line as the interest. */
+  .body .ln { display: block; }
   .foot {
     display: flex;
     align-items: center;
@@ -185,9 +188,9 @@
       <div class="main">
       <h1><span class="ln">The street</span><span class="ln">turns up.</span></h1>
     </div>
-      <p class="body">One estate, one group: a hello at the gate, and neighbours who know your dog’s name.</p>
+      <p class="body"><span class="ln">One estate, one group: a hello at the gate, and neighbours who know your dog’s name.</span></p>
       <div class="foot">
-      <span class="site">petlyfe.co.za</span>
+      <span class="site">Start at petlyfe.co.za</span>
     </div>
     </div>
     <div class="media"><img src="../photos/street.jpg" alt="A group of dogs on leads with their owners on a leafy suburban street" style="object-position:50% 50%"></div>

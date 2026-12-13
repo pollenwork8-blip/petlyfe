@@ -72,6 +72,9 @@
     letter-spacing: -.005em;
     color: #145C42;
   }
+  /* Each line of the body is its own step in the copy: the interest, then the
+     desire. A card with one line passes that line as the interest. */
+  .body .ln { display: block; }
   .foot {
     display: flex;
     align-items: center;
@@ -184,12 +187,12 @@
     <div class="spread">
       <div class="col">
         <h1><span class="ln">Their whole</span><span class="ln">file, in</span><span class="ln">your hand.</span></h1>
-        <p class="body">Records, the ID card, the lost-pet poster, and the street that would help you look.</p>
+        <p class="body"><span class="ln">One form, filled in once.</span><span class="ln">Four things come out: the card, the records, the poster, the group.</span></p>
       </div>
       <div class="phone"><img src="../screens/profile.png" alt="The PetLyfe profile screen: the pet’s photo, breed, age, home address and microchip, with the PetLyfe ID card underneath."></div>
     </div>
     <div class="foot">
-      <span class="site">petlyfe.co.za</span>
+      <span class="site">Start at petlyfe.co.za</span>
     </div>
   </article>
   <script>

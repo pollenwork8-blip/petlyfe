@@ -72,6 +72,9 @@
     letter-spacing: -.005em;
     color: #292D29;
   }
+  /* Each line of the body is its own step in the copy: the interest, then the
+     desire. A card with one line passes that line as the interest. */
+  .body .ln { display: block; }
   .foot {
     display: flex;
     align-items: center;
@@ -184,7 +187,7 @@
     <div class="main">
       <h1><span class="ln">Where did you</span><span class="ln">hear about <span class="hl">us</span>?</span></h1>
     </div>
-    <p class="body">A friend. The vet’s waiting room. The poster at the park gate. Where did you find us?</p>
+    <p class="body"><span class="ln">A friend. The vet’s waiting room. The poster at the park gate.</span><span class="ln">The boring answers are the useful ones.</span></p>
     <div class="foot">
       <span class="site">Answer in the comments</span>
     </div>

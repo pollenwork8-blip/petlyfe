@@ -72,6 +72,9 @@
     letter-spacing: -.005em;
     color: #4E554B;
   }
+  /* Each line of the body is its own step in the copy: the interest, then the
+     desire. A card with one line passes that line as the interest. */
+  .body .ln { display: block; }
   .foot {
     display: flex;
     align-items: center;
@@ -184,12 +187,12 @@
     <div class="spread">
       <div class="col">
         <h1><span class="ln">Everything</span><span class="ln">they ask for,</span><span class="ln">in one card.</span></h1>
-        <p class="body">Photo, breed, microchip and your number — one card, filled in from the profile you already made.</p>
+        <p class="body"><span class="ln">At the vet's desk, nobody wants to scroll.</span><span class="ln">Photo, breed, microchip and your number, on one card.</span></p>
       </div>
       <div class="phone"><img src="../screens/profile.png" alt="The PetLyfe profile screen: the pet’s photo, breed, age, home address and microchip, with the pet ID card underneath."></div>
     </div>
     <div class="foot">
-      <span class="site">petlyfe.co.za</span>
+      <span class="site">Start at petlyfe.co.za</span>
     </div>
   </article>
   <script>
