@@ -226,12 +226,25 @@ const LAUNCH_PUSH = {
   tag: 'launch',
 }
 
+/** How long one launch send may work. The function is killed at 10 s, so the
+ * send stops well before that and the next call carries on. */
+const SEND_BUDGET_MS = 5000
+/** How many mails, or pushes, go out in one bite. */
+const SEND_BATCH = 20
+/** The least time worth starting one more bite with. */
+const SEND_SLICE_MS = 1200
+
 /**
  * The launch send: one mail to every name on the list, and one push to every
- * phone that asked for an alert. It needs the admin key, and the body must say
- * confirm: "launch", so a stray request can never mail the whole list.
+ * phone that asked for an alert.
  *
- * A GET answers with the counts only, so the owner can see the size first.
+ * A long list cannot run past the function's time limit. The send works in
+ * bites, marks every row it has taken, and stops when the budget is spent.
+ * Calling it again carries on where it stopped, so no name gets a second mail
+ * and no phone a second push.
+ *
+ * It needs the admin key, and the body must say confirm: "launch", so a stray
+ * request can never mail the whole list. A GET answers with the counts only.
  */
 async function openLaunch(
   req: any,
@@ -248,22 +261,28 @@ async function openLaunch(
 
   const headers = serviceHeaders(service)
 
+  /** How many rows still wait for their mail or their push. */
+  const countRows = async (path: string): Promise<number> => {
+    const response = await fetch(`${url}/rest/v1/${path}`, {
+      method: 'HEAD',
+      headers: { ...headers, Prefer: 'count=exact', Range: '0-0' },
+    })
+    const total = Number((response.headers.get('content-range') ?? '').split('/')[1])
+    return Number.isFinite(total) ? total : 0
+  }
+
   try {
-    const list = await fetch(`${url}/rest/v1/launch_waitlist?select=email&limit=2000`, { headers })
-    const emailRows = (await list.json().catch(() => [])) as unknown
-    const emails = (Array.isArray(emailRows) ? emailRows : [])
-      .map((row: any) => String(row?.email ?? '').trim().toLowerCase())
-      .filter((email: string) => EMAIL.test(email))
-
-    const phones = await fetch(
-      `${url}/rest/v1/launch_push?select=id,endpoint,p256dh,auth&limit=2000`,
-      { headers },
-    )
-    const phoneRows = (await phones.json().catch(() => [])) as unknown
-    const phonesFound = Array.isArray(phoneRows) ? phoneRows : []
-
     if (req.method === 'GET') {
-      res.status(200).json({ emails: emails.length, phones: phonesFound.length, pushReady: pushReady() })
+      const [emails, phones] = await Promise.all([
+        countRows('launch_waitlist?select=id&mailed_at=is.null'),
+        countRows('launch_push?select=id&pushed_at=is.null'),
+      ])
+      res.status(200).json({
+        emails,
+        phones,
+        pushReady: pushReady(),
+        done: emails === 0 && phones === 0,
+      })
       return
     }
 
@@ -280,36 +299,93 @@ async function openLaunch(
       return
     }
 
-    const mailed = await Promise.all(
-      emails.map((to: string) =>
-        sendMail(mail, to, LAUNCH_OPEN_MAIL_SUBJECT, LAUNCH_OPEN_MAIL_HTML, LAUNCH_OPEN_MAIL_TEXT),
-      ),
-    )
-
+    const started = Date.now()
+    const left = () => SEND_BUDGET_MS - (Date.now() - started)
     const ready = pushReady()
-    const push = ready
-      ? await sendPush(
-          phonesFound.map((row: any) => ({
-            id: Number(row?.id ?? 0),
-            user_id: '',
-            endpoint: String(row?.endpoint ?? ''),
-            p256dh: String(row?.p256dh ?? ''),
-            auth: String(row?.auth ?? ''),
-          })),
-          LAUNCH_PUSH,
-        )
-      : { sent: 0, dead: [] as number[], failed: 0, lastStatus: 0 }
-    await dropDead(url, headers, push.dead)
+    let mailed = 0
+    let mailFailed = 0
+    let pushed = 0
+    let pushFailed = 0
+    let dropped = 0
+
+    /** Tick the rows this bite took, so the next call skips them. */
+    const mark = (table: string, ids: number[], column: string) =>
+      ids.length === 0
+        ? Promise.resolve()
+        : fetch(`${url}/rest/v1/${table}?id=in.(${ids.join(',')})`, {
+            method: 'PATCH',
+            headers: { ...headers, Prefer: 'return=minimal' },
+            body: JSON.stringify({ [column]: new Date().toISOString() }),
+          }).catch(() => undefined)
+
+    // Mail first: it reaches everyone, not only the phones that allowed push.
+    while (left() > SEND_SLICE_MS) {
+      const page = await fetch(
+        `${url}/rest/v1/launch_waitlist?select=id,email&mailed_at=is.null&order=id&limit=${SEND_BATCH}`,
+        { headers },
+      )
+      if (!page.ok) break
+      const rows = (await page.json().catch(() => [])) as unknown
+      if (!Array.isArray(rows) || rows.length === 0) break
+
+      const results = await Promise.all(
+        rows.map((row: any) => {
+          const email = String(row?.email ?? '').trim().toLowerCase()
+          return EMAIL.test(email)
+            ? sendMail(mail, email, LAUNCH_OPEN_MAIL_SUBJECT, LAUNCH_OPEN_MAIL_HTML, LAUNCH_OPEN_MAIL_TEXT)
+            : Promise.resolve(false)
+        }),
+      )
+      mailed += results.filter(Boolean).length
+      mailFailed += results.filter((ok) => !ok).length
+      // A row is marked even when its mail fails: one bad address must not hold
+      // the queue, and the count above says what did not go.
+      await mark('launch_waitlist', rows.map((row: any) => Number(row?.id ?? 0)).filter(Boolean), 'mailed_at')
+    }
+
+    while (ready && left() > SEND_SLICE_MS) {
+      const page = await fetch(
+        `${url}/rest/v1/launch_push?select=id,endpoint,p256dh,auth&pushed_at=is.null&order=id&limit=${SEND_BATCH}`,
+        { headers },
+      )
+      if (!page.ok) break
+      const rows = (await page.json().catch(() => [])) as unknown
+      if (!Array.isArray(rows) || rows.length === 0) break
+
+      const subs = rows.map((row: any) => ({
+        id: Number(row?.id ?? 0),
+        user_id: '',
+        endpoint: String(row?.endpoint ?? ''),
+        p256dh: String(row?.p256dh ?? ''),
+        auth: String(row?.auth ?? ''),
+      }))
+      const push = await sendPush(subs, LAUNCH_PUSH)
+      pushed += push.sent
+      pushFailed += push.failed
+      dropped += push.dead.length
+      await dropDead(url, headers, push.dead)
+      await mark(
+        'launch_push',
+        subs.map((sub) => sub.id).filter((id) => id > 0 && !push.dead.includes(id)),
+        'pushed_at',
+      )
+    }
+
+    const [mailsLeft, phonesLeft] = await Promise.all([
+      countRows('launch_waitlist?select=id&mailed_at=is.null'),
+      countRows('launch_push?select=id&pushed_at=is.null'),
+    ])
 
     res.status(200).json({
-      emails: emails.length,
-      mailed: mailed.filter(Boolean).length,
-      mailFailed: mailed.filter((ok) => !ok).length,
-      phones: phonesFound.length,
-      pushed: push.sent,
-      pushFailed: push.failed,
-      pushDead: push.dead.length,
+      mailed,
+      mailFailed,
+      pushed,
+      pushFailed,
+      pushDead: dropped,
       pushReady: ready,
+      mailsLeft,
+      phonesLeft,
+      done: mailsLeft === 0 && phonesLeft === 0,
     })
   } catch (error) {
     console.error('launch send failed', error)

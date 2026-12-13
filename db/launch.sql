@@ -138,3 +138,10 @@ create table if not exists public.launch_push (
 alter table public.launch_push enable row level security;
 grant select, insert, update, delete on public.launch_push to service_role;
 grant usage, select on sequence public.launch_push_id_seq to service_role;
+
+-- The launch send works in bites: it mails and pushes a batch, marks the rows,
+-- and the next call carries on. So a long list never runs past the function's
+-- time limit, and a second call cannot mail the same name twice.
+alter table public.launch_waitlist add column if not exists mailed_at timestamptz;
+alter table public.launch_push add column if not exists pushed_at timestamptz;
+grant update on public.launch_waitlist to service_role;
