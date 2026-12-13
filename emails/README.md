@@ -41,15 +41,18 @@ The six slots are all filled, so no Supabase email can go out in the default unb
 
 ### Resend
 
-**Templates → New template → paste → publish.** `welcome` and `waitlist-joined` have no variables and can be sent as HTML or as a published template. `tracker-launch` is written for a **Broadcast**: it uses `{{{RESEND_UNSUBSCRIBE_URL}}}`, which Resend only resolves for Audience sends. Sending it as a plain `emails.send` call would leave that tag on the page.
+**Templates → New template → paste → publish.** `welcome`, `waitlist-joined` and `launch-waitlist` have no variables and can be sent as HTML or as a published template. `tracker-launch` is written for a **Broadcast**: it uses `{{{RESEND_UNSUBSCRIBE_URL}}}`, which Resend only resolves for Audience sends. Sending it as a plain `emails.send` call would leave that tag on the page.
 
 | File | Use | Subject | Variables |
 |---|---|---|---|
 | `resend/welcome.html` | New account greeting | Welcome to PetLyfe | none |
 | `resend/waitlist-joined.html` | Confirmation after joining the tracker waitlist | You’re on the PetLyfe tracker waitlist | none |
+| `resend/launch-waitlist.html` | Confirmation after joining the launch waitlist | You are on the PetLyfe launch waitlist | none |
 | `resend/tracker-launch.html` | Broadcast to the waitlist at launch | The PetLyfe tracker is ready | `{{{RESEND_UNSUBSCRIBE_URL}}}` |
 
 Each template opens with a comment naming its slot and subject, and the accent tone it uses. To change a tone, edit its `tone:` line in the generator (`lime`, `sage`, `sand`, `orange` or `rose`) and rerun.
+
+The launch mail is not sent by hand. The site sends it from `api/enquiries.ts` when someone joins the launch list, so the generator also writes that template, with its plain-text version, into `src/lib/launchMail.ts`. Change the copy in the generator and rerun; never edit that file.
 
 ## Brand rules these templates follow
 
