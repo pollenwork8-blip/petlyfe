@@ -38,34 +38,6 @@ export function saveWaitlist(entries: WaitlistEntry[]) {
   }
 }
 
-/** A sign-up from the launch page. The admin reads these behind the admin key. */
-export type LaunchSignup = { id: string; email: string; phone: string; created: string }
-
-/** Null means the request was refused: the key is wrong, or the app is offline. */
-export async function loadLaunchSignups(adminKey: string): Promise<LaunchSignup[] | null> {
-  try {
-    const response = await fetch('/api/enquiries?route=waitlist', {
-      headers: { 'x-admin-key': adminKey },
-      cache: 'no-store',
-    })
-    if (!response.ok) return null
-    const rows = (await response.json()) as {
-      id: string
-      email: string
-      phone: string
-      created_at: string
-    }[]
-    return rows.map((row) => ({
-      id: row.id,
-      email: row.email,
-      phone: row.phone,
-      created: row.created_at,
-    }))
-  } catch {
-    return null
-  }
-}
-
 /** One entry per email: joining again moves that entry to the chosen colour. */
 export function joinWaitlist(email: string, colour: string): WaitlistEntry {
   const entry = { email: email.trim().toLowerCase(), colour }
