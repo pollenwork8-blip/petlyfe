@@ -1,10 +1,10 @@
 # PetLyfe social — captions
 
-70 posts across six tracks — one of them a six-card introduction — written for the Instagram and Facebook feed. The designs are in [`posts/`](posts/) (one 1080×1350 page each), the exported images in [`exports/`](exports/), and the eleven-month plan in [`calendar.md`](calendar.md). Read everything at once in [`index.html`](index.html).
+64 posts across five tracks — one of them a three-card introduction to the waitlist — written for the Instagram and Facebook feed. The designs are in [`posts/`](posts/) (one 1080×1350 page each), the exported images in [`exports/`](exports/), and the eleven-month plan in [`calendar.md`](calendar.md). Read everything at once in [`index.html`](index.html).
 
 ## Before you post
 
-- **Images:** 1080 × 1350 PNGs in `exports/`, in the numbered order below. Instagram crops the grid thumbnail to 1:1 from the centre — the type sits in the lower half, so every thumbnail still reads.
+- **Images:** JPGs in `exports/`, in the numbered order below, or download a zip from the preview page. Instagram crops the grid thumbnail to 1:1 from the centre — the type sits in the lower half, so every thumbnail still reads.
 - **Facebook:** the same copy works. Trim the hashtags to two or three, or drop them; they do nothing on Facebook and read as spam.
 - **Nothing to correct:** no prices, no contact details and no claims about numbers of users. The tracker post says the price is confirmed before launch, which is what the site says.
 - **Alt text** is on every post below. Paste it into Instagram's *Write alt text* field (Advanced settings) and Facebook's *Alt text* box — it is the one part of accessibility a caption cannot do.
@@ -13,24 +13,24 @@
 
 ---
 
-## Intro — 6 posts
+## Intro — 3 posts
 
-_Six cards that set the frame, in order: what PetLyfe is, what is inside it, who it is for, why it matters, the plan, and the goal. The set to post first._
+_Three cards that open the feed, one a day: what PetLyfe is, what is inside it, and the ask. Every card sends the reader to the waitlist._
 
 ### 01 · Meet PetLyfe · n-01-meet
 
-![PetLyfe intro post on cream. Headline: “Meet PetLyfe.” Body copy says the jabs, the chip, the files and the photo are one record, ready before the vet asks.](exports/n-01-meet.jpg)
+![PetLyfe intro post on cream. Headline: “One record. Every pet.” Body copy says the jabs, chip, files and photo sit in one record, ready before anyone asks.](exports/n-01-meet.jpg)
 
 **Caption**
 
 ```
-The vet asks for the file. You are still scrolling.
+One record. Every pet.
 
-The microchip number is in a photo. The vaccination card is in a drawer. The one picture you would need is somewhere in the camera roll.
+The vaccination card is in a drawer. The microchip number is in a photo. The one picture you would need is somewhere in the camera roll.
 
-One record would end that: the jabs, the chip, the files and the photo, together on the phone in your hand, ready before anyone asks.
+PetLyfe puts all of it on one record: the jabs, the chip, the files and the photo. From that record come the ID card and the lost-pet poster.
 
-PetLyfe is live. Start with your pet at petlyfe.co.za
+Join the waitlist at petlyfe.co.za and we will tell you the moment PetLyfe opens.
 ```
 
 **Hashtags**
@@ -42,7 +42,7 @@ PetLyfe is live. Start with your pet at petlyfe.co.za
 **Alt text**
 
 ```
-PetLyfe intro post on cream. Headline: “Meet PetLyfe.” Body copy says the jabs, the chip, the files and the photo are one record, ready before the vet asks.
+PetLyfe intro post on cream. Headline: “One record. Every pet.” Body copy says the jabs, chip, files and photo sit in one record, ready before anyone asks.
 ```
 
 ### 02 · What’s inside · n-02-file
@@ -52,13 +52,13 @@ PetLyfe intro post on cream. Headline: “Meet PetLyfe.” Body copy says the ja
 **Caption**
 
 ```
-You fill in the profile once — photo, breed, microchip, your number.
+You fill in the profile once: photo, breed, microchip, your number.
 
 Everything else is made from it: an ID card for the vet's desk, vaccination records with the next date due, a lost-pet poster you can print, and a group for your street.
 
 Four things from one form, there before you need them.
 
-PetLyfe is live. Start your pet's record at petlyfe.co.za
+Join the waitlist at petlyfe.co.za
 ```
 
 **Hashtags**
@@ -73,48 +73,20 @@ PetLyfe is live. Start your pet's record at petlyfe.co.za
 PetLyfe intro post on lime green, with the pet profile screen shown on a phone at the right. Headline: “Their whole file, in your hand.”
 ```
 
-### 03 · Why we built it · n-03-care
+### 03 · The ask · n-03-care
 
-![PetLyfe intro post on orange. Headline: “Built for the one who cares.”](exports/n-03-care.jpg)
-
-**Caption**
-
-```
-The gate is open and the street is quiet.
-
-That is the moment PetLyfe is built for. The poster already has their photo, their microchip and your number on it. Print it, post it, and the neighbours who would help you look are already in the group.
-
-You do not want to need an app like this. You want it to be there if you do.
-
-PetLyfe is free to start at petlyfe.co.za
-```
-
-**Hashtags**
-
-```
-#PetLyfe #PetCare #PetSafety #SouthAfricanPets #DogsofSouthAfrica
-```
-
-**Alt text**
-
-```
-PetLyfe intro post on orange. Headline: “Built for the one who cares.”
-```
-
-### 04 · Why PetLyfe · n-04-mission
-
-![PetLyfe post on cream. Headline: “Bigger than a file.” Body copy says the record is the start, and the street, the sitter and the collar are part of the same account.](exports/n-04-mission.jpg)
+![PetLyfe intro post on orange. Headline: “Get on the list.” Body copy gives the first-25 offer and says no payment is taken now.](exports/n-03-care.jpg)
 
 **Caption**
 
 ```
-Bigger than a file.
+Get on the list.
 
-The record is where PetLyfe starts: the jabs, the chip, the photo, the next date. It is the part that helps at the vet's desk today.
+The first 25 on the list get PetLyfe Plus for life for R49, once. Everyone else on the list hears from us first.
 
-But care does not stop at paperwork. It is the street that knows your dog's name, the groomer who knows they are nervous, and the collar that answers when the gate is left open.
+We ask for your email and your phone number, and nothing else. No payment now. We use them only to tell you when PetLyfe opens.
 
-PetLyfe is one account for all of it. Start at petlyfe.co.za
+Join the waitlist at petlyfe.co.za
 ```
 
 **Hashtags**
@@ -126,157 +98,7 @@ PetLyfe is one account for all of it. Start at petlyfe.co.za
 **Alt text**
 
 ```
-PetLyfe post on cream. Headline: “Bigger than a file.” Body copy says the record is the start, and the street, the sitter and the collar are part of the same account.
-```
-
-### 05 · The plan · n-05-plan
-
-![PetLyfe post on lime green. Headline: “Built in order.” Body copy lists the record, the street group and the tracker in March, then tags, the shop and the sitters.](exports/n-05-plan.jpg)
-
-**Caption**
-
-```
-Built in order.
-
-PetLyfe started with what helps today: the pet's file, the ID card, the lost-pet poster and the group for your street. Free to start.
-
-The 4G tracker comes next, in March. Its price is confirmed before launch, and the waitlist is open now.
-
-After that: QR and NFC tags, the pet shop, and sitters and walkers in the app. One account, built one useful part at a time.
-
-Start at petlyfe.co.za
-```
-
-**Hashtags**
-
-```
-#PetLyfe #PetCare #PetTracker #SouthAfricanPets #DogsofSouthAfrica
-```
-
-**Alt text**
-
-```
-PetLyfe post on lime green. Headline: “Built in order.” Body copy lists the record, the street group and the tracker in March, then tags, the shop and the sitters.
-```
-
-### 06 · The goal · n-06-goal
-
-![PetLyfe post on rose pink. Headline: “Every pet. One account.” Body copy says the goal is a record that is ready for every pet.](exports/n-06-goal.jpg)
-
-**Caption**
-
-```
-Every pet. One account.
-
-The goal is not a clever app. It is a simple one: every pet has a record that is ready, and every owner knows where it is.
-
-That means the dog at the vet's desk, the cat at the cattery, the puppy before their first jab, and the one who got out at 6pm on a Sunday.
-
-We are building PetLyfe in South Africa, one pet and one street at a time.
-
-Add yours free at petlyfe.co.za
-```
-
-**Hashtags**
-
-```
-#PetLyfe #PetCare #SouthAfricanPets #DogsofSouthAfrica #CatsOfInstagram
-```
-
-**Alt text**
-
-```
-PetLyfe post on rose pink. Headline: “Every pet. One account.” Body copy says the goal is a record that is ready for every pet.
-```
-
----
-
-## Teaser — 3 posts
-
-_The three cards that run, one a day, before launch: three days, two, one. One brand colour each, and the promise in two words._
-
-### 01 · Teaser · Three days · x-01-teaser
-
-![PetLyfe teaser: a lime-green panel across the cream card reading “Three days. We care.”](exports/x-01-teaser.jpg)
-
-**Caption**
-
-```
-Three days. We care.
-
-On Tuesday, the vaccination card stops living in a drawer. The microchip number stops being a photo. The one picture you would need is already on the record.
-
-One app on your phone holds all of it, ready when someone asks.
-
-PetLyfe opens Tuesday 1 December at petlyfe.co.za
-```
-
-**Hashtags**
-
-```
-#PetLyfe #ComingSoon #SouthAfricanPets #DogsofSouthAfrica #CatsOfInstagram #PetCare
-```
-
-**Alt text**
-
-```
-PetLyfe teaser: a lime-green panel across the cream card reading “Three days. We care.”
-```
-
-### 02 · Teaser · Two days · x-02-teaser
-
-![PetLyfe teaser: an orange panel across the cream card reading “Two days. We care.”](exports/x-02-teaser.jpg)
-
-**Caption**
-
-```
-Two days. We care.
-
-The gate is open and the street is quiet. That is the hour this app is built for.
-
-The lost-pet poster is made on the phone in your hand: no signal, no printer, no missing details. Print it, or send it to your street.
-
-PetLyfe opens Tuesday 1 December at petlyfe.co.za
-```
-
-**Hashtags**
-
-```
-#LostPet #PetSafety #PetLyfe #ComingSoon #SouthAfricanPets
-```
-
-**Alt text**
-
-```
-PetLyfe teaser: an orange panel across the cream card reading “Two days. We care.”
-```
-
-### 03 · Teaser · One day · x-03-teaser
-
-![PetLyfe teaser: a rose-pink panel across the cream card reading “One day. We care.”](exports/x-03-teaser.jpg)
-
-**Caption**
-
-```
-One day. We care.
-
-Built for the person who fills in the forms a pet cannot: the microchip number, the vet's file, the next jab due.
-
-All of it on one record, on your phone, at the vet, the gate or the shelter.
-
-PetLyfe opens tomorrow, Tuesday 1 December, at petlyfe.co.za
-```
-
-**Hashtags**
-
-```
-#PetLyfe #ComingSoon #PetCare #SouthAfricanPets #DogsofSouthAfrica
-```
-
-**Alt text**
-
-```
-PetLyfe teaser: a rose-pink panel across the cream card reading “One day. We care.”
+PetLyfe intro post on orange. Headline: “Get on the list.” Body copy gives the first-25 offer and says no payment is taken now.
 ```
 
 ---
