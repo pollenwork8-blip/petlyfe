@@ -1857,9 +1857,57 @@ PetLyfe photo post. A woman crouching on a cobbled street giving a labrador a hi
 
 ---
 
-## Carousels — 7 sets, 35 slides
+## Carousels — 8 sets, 41 slides
 
 _Each carousel is a swipe, not a single image: a cover, the app itself on three screens, and a closing invitation. Half of them are walkthroughs, with the steps numbered and a rail that says where in the task you are. Post the slides in order as one carousel, and let the last one carry the link._
+
+### Carousel · What PetLyfe is · car-what · 6 slides
+
+_The story in six slides: what it is, why it exists, who it is for, what it does, the goal, and the waitlist. Real photos, no screens._
+
+![Slide 1](exports/car-what-01.jpg)
+
+_PetLyfe carousel, slide 1 of 6. A person in jeans and heels walking a small cream poodle on a lead along a sunny path. Headline: “One record. Every pet.”_
+
+![Slide 2](exports/car-what-02.jpg)
+
+_PetLyfe carousel, slide 2 of 6. A studio portrait of a golden retriever on a blue backdrop. Headline: “The file is never the problem.”_
+
+![Slide 3](exports/car-what-03.jpg)
+
+_PetLyfe carousel, slide 3 of 6. A collage of a cat, two dogs, a kitten and a guinea pig on white. Headline: “Dogs. Cats. The ones in between.”_
+
+![Slide 4](exports/car-what-04.jpg)
+
+_PetLyfe carousel, slide 4 of 6. A girl hugging a black and white collie on an orange bench. Headline: “Ready before they ask.”_
+
+![Slide 5](exports/car-what-05.jpg)
+
+_PetLyfe carousel, slide 5 of 6, on forest green. A couple holding a baby, with an apricot doodle tucked under one arm. Headline: “Every pet, ready.”_
+
+![Slide 6](exports/car-what-06.jpg)
+
+_PetLyfe carousel, slide 6 of 6, on forest green: the logo, “Get on the list.”, the first-25 offer, and petlyfe.co.za._
+
+**Caption**
+
+```
+What PetLyfe is.
+
+One account for a pet's whole care: the jabs, the microchip, the files and the photo, turned into an ID card and a lost-pet poster.
+
+It exists because paperwork fails at the worst hour. The card is in a drawer, the chip number is in a photo, and the one picture you need is somewhere in the camera roll.
+
+It is for dogs, cats and every pet in the house, not only the one with the lead. The goal is simple: every pet has a record that is ready, and every owner knows where it is.
+
+PetLyfe opens soon. The first 25 on the list get PetLyfe Plus for life for R49, once. Join the waitlist at petlyfe.co.za
+```
+
+**Hashtags**
+
+```
+#PetLyfe #PetCare #SouthAfricanPets #DogsofSouthAfrica #CatsOfInstagram #PetSafety
+```
 
 ### Carousel · Start with your pet · car-setup · 5 slides
 
