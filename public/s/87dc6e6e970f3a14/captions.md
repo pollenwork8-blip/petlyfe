@@ -47,7 +47,7 @@ PetLyfe intro post on cream. Headline: “One record. Every pet.” Body copy sa
 
 ### 02 · What’s inside · n-02-file
 
-![PetLyfe intro post on lime green, with the pet profile screen shown on a phone at the right. Headline: “Their whole file, in your hand.”](exports/n-02-file.jpg)
+![PetLyfe intro post on lime green. Headline: “Their whole file, in your hand.” Body copy says one form is filled in once and everything else follows. A list names the ID card, vaccination records, lost-pet poster and street group.](exports/n-02-file.jpg)
 
 **Caption**
 
@@ -70,7 +70,7 @@ Join the waitlist at petlyfe.co.za
 **Alt text**
 
 ```
-PetLyfe intro post on lime green, with the pet profile screen shown on a phone at the right. Headline: “Their whole file, in your hand.”
+PetLyfe intro post on lime green. Headline: “Their whole file, in your hand.” Body copy says one form is filled in once and everything else follows. A list names the ID card, vaccination records, lost-pet poster and street group.
 ```
 
 ### 03 · The ask · n-03-care
