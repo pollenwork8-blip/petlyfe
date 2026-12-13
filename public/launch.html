@@ -38,10 +38,10 @@
       content:""; position:fixed; inset:0; pointer-events:none;
       background:linear-gradient(180deg,
         rgba(42,26,14,.32) 0,
-        rgba(42,26,14,.20) 110px,
-        rgba(42,26,14,.56) 180px,
-        rgba(42,26,14,.82) 245px,
-        rgba(42,26,14,.92) 320px,
+        rgba(42,26,14,.20) 120px,
+        rgba(42,26,14,.50) 185px,
+        rgba(42,26,14,.80) 240px,
+        rgba(42,26,14,.90) 310px,
         rgba(42,26,14,.95) 100%);
     }
     .page{
@@ -109,6 +109,13 @@
       .offer-line{text-align:left; font-size:13px}
       .note{text-align:left}
       footer{text-align:left; padding:0 56px 22px}
+    }
+    /* Phones: a little less space in the form, so the two heads get the
+       room above the headline. */
+    @media (max-width:899px){
+      .page{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+      form{margin-top:18px; gap:9px}
+      footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
     }
     /* Taller phones have room under the logo: sit the two heads lower, so
        they stay close to the words. */
