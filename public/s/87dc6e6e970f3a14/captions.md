@@ -1,6 +1,6 @@
 # PetLyfe social — captions
 
-67 posts across six tracks — one of them a three-card introduction — written for the Instagram and Facebook feed. The designs are in [`posts/`](posts/) (one 1080×1350 page each), the exported images in [`exports/`](exports/), and the eleven-month plan in [`calendar.md`](calendar.md). Read everything at once in [`index.html`](index.html).
+70 posts across six tracks — one of them a six-card introduction — written for the Instagram and Facebook feed. The designs are in [`posts/`](posts/) (one 1080×1350 page each), the exported images in [`exports/`](exports/), and the eleven-month plan in [`calendar.md`](calendar.md). Read everything at once in [`index.html`](index.html).
 
 ## Before you post
 
@@ -13,13 +13,13 @@
 
 ---
 
-## Intro — 3 posts
+## Intro — 6 posts
 
-_Three cards that introduce the product, in order: what it is, what is inside it, and who it is for. The set to post first._
+_Six cards that set the frame, in order: what PetLyfe is, what is inside it, who it is for, why it matters, the plan, and the goal. The set to post first._
 
 ### 01 · Meet PetLyfe · n-01-meet
 
-![PetLyfe intro post on cream. Headline: “Meet PetLyfe.” Body copy says the jabs, the chip, the files and the photo are one record, ready before the vet asks.](exports/n-01-meet.png)
+![PetLyfe intro post on cream. Headline: “Meet PetLyfe.” Body copy says the jabs, the chip, the files and the photo are one record, ready before the vet asks.](exports/n-01-meet.jpg)
 
 **Caption**
 
@@ -47,7 +47,7 @@ PetLyfe intro post on cream. Headline: “Meet PetLyfe.” Body copy says the ja
 
 ### 02 · What’s inside · n-02-file
 
-![PetLyfe intro post on lime green, with the pet profile screen shown on a phone at the right. Headline: “Their whole file, in your hand.”](exports/n-02-file.png)
+![PetLyfe intro post on lime green, with the pet profile screen shown on a phone at the right. Headline: “Their whole file, in your hand.”](exports/n-02-file.jpg)
 
 **Caption**
 
@@ -75,7 +75,7 @@ PetLyfe intro post on lime green, with the pet profile screen shown on a phone a
 
 ### 03 · Why we built it · n-03-care
 
-![PetLyfe intro post on orange. Headline: “Built for the one who cares.”](exports/n-03-care.png)
+![PetLyfe intro post on orange. Headline: “Built for the one who cares.”](exports/n-03-care.jpg)
 
 **Caption**
 
@@ -101,6 +101,94 @@ PetLyfe is free to start at petlyfe.co.za
 PetLyfe intro post on orange. Headline: “Built for the one who cares.”
 ```
 
+### 04 · Why PetLyfe · n-04-mission
+
+![PetLyfe post on cream. Headline: “Bigger than a file.” Body copy says the record is the start, and the street, the sitter and the collar are part of the same account.](exports/n-04-mission.jpg)
+
+**Caption**
+
+```
+Bigger than a file.
+
+The record is where PetLyfe starts: the jabs, the chip, the photo, the next date. It is the part that helps at the vet's desk today.
+
+But care does not stop at paperwork. It is the street that knows your dog's name, the groomer who knows they are nervous, and the collar that answers when the gate is left open.
+
+PetLyfe is one account for all of it. Start at petlyfe.co.za
+```
+
+**Hashtags**
+
+```
+#PetLyfe #PetCare #SouthAfricanPets #DogsofSouthAfrica #CatsOfInstagram
+```
+
+**Alt text**
+
+```
+PetLyfe post on cream. Headline: “Bigger than a file.” Body copy says the record is the start, and the street, the sitter and the collar are part of the same account.
+```
+
+### 05 · The plan · n-05-plan
+
+![PetLyfe post on lime green. Headline: “Built in order.” Body copy lists the record, the street group and the tracker in March, then tags, the shop and the sitters.](exports/n-05-plan.jpg)
+
+**Caption**
+
+```
+Built in order.
+
+PetLyfe started with what helps today: the pet's file, the ID card, the lost-pet poster and the group for your street. Free to start.
+
+The 4G tracker comes next, in March. Its price is confirmed before launch, and the waitlist is open now.
+
+After that: QR and NFC tags, the pet shop, and sitters and walkers in the app. One account, built one useful part at a time.
+
+Start at petlyfe.co.za
+```
+
+**Hashtags**
+
+```
+#PetLyfe #PetCare #PetTracker #SouthAfricanPets #DogsofSouthAfrica
+```
+
+**Alt text**
+
+```
+PetLyfe post on lime green. Headline: “Built in order.” Body copy lists the record, the street group and the tracker in March, then tags, the shop and the sitters.
+```
+
+### 06 · The goal · n-06-goal
+
+![PetLyfe post on rose pink. Headline: “Every pet. One account.” Body copy says the goal is a record that is ready for every pet.](exports/n-06-goal.jpg)
+
+**Caption**
+
+```
+Every pet. One account.
+
+The goal is not a clever app. It is a simple one: every pet has a record that is ready, and every owner knows where it is.
+
+That means the dog at the vet's desk, the cat at the cattery, the puppy before their first jab, and the one who got out at 6pm on a Sunday.
+
+We are building PetLyfe in South Africa, one pet and one street at a time.
+
+Add yours free at petlyfe.co.za
+```
+
+**Hashtags**
+
+```
+#PetLyfe #PetCare #SouthAfricanPets #DogsofSouthAfrica #CatsOfInstagram
+```
+
+**Alt text**
+
+```
+PetLyfe post on rose pink. Headline: “Every pet. One account.” Body copy says the goal is a record that is ready for every pet.
+```
+
 ---
 
 ## Teaser — 3 posts
@@ -109,7 +197,7 @@ _The three cards that run, one a day, before launch: three days, two, one. One b
 
 ### 01 · Teaser · Three days · x-01-teaser
 
-![PetLyfe teaser: a lime-green panel across the cream card reading “Three days. We care.”](exports/x-01-teaser.png)
+![PetLyfe teaser: a lime-green panel across the cream card reading “Three days. We care.”](exports/x-01-teaser.jpg)
 
 **Caption**
 
@@ -137,7 +225,7 @@ PetLyfe teaser: a lime-green panel across the cream card reading “Three days. 
 
 ### 02 · Teaser · Two days · x-02-teaser
 
-![PetLyfe teaser: an orange panel across the cream card reading “Two days. We care.”](exports/x-02-teaser.png)
+![PetLyfe teaser: an orange panel across the cream card reading “Two days. We care.”](exports/x-02-teaser.jpg)
 
 **Caption**
 
@@ -165,7 +253,7 @@ PetLyfe teaser: an orange panel across the cream card reading “Two days. We ca
 
 ### 03 · Teaser · One day · x-03-teaser
 
-![PetLyfe teaser: a rose-pink panel across the cream card reading “One day. We care.”](exports/x-03-teaser.png)
+![PetLyfe teaser: a rose-pink panel across the cream card reading “One day. We care.”](exports/x-03-teaser.jpg)
 
 **Caption**
 
@@ -199,7 +287,7 @@ _The nine posts that open the account. One idea, said nine ways: we care._
 
 ### 01 · Launch · 01-launch
 
-![PetLyfe launch post. A puggle against a pale grey background, over the headline “We care. That’s the whole idea.”](exports/01-launch.png)
+![PetLyfe launch post. A puggle against a pale grey background, over the headline “We care. That’s the whole idea.”](exports/01-launch.jpg)
 
 **Caption**
 
@@ -229,7 +317,7 @@ PetLyfe launch post. A puggle against a pale grey background, over the headline 
 
 ### 02 · What we believe · 02-belief
 
-![PetLyfe post. A ginger poodle looking up against black, framed in the cream card under the headline “Care isn’t a feature.”](exports/02-belief.png)
+![PetLyfe post. A ginger poodle looking up against black, framed in the cream card under the headline “Care isn’t a feature.”](exports/02-belief.jpg)
 
 **Caption**
 
@@ -259,7 +347,7 @@ PetLyfe post. A ginger poodle looking up against black, framed in the cream card
 
 ### 03 · Pet ID · 03-id-card
 
-![PetLyfe post on cream, with the pet profile and ID card shown on a phone at the right. Headline: “Everything they ask for, in one card.” Body copy describes the pet ID card with photo, breed, microchip and contact number.](exports/03-id-card.png)
+![PetLyfe post on cream, with the pet profile and ID card shown on a phone at the right. Headline: “Everything they ask for, in one card.” Body copy describes the pet ID card with photo, breed, microchip and contact number.](exports/03-id-card.jpg)
 
 **Caption**
 
@@ -287,7 +375,7 @@ PetLyfe post on cream, with the pet profile and ID card shown on a phone at the 
 
 ### 04 · If the worst happens · 04-lost-poster
 
-![PetLyfe post on lime green, with the lost-pet alert screen shown on a phone at the right. Headline: “No signal. Still a poster.”](exports/04-lost-poster.png)
+![PetLyfe post on lime green, with the lost-pet alert screen shown on a phone at the right. Headline: “No signal. Still a poster.”](exports/04-lost-poster.jpg)
 
 **Caption**
 
@@ -315,7 +403,7 @@ PetLyfe post on lime green, with the lost-pet alert screen shown on a phone at t
 
 ### 05 · Health records · 05-records
 
-![PetLyfe post on cream, with the records timeline shown on a phone at the right. Headline: “The card, the file, the date.” Body copy describes vaccination records, attachments and due-date reminders.](exports/05-records.png)
+![PetLyfe post on cream, with the records timeline shown on a phone at the right. Headline: “The card, the file, the date.” Body copy describes vaccination records, attachments and due-date reminders.](exports/05-records.jpg)
 
 **Caption**
 
@@ -345,7 +433,7 @@ PetLyfe post on cream, with the records timeline shown on a phone at the right. 
 
 ### 06 · Pet-friendly places · 06-places
 
-![PetLyfe post. A person walking a poodle along a sunny street, under the headline “Places other owners vouch for.”](exports/06-places.png)
+![PetLyfe post. A person walking a poodle along a sunny street, under the headline “Places other owners vouch for.”](exports/06-places.jpg)
 
 **Caption**
 
@@ -373,7 +461,7 @@ PetLyfe post. A person walking a poodle along a sunny street, under the headline
 
 ### 07 · Neighbourhood groups · 07-neighbourhood
 
-![PetLyfe post on cream, with the neighbourhood groups screen shown on a phone at the right. Headline: “A street that knows your dog’s name.” Body copy describes one neighbourhood group per estate.](exports/07-neighbourhood.png)
+![PetLyfe post on cream, with the neighbourhood groups screen shown on a phone at the right. Headline: “A street that knows your dog’s name.” Body copy describes one neighbourhood group per estate.](exports/07-neighbourhood.jpg)
 
 **Caption**
 
@@ -401,7 +489,7 @@ PetLyfe post on cream, with the neighbourhood groups screen shown on a phone at 
 
 ### 08 · The tracker · 08-tracker
 
-![PetLyfe post on orange, with the tracker’s waitlist screen shown on a phone at the right. Headline: “For the ones who wander.”](exports/08-tracker.png)
+![PetLyfe post on orange, with the tracker’s waitlist screen shown on a phone at the right. Headline: “For the ones who wander.”](exports/08-tracker.jpg)
 
 **Caption**
 
@@ -429,7 +517,7 @@ PetLyfe post on orange, with the tracker’s waitlist screen shown on a phone at
 
 ### 09 · Start here · 09-start
 
-![PetLyfe closing post. A group of dogs on leads with their owners on a city walkway, over the headline “Start with the pet you’d do anything for.”](exports/09-start.png)
+![PetLyfe closing post. A group of dogs on leads with their owners on a city walkway, over the headline “Start with the pet you’d do anything for.”](exports/09-start.jpg)
 
 **Caption**
 
@@ -465,7 +553,7 @@ _Questions, not features. The caption asks, the comments answer — every reply 
 
 ### 01 · Tell us · t-01-meet
 
-![PetLyfe “Tell us” post on cream. Large headline: “How did you two meet?” with “meet” underlined in forest green, and body copy inviting people to share their story in the comments.](exports/t-01-meet.png)
+![PetLyfe “Tell us” post on cream. Large headline: “How did you two meet?” with “meet” underlined in forest green, and body copy inviting people to share their story in the comments.](exports/t-01-meet.jpg)
 
 **Caption**
 
@@ -493,7 +581,7 @@ PetLyfe “Tell us” post on cream. Large headline: “How did you two meet?”
 
 ### 02 · Tell us · t-02-choose
 
-![PetLyfe post on rose pink. Headline: “What made you choose them?”](exports/t-02-choose.png)
+![PetLyfe post on rose pink. Headline: “What made you choose them?”](exports/t-02-choose.jpg)
 
 **Caption**
 
@@ -523,7 +611,7 @@ PetLyfe post on rose pink. Headline: “What made you choose them?”
 
 ### 03 · Tell us · t-03-changed
 
-![PetLyfe “Tell us” post on cream. Headline: “How has your life changed since?” with “changed” underlined in forest green.](exports/t-03-changed.png)
+![PetLyfe “Tell us” post on cream. Headline: “How has your life changed since?” with “changed” underlined in forest green.](exports/t-03-changed.jpg)
 
 **Caption**
 
@@ -553,7 +641,7 @@ PetLyfe “Tell us” post on cream. Headline: “How has your life changed sinc
 
 ### 04 · Tell us · t-04-breed
 
-![PetLyfe “Tell us” post on cream. Headline: “So what’s their breed?” with “breed” underlined in forest green.](exports/t-04-breed.png)
+![PetLyfe “Tell us” post on cream. Headline: “So what’s their breed?” with “breed” underlined in forest green.](exports/t-04-breed.jpg)
 
 **Caption**
 
@@ -583,7 +671,7 @@ PetLyfe “Tell us” post on cream. Headline: “So what’s their breed?” wi
 
 ### 05 · Tell us · t-05-name
 
-![PetLyfe post on lime green. Headline: “Their name. And the story behind it.”](exports/t-05-name.png)
+![PetLyfe post on lime green. Headline: “Their name. And the story behind it.”](exports/t-05-name.jpg)
 
 **Caption**
 
@@ -613,7 +701,7 @@ PetLyfe post on lime green. Headline: “Their name. And the story behind it.”
 
 ### 06 · Tell us · t-06-quirk
 
-![PetLyfe “Tell us” post on cream. Headline: “What’s the one thing only they do?” with “do” underlined in forest green.](exports/t-06-quirk.png)
+![PetLyfe “Tell us” post on cream. Headline: “What’s the one thing only they do?” with “do” underlined in forest green.](exports/t-06-quirk.jpg)
 
 **Caption**
 
@@ -641,7 +729,7 @@ PetLyfe “Tell us” post on cream. Headline: “What’s the one thing only th
 
 ### 07 · Tell us · t-07-taught
 
-![PetLyfe post on orange. Headline: “What did they teach you?”](exports/t-07-taught.png)
+![PetLyfe post on orange. Headline: “What did they teach you?”](exports/t-07-taught.jpg)
 
 **Caption**
 
@@ -669,7 +757,7 @@ PetLyfe post on orange. Headline: “What did they teach you?”
 
 ### 08 · Tell us · t-08-goodest
 
-![PetLyfe “Tell us” post on cream. Headline: “Show us the goodest one you know.” with “goodest” underlined in forest green.](exports/t-08-goodest.png)
+![PetLyfe “Tell us” post on cream. Headline: “Show us the goodest one you know.” with “goodest” underlined in forest green.](exports/t-08-goodest.jpg)
 
 **Caption**
 
@@ -697,7 +785,7 @@ PetLyfe “Tell us” post on cream. Headline: “Show us the goodest one you kn
 
 ### 09 · Tell us · t-09-heard
 
-![PetLyfe post on orange. Headline: “Where did you hear about us?”](exports/t-09-heard.png)
+![PetLyfe post on orange. Headline: “Where did you hear about us?”](exports/t-09-heard.jpg)
 
 **Caption**
 
@@ -733,7 +821,7 @@ _One true fact per card, checked against the sources named at the bottom of this
 
 ### 01 · Did you know · d-01-nose
 
-![PetLyfe “Did you know” post on cream. Headline: “No two dog noses are the same.” with “same” underlined in forest green, and a short explanation about nose prints.](exports/d-01-nose.png)
+![PetLyfe “Did you know” post on cream. Headline: “No two dog noses are the same.” with “same” underlined in forest green, and a short explanation about nose prints.](exports/d-01-nose.jpg)
 
 **Caption**
 
@@ -761,7 +849,7 @@ PetLyfe “Did you know” post on cream. Headline: “No two dog noses are the 
 
 ### 02 · Did you know · d-02-eyelids
 
-![PetLyfe “Did you know” post on cream. Headline: “Dogs have three eyelids.” with “eyelids” underlined in forest green.](exports/d-02-eyelids.png)
+![PetLyfe “Did you know” post on cream. Headline: “Dogs have three eyelids.” with “eyelids” underlined in forest green.](exports/d-02-eyelids.jpg)
 
 **Caption**
 
@@ -789,7 +877,7 @@ PetLyfe “Did you know” post on cream. Headline: “Dogs have three eyelids.�
 
 ### 03 · Did you know · d-03-paws
 
-![PetLyfe post on rose pink. Headline: “They sweat through their paws.”](exports/d-03-paws.png)
+![PetLyfe post on rose pink. Headline: “They sweat through their paws.”](exports/d-03-paws.jpg)
 
 **Caption**
 
@@ -817,7 +905,7 @@ PetLyfe post on rose pink. Headline: “They sweat through their paws.”
 
 ### 04 · Did you know · d-04-born
 
-![PetLyfe “Did you know” post on cream. Headline: “Puppies are born deaf and blind.” with “deaf” underlined in forest green.](exports/d-04-born.png)
+![PetLyfe “Did you know” post on cream. Headline: “Puppies are born deaf and blind.” with “deaf” underlined in forest green.](exports/d-04-born.jpg)
 
 **Caption**
 
@@ -845,7 +933,7 @@ PetLyfe “Did you know” post on cream. Headline: “Puppies are born deaf and
 
 ### 05 · Did you know · d-05-taste
 
-![PetLyfe “Did you know” post on cream. Headline: “1,700 taste buds. We have 9,000.” with “1,700” underlined in forest green.](exports/d-05-taste.png)
+![PetLyfe “Did you know” post on cream. Headline: “1,700 taste buds. We have 9,000.” with “1,700” underlined in forest green.](exports/d-05-taste.jpg)
 
 **Caption**
 
@@ -873,7 +961,7 @@ PetLyfe “Did you know” post on cream. Headline: “1,700 taste buds. We have
 
 ### 06 · Did you know · d-06-faces
 
-![PetLyfe post on lime green. Headline: “They can read your face.”](exports/d-06-faces.png)
+![PetLyfe post on lime green. Headline: “They can read your face.”](exports/d-06-faces.jpg)
 
 **Caption**
 
@@ -903,7 +991,7 @@ PetLyfe post on lime green. Headline: “They can read your face.”
 
 ### 07 · Did you know · d-07-dream
 
-![PetLyfe “Did you know” post on cream. Headline: “They dream, too.” with “dream” underlined in forest green.](exports/d-07-dream.png)
+![PetLyfe “Did you know” post on cream. Headline: “They dream, too.” with “dream” underlined in forest green.](exports/d-07-dream.jpg)
 
 **Caption**
 
@@ -931,7 +1019,7 @@ PetLyfe “Did you know” post on cream. Headline: “They dream, too.” with 
 
 ### 08 · Did you know · d-08-whiskers
 
-![PetLyfe “Did you know” post on cream. Headline: “Whiskers are touch sensors.” with “touch” underlined in forest green.](exports/d-08-whiskers.png)
+![PetLyfe “Did you know” post on cream. Headline: “Whiskers are touch sensors.” with “touch” underlined in forest green.](exports/d-08-whiskers.jpg)
 
 **Caption**
 
@@ -965,7 +1053,7 @@ _Real pictures, one line each. The image takes the top of the card and the type 
 
 ### 01 · The evening walk · p-01-walk
 
-![PetLyfe photo post. A person walking a small grey dog along a tree-lined path, shot from behind in warm light. The cream panel below reads “Same route. Same friend.”](exports/p-01-walk.png)
+![PetLyfe photo post. A person walking a small grey dog along a tree-lined path, shot from behind in warm light. The cream panel below reads “Same route. Same friend.”](exports/p-01-walk.jpg)
 
 **Caption**
 
@@ -993,7 +1081,7 @@ PetLyfe photo post. A person walking a small grey dog along a tree-lined path, s
 
 ### 02 · Neighbourhood · p-02-street
 
-![PetLyfe photo post. A group of dogs on leads with their owners gathered on a leafy suburban street. The cream panel below reads “The street turns up.”](exports/p-02-street.png)
+![PetLyfe photo post. A group of dogs on leads with their owners gathered on a leafy suburban street. The cream panel below reads “The street turns up.”](exports/p-02-street.jpg)
 
 **Caption**
 
@@ -1021,7 +1109,7 @@ PetLyfe photo post. A group of dogs on leads with their owners gathered on a lea
 
 ### 03 · The word · p-03-name
 
-![PetLyfe photo post. A ginger curly-haired dog against a black background, head tilted up. The cream panel below reads “Say ‘walk’ and watch.”](exports/p-03-name.png)
+![PetLyfe photo post. A ginger curly-haired dog against a black background, head tilted up. The cream panel below reads “Say ‘walk’ and watch.”](exports/p-03-name.jpg)
 
 **Caption**
 
@@ -1049,7 +1137,7 @@ PetLyfe photo post. A ginger curly-haired dog against a black background, head t
 
 ### 04 · The photo that matters · p-04-photo
 
-![PetLyfe photo post. A small black-and-tan dog photographed against a plain studio background. The cream panel below reads “The most important photo on your phone.”](exports/p-04-photo.png)
+![PetLyfe photo post. A small black-and-tan dog photographed against a plain studio background. The cream panel below reads “The most important photo on your phone.”](exports/p-04-photo.jpg)
 
 **Caption**
 
@@ -1077,7 +1165,7 @@ PetLyfe photo post. A small black-and-tan dog photographed against a plain studi
 
 ### 05 · The face · p-05-face
 
-![PetLyfe photo post. A studio portrait of a small brown dog with a serious expression. The cream panel below reads “A whole personality with ears.”](exports/p-05-face.png)
+![PetLyfe photo post. A studio portrait of a small brown dog with a serious expression. The cream panel below reads “A whole personality with ears.”](exports/p-05-face.jpg)
 
 **Caption**
 
@@ -1105,7 +1193,7 @@ PetLyfe photo post. A studio portrait of a small brown dog with a serious expres
 
 ### 06 · The couch · p-06-corgi
 
-![PetLyfe photo post. A corgi lying on a green couch with its head tipped back and tongue out. The panel reads “Nobody sits here but her.”](exports/p-06-corgi.png)
+![PetLyfe photo post. A corgi lying on a green couch with its head tipped back and tongue out. The panel reads “Nobody sits here but her.”](exports/p-06-corgi.jpg)
 
 **Caption**
 
@@ -1133,7 +1221,7 @@ PetLyfe photo post. A corgi lying on a green couch with its head tipped back and
 
 ### 07 · Coming home · p-07-hello
 
-![PetLyfe photo post. A white fluffy dog leaning into a hand scratching its cheek in warm low light. The panel reads “The ten-minute hello.”](exports/p-07-hello.png)
+![PetLyfe photo post. A white fluffy dog leaning into a hand scratching its cheek in warm low light. The panel reads “The ten-minute hello.”](exports/p-07-hello.jpg)
 
 **Caption**
 
@@ -1161,7 +1249,7 @@ PetLyfe photo post. A white fluffy dog leaning into a hand scratching its cheek 
 
 ### 08 · The ask · p-08-belly
 
-![PetLyfe photo post. A white puppy on its back in green grass with its mouth open. The panel reads “Belly up means the walk can wait.”](exports/p-08-belly.png)
+![PetLyfe photo post. A white puppy on its back in green grass with its mouth open. The panel reads “Belly up means the walk can wait.”](exports/p-08-belly.jpg)
 
 **Caption**
 
@@ -1189,7 +1277,7 @@ PetLyfe photo post. A white puppy on its back in green grass with its mouth open
 
 ### 09 · Every pet · p-09-trio
 
-![PetLyfe photo post. A collage of a cat, two dogs, a kitten and a guinea pig on white. The panel reads “Dogs. Cats. The ones in between.”](exports/p-09-trio.png)
+![PetLyfe photo post. A collage of a cat, two dogs, a kitten and a guinea pig on white. The panel reads “Dogs. Cats. The ones in between.”](exports/p-09-trio.jpg)
 
 **Caption**
 
@@ -1219,7 +1307,7 @@ PetLyfe photo post. A collage of a cat, two dogs, a kitten and a guinea pig on w
 
 ### 10 · December · p-10-christmas
 
-![PetLyfe photo post. A golden retriever in reindeer antlers, a cocker spaniel in a Santa hat and a white cat beside a Christmas tree. The panel reads “Dressed up. Deeply unimpressed.”](exports/p-10-christmas.png)
+![PetLyfe photo post. A golden retriever in reindeer antlers, a cocker spaniel in a Santa hat and a white cat beside a Christmas tree. The panel reads “Dressed up. Deeply unimpressed.”](exports/p-10-christmas.jpg)
 
 **Caption**
 
@@ -1247,7 +1335,7 @@ PetLyfe photo post. A golden retriever in reindeer antlers, a cocker spaniel in 
 
 ### 11 · The family photo · p-11-family
 
-![PetLyfe photo post. A couple on a dark couch, one holding a baby, the other holding a ginger doodle. The panel reads “The family photo, plus one.”](exports/p-11-family.png)
+![PetLyfe photo post. A couple on a dark couch, one holding a baby, the other holding a ginger doodle. The panel reads “The family photo, plus one.”](exports/p-11-family.jpg)
 
 **Caption**
 
@@ -1275,7 +1363,7 @@ PetLyfe photo post. A couple on a dark couch, one holding a baby, the other hold
 
 ### 12 · The small one · p-12-small
 
-![PetLyfe photo post. A small cream poodle on a lead trotting ahead of its owner on a sunlit path. The panel reads “Small dog. Full-sized opinion.”](exports/p-12-small.png)
+![PetLyfe photo post. A small cream poodle on a lead trotting ahead of its owner on a sunlit path. The panel reads “Small dog. Full-sized opinion.”](exports/p-12-small.jpg)
 
 **Caption**
 
@@ -1303,7 +1391,7 @@ PetLyfe photo post. A small cream poodle on a lead trotting ahead of its owner o
 
 ### 13 · The park · p-13-park
 
-![PetLyfe photo post. A group of owners and their dogs on the grass in a park at golden hour. The panel reads “You came for the dog.”](exports/p-13-park.png)
+![PetLyfe photo post. A group of owners and their dogs on the grass in a park at golden hour. The panel reads “You came for the dog.”](exports/p-13-park.jpg)
 
 **Caption**
 
@@ -1331,7 +1419,7 @@ PetLyfe photo post. A group of owners and their dogs on the grass in a park at g
 
 ### 14 · Personal space · p-14-space
 
-![PetLyfe photo post. A ginger curly-haired dog with its tongue out, chin against a person’s shoulder. The panel reads “No such thing as personal space.”](exports/p-14-space.png)
+![PetLyfe photo post. A ginger curly-haired dog with its tongue out, chin against a person’s shoulder. The panel reads “No such thing as personal space.”](exports/p-14-space.jpg)
 
 **Caption**
 
@@ -1359,7 +1447,7 @@ PetLyfe photo post. A ginger curly-haired dog with its tongue out, chin against 
 
 ### 15 · The introduction · p-15-intro
 
-![PetLyfe photo post. Four dogs greeting nose to nose on a grey court. The panel reads “Nose to nose, then friends.”](exports/p-15-intro.png)
+![PetLyfe photo post. Four dogs greeting nose to nose on a grey court. The panel reads “Nose to nose, then friends.”](exports/p-15-intro.jpg)
 
 **Caption**
 
@@ -1387,7 +1475,7 @@ PetLyfe photo post. Four dogs greeting nose to nose on a grey court. The panel r
 
 ### 16 · The strut · p-16-strut
 
-![PetLyfe photo post. A white samoyed on a lead on a sunny path, looking straight at the camera. The panel reads “Not a walk. A strut.”](exports/p-16-strut.png)
+![PetLyfe photo post. A white samoyed on a lead on a sunny path, looking straight at the camera. The panel reads “Not a walk. A strut.”](exports/p-16-strut.jpg)
 
 **Caption**
 
@@ -1415,7 +1503,7 @@ PetLyfe photo post. A white samoyed on a lead on a sunny path, looking straight 
 
 ### 17 · The second human · p-17-second
 
-![PetLyfe photo post. Two women in a golden field, one holding a white fluffy dog up against her chest with another dog lying in front. The panel reads “Your dog has a second human.”](exports/p-17-second.png)
+![PetLyfe photo post. Two women in a golden field, one holding a white fluffy dog up against her chest with another dog lying in front. The panel reads “Your dog has a second human.”](exports/p-17-second.jpg)
 
 **Caption**
 
@@ -1443,7 +1531,7 @@ PetLyfe photo post. Two women in a golden field, one holding a white fluffy dog 
 
 ### 18 · The good half hour · p-18-walkforyou
 
-![PetLyfe photo post. A woman crouching in tall golden grass, laughing, with a white dog resting its paws on her arm. The panel reads “Some days the walk is for you.”](exports/p-18-walkforyou.png)
+![PetLyfe photo post. A woman crouching in tall golden grass, laughing, with a white dog resting its paws on her arm. The panel reads “Some days the walk is for you.”](exports/p-18-walkforyou.jpg)
 
 **Caption**
 
@@ -1471,7 +1559,7 @@ PetLyfe photo post. A woman crouching in tall golden grass, laughing, with a whi
 
 ### 19 · The brush · p-19-brush
 
-![PetLyfe photo post. A woman brushing a fluffy white dog in a dry autumn field. The panel reads “Ten minutes with the brush.”](exports/p-19-brush.png)
+![PetLyfe photo post. A woman brushing a fluffy white dog in a dry autumn field. The panel reads “Ten minutes with the brush.”](exports/p-19-brush.jpg)
 
 **Caption**
 
@@ -1499,7 +1587,7 @@ PetLyfe photo post. A woman brushing a fluffy white dog in a dry autumn field. T
 
 ### 20 · The cold walk · p-20-cold
 
-![PetLyfe photo post. A woman in a beanie walking a white dog across a dry winter field. The panel reads “Cold hands. Warm dog.”](exports/p-20-cold.png)
+![PetLyfe photo post. A woman in a beanie walking a white dog across a dry winter field. The panel reads “Cold hands. Warm dog.”](exports/p-20-cold.jpg)
 
 **Caption**
 
@@ -1527,7 +1615,7 @@ PetLyfe photo post. A woman in a beanie walking a white dog across a dry winter 
 
 ### 21 · The nail trim · p-21-nails
 
-![PetLyfe photo post. Two hands holding a brown and white dog’s paw with clippers, the dog’s nose in sharp focus above. The panel reads “Small job. Big trust.”](exports/p-21-nails.png)
+![PetLyfe photo post. Two hands holding a brown and white dog’s paw with clippers, the dog’s nose in sharp focus above. The panel reads “Small job. Big trust.”](exports/p-21-nails.jpg)
 
 **Caption**
 
@@ -1555,7 +1643,7 @@ PetLyfe photo post. Two hands holding a brown and white dog’s paw with clipper
 
 ### 22 · That face · p-22-teeth
 
-![PetLyfe photo post. A brown and white dog’s face leaning on denim jeans, teeth showing in a wide grin. The panel reads “You know this face.”](exports/p-22-teeth.png)
+![PetLyfe photo post. A brown and white dog’s face leaning on denim jeans, teeth showing in a wide grin. The panel reads “You know this face.”](exports/p-22-teeth.jpg)
 
 **Caption**
 
@@ -1583,7 +1671,7 @@ PetLyfe photo post. A brown and white dog’s face leaning on denim jeans, teeth
 
 ### 23 · The gentle part · p-23-hands
 
-![PetLyfe photo post. A dog’s head held gently under the chin while a paw is trimmed with clippers. The panel reads “The bit they don’t love.”](exports/p-23-hands.png)
+![PetLyfe photo post. A dog’s head held gently under the chin while a paw is trimmed with clippers. The panel reads “The bit they don’t love.”](exports/p-23-hands.jpg)
 
 **Caption**
 
@@ -1611,7 +1699,7 @@ PetLyfe photo post. A dog’s head held gently under the chin while a paw is tri
 
 ### 24 · Nowhere to be · p-24-puppy
 
-![PetLyfe photo post. A pale golden labrador puppy lying in sunlit dry grass, looking off to one side. The panel reads “Nowhere to be.”](exports/p-24-puppy.png)
+![PetLyfe photo post. A pale golden labrador puppy lying in sunlit dry grass, looking off to one side. The panel reads “Nowhere to be.”](exports/p-24-puppy.jpg)
 
 **Caption**
 
@@ -1639,7 +1727,7 @@ PetLyfe photo post. A pale golden labrador puppy lying in sunlit dry grass, look
 
 ### 25 · The portrait · p-25-studio
 
-![PetLyfe photo post. Studio portrait of a golden retriever against a blue painted backdrop, tongue out. The panel reads “Worth framing.”](exports/p-25-studio.png)
+![PetLyfe photo post. Studio portrait of a golden retriever against a blue painted backdrop, tongue out. The panel reads “Worth framing.”](exports/p-25-studio.jpg)
 
 **Caption**
 
@@ -1667,7 +1755,7 @@ PetLyfe photo post. Studio portrait of a golden retriever against a blue painted
 
 ### 26 · Up on two · p-26-corgi
 
-![PetLyfe photo post. A corgi standing upright on its hind legs on a brick path, tongue out. The panel reads “Up on two.”](exports/p-26-corgi.png)
+![PetLyfe photo post. A corgi standing upright on its hind legs on a brick path, tongue out. The panel reads “Up on two.”](exports/p-26-corgi.jpg)
 
 **Caption**
 
@@ -1695,7 +1783,7 @@ PetLyfe photo post. A corgi standing upright on its hind legs on a brick path, t
 
 ### 27 · The welcome · p-27-collie
 
-![PetLyfe photo post. A border collie standing up against a laughing girl, nose to her cheek. The panel reads “Face to face.”](exports/p-27-collie.png)
+![PetLyfe photo post. A border collie standing up against a laughing girl, nose to her cheek. The panel reads “Face to face.”](exports/p-27-collie.jpg)
 
 **Caption**
 
@@ -1723,7 +1811,7 @@ PetLyfe photo post. A border collie standing up against a laughing girl, nose to
 
 ### 28 · The recall · p-28-apricot
 
-![PetLyfe photo post. An apricot puppy on a lead walking toward the camera on a sunlit road. The panel reads “Coming toward you.”](exports/p-28-apricot.png)
+![PetLyfe photo post. An apricot puppy on a lead walking toward the camera on a sunlit road. The panel reads “Coming toward you.”](exports/p-28-apricot.jpg)
 
 **Caption**
 
@@ -1751,7 +1839,7 @@ PetLyfe photo post. An apricot puppy on a lead walking toward the camera on a su
 
 ### 29 · They grow · p-29-bowl
 
-![PetLyfe photo post. A golden retriever puppy sitting inside a metal food bowl on grass. The panel reads “Started out in a bowl.”](exports/p-29-bowl.png)
+![PetLyfe photo post. A golden retriever puppy sitting inside a metal food bowl on grass. The panel reads “Started out in a bowl.”](exports/p-29-bowl.jpg)
 
 **Caption**
 
@@ -1779,7 +1867,7 @@ PetLyfe photo post. A golden retriever puppy sitting inside a metal food bowl on
 
 ### 30 · The first step · p-30-peek
 
-![PetLyfe photo post. A brown puppy peeking from behind a wooden fence, one eye and nose showing. The panel reads “Half in, half out.”](exports/p-30-peek.png)
+![PetLyfe photo post. A brown puppy peeking from behind a wooden fence, one eye and nose showing. The panel reads “Half in, half out.”](exports/p-30-peek.jpg)
 
 **Caption**
 
@@ -1807,7 +1895,7 @@ PetLyfe photo post. A brown puppy peeking from behind a wooden fence, one eye an
 
 ### 31 · Dressed for it · p-31-teal
 
-![PetLyfe photo post. A small fluffy dog in a teal coat standing on a brick path beside a hedge. The panel reads “Dressed for it.”](exports/p-31-teal.png)
+![PetLyfe photo post. A small fluffy dog in a teal coat standing on a brick path beside a hedge. The panel reads “Dressed for it.”](exports/p-31-teal.jpg)
 
 **Caption**
 
@@ -1835,7 +1923,7 @@ PetLyfe photo post. A small fluffy dog in a teal coat standing on a brick path b
 
 ### 32 · The phone call · p-32-bench
 
-![PetLyfe photo post. A woman on a green park bench on her phone with a small white dog sniffing her shoe. The panel reads “They wait for you.”](exports/p-32-bench.png)
+![PetLyfe photo post. A woman on a green park bench on her phone with a small white dog sniffing her shoe. The panel reads “They wait for you.”](exports/p-32-bench.jpg)
 
 **Caption**
 
@@ -1863,7 +1951,7 @@ PetLyfe photo post. A woman on a green park bench on her phone with a small whit
 
 ### 33 · The ask · p-33-vizsla
 
-![PetLyfe photo post. A vizsla looking up at the camera, head tilted, on a dark studio backdrop. The panel reads “The look up.”](exports/p-33-vizsla.png)
+![PetLyfe photo post. A vizsla looking up at the camera, head tilted, on a dark studio backdrop. The panel reads “The look up.”](exports/p-33-vizsla.jpg)
 
 **Caption**
 
@@ -1891,7 +1979,7 @@ PetLyfe photo post. A vizsla looking up at the camera, head tilted, on a dark st
 
 ### 34 · The box · p-34-crate
 
-![PetLyfe photo post. A tan puppy resting its front paws over the edge of a wooden crate. The panel reads “Outgrew the box.”](exports/p-34-crate.png)
+![PetLyfe photo post. A tan puppy resting its front paws over the edge of a wooden crate. The panel reads “Outgrew the box.”](exports/p-34-crate.jpg)
 
 **Caption**
 
@@ -1919,7 +2007,7 @@ PetLyfe photo post. A tan puppy resting its front paws over the edge of a wooden
 
 ### 35 · The good job · p-35-highfive
 
-![PetLyfe photo post. A woman crouching on a cobbled street giving a labrador a high five. The panel reads “Good job.”](exports/p-35-highfive.png)
+![PetLyfe photo post. A woman crouching on a cobbled street giving a labrador a high five. The panel reads “Good job.”](exports/p-35-highfive.jpg)
 
 **Caption**
 
@@ -1955,23 +2043,23 @@ _Each carousel is a swipe, not a single image: a cover, the app itself on three 
 
 _The five-slide invitation: one profile, and every other screen fills itself in._
 
-![Slide 1](exports/car-setup-01.png)
+![Slide 1](exports/car-setup-01.jpg)
 
 _PetLyfe carousel, slide 1 of 5. Cream background, the PetLyfe logo and the headline “Start with your pet.”_
 
-![Slide 2](exports/car-setup-02.png)
+![Slide 2](exports/car-setup-02.jpg)
 
 _PetLyfe carousel, slide 2 of 5. The pet profile screen: photo, name, breed, age, home address and microchip, with the PetLyfe ID card below. Headline: “Everything about them, in one place.”_
 
-![Slide 3](exports/car-setup-03.png)
+![Slide 3](exports/car-setup-03.jpg)
 
 _PetLyfe carousel, slide 3 of 5. The vaccines screen listing rabies, the DHPP booster and kennel cough with given and due dates. Headline: “The dates, kept.”_
 
-![Slide 4](exports/car-setup-04.png)
+![Slide 4](exports/car-setup-04.jpg)
 
 _PetLyfe carousel, slide 4 of 5, on forest green. The pet files screen with a vaccination card and adoption papers. Headline: “The paperwork, findable.”_
 
-![Slide 5](exports/car-setup-05.png)
+![Slide 5](exports/car-setup-05.jpg)
 
 _PetLyfe carousel, slide 5 of 5, on forest green: the logo, “Start with your pet.” and petlyfe.co.za._
 
@@ -1997,23 +2085,23 @@ Start at petlyfe.co.za
 
 _Safety first: the records, the lost-pet poster and the tracker, shown on the screens that hold them._
 
-![Slide 1](exports/car-day-01.png)
+![Slide 1](exports/car-day-01.jpg)
 
 _PetLyfe carousel, slide 1 of 5. Cream background, the PetLyfe logo and the headline “For the day it matters.”_
 
-![Slide 2](exports/car-day-02.png)
+![Slide 2](exports/car-day-02.jpg)
 
 _PetLyfe carousel, slide 2 of 5. The health timeline screen with a deworming entry and an annual check-up. Headline: “The whole history.”_
 
-![Slide 3](exports/car-day-03.png)
+![Slide 3](exports/car-day-03.jpg)
 
 _PetLyfe carousel, slide 3 of 5, on forest green. The lost-pet alert screen with a poster preview, Share on WhatsApp and Print poster. Headline: “A poster, not a panic.”_
 
-![Slide 4](exports/car-day-04.png)
+![Slide 4](exports/car-day-04.jpg)
 
 _PetLyfe carousel, slide 4 of 5. The tracking screen with a map of the walk, the pet card and the household log. Headline: “Where they are.”_
 
-![Slide 5](exports/car-day-05.png)
+![Slide 5](exports/car-day-05.jpg)
 
 _PetLyfe carousel, slide 5 of 5, on forest green: the logo, “Ready before you need it.” and petlyfe.co.za._
 
@@ -2041,23 +2129,23 @@ Start at petlyfe.co.za
 
 _The neighbourhood carousel: groups, vetted services and what the month actually costs._
 
-![Slide 1](exports/car-street-01.png)
+![Slide 1](exports/car-street-01.jpg)
 
 _PetLyfe carousel, slide 1 of 5. Cream background, the PetLyfe logo and the headline “Your street, not a feed.”_
 
-![Slide 2](exports/car-street-02.png)
+![Slide 2](exports/car-street-02.jpg)
 
 _PetLyfe carousel, slide 2 of 5. The neighbourhood screen with a group for the estate and a list of nearby groups. Headline: “Ask the street.”_
 
-![Slide 3](exports/car-street-03.png)
+![Slide 3](exports/car-street-03.jpg)
 
 _PetLyfe carousel, slide 3 of 5. The Market screen: mobile grooming from independent groomers, with a call to suggest a groomer. Headline: “Vouched for by neighbours.”_
 
-![Slide 4](exports/car-street-04.png)
+![Slide 4](exports/car-street-04.jpg)
 
 _PetLyfe carousel, slide 4 of 5, on forest green. The budget screen with expenses for December and a food plan. Headline: “What it costs, written down.”_
 
-![Slide 5](exports/car-street-05.png)
+![Slide 5](exports/car-street-05.jpg)
 
 _PetLyfe carousel, slide 5 of 5, on forest green: the logo, “Meet the street.” and petlyfe.co.za._
 
@@ -2083,23 +2171,23 @@ Find yours at petlyfe.co.za
 
 _A walkthrough for the vet’s desk: the history, the scans and the date they will ask about next — three steps, numbered, on the screens that hold them._
 
-![Slide 1](exports/car-vet-01.png)
+![Slide 1](exports/car-vet-01.jpg)
 
 _PetLyfe walkthrough, slide 1 of 5. Cream background, the PetLyfe logo and the headline “The vet asks for the file.”_
 
-![Slide 2](exports/car-vet-02.png)
+![Slide 2](exports/car-vet-02.jpg)
 
 _PetLyfe walkthrough, slide 2 of 5. The records screen with a deworming entry and an annual check-up, and a three-part step rail with step 1 marked. Headline: “Everything in order.”_
 
-![Slide 3](exports/car-vet-03.png)
+![Slide 3](exports/car-vet-03.jpg)
 
 _PetLyfe walkthrough, slide 3 of 5. The pet files screen with a vaccination card and the adoption papers, and the step rail marking step 2. Headline: “The paper, not the camera roll.”_
 
-![Slide 4](exports/car-vet-04.png)
+![Slide 4](exports/car-vet-04.jpg)
 
 _PetLyfe walkthrough, slide 4 of 5, on forest green. The vaccines screen listing rabies, the DHPP booster and kennel cough with given and due dates, and the step rail marking step 3. Headline: “And what is due next.”_
 
-![Slide 5](exports/car-vet-05.png)
+![Slide 5](exports/car-vet-05.jpg)
 
 _PetLyfe walkthrough, slide 5 of 5, on forest green: the logo, “Hand over the phone.” and petlyfe.co.za._
 
@@ -2125,23 +2213,23 @@ Start the record at petlyfe.co.za, so the next visit takes three screens.
 
 _The second pet, in three steps: the switcher, their own records, and the alert that has to know which one is missing._
 
-![Slide 1](exports/car-multi-01.png)
+![Slide 1](exports/car-multi-01.jpg)
 
 _PetLyfe walkthrough, slide 1 of 5. Cream background, the PetLyfe logo and the headline “Two pets. One account.”_
 
-![Slide 2](exports/car-multi-02.png)
+![Slide 2](exports/car-multi-02.jpg)
 
 _PetLyfe walkthrough, slide 2 of 5. The pet profile screen with a photo, name, breed, age, home address and microchip, the pet switcher above it, and the step rail marking step 1. Headline: “Another one, same place.”_
 
-![Slide 3](exports/car-multi-03.png)
+![Slide 3](exports/car-multi-03.jpg)
 
 _PetLyfe walkthrough, slide 3 of 5. The vaccines screen listing rabies, the DHPP booster and kennel cough with given and due dates, and the step rail marking step 2. Headline: “Two cards, two sets.”_
 
-![Slide 4](exports/car-multi-04.png)
+![Slide 4](exports/car-multi-04.jpg)
 
 _PetLyfe walkthrough, slide 4 of 5, on forest green. The lost-pet alert screen with a poster preview, Share on WhatsApp and Print poster, and the step rail marking step 3. Headline: “The right face on it.”_
 
-![Slide 5](exports/car-multi-05.png)
+![Slide 5](exports/car-multi-05.jpg)
 
 _PetLyfe walkthrough, slide 5 of 5, on forest green: the logo, “Two pets. One account.” and petlyfe.co.za._
 
@@ -2167,23 +2255,23 @@ Add the second one at petlyfe.co.za
 
 _The lost-pet poster made on a good day: the profile it is built from, the alert itself, and the last place they were seen._
 
-![Slide 1](exports/car-poster-01.png)
+![Slide 1](exports/car-poster-01.jpg)
 
 _PetLyfe walkthrough, slide 1 of 5. Cream background, the PetLyfe logo and the headline “The poster, before you need it.”_
 
-![Slide 2](exports/car-poster-02.png)
+![Slide 2](exports/car-poster-02.jpg)
 
 _PetLyfe walkthrough, slide 2 of 5. The pet profile screen with a photo, name, breed, age, home address and microchip, and the step rail marking step 1. Headline: “The photo and the chip.”_
 
-![Slide 3](exports/car-poster-03.png)
+![Slide 3](exports/car-poster-03.jpg)
 
 _PetLyfe walkthrough, slide 3 of 5. The lost-pet alert screen with a poster preview, Share on WhatsApp and Print poster, and the step rail marking step 2. Headline: “The poster, filled in.”_
 
-![Slide 4](exports/car-poster-04.png)
+![Slide 4](exports/car-poster-04.jpg)
 
 _PetLyfe walkthrough, slide 4 of 5, on forest green. The tracking screen with a map of the walk, the pet card and the household log, and the step rail marking step 3. Headline: “And where they last were.”_
 
-![Slide 5](exports/car-poster-05.png)
+![Slide 5](exports/car-poster-05.jpg)
 
 _PetLyfe walkthrough, slide 5 of 5, on forest green: the logo, “Printed before you need it.” and petlyfe.co.za._
 
@@ -2209,23 +2297,23 @@ Make yours at petlyfe.co.za, on a good day.
 
 _The tracker has no price yet, so the shop is a waitlist: the device, the colour and the email, and the confirmation — nothing charged at any point._
 
-![Slide 1](exports/car-track-01.png)
+![Slide 1](exports/car-track-01.jpg)
 
 _PetLyfe walkthrough, slide 1 of 5. Cream background, the PetLyfe logo and the headline “Join the waitlist.”_
 
-![Slide 2](exports/car-track-02.png)
+![Slide 2](exports/car-track-02.jpg)
 
 _PetLyfe walkthrough, slide 2 of 5. The shop screen showing the lime 4G tracker with its charging cable and an “In development” tag, and the step rail marking step 1. Headline: “The tracker, up close.”_
 
-![Slide 3](exports/car-track-03.png)
+![Slide 3](exports/car-track-03.jpg)
 
 _PetLyfe walkthrough, slide 3 of 5. The shop screen with the price set before launch, six collar colours with lime picked, the email field and Join the waitlist, and the step rail marking step 2. Headline: “Pick the collar colour.”_
 
-![Slide 4](exports/car-track-04.png)
+![Slide 4](exports/car-track-04.jpg)
 
 _PetLyfe walkthrough, slide 4 of 5, on forest green. The shop screen confirming the lime tracker waitlist entry and the email the launch note will go to, with the step rail marking step 3. Headline: “And that is it.”_
 
-![Slide 5](exports/car-track-05.png)
+![Slide 5](exports/car-track-05.jpg)
 
 _PetLyfe walkthrough, slide 5 of 5, on forest green: the logo, “Launching in March.” and petlyfe.co.za._
 
