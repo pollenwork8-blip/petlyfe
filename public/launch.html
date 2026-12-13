@@ -26,19 +26,23 @@
       font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
       font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
       color:var(--cream);
-      background:#FBF4E4 url('/launch/hero-phone.jpg') center/cover no-repeat;
+      /* The photo is a band of two heads across the top: both pets stay
+         above the words and the form, on every phone height. */
+      background:#fff url('/launch/hero-phone.jpg') 50% 26px/100% auto no-repeat;
       display:flex; flex-direction:column;
     }
     /* A warm scrim, not a panel: the photo stays the page, the words stay
-       readable. It is darker at the bottom, where the form sits. */
+       readable. It fades in below the two heads and is darkest where the
+       form sits. */
     body::before{
       content:""; position:fixed; inset:0; pointer-events:none;
       background:linear-gradient(180deg,
-        rgba(42,26,14,.45) 0%,
-        rgba(42,26,14,.10) 28%,
-        rgba(42,26,14,.52) 56%,
-        rgba(42,26,14,.88) 82%,
-        rgba(42,26,14,.94) 100%);
+        rgba(42,26,14,.32) 0,
+        rgba(42,26,14,.20) 110px,
+        rgba(42,26,14,.56) 180px,
+        rgba(42,26,14,.82) 245px,
+        rgba(42,26,14,.92) 320px,
+        rgba(42,26,14,.95) 100%);
     }
     .page{
       position:relative; z-index:1; flex:1;
@@ -105,6 +109,11 @@
       .offer-line{text-align:left; font-size:13px}
       .note{text-align:left}
       footer{text-align:left; padding:0 56px 22px}
+    }
+    /* Taller phones have room under the logo: sit the two heads lower, so
+       they stay close to the words. */
+    @media (max-width:899px) and (min-height:800px){
+      body{background-position:50% 62px}
     }
     /* Short screens: let the page scroll rather than cut the form. */
     @media (max-height:640px){
