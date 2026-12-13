@@ -69,11 +69,13 @@ function manifestOrigin(): Plugin {
   }
 }
 
-// The site root is the public homepage (index.html); the app is built from
-// app.html and served at /app, and the tracker page is at /tracker. Vercel
-// serves both without the .html suffix (cleanUrls), so the dev and preview
-// servers map them here and a link behaves the same locally as when deployed.
+// The site root is the public homepage (index.html), which redirects to the
+// launch page at /launch; the app is built from app.html and served at /app,
+// and the tracker page is at /tracker. Vercel serves them without the .html
+// suffix (cleanUrls), so the dev and preview servers map them here and a link
+// behaves the same locally as when deployed.
 const CLEAN_URLS: Record<string, string> = {
+  '/launch': '/launch.html',
   '/app': '/app.html',
   '/tracker': '/tracker.html',
 }

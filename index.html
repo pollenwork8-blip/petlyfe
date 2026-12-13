@@ -3,6 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    // The homepage is closed while the waitlist runs: every visit lands on the
+    // launch page. Vercel and the deploy Worker redirect at the server as well;
+    // this covers a copy of the page opened from anywhere else.
+    if (location.pathname === '/' || location.pathname === '/index.html') {
+      location.replace('/launch')
+    }
+  </script>
+  <noscript><meta http-equiv="refresh" content="0;url=/launch"></noscript>
   <title>PetLyfe — every record your pet needs, in one place</title>
   <meta name="description" content="The vet asks for the file. You have it. PetLyfe keeps your pet's vaccinations, microchip, files and photo on one record, and turns it into an ID card and a lost-pet poster you can print. Free to start.">
   <link rel="canonical" href="https://www.petlyfe.co.za/">
@@ -68,9 +77,8 @@
   <link rel="icon" href="/icons/petlyfe-icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/icons/petlyfe-icon-180.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <!-- iOS reads these where it ignores the manifest, so an app added to the
-       home screen from this page opens full-screen rather than in a tab. The
-       script below sends a standalone launch on to /app. -->
+  <!-- iOS reads these where it ignores the manifest. The manifest's start_url
+       is /launch, so an app added to the home screen opens on the waitlist. -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="PetLyfe">
@@ -731,25 +739,6 @@
     @media (max-width:560px){ .consent{left:12px;right:12px;bottom:12px;gap:10px} }
   </style>
   <script>document.documentElement.classList.add('js')</script>
-  <script>
-    // The homepage is the site root but the app is at /app. An app added to the
-    // home screen from this page can still open the root (iOS saves the page it
-    // was added from; Android follows the manifest's start_url), and an older
-    // confirmation or reset link can arrive here with its tokens in the hash.
-    // Both hand over to the app itself.
-    ;(() => {
-      if (location.pathname !== '/' && location.pathname !== '/index.html') return
-      const standalone =
-        matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
-      if (standalone) {
-        location.replace('/app')
-        return
-      }
-      const authParams = /(^|[#?&])(access_token|refresh_token|code|error|error_description)=/
-      const carried = location.hash.slice(1) + '&' + location.search.slice(1)
-      if (authParams.test(carried)) location.replace('/app' + location.search + location.hash)
-    })()
-  </script>
 </head>
 <body>
   <header class="nav" id="nav">
