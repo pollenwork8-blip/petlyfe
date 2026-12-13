@@ -26,7 +26,7 @@
       font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
       font-size:16px; line-height:1.5; -webkit-font-smoothing:antialiased;
       color:var(--cream);
-      background:#2A2622 url('/launch/hero.jpg') center 30%/cover no-repeat;
+      background:#FBF4E4 url('/launch/hero-phone.jpg') center/cover no-repeat;
       display:flex; flex-direction:column;
     }
     /* A forest scrim, not a panel: the photo stays the page, the words stay
@@ -34,11 +34,11 @@
     body::before{
       content:""; position:fixed; inset:0; pointer-events:none;
       background:linear-gradient(180deg,
-        rgba(8,28,20,.62) 0%,
-        rgba(8,28,20,.20) 26%,
-        rgba(8,28,20,.62) 52%,
-        rgba(8,28,20,.92) 78%,
-        rgba(8,28,20,.96) 100%);
+        rgba(42,26,14,.55) 0%,
+        rgba(42,26,14,.14) 26%,
+        rgba(42,26,14,.52) 52%,
+        rgba(42,26,14,.86) 78%,
+        rgba(42,26,14,.92) 100%);
     }
     .stripe{position:fixed; left:0; right:0; top:0; height:5px; display:flex; z-index:3}
     .stripe span{flex:1}
@@ -108,13 +108,13 @@
     footer a{color:inherit}
     /* A wide screen keeps the photo whole and puts the words on its left side. */
     @media (min-width:900px){
-      body{background-position:50% 38%}
+      body{background-image:url('/launch/hero.jpg'); background-position:50% 38%}
       body::before{
         background:linear-gradient(90deg,
-          rgba(8,28,20,.94) 0%,
-          rgba(8,28,20,.80) 34%,
-          rgba(8,28,20,.30) 62%,
-          rgba(8,28,20,.06) 100%);
+          rgba(42,26,14,.90) 0%,
+          rgba(42,26,14,.72) 34%,
+          rgba(42,26,14,.26) 62%,
+          rgba(42,26,14,.04) 100%);
       }
       .page{max-width:1180px; padding:max(34px,env(safe-area-inset-top)) 56px 26px}
       .bottom{max-width:520px}
