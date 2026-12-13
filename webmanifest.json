@@ -4,7 +4,7 @@
   "short_name": "PetLyfe",
   "description": "Vaccinations, records, an ID card and your estate pet community — all in one place.",
   "lang": "en",
-  "start_url": "/app",
+  "start_url": "/launch",
   "scope": "/",
   "display": "standalone",
   "background_color": "#FBF4E4",

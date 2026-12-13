@@ -13,13 +13,22 @@
  *   RESEND_API_KEY            Resend key, for the launch list confirmation
  *   LAUNCH_FROM               the launch mail sender, e.g. "PetLyfe <care@petlyfe.co.za>"
  *                             (falls back to REMINDER_FROM)
+ *   VAPID_PUBLIC_KEY          the push key pair, for the launch alert
+ *   VAPID_PRIVATE_KEY
+ *   VAPID_SUBJECT             contact for the push service
  *
- * The launch mail itself is generated: scripts/build-emails.mjs writes it to
- * src/lib/launchMail.ts, so its design lives in the same place as every other
- * PetLyfe mail.
+ * The launch mails are generated: scripts/build-emails.mjs writes them to
+ * src/lib/launchMail.ts and src/lib/launchOpenMail.ts, so their design lives in
+ * the same place as every other PetLyfe mail.
  */
 
+import { dropDead, pushReady, sendPush } from './push-shared.js'
 import { LAUNCH_MAIL_HTML, LAUNCH_MAIL_SUBJECT, LAUNCH_MAIL_TEXT } from '../src/lib/launchMail.js'
+import {
+  LAUNCH_OPEN_MAIL_HTML,
+  LAUNCH_OPEN_MAIL_SUBJECT,
+  LAUNCH_OPEN_MAIL_TEXT,
+} from '../src/lib/launchOpenMail.js'
 
 const env = () => ({
   url: process.env.SUPABASE_URL ?? '',
@@ -40,27 +49,44 @@ const PHONE = /^\+?\d{9,15}$/
 const OFFER = 25
 
 /**
- * Sends the confirmation. A mail that fails must never lose a sign-up: the row
- * is already saved, so a failure is logged and the person is still on the list.
+ * Sends one mail. A mail that fails must never lose a sign-up: the row is
+ * already saved, so a failure is logged and the person is still on the list.
+ * Answers true when Resend took it.
  */
-async function sendLaunchMail(mail: { key: string; from: string }, to: string) {
+async function sendMail(
+  mail: { key: string; from: string },
+  to: string,
+  subject: string,
+  html: string,
+  text: string,
+): Promise<boolean> {
   try {
     const sent = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + mail.key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: mail.from,
-        to,
-        subject: LAUNCH_MAIL_SUBJECT,
-        html: LAUNCH_MAIL_HTML,
-        text: LAUNCH_MAIL_TEXT,
-      }),
+      body: JSON.stringify({ from: mail.from, to, subject, html, text }),
     })
-    if (!sent.ok) console.error('launch mail failed', sent.status, await sent.text())
+    if (!sent.ok) {
+      console.error('launch mail failed', sent.status, await sent.text())
+      return false
+    }
+    return true
   } catch (error) {
     console.error('launch mail failed', error)
+    return false
   }
 }
+
+/** The confirmation for a new name on the list. */
+const sendLaunchMail = (mail: { key: string; from: string }, to: string) =>
+  sendMail(mail, to, LAUNCH_MAIL_SUBJECT, LAUNCH_MAIL_HTML, LAUNCH_MAIL_TEXT)
+
+/** The row headers the service key needs. */
+const serviceHeaders = (service: string) => ({
+  apikey: service,
+  Authorization: 'Bearer ' + service,
+  'Content-Type': 'application/json',
+})
 
 /**
  * A launch waitlist sign-up, from the launch page. The rewrite in vercel.json
@@ -146,6 +172,151 @@ async function joinLaunchWaitlist(
   }
 }
 
+/**
+ * A phone that asked for the launch alert, from the launch page. It has no
+ * account, so the push address is saved with the email on the waitlist. The
+ * address is the key, so asking twice leaves one row.
+ */
+async function joinLaunchAlerts(req: any, res: any, url: string, service: string) {
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'method not allowed' })
+    return
+  }
+
+  const body = req.body ?? {}
+  const email = String(body.email ?? '').trim().toLowerCase()
+  const subscription = body.subscription ?? {}
+  const endpoint = String(subscription.endpoint ?? '')
+  const p256dh = String(subscription.keys?.p256dh ?? '')
+  const auth = String(subscription.keys?.auth ?? '')
+
+  if (!EMAIL.test(email)) {
+    res.status(400).json({ error: 'Enter an email address.' })
+    return
+  }
+  if (!endpoint || !p256dh || !auth) {
+    res.status(400).json({ error: 'This phone did not give an alert address.' })
+    return
+  }
+
+  try {
+    const response = await fetch(`${url}/rest/v1/launch_push?on_conflict=endpoint`, {
+      method: 'POST',
+      headers: {
+        ...serviceHeaders(service),
+        Prefer: 'resolution=merge-duplicates,return=minimal',
+      },
+      body: JSON.stringify([{ email, endpoint, p256dh, auth }]),
+    })
+    if (!response.ok) {
+      console.error('launch alert failed', response.status, await response.text())
+      res.status(502).json({ error: 'We could not save your phone. Try again.' })
+      return
+    }
+    res.status(200).json({ ok: true })
+  } catch {
+    res.status(502).json({ error: 'We could not reach the list. Try again.' })
+  }
+}
+
+/** The words every phone gets at launch. */
+const LAUNCH_PUSH = {
+  title: 'PetLyfe is open',
+  body: 'PetLyfe is open. Open the app and add your pet.',
+  tag: 'launch',
+}
+
+/**
+ * The launch send: one mail to every name on the list, and one push to every
+ * phone that asked for an alert. It needs the admin key, and the body must say
+ * confirm: "launch", so a stray request can never mail the whole list.
+ *
+ * A GET answers with the counts only, so the owner can see the size first.
+ */
+async function openLaunch(
+  req: any,
+  res: any,
+  url: string,
+  service: string,
+  mail: { key: string; from: string },
+  admin: string,
+) {
+  if (!admin || req.headers?.['x-admin-key'] !== admin) {
+    res.status(401).json({ error: 'unauthorized' })
+    return
+  }
+
+  const headers = serviceHeaders(service)
+
+  try {
+    const list = await fetch(`${url}/rest/v1/launch_waitlist?select=email&limit=2000`, { headers })
+    const emailRows = (await list.json().catch(() => [])) as unknown
+    const emails = (Array.isArray(emailRows) ? emailRows : [])
+      .map((row: any) => String(row?.email ?? '').trim().toLowerCase())
+      .filter((email: string) => EMAIL.test(email))
+
+    const phones = await fetch(
+      `${url}/rest/v1/launch_push?select=id,endpoint,p256dh,auth&limit=2000`,
+      { headers },
+    )
+    const phoneRows = (await phones.json().catch(() => [])) as unknown
+    const phonesFound = Array.isArray(phoneRows) ? phoneRows : []
+
+    if (req.method === 'GET') {
+      res.status(200).json({ emails: emails.length, phones: phonesFound.length, pushReady: pushReady() })
+      return
+    }
+
+    if (req.method !== 'POST') {
+      res.status(405).json({ error: 'method not allowed' })
+      return
+    }
+    if (req.body?.confirm !== 'launch') {
+      res.status(400).json({ error: 'Send confirm: "launch" to mail and push the list.' })
+      return
+    }
+    if (!mail.key || !mail.from) {
+      res.status(500).json({ error: 'the mail sender is not set up' })
+      return
+    }
+
+    const mailed = await Promise.all(
+      emails.map((to: string) =>
+        sendMail(mail, to, LAUNCH_OPEN_MAIL_SUBJECT, LAUNCH_OPEN_MAIL_HTML, LAUNCH_OPEN_MAIL_TEXT),
+      ),
+    )
+
+    const ready = pushReady()
+    const push = ready
+      ? await sendPush(
+          phonesFound.map((row: any) => ({
+            id: Number(row?.id ?? 0),
+            user_id: '',
+            endpoint: String(row?.endpoint ?? ''),
+            p256dh: String(row?.p256dh ?? ''),
+            auth: String(row?.auth ?? ''),
+          })),
+          LAUNCH_PUSH,
+        )
+      : { sent: 0, dead: [] as number[], failed: 0, lastStatus: 0 }
+    await dropDead(url, headers, push.dead)
+
+    res.status(200).json({
+      emails: emails.length,
+      mailed: mailed.filter(Boolean).length,
+      mailFailed: mailed.filter((ok) => !ok).length,
+      phones: phonesFound.length,
+      pushed: push.sent,
+      pushFailed: push.failed,
+      pushDead: push.dead.length,
+      pushReady: ready,
+    })
+  } catch (error) {
+    console.error('launch send failed', error)
+    res.status(502).json({ error: 'could not reach the database' })
+  }
+}
+
 export default async function handler(req: any, res: any) {
   // The list must never come from a cache: an entry closed a moment ago has to
   // read as done on the next refresh.
@@ -159,6 +330,24 @@ export default async function handler(req: any, res: any) {
       return
     }
     await joinLaunchWaitlist(req, res, url, service, { key: resend, from })
+    return
+  }
+
+  if (req.query?.route === 'launch-alerts') {
+    if (!url || !service) {
+      res.status(500).json({ error: 'the waitlist is not set up yet' })
+      return
+    }
+    await joinLaunchAlerts(req, res, url, service)
+    return
+  }
+
+  if (req.query?.route === 'launch-open') {
+    if (!url || !service) {
+      res.status(500).json({ error: 'the waitlist is not set up yet' })
+      return
+    }
+    await openLaunch(req, res, url, service, { key: resend, from }, admin)
     return
   }
 

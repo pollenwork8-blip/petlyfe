@@ -8,6 +8,8 @@
   <link rel="canonical" href="https://www.petlyfe.co.za/launch">
   <meta name="theme-color" content="#2A1A0E">
   <link rel="icon" href="/icons/petlyfe-icon-32.png" sizes="32x32" type="image/png">
+  <!-- The app installs from this page, so the manifest has to be here. -->
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icons/petlyfe-icon-180.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,6 +112,19 @@
     @media (prefers-reduced-motion:reduce){
       .sent .toast{animation:none; transform:translate(-50%,0) scale(1)}
     }
+    /* Two quiet routes under the form: put the app on the phone now, or ask
+       for one alert when PetLyfe opens. */
+    .ways{margin:8px 0 0; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:4px 6px}
+    .way{
+      width:auto; padding:3px 1px; background:none; border:0; border-radius:0;
+      color:rgba(251,244,228,.9); font:inherit; font-size:12px; font-weight:700; line-height:1.45;
+      text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px;
+    }
+    .way:active{background:none; transform:none}
+    .way + .way::before{content:"·"; margin-right:7px; color:rgba(251,244,228,.45); text-decoration:none; display:inline-block}
+    .way[hidden]{display:none}
+    .way-msg{margin:6px 0 0; font-size:12px; line-height:1.45; color:rgba(251,244,228,.8); text-align:center}
+    .way-msg:empty{display:none}
     footer{
       position:relative; z-index:1; text-align:center; font-size:11px;
       color:rgba(251,244,228,.58); padding:0 16px max(14px,env(safe-area-inset-bottom));
@@ -118,6 +133,8 @@
     /* A wide screen keeps the photo whole and puts the words on its left side. */
     @media (min-width:900px){
       body{background-image:url('/launch/hero.jpg'); background-position:50% 38%}
+      .ways{justify-content:flex-start}
+      .way-msg{text-align:left}
       body::before{
         background:linear-gradient(90deg,
           rgba(42,26,14,.90) 0%,
@@ -136,14 +153,22 @@
     /* Phones: a little less space in the form, so the two heads get the
        room above the headline. */
     @media (max-width:899px){
-      .page{padding-bottom:max(14px,env(safe-area-inset-bottom))}
-      form{margin-top:18px; gap:9px}
-      footer{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+      .page{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+      form{margin-top:14px; gap:8px}
+      .note{margin-top:8px}
+      footer{padding-bottom:max(8px,env(safe-area-inset-bottom))}
     }
     /* Taller phones have room under the logo: sit the two heads lower, so
        they stay close to the words. */
     @media (max-width:899px) and (min-height:800px){
       body{background-position:50% 62px}
+    }
+    /* Not much room under the two heads on a short phone: the quiet two links
+       step closer to the form, so the headline keeps its place. */
+    @media (max-width:899px) and (max-height:780px){
+      form{margin-top:12px; gap:7px}
+      .ways{margin-top:6px}
+      .way{padding:2px 1px; font-size:11.5px}
     }
     /* Short screens: let the page scroll rather than cut the form. */
     @media (max-height:640px){
@@ -171,6 +196,13 @@
         <p class="msg" id="msg" role="status" aria-live="polite"></p>
       </form>
 
+      <!-- Outside the form, so both stay in reach after joining. -->
+      <p class="ways">
+        <button type="button" class="way" id="install">Get the app</button>
+        <button type="button" class="way" id="alerts">Send me a phone alert</button>
+      </p>
+      <p class="way-msg" id="way-msg" role="status" aria-live="polite"></p>
+
     </div>
   </div>
 
@@ -190,6 +222,109 @@
       var msg = document.getElementById('msg')
       var body = document.body
       var button = form.querySelector('button')
+
+      var installBtn = document.getElementById('install')
+      var alertsBtn = document.getElementById('alerts')
+      var wayMsg = document.getElementById('way-msg')
+      var installPrompt = null
+      var phone = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+      var installed = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches
+
+      function say(text) { wayMsg.textContent = text }
+
+      /* Chrome and Android hand over a prompt they can show; iPhone cannot, so
+         it gets the two taps in words instead. */
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault()
+        installPrompt = event
+      })
+
+      installBtn.addEventListener('click', function () {
+        say('')
+        if (installPrompt) {
+          installPrompt.prompt()
+          installPrompt.userChoice.then(function () { installPrompt = null })
+          return
+        }
+        if (installed) { say('PetLyfe is already on this phone. Open it from your Home Screen.'); return }
+        if (phone) { say('On iPhone: tap the Share button, then Add to Home Screen.'); return }
+        say('Open your browser menu and choose Install app, or Add to Home screen.')
+      })
+
+      function keyBytes(key) {
+        var raw = atob(key.replace(/-/g, '+').replace(/_/g, '/'))
+        var bytes = new Uint8Array(raw.length)
+        for (var i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i)
+        return bytes
+      }
+
+      function b64(buffer) {
+        if (!buffer) return ''
+        var bytes = new Uint8Array(buffer)
+        var text = ''
+        for (var i = 0; i < bytes.length; i++) text += String.fromCharCode(bytes[i])
+        return btoa(text)
+      }
+
+      /* One alert at launch. The address is saved with the email, so no account
+         is needed, and the ask only happens on this tap. */
+      alertsBtn.addEventListener('click', function () {
+        say('')
+        var email = form.email.value.trim().toLowerCase()
+        if (!email || email.indexOf('@') < 1) { say('Add your email above first.'); form.email.focus(); return }
+        if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+          say('This browser cannot show phone alerts. The email still works.')
+          return
+        }
+        if (phone && !installed) {
+          say('First tap Get the app and add PetLyfe to your Home Screen. Then open it from there and ask again.')
+          return
+        }
+
+        alertsBtn.disabled = true
+        Promise.resolve()
+          .then(function () {
+            if (Notification.permission === 'granted') return 'granted'
+            return Notification.requestPermission()
+          })
+          .then(function (permission) {
+            if (permission !== 'granted') throw new Error('Your phone did not allow the alert. You can turn it on in the browser settings.')
+            return navigator.serviceWorker.register('/sw.js')
+          })
+          .then(function () { return navigator.serviceWorker.ready })
+          .then(function (registration) {
+            return registration.pushManager.getSubscription().then(function (sub) {
+              if (sub) return sub
+              return fetch('/api/push-key').then(function (response) {
+                if (!response.ok) throw new Error('Alerts are not ready yet. Try again later.')
+                return response.json()
+              }).then(function (data) {
+                if (!data || !data.key) throw new Error('Alerts are not ready yet. Try again later.')
+                return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(data.key) })
+              })
+            })
+          })
+          .then(function (sub) {
+            return fetch('/api/launch-alerts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                email: email,
+                subscription: {
+                  endpoint: sub.endpoint,
+                  keys: { p256dh: b64(sub.getKey('p256dh')), auth: b64(sub.getKey('auth')) }
+                }
+              })
+            }).then(function (response) {
+              return response.json().catch(function () { return {} }).then(function (data) {
+                if (!response.ok) throw new Error((data && data.error) || 'We could not save your phone. Try again.')
+              })
+            })
+          })
+          .then(function () { say('Phone alerts are on. We will send one when PetLyfe opens.') })
+          .catch(function (error) { say(error.message) })
+          .then(function () { alertsBtn.disabled = false })
+      })
 
       form.addEventListener('submit', function (event) {
         event.preventDefault()

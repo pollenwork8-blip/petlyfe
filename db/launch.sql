@@ -122,3 +122,19 @@ create policy "admin closes enquiries" on public.market_enquiries
 grant insert on public.market_enquiries to anon, authenticated;
 -- The admin function reads the list with the service key.
 grant select, update on public.market_enquiries to service_role;
+
+-- A phone that asked for the launch alert without an account. The launch page
+-- saves a push address with the email on the waitlist, so the send at launch
+-- needs no sign-in. Only the service key writes or reads this table.
+create table if not exists public.launch_push (
+  id bigserial primary key,
+  created_at timestamptz not null default now(),
+  email text not null default '',
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null
+);
+
+alter table public.launch_push enable row level security;
+grant select, insert, update, delete on public.launch_push to service_role;
+grant usage, select on sequence public.launch_push_id_seq to service_role;
