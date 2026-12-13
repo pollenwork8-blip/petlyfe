@@ -80,13 +80,36 @@
     .offer-line strong{font-weight:800; color:var(--cream)}
     .note{margin:10px 0 0; font-size:12px; color:rgba(251,244,228,.64); text-align:center}
     .msg{margin:8px 0 0; font-size:13px; font-weight:600; color:#FFC9A8; min-height:1.1em; text-align:center}
-    .done{display:none; margin-top:22px; padding:16px 18px; border-radius:16px;
-      background:rgba(251,244,228,.96); color:var(--ink)}
-    .done h2{font-family:var(--head); font-size:21px; line-height:1.1; margin:0; letter-spacing:-.02em}
-    .done p{margin:6px 0 0; font-size:14px; color:#5A3A1C}
-    .sent form,.sent .note{display:none}
-    .sent .done{display:block}
-    .sent .msg{min-height:0; margin:0}
+    /* The form keeps its space, so the headline does not jump, but it is
+       gone from sight and from the tab order. */
+    .sent form{visibility:hidden}
+    /* The thank-you pops up over the page as a toast. */
+    .toast{
+      position:fixed; z-index:6; left:50%; bottom:calc(max(18px,env(safe-area-inset-bottom)) + 4px);
+      width:min(420px,calc(100% - 28px));
+      display:flex; gap:12px; align-items:flex-start;
+      margin:0; padding:15px 12px 15px 14px; border-radius:18px;
+      background:rgba(251,244,228,.985); color:var(--ink); text-align:left;
+      box-shadow:0 16px 40px rgba(18,9,3,.42);
+      opacity:0; visibility:hidden; pointer-events:none;
+      transform:translate(-50%,24px) scale(.96);
+    }
+    .toast svg{flex:none; width:30px; height:30px; margin-top:1px}
+    .toast h2{font-family:var(--head); font-size:17px; line-height:1.15; margin:0; letter-spacing:-.02em}
+    .toast p{margin:3px 0 0; font-size:13.5px; line-height:1.42; color:#5A3A1C}
+    .sent .toast{
+      opacity:1; visibility:visible; pointer-events:auto;
+      animation:toastPop .66s cubic-bezier(.2,.9,.3,1.08) .04s both;
+    }
+    @keyframes toastPop{
+      0%{opacity:0; transform:translate(-50%,30px) scale(.92)}
+      55%{opacity:1; transform:translate(-50%,-7px) scale(1.02)}
+      78%{transform:translate(-50%,2px) scale(.997)}
+      100%{opacity:1; transform:translate(-50%,0) scale(1)}
+    }
+    @media (prefers-reduced-motion:reduce){
+      .sent .toast{animation:none; transform:translate(-50%,0) scale(1)}
+    }
     footer{
       position:relative; z-index:1; text-align:center; font-size:11px;
       color:rgba(251,244,228,.58); padding:0 16px max(14px,env(safe-area-inset-bottom));
@@ -148,10 +171,14 @@
         <p class="msg" id="msg" role="status" aria-live="polite"></p>
       </form>
 
-      <div class="done" id="done" role="status" aria-live="polite">
-        <h2>You are on the list.</h2>
-        <p>We will message you when PetLyfe opens. Watch your inbox and your phone.</p>
-      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#8E4F12"/><path d="M9.4 16.6 14 21.2 22.8 12" fill="none" stroke="#FBF4E4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div>
+      <h2>Thank you! You are on the list.</h2>
+      <p>We will message you when PetLyfe opens. Watch your inbox and your phone.</p>
     </div>
   </div>
 
