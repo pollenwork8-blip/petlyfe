@@ -1,14 +1,14 @@
 # Eleven months of PetLyfe content
 
-November 2026 to September 2027, two posts a week — 79 slots, 64 already designed and 15 outlined for writing. The three intro cards open the feed, one a day: what PetLyfe is, what is inside it, and the waitlist. After that the plan runs Tuesday and Friday. It is deliberately lopsided: the first five months are finished work, and May through September mix the last of the pictures with the ideas still to write.
+November 2026 to September 2027, two posts a week — 70 slots, 55 already designed and 15 outlined for writing. The three intro cards open the feed, one a day: what PetLyfe is, what is inside it, and the waitlist. After that the plan runs Tuesday and Friday. It is deliberately lopsided: the first five months are finished work, and May through September mix the last of the pictures with the ideas still to write.
 
 ## The plan at a glance
 
 | Month | Weeks | Designed | To write |
 |---|---|---|---|
 | November 2026 | 2 | 3 | 0 |
-| December 2026 | 4 | 8 | 0 |
-| January 2027 | 5 | 8 | 0 |
+| December 2026 | 2 | 3 | 0 |
+| January 2027 | 4 | 4 | 0 |
 | February 2027 | 4 | 8 | 0 |
 | March 2027 | 4 | 8 | 0 |
 | April 2027 | 5 | 8 | 0 |
@@ -48,35 +48,20 @@ _Pre-launch. Three cards, one a day: what PetLyfe is, what is inside it, and the
 
 ### December 2026
 
-_Launch month. Two text posts to open, then the first photo card and the Christmas one before the tree comes down._
+_The first photo card, a question and the Christmas one, in the last two weeks before the tree comes down._
 
-**Week 1 · 30 Nov – 6 Dec**
-
-| Date | Track | Post | Status |
-|---|---|---|---|
-| Tue 1 Dec | Launch | [01 · We care. That’s the whole idea.](posts/01-launch.html) | Designed |
-| Fri 4 Dec | Launch | [02 · Care isn’t a feature.](posts/02-belief.html) | Designed |
-
-**Week 2 · 7–13 Dec**
+**Week 1 · 7–13 Dec**
 
 | Date | Track | Post | Status |
 |---|---|---|---|
 | Tue 8 Dec | Photo | [01 · Same route. Same friend.](posts/p-01-walk.html) | Designed |
-| Fri 11 Dec | Launch | [03 · Everything they ask for, in one card.](posts/03-id-card.html) | Designed |
 
-**Week 3 · 14–20 Dec**
+**Week 2 · 14–20 Dec**
 
 | Date | Track | Post | Status |
 |---|---|---|---|
 | Tue 15 Dec | Tell us | [01 · How did you two meet?](posts/t-01-meet.html) | Designed |
 | Fri 18 Dec | Photo | [10 · Dressed up. Deeply unimpressed.](posts/p-10-christmas.html) | Designed |
-
-**Week 4 · 21–27 Dec**
-
-| Date | Track | Post | Status |
-|---|---|---|---|
-| Tue 22 Dec | Launch | [04 · No signal. Still a poster.](posts/04-lost-poster.html) | Designed |
-| Fri 25 Dec | Launch | [05 · The card, the file, the date.](posts/05-records.html) | Designed |
 
 ### January 2027
 
@@ -88,28 +73,19 @@ _New year, same dog. Three pictures this month, each with a different compositio
 |---|---|---|---|
 | Fri 1 Jan | Photo | [06 · Nobody sits here but her.](posts/p-06-corgi.html) | Designed |
 
-**Week 2 · 4–10 Jan**
-
-| Date | Track | Post | Status |
-|---|---|---|---|
-| Tue 5 Jan | Launch | [06 · Places other owners vouch for.](posts/06-places.html) | Designed |
-| Fri 8 Jan | Launch | [07 · A street that knows your dog’s name.](posts/07-neighbourhood.html) | Designed |
-
-**Week 3 · 11–17 Jan**
+**Week 2 · 11–17 Jan**
 
 | Date | Track | Post | Status |
 |---|---|---|---|
 | Tue 12 Jan | Photo | [07 · The ten-minute hello.](posts/p-07-hello.html) | Designed |
-| Fri 15 Jan | Launch | [08 · For the ones who wander.](posts/08-tracker.html) | Designed |
 
-**Week 4 · 18–24 Jan**
+**Week 3 · 18–24 Jan**
 
 | Date | Track | Post | Status |
 |---|---|---|---|
-| Tue 19 Jan | Launch | [09 · Start with the pet you’d do anything for.](posts/09-start.html) | Designed |
 | Fri 22 Jan | Photo | [08 · Belly up means the walk can wait.](posts/p-08-belly.html) | Designed |
 
-**Week 5 · 25–31 Jan**
+**Week 4 · 25–31 Jan**
 
 | Date | Track | Post | Status |
 |---|---|---|---|
