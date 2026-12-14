@@ -520,6 +520,255 @@ td a {
   }
 }
 
+/* The dashboard shell: a tab strip under the header, one panel at a time. */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 14px 0 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+button.tab {
+  flex: none;
+  background: transparent;
+  color: var(--mute);
+  box-shadow: inset 0 0 0 1px transparent;
+  padding: 7px 11px;
+}
+
+button.tab.on {
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-head h2 {
+  margin: 18px 0 12px;
+}
+
+.panel-head button {
+  margin-top: 6px;
+}
+
+h1 {
+  margin: 18px 0 6px;
+  font-family: var(--font-head);
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+
+/* Sign in: one card, centred on the page. */
+.signin {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+}
+
+.signin-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.signin-note {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--mute);
+}
+
+.signin-card input,
+.search,
+.form-stack input,
+.form-stack textarea {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+
+.signin-card input:focus,
+.search:focus,
+.form-stack input:focus,
+.form-stack textarea:focus {
+  outline: none;
+  border-color: var(--acc);
+  box-shadow: 0 0 0 3px rgba(20, 92, 66, 0.16);
+}
+
+.search {
+  margin: 4px 0 12px;
+}
+
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 520px;
+}
+
+.form-stack textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.check input {
+  width: auto;
+  margin-top: 2px;
+}
+
+/* The work that waits, as big rows that jump to the section. */
+.todo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.todo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--mute);
+  white-space: nowrap;
+}
+
+/* One account is a card, so a phone reads it without a sideways scroll. */
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+}
+
+.account-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 14px 16px;
+}
+
+.account-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.account-head b {
+  font-family: var(--font-head);
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+.account-card .facts {
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  margin-top: 12px;
+}
+
+.account-card .row-actions {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.badge.ok {
+  background: var(--ok-bg);
+  color: var(--ok);
+}
+
+.cell-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 10.5px;
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+
+.muted {
+  color: var(--mute);
+  font-weight: 500;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.row-actions button {
+  padding: 5px 9px;
+  font-size: 11px;
+}
+
+.enquiries-table tr.done td {
+  color: var(--mute);
+}
+
+.note {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--mute);
+}
+
+@media (max-width: 720px) {
+  .panel-head h2 {
+    margin-top: 14px;
+  }
+
+}
+
 /* iOS Safari zooms the page in when a field under 16px takes focus, and leaves
    it zoomed. Text fields sit at 16px there, after the compact sizes above. */
 @supports (-webkit-touch-callout: none) {

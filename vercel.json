@@ -7,7 +7,8 @@
   "rewrites": [
     { "source": "/api/launch-waitlist", "destination": "/api/enquiries?route=launch" },
     { "source": "/api/launch-alerts", "destination": "/api/enquiries?route=launch-alerts" },
-    { "source": "/api/launch-open", "destination": "/api/enquiries?route=launch-open" }
+    { "source": "/api/launch-open", "destination": "/api/enquiries?route=launch-open" },
+    { "source": "/api/downloads", "destination": "/api/admin?route=downloads" }
   ],
   "headers": [
     {
