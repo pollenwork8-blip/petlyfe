@@ -10,17 +10,27 @@ import { fmt } from '../lib/format'
 import { Icon } from '../lib/icons'
 import { usePet } from '../store/PetStore'
 import type { HealthRecord } from '../types'
+import { VisitReceipt } from './profile/DoctorVisits'
 import { CareReminders } from './records/CareReminders'
 import { Passport } from './records/Passport'
 import { TimelineForm } from './records/TimelineForm'
 
-type RecordsScreenProps = { onOpenSafety: () => void; onOpenProfile: () => void }
+type RecordsScreenProps = {
+  onOpenSafety: () => void
+  onOpenProfile: () => void
+  onOpenClaims?: () => void
+}
 
-export function RecordsScreen({ onOpenSafety, onOpenProfile }: RecordsScreenProps) {
+export function RecordsScreen({ onOpenSafety, onOpenProfile, onOpenClaims }: RecordsScreenProps) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const [preview, setPreview] = useState<string | null>(null)
-  const records = [...state.rec].sort((a, b) => b.date.localeCompare(a.date))
+  // Doctor visits and health records share one list, newest first, so the
+  // timeline holds the pet's whole health history.
+  const entries = [
+    ...state.rec.map((record) => ({ kind: 'record' as const, id: record.id, date: record.date, record })),
+    ...state.visits.map((visit) => ({ kind: 'visit' as const, id: visit.id, date: visit.date, visit })),
+  ].sort((a, b) => (b.date || '').localeCompare(a.date || ''))
 
   const remove = (record: HealthRecord) => {
     const index = state.rec.findIndex((item) => item.id === record.id)
@@ -41,7 +51,7 @@ export function RecordsScreen({ onOpenSafety, onOpenProfile }: RecordsScreenProp
       <SectionTitle>Health timeline</SectionTitle>
       <TimelineForm />
 
-      {state.rec.length === 0 && (
+      {entries.length === 0 && (
         <Card>
           <Empty
             icon="clip"
@@ -51,7 +61,24 @@ export function RecordsScreen({ onOpenSafety, onOpenProfile }: RecordsScreenProp
         </Card>
       )}
 
-      {records.map((record) => {
+      {entries.map((entry) => {
+        if (entry.kind === 'visit') {
+          const visit = entry.visit
+          return (
+            <Card key={'visit-' + visit.id}>
+              <div className="row">
+                <b>{visit.doctor || 'Doctor visit'}</b>
+                <Tag>{fmt(visit.date)}</Tag>
+              </div>
+              <Note>{visit.reason ? 'Doctor visit · ' + visit.reason : 'Doctor visit'}</Note>
+              <div className="row" style={{ marginTop: 8 }}>
+                <VisitReceipt file={visit.file} />
+              </div>
+            </Card>
+          )
+        }
+
+        const record = entry.record
         const meta = [
           record.batch && 'Batch ' + record.batch,
           record.wt && record.wt + ' kg',
@@ -62,7 +89,7 @@ export function RecordsScreen({ onOpenSafety, onOpenProfile }: RecordsScreenProp
           .join(' · ')
 
         return (
-          <Card key={record.id}>
+          <Card key={'record-' + record.id}>
             <div className="row">
               <b>{record.type}</b>
               <Tag>{fmt(record.date)}</Tag>
@@ -95,10 +122,15 @@ export function RecordsScreen({ onOpenSafety, onOpenProfile }: RecordsScreenProp
 
       <Card>
         <div className="k">Symptoms & vet</div>
-        <div style={{ marginTop: 8 }}>
+        <div className="row" style={{ marginTop: 8, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
           <Button type="button" variant="ghost" onClick={onOpenSafety}>
             Open symptom checker
           </Button>
+          {onOpenClaims && (
+            <Button type="button" variant="ghost" onClick={onOpenClaims}>
+              Prepare insurance claim
+            </Button>
+          )}
         </div>
       </Card>
 

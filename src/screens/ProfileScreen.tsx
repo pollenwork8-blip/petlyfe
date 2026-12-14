@@ -20,12 +20,17 @@ import { usePlan } from '../lib/plus'
 import { loadPet } from '../lib/storage'
 import { usePet } from '../store/PetStore'
 import type { FileData } from '../types'
+import { DoctorVisits } from './profile/DoctorVisits'
 
 const GENDERS = ['Female', 'Male']
 
-type ProfileScreenProps = { onOpenLostAlert: () => void; onOpenPlus?: () => void }
+type ProfileScreenProps = {
+  onOpenLostAlert: () => void
+  onOpenPlus?: () => void
+  onOpenClaims?: () => void
+}
 
-export function ProfileScreen({ onOpenLostAlert, onOpenPlus }: ProfileScreenProps) {
+export function ProfileScreen({ onOpenLostAlert, onOpenPlus, onOpenClaims }: ProfileScreenProps) {
   const { state, update, addPet } = usePet()
   const { notify } = useToast()
   const plan = usePlan()
@@ -301,6 +306,20 @@ export function ProfileScreen({ onOpenLostAlert, onOpenPlus }: ProfileScreenProp
           <span className="fact-v">{pet.microchip || 'Not set'}</span>
         </div>
       </Card>
+      <DoctorVisits />
+      {onOpenClaims && (
+        <Card>
+          <div className="row">
+            <div className="claim-intro">
+              <b>Insurance claim</b>
+              <Note>Check what the insurer needs, then send the packet.</Note>
+            </div>
+            <Button type="button" variant="ghost" onClick={onOpenClaims}>
+              Prepare claim
+            </Button>
+          </div>
+        </Card>
+      )}
       <div className="row" style={{ marginTop: 8 }}>
         <Button onClick={startEditing}>Edit profile</Button>
         <Button type="button" variant="ghost" onClick={onOpenLostAlert}>

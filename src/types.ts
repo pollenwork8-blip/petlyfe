@@ -14,6 +14,10 @@ export type Pet = {
   microchip?: string
   cardNo?: string
   photo?: FileData
+  /** The insurer saved with the last claim, so a new claim starts filled in. */
+  insurer?: string
+  /** The policy number saved with the last claim. */
+  policy?: string
 }
 
 export type Vax = { id: number; name: string; date: string; next: string; file: FileData }
@@ -94,6 +98,67 @@ export type Account = {
   tapHidden?: string[]
   /** Tap buttons left out of the daily status, by the kind they came from. */
   dailyOff?: string[]
+}
+
+/** The kinds of visit an insurer asks about. Each one changes which documents are needed. */
+export type ClaimVisitType =
+  | 'Accident'
+  | 'Illness'
+  | 'Routine / Wellness'
+  | 'Surgery / Hospitalisation'
+  | 'Specialist / Imaging'
+
+/** One document or detail the claim checklist asks for. */
+export type ClaimItemId =
+  | 'invoice'
+  | 'payment'
+  | 'notes'
+  | 'details'
+  | 'preauth'
+  | 'approval'
+  | 'history'
+  | 'prescription'
+
+/**
+ * One insurance claim for the active pet: the visit facts, the documents and
+ * the owner's own check marks. It stays on this device with the rest of the
+ * pet's records.
+ */
+export type Claim = {
+  id: number
+  /** ISO date of the last change, so the list can show the newest first. */
+  updated: string
+  status: 'draft' | 'ready'
+  insurer: string
+  policy: string
+  treatmentDate: string
+  symptomDate: string
+  visitType: ClaimVisitType
+  amount: string
+  /** "owner" means the owner paid the vet and now claims it back. */
+  paidBy: 'owner' | 'vet'
+  practice: string
+  vetReg: string
+  preauth: string
+  /** The claim includes medicine the vet handed over. */
+  meds: boolean
+  /** Days the insurer allows to submit, counted from the treatment date. */
+  window: number
+  itemFiles: Partial<Record<ClaimItemId, FileData>>
+  /** Items the owner has looked at and marked as right. */
+  checked: ClaimItemId[]
+  /** The "at the vet" tip was closed for this claim. */
+  tipDismissed: boolean
+}
+
+/** One trip to the doctor: who saw the pet, why, and the receipt for it. */
+export type Visit = {
+  id: number
+  date: string
+  doctor: string
+  reason: string
+  /** The receipt or invoice: a photo, or a PDF in the private store. */
+  file: FileData
 }
 
 export type HealthRecord = {
@@ -180,6 +245,10 @@ export type PetData = {
   pet: Pet
   vax: Vax[]
   rec: HealthRecord[]
+  /** Doctor visits, each with the reason and the receipt. */
+  visits: Visit[]
+  /** Insurance claims: drafts and ready packets, each with its documents. */
+  claims: Claim[]
   files: PetFile[]
   log: LogEntry[]
   food: Food
@@ -203,6 +272,8 @@ export type UserData = {
   pets: PetData[]
   active: string
   vax: Vax[]
+  visits: Visit[]
+  claims: Claim[]
   files: PetFile[]
   acct: Account
   rec: HealthRecord[]
@@ -271,6 +342,7 @@ export type Tab =
   | 'vax'
   | 'wallet'
   | 'files'
+  | 'claims'
   | 'safety'
   | 'market'
   | 'neighbourhood'

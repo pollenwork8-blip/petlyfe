@@ -3,6 +3,9 @@ import type {
   Address,
   AppState,
   CartLine,
+  Claim,
+  ClaimItemId,
+  ClaimVisitType,
   Credential,
   Order,
   OrderLine,
@@ -40,6 +43,8 @@ export function emptyPetSlot(id: string): PetData {
     pet: { ...DEFAULT_PET },
     vax: [],
     rec: [],
+    visits: [],
+    claims: [],
     files: [],
     log: [],
     food: { prices: {} },
@@ -61,6 +66,8 @@ export const DEFAULT_USER_DATA: UserData = {
   pets: [starter],
   active: starter.id,
   vax: starter.vax,
+  visits: starter.visits,
+  claims: starter.claims,
   files: starter.files,
   acct: {
     owner: '',
@@ -99,6 +106,8 @@ const petFieldsOf = (data: UserData | PetData) => ({
   pet: data.pet,
   vax: data.vax,
   rec: data.rec,
+  visits: data.visits,
+  claims: data.claims,
   files: data.files,
   log: data.log,
   food: data.food,
@@ -249,6 +258,69 @@ function withUsername(acct: Account): Account {
   return { ...acct, username: USERNAME_PATTERN.test(username) ? username : '' }
 }
 
+const CLAIM_TYPES: ClaimVisitType[] = [
+  'Accident',
+  'Illness',
+  'Routine / Wellness',
+  'Surgery / Hospitalisation',
+  'Specialist / Imaging',
+]
+
+const CLAIM_ITEMS: ClaimItemId[] = [
+  'invoice',
+  'payment',
+  'notes',
+  'details',
+  'preauth',
+  'approval',
+  'history',
+  'prescription',
+]
+
+/** Claims are rebuilt field by field, so a half-written save cannot break the list. */
+function withClaims(value: unknown): Claim[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item): Claim[] => {
+    if (!item || typeof item !== 'object') return []
+    const claim = item as Partial<Claim> & { id?: unknown }
+    const id = Number(claim.id)
+    if (!Number.isFinite(id)) return []
+    const files = claim.itemFiles && typeof claim.itemFiles === 'object' ? claim.itemFiles : {}
+    const items: Claim['itemFiles'] = {}
+    for (const key of CLAIM_ITEMS) {
+      const file = files[key]
+      if (file && typeof file === 'object') items[key] = file
+    }
+    const window = Number(claim.window)
+    return [
+      {
+        id,
+        updated: text(claim.updated) || new Date().toISOString(),
+        status: claim.status === 'ready' ? 'ready' : 'draft',
+        insurer: text(claim.insurer),
+        policy: text(claim.policy),
+        treatmentDate: text(claim.treatmentDate),
+        symptomDate: text(claim.symptomDate),
+        visitType: CLAIM_TYPES.includes(claim.visitType as ClaimVisitType)
+          ? (claim.visitType as ClaimVisitType)
+          : 'Illness',
+        amount: text(claim.amount),
+        paidBy: claim.paidBy === 'vet' ? 'vet' : 'owner',
+        practice: text(claim.practice),
+        vetReg: text(claim.vetReg),
+        preauth: text(claim.preauth),
+        meds: claim.meds === true,
+        window: Number.isFinite(window) && window > 0 ? Math.round(window) : 90,
+        itemFiles: items,
+        checked: Array.isArray(claim.checked)
+          ? claim.checked.filter((key): key is ClaimItemId => CLAIM_ITEMS.includes(key as ClaimItemId))
+          : [],
+        tipDismissed: claim.tipDismissed === true,
+      },
+    ]
+  })
+}
+
 /** One pet rebuilt field by field, whether it came from a slot or from pre-multi-pet data. */
 function withPetSlot(value: unknown, index: number): PetData {
   const slot = (value && typeof value === 'object' ? value : {}) as Partial<PetData>
@@ -257,6 +329,8 @@ function withPetSlot(value: unknown, index: number): PetData {
     pet: withCardNo({ ...DEFAULT_PET, ...(slot.pet ?? {}) }),
     vax: arr(slot.vax),
     rec: arr(slot.rec),
+    visits: arr(slot.visits),
+    claims: withClaims(slot.claims),
     files: arr(slot.files),
     log: arr(slot.log),
     food: { prices: {}, ...(slot.food ?? {}) },
@@ -290,6 +364,7 @@ export function normalizeUserData(raw: unknown): UserData {
     pets,
     active,
     vax: current.vax,
+    visits: current.visits,
     files: current.files,
     acct: withUsername({
       ...DEFAULT_USER_DATA.acct,
@@ -297,6 +372,7 @@ export function normalizeUserData(raw: unknown): UserData {
       address: withAddress(savedAcct?.address, legacyHome ?? ''),
     }),
     rec: current.rec,
+    claims: current.claims,
     log: current.log,
     exp: arr(saved.exp),
     places: arr(saved.places),

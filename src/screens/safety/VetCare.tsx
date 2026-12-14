@@ -259,7 +259,12 @@ export function InsuranceReadiness() {
       ),
     ],
     ['No overdue vaccinations', !records.some((record) => record.next && record.next < current)],
-    ['Vet record in the last year', records.some((record) => record.date && record.date >= yearAgo)],
+    // A saved doctor visit is a vet record too, so the score matches the profile.
+    [
+      'Vet record in the last year',
+      records.some((record) => record.date && record.date >= yearAgo) ||
+        state.visits.some((visit) => visit.date && visit.date >= yearAgo),
+    ],
     ['Microchip number saved', Boolean(state.pet.microchip)],
   ]
   const score = checks.filter((check) => check[1]).length * 25

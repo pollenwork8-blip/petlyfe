@@ -22,6 +22,7 @@ const MODULES = {
   vax: () => import('./screens/VaccinesScreen'),
   wallet: () => import('./screens/RecordsScreen'),
   files: () => import('./screens/PetFilesScreen'),
+  claims: () => import('./screens/claims/ClaimsScreen'),
   safety: () => import('./screens/SafetyScreen'),
   market: () => import('./screens/MarketScreen'),
   neighbourhood: () => import('./screens/FriendsScreen'),
@@ -42,6 +43,9 @@ const RecordsScreen = lazy(() =>
 )
 const PetFilesScreen = lazy(() =>
   MODULES.files().then((m) => ({ default: m.PetFilesScreen })),
+)
+const ClaimsScreen = lazy(() =>
+  MODULES.claims().then((m) => ({ default: m.ClaimsScreen })),
 )
 const SafetyScreen = lazy(() =>
   MODULES.safety().then((m) => ({ default: m.SafetyScreen })),
@@ -82,6 +86,7 @@ const SECTIONS: Record<Group, Section[]> = {
     { tab: 'vax', label: 'Vaccines' },
     { tab: 'wallet', label: 'Records' },
     { tab: 'files', label: 'Files' },
+    { tab: 'claims', label: 'Claims' },
   ],
   shop: [{ tab: 'shop', label: 'Shop' }],
   market: [{ tab: 'market', label: 'Market' }],
@@ -89,7 +94,7 @@ const SECTIONS: Record<Group, Section[]> = {
 }
 
 // These screens show one pet at a time, so the switcher sits above them.
-const PET_TABS: Tab[] = ['activity', 'profile', 'vax', 'wallet', 'files', 'safety']
+const PET_TABS: Tab[] = ['activity', 'profile', 'vax', 'wallet', 'files', 'claims', 'safety']
 
 // Saved tab ids survive renames: "map" became Activity, and Vet now lives on Safety.
 // "vet" and the retired "safety" tab now land on the Market.
@@ -253,6 +258,7 @@ export function App() {
                     setTab('safety')
                   }}
                   onOpenPlus={() => setTab('settings')}
+                  onOpenClaims={() => setTab('claims')}
                 />
               )}
               {tab === 'vax' && <VaccinesScreen />}
@@ -260,9 +266,11 @@ export function App() {
                 <RecordsScreen
                   onOpenSafety={() => setTab('safety')}
                   onOpenProfile={() => setTab('profile')}
+                  onOpenClaims={() => setTab('claims')}
                 />
               )}
               {tab === 'files' && <PetFilesScreen onOpenPlus={() => setTab('settings')} />}
+              {tab === 'claims' && <ClaimsScreen />}
               {tab === 'safety' && (
                 <SafetyScreen
                   onOpenProfile={() => setTab('profile')}

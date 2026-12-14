@@ -1165,3 +1165,33 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .photo-slider-dots.is-overlay{position:absolute;left:0;right:0;bottom:0;z-index:3;margin:0;padding:6px 0 4px;background:linear-gradient(to top,rgba(0,0,0,.34),rgba(0,0,0,0))}
 .photo-slider-dots.is-overlay .photo-slider-dot i{background:rgba(255,255,255,.7);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .photo-slider-dots.is-overlay .photo-slider-dot.on i{background:#fff}
+
+/* Insurance claims: the readiness bar, the document rows and the missing-items sheet. */
+.prog{height:8px;border-radius:999px;background:var(--seg);overflow:hidden;margin-top:8px}
+.prog>i{display:block;height:100%;border-radius:999px;background:var(--acc);transition:width .25s ease}
+.claim-pct{font-family:var(--font-head);font-size:19px;font-weight:800;letter-spacing:-.02em}
+.claim-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag.ok{color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:0;background:none;color:var(--ink);text-align:left;box-shadow:none}
+.sec-head:hover{background:none;filter:none}
+.sec-head b{display:block;font-family:var(--font-head);font-size:15px;font-weight:800;letter-spacing:-.015em}
+.sec-head .note{display:block;margin-top:1px}
+.sec-arrow{flex:none;color:var(--mute);font-size:12px;line-height:1}
+.claim-item{padding:10px 0;border-top:1px solid var(--line)}
+.claim-item:first-child{padding-top:2px;border-top:0}
+.claim-item b{font-size:13px;font-weight:700;letter-spacing:-.01em}
+.claim-file-name{min-width:0;font-size:11.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.claim-file-actions{display:flex;gap:2px;flex:none}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:16px;background:rgba(12,18,12,.55)}
+.sheet-card{width:min(440px,100%);margin-bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:16px;border-radius:20px;background:var(--card);box-shadow:var(--shadow-pop)}
+.sheet-card b{font-family:var(--font-head);font-size:16px;font-weight:800;letter-spacing:-.02em}
+.sheet-list{margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--ink)}
+.sheet-list li::marker{color:var(--danger)}
+.claim-label{display:block;margin-top:10px;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.005em;line-height:1.35}
+.claim-intro{display:block;min-width:0}
+.claim-intro b{display:block;font-family:var(--font-head);font-size:15px;font-weight:800;letter-spacing:-.015em}
+.claim-intro .note{display:block;margin-top:2px}
+/* The sheet clears the fixed tab bar, so its buttons are always reachable. */
+.sheet{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.sheet-card b{display:block}
+.sheet-card .note{display:block;margin-top:2px}
