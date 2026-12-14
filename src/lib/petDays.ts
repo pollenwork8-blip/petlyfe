@@ -2,7 +2,7 @@
  * Popular dog and cat days.
  *
  * Each day keeps the same month and day every year, so the list needs no table
- * of dates. The care calendar shows them, and api/pet-day.ts sends one push
+ * of dates. The care calendar shows them, and api/reminders.ts sends one push
  * message on the morning of each one.
  *
  * The names and dates are the published ones: the AVMA pet awareness calendar
