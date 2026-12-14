@@ -32,15 +32,24 @@ import {
   savedAt,
   storedUserData,
   type Stored,
+  type StoredUserData,
 } from '../lib/storage'
 
 type ClaimResult =
   | { ok: true; username: string }
   | { ok: false; reason: 'invalid' | 'taken' | 'locked' | 'offline' }
 
+/**
+ * How the newest save stands with the account: still going up, in the account,
+ * or stayed on this phone because the write did not go through.
+ */
+export type CloudSync = { state: 'saved' | 'saving' | 'failed'; at: string | null }
+
 type PetStore = {
   state: AppState
   session: string | null
+  /** Null while no account is open, so the copy is on this phone only. */
+  sync: CloudSync | null
   update: (mutate: (draft: AppState) => void) => void
   createUser: (credential: Credential) => void
   /**
@@ -82,6 +91,9 @@ export function PetProvider({ children }: { children: ReactNode }) {
     return { users: current.users, ...normalizeUserData(data) }
   })
 
+  /** Where the newest save stands with the account, shown in the claim editor. */
+  const [sync, setSync] = useState<CloudSync | null>(null)
+
   /** Take the cloud copy as this device's copy, stamp and all. */
   const adopt = useCallback((current: Stored, email: string, copy: CloudCopy) => {
     current.data[email] = copy.data
@@ -107,6 +119,14 @@ export function PetProvider({ children }: { children: ReactNode }) {
       // An edit landed while the cloud was being read: let that save decide.
       if (savedAt(current, email) !== startedAt) return
 
+      /** Send a copy and keep the screens told whether it arrived. */
+      const send = (data: StoredUserData, at: string) => {
+        setSync({ state: 'saving', at })
+        void pushData(email, data, at).then((result) => {
+          setSync({ state: result === 'saved' ? 'saved' : 'failed', at })
+        })
+      }
+
       const localAt = savedAt(current, email)
       if (!cloud) {
         const local = current.data[email]
@@ -114,17 +134,18 @@ export function PetProvider({ children }: { children: ReactNode }) {
         const at = localAt ?? new Date().toISOString()
         markSaved(current, email, at)
         saveStore(current)
-        void pushData(email, local, at)
+        send(local, at)
         return
       }
 
       const cloudAt = new Date(cloud.savedAt).getTime()
       if (!localAt || cloudAt > new Date(localAt).getTime()) {
         adopt(current, email, cloud)
+        setSync({ state: 'saved', at: cloud.savedAt })
         return
       }
       if (new Date(localAt).getTime() > cloudAt) {
-        void pushData(email, current.data[email], localAt)
+        send(current.data[email], localAt)
       }
     },
     [adopt],
@@ -135,6 +156,15 @@ export function PetProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (session) void reconcile(session)
   }, [reconcile, session])
+
+  // The stamp is the last save that went up, so the screens can show its age.
+  useEffect(() => {
+    if (!session) {
+      setSync(null)
+      return
+    }
+    setSync({ state: 'saved', at: savedAt(store.current as Stored, session) })
+  }, [session])
 
   /**
    * Carry a cloud session into this browser: a confirmed email link, a reset
@@ -197,9 +227,11 @@ export function PetProvider({ children }: { children: ReactNode }) {
         const at = new Date().toISOString()
         markSaved(current, session, at)
         saveStore(current)
+        setSync({ state: 'saving', at })
         queuePush(session, current.data[session], at, (result) => {
           // The cloud holds a later save: take it instead of losing the race.
           if (result === 'stale') void reconcile(session)
+          setSync({ state: result === 'saved' ? 'saved' : 'failed', at })
         })
         return
       }
@@ -319,6 +351,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
     () => ({
       state,
       session,
+      sync,
       update,
       createUser,
       signIn,
@@ -331,6 +364,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
     [
       state,
       session,
+      sync,
       update,
       createUser,
       signIn,

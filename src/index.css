@@ -1188,6 +1188,8 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .sheet-list{margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--ink)}
 .sheet-list li::marker{color:var(--danger)}
 .claim-label{display:block;margin-top:10px;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.005em;line-height:1.35}
+.claim-cloud{display:block;margin:0 2px;font-size:11.5px}
+.claim-cloud.miss{color:var(--danger);font-weight:600}
 .claim-intro{display:block;min-width:0}
 .claim-intro b{display:block;font-family:var(--font-head);font-size:15px;font-weight:800;letter-spacing:-.015em}
 .claim-intro .note{display:block;margin-top:2px}

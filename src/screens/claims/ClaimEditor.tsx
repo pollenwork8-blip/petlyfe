@@ -21,7 +21,7 @@ import {
 } from '../../lib/claimRules'
 import { claimPacketPdf, type ClaimPacket } from '../../lib/claimPdf'
 import { readFile, readImage } from '../../lib/file'
-import { age, fmt } from '../../lib/format'
+import { age, fmt, timeAgo } from '../../lib/format'
 import { saveBlob } from '../../lib/idCard'
 import { useFileSrc } from '../../lib/useFileSrc'
 import { usePet } from '../../store/PetStore'
@@ -103,7 +103,7 @@ function Section({
 }
 
 export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
-  const { state, update, switchPet } = usePet()
+  const { state, update, switchPet, sync } = usePet()
   const { notify } = useToast()
   const [draft, setDraft] = useState<Claim>(claim)
   const [openContext, setOpenContext] = useState(true)
@@ -118,6 +118,18 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
   const left = claimDaysLeft(draft)
   const due = claimDueDate(draft)
   const pct = readiness.total ? Math.round((readiness.ready / readiness.total) * 100) : 100
+
+  /** One short line: did the newest save reach the account, or stay on this phone? */
+  const cloudLine = !sync
+    ? 'Only on this phone. Sign in to open this claim on another phone.'
+    : sync.state === 'saving'
+      ? 'Saving to your account…'
+      : sync.state === 'failed'
+        ? 'Not on your account yet. It is only on this phone.'
+        : sync.at
+          ? 'On your account. Saved ' + timeAgo(sync.at) + '.'
+          : 'On your account.'
+  const cloudMiss = !sync || sync.state === 'failed'
 
   const set = (change: Partial<Claim>) => setDraft((current) => ({ ...current, ...change }))
 
@@ -315,6 +327,9 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
         </Button>
         <Tag>{draft.status === 'ready' ? 'Ready' : 'Draft'}</Tag>
       </div>
+      <small className={cloudMiss ? 'note claim-cloud miss' : 'note claim-cloud'}>
+        {cloudLine}
+      </small>
 
       <Card>
         <div className="row">
