@@ -39,6 +39,13 @@ const saveLast = (text: string): void => {
   }
 }
 
+/** The name of each test, so the saved line says which one it was. */
+const kindName: Record<TestKind, string> = {
+  test: 'Last test at ',
+  care: 'Last care date test at ',
+  day: 'Last pet day test at ',
+}
+
 /** The cause of a test result, in words the owner can read to someone. */
 const testWords = (result: TestResult): string => {
   if (result.state === 'sent') return 'sent. It should arrive in a moment.'
@@ -149,14 +156,12 @@ export function PushCard() {
     setTesting('')
     const at = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     const said = result.body ? ' The message said: "' + result.body + '".' : ''
-    const note = result.sample ? ' No date is due this week, so the date is a sample.' : ''
-    const line =
-      (kind === 'care' ? 'Last care date test at ' : 'Last test at ') +
-      at +
-      ': ' +
-      testWords(result) +
-      said +
-      note
+    const note = result.sample
+      ? kind === 'day'
+        ? ' Today is not a pet day, so the next one is used.'
+        : ' No date is due this week, so the date is a sample.'
+      : ''
+    const line = kindName[kind] + at + ': ' + testWords(result) + said + note
     setLast(line)
     saveLast(line)
     if (result.state === 'sent' || result.state === 'none' || result.state === 'refused') {
@@ -215,7 +220,7 @@ export function PushCard() {
     <Card style={{ paddingTop: 4 }}>
       <Toggle
         label="Push on this phone"
-        description="Care dates and the tap buttons still open today"
+        description="Care dates, pet days, and the tap buttons still open today"
         on={on}
         disabled={busy}
         onToggle={() => {
@@ -224,7 +229,7 @@ export function PushCard() {
       />
       <Note>
         Allow notifications when your phone asks. A message arrives when a date is due in the next
-        week, and in the evening when tap buttons are still open.
+        week, on a popular pet day, and in the evening when tap buttons are still open.
       </Note>
       {on && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
@@ -245,6 +250,15 @@ export function PushCard() {
             }}
           >
             {testing === 'care' ? 'Sending…' : 'Send a care date test'}
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={Boolean(testing)}
+            onClick={() => {
+              void sendTest('day')
+            }}
+          >
+            {testing === 'day' ? 'Sending…' : 'Send a pet day test'}
           </Button>
         </div>
       )}

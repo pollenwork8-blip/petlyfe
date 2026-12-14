@@ -699,6 +699,7 @@ a.btn:hover{filter:brightness(.97)}
 .cal-dots{display:flex;gap:2px;height:4px}
 .cal-dot{width:4px;height:4px;border-radius:50%;background:var(--mute)}
 .cal-dot.due{background:var(--acc)}
+.cal-dot.day{background:var(--sun)}
 .cal-day.on .cal-dot{background:var(--acc-ink)}
 .cal-legend{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:7px;font-size:10px;color:var(--mute)}
 .cal-legend span{display:inline-flex;align-items:center;gap:3px}

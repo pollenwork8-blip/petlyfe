@@ -25,6 +25,10 @@
     {
       "path": "/api/tap-nudge",
       "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/pet-day",
+      "schedule": "0 6 * * *"
     }
   ]
 }

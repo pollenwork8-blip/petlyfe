@@ -4,11 +4,13 @@
  * The owner taps a test button on the Account screen and a push arrives in a
  * moment, so a phone can be checked without waiting for the daily jobs.
  *
- * Two kinds:
+ * Three kinds:
  *   test  "PetLyfe test" and a short line that push works.
  *   care  the words of the daily care-date message, taken from this account's
  *         own dates. When no date is due in the next week, one sample date is
  *         used and the answer says so.
+ *   day   the words of the pet day message. When today is not a pet day, the
+ *         next one on the list is used and the answer says so.
  *
  * The caller must send the access token from the app as a bearer token. The
  * server asks Supabase who that is, then sends only to that account's phones.
@@ -32,9 +34,10 @@ import {
   type PushMessage,
   type PushSub,
 } from './push-shared.js'
+import { nextPetDay, petDayOn } from '../src/lib/petDays.js'
 
 /** Which words the caller wants. A missing or odd name means the short test. */
-function readKind(req: any): 'test' | 'care' {
+function readKind(req: any): 'test' | 'care' | 'day' {
   let data: any = req.body
   if (typeof data === 'string') {
     try {
@@ -43,7 +46,8 @@ function readKind(req: any): 'test' | 'care' {
       data = null
     }
   }
-  return data?.kind === 'care' ? 'care' : 'test'
+  if (data?.kind === 'care' || data?.kind === 'day') return data.kind
+  return 'test'
 }
 
 /** The daily message for this account, or one sample date when none is due. */
@@ -151,6 +155,16 @@ export default async function handler(req: any, res: any) {
       const preview = await carePreview(url, headers, user.id)
       message = preview.message
       sample = preview.sample
+    }
+    if (kind === 'day') {
+      const today = saToday()
+      const here = petDayOn(today)
+      const day = here ?? nextPetDay(today)?.day
+      if (day) {
+        // A test must not replace the real message in the tray.
+        message = { title: 'PetLyfe', body: day.name + '. ' + day.line, tag: 'day-test' }
+        sample = !here
+      }
     }
 
     const reply = {

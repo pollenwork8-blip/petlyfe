@@ -155,8 +155,8 @@ export type TestResult = {
   sample?: boolean
 }
 
-/** The kind of test words: the short test, or the daily care-date message. */
-export type TestKind = 'test' | 'care'
+/** The kind of test words: the short test, a care date, or a pet day. */
+export type TestKind = 'test' | 'care' | 'day'
 
 export async function sendTestPush(kind: TestKind = 'test'): Promise<TestResult> {
   const post = (token: string) =>

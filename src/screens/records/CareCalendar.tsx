@@ -4,9 +4,10 @@ import { SectionTitle } from '../../components/ui/SectionTitle'
 import { Note, Tag } from '../../components/ui/Tag'
 import { dleft, fmt, today, ymd } from '../../lib/format'
 import { CARE_KINDS, careKindsFor } from '../../lib/careLog'
+import { petDaysInMonth } from '../../lib/petDays'
 import { usePet } from '../../store/PetStore'
 
-type CareEvent = { date: string; label: string; kind: 'due' | 'done' | 'logged' }
+type CareEvent = { date: string; label: string; kind: 'due' | 'done' | 'logged' | 'day' }
 
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
@@ -55,6 +56,12 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
     })
   }
 
+  // Popular dog and cat days sit on the same calendar, so a fun day is not
+  // missed. They carry no care date, and the legend names them apart.
+  for (const entry of petDaysInMonth(cursor.y, cursor.m)) {
+    events.push({ date: entry.date, label: entry.day.name, kind: 'day' })
+  }
+
   const byDate = new Map<string, CareEvent[]>()
   for (const event of events) byDate.set(event.date, [...(byDate.get(event.date) ?? []), event])
 
@@ -74,7 +81,7 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
 
   const body = (
     <>
-      {events.length === 0 && !embedded && <Note>No care dates yet.</Note>}
+      {events.every((event) => event.kind === 'day') && !embedded && <Note>No care dates yet.</Note>}
       <div className="cal-head">
         <b>{monthLabel}</b>
         <button type="button" className="cal-step" aria-label="Previous month" onClick={() => move(-1)}>
@@ -139,6 +146,9 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
         <span>
           <i className="cal-dot" /> Logged
         </span>
+        <span>
+          <i className="cal-dot day" /> Pet day
+        </span>
       </div>
 
       <div className="cal-items">
@@ -152,6 +162,7 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
                   <div className="cal-item" key={event.label + index}>
                     <i className={'cal-dot ' + event.kind} />
                     <span>{event.label}</span>
+                    {event.kind === 'day' && <Tag>Pet day</Tag>}
                     {event.kind === 'due' && (
                       <Tag warn={left < 0}>
                         {left === 0 ? 'Today' : left > 0 ? 'in ' + left + ' days' : 'overdue'}
