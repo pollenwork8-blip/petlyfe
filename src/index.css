@@ -882,7 +882,9 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .cal-embed{padding-top:2px}
 .cal-embed .cal-head{margin-bottom:2px}
 .cal-embed .cal-day{height:30px;font-size:11px}
-.cal-embed .cal-legend{display:none}
+/* The legend stays in the log block: the sun dot for a pet day has no other
+   label here. It sits tighter, at two lines of small text at most. */
+.cal-embed .cal-legend{margin-top:5px;gap:8px;font-size:9.5px}
 .cal-embed .cal-items{margin-top:6px;padding-top:6px}
 .cal-embed .cal-item{font-size:11px}
 
