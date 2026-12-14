@@ -58,7 +58,8 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
 
   // Popular dog and cat days sit on the same calendar, so a fun day is not
   // missed. They carry no care date, and the legend names them apart.
-  for (const entry of petDaysInMonth(cursor.y, cursor.m)) {
+  const monthDays = petDaysInMonth(cursor.y, cursor.m)
+  for (const entry of monthDays) {
     events.push({ date: entry.date, label: entry.day.name, kind: 'day' })
   }
 
@@ -72,6 +73,7 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
     year: 'numeric',
   })
   const shown = selected ? (byDate.get(selected) ?? []) : []
+  const shortMonth = new Date(cursor.y, cursor.m, 1).toLocaleDateString(undefined, { month: 'short' })
 
   const move = (delta: number) => {
     const next = new Date(cursor.y, cursor.m + delta, 1)
@@ -138,6 +140,17 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
           )
         })}
       </div>
+
+      {monthDays.length > 0 && (
+        <div className="cal-days">
+          {monthDays.map((entry) => (
+            <span key={entry.date}>
+              <i className="cal-dot day" />
+              {Number(entry.date.slice(8, 10))} {shortMonth} · {entry.day.name}
+            </span>
+          ))}
+        </div>
+      )}
 
       <div className="cal-legend">
         <span>

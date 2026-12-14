@@ -701,6 +701,8 @@ a.btn:hover{filter:brightness(.97)}
 .cal-dot.due{background:var(--acc)}
 .cal-dot.day{background:var(--sun)}
 .cal-day.on .cal-dot{background:var(--acc-ink)}
+.cal-days{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:6px;font-size:10px;line-height:1.35;color:var(--mute)}
+.cal-days span{display:inline-flex;align-items:center;gap:3px}
 .cal-legend{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:7px;font-size:10px;color:var(--mute)}
 .cal-legend span{display:inline-flex;align-items:center;gap:3px}
 .cal-items{margin-top:7px;padding-top:7px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
@@ -885,6 +887,7 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 /* The legend stays in the log block: the sun dot for a pet day has no other
    label here. It sits tighter, at two lines of small text at most. */
 .cal-embed .cal-legend{margin-top:5px;gap:8px;font-size:9.5px}
+.cal-embed .cal-days{margin-top:4px;gap:1px 8px;font-size:9.5px}
 .cal-embed .cal-items{margin-top:6px;padding-top:6px}
 .cal-embed .cal-item{font-size:11px}
 
