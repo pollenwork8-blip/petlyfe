@@ -132,8 +132,9 @@ export function ClaimsScreen() {
       })}
 
       <Note>
-        A claim stays on this device with the pet's records. Send the packet to your insurer
-        yourself: PetLyfe does not send claims for you.
+        A claim saves on this device and on your account, so it opens on your other phone when
+        you sign in there. Send the packet to your insurer yourself: PetLyfe does not send
+        claims for you.
       </Note>
     </>
   )
