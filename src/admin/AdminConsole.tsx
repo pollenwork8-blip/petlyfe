@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Icon, type IconName } from '../lib/icons'
 import { loadOverview, loadSession, type Overview } from './adminApi'
 import { AccountsPanel } from './panels/AccountsPanel'
 import { DownloadsPanel } from './panels/DownloadsPanel'
@@ -33,12 +34,39 @@ const TABS: { id: Tab; label: string }[] = [
 ]
 
 const KEY_NAME = 'petlyfe.admin.key'
+const TAB_NAME = 'petlyfe.admin.tab'
+
+/** The four sections on the phone's bottom bar. The rest sit under More. */
+const PRIMARY: { id: Tab; icon: IconName }[] = [
+  { id: 'overview', icon: 'home' },
+  { id: 'accounts', icon: 'users' },
+  { id: 'market', icon: 'store' },
+  { id: 'enquiries', icon: 'comment' },
+  { id: 'events', icon: 'star' },
+]
 
 function readKey(): string {
   try {
     return sessionStorage.getItem(KEY_NAME) ?? ''
   } catch {
     return ''
+  }
+}
+
+/** The section last opened in this tab, so a refresh keeps the place. */
+function readTab(): string {
+  try {
+    return sessionStorage.getItem(TAB_NAME) ?? ''
+  } catch {
+    return ''
+  }
+}
+
+function storeTab(value: Tab): void {
+  try {
+    sessionStorage.setItem(TAB_NAME, value)
+  } catch {
+    /* private mode: the tab opens on Overview */
   }
 }
 
@@ -57,7 +85,11 @@ export function AdminConsole() {
   const [ready, setReady] = useState(false)
   const [checking, setChecking] = useState(false)
   const [error, setError] = useState('')
-  const [tab, setTab] = useState<Tab>('overview')
+  const [tab, setTab] = useState<Tab>(() => {
+    const saved = readTab()
+    return TABS.some((item) => item.id === saved) ? (saved as Tab) : 'overview'
+  })
+  const [moreOpen, setMoreOpen] = useState(false)
 
   const open = async (value: string) => {
     const key = value.trim()
@@ -77,6 +109,27 @@ export function AdminConsole() {
     setError('')
     setReady(true)
   }
+
+  /** A new section starts at the top: a long list must not hide its heading. */
+  const show = (next: Tab) => {
+    setTab(next)
+    setMoreOpen(false)
+    storeTab(next)
+    window.scrollTo(0, 0)
+  }
+
+  const more = TABS.filter((item) => !PRIMARY.some((primary) => primary.id === item.id))
+  const inMore = more.some((item) => item.id === tab)
+
+  // Escape closes the More menu, for a keyboard on a wide screen.
+  useEffect(() => {
+    if (!moreOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoreOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [moreOpen])
 
   const signOut = () => {
     storeKey('')
@@ -127,6 +180,7 @@ export function AdminConsole() {
   }
 
   return (
+    <>
     <div className="admin">
       <header className="topbar">
         <div className="brand">
@@ -138,9 +192,40 @@ export function AdminConsole() {
             <span className="sub">Super admin</span>
           </div>
         </div>
-        <button type="button" className="ghost" onClick={signOut}>
-          Sign out
-        </button>
+        <div className="head-actions">
+          {/* The sections with no room on the phone bar open from here. */}
+          <div className="menu-wrap">
+            <button
+              type="button"
+              className={'ghost more-btn' + (inMore ? ' on' : '')}
+              aria-haspopup="menu"
+              aria-expanded={moreOpen}
+              onClick={() => setMoreOpen((open) => !open)}
+            >
+              <Icon name="more" size={18} />
+              More
+            </button>
+            {moreOpen && (
+              <div className="menu" role="menu" aria-label="More sections">
+                {more.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="menuitem"
+                    className={tab === item.id ? 'on' : undefined}
+                    aria-current={tab === item.id ? 'page' : undefined}
+                    onClick={() => show(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <button type="button" className="ghost" onClick={signOut}>
+            Sign out
+          </button>
+        </div>
       </header>
 
       <nav className="tabs" aria-label="Dashboard sections">
@@ -150,14 +235,14 @@ export function AdminConsole() {
             type="button"
             className={tab === item.id ? 'tab on' : 'tab'}
             aria-current={tab === item.id ? 'page' : undefined}
-            onClick={() => setTab(item.id)}
+            onClick={() => show(item.id)}
           >
             {item.label}
           </button>
         ))}
       </nav>
 
-      {tab === 'overview' && <OverviewPanel adminKey={adminKey} onOpen={setTab} />}
+      {tab === 'overview' && <OverviewPanel adminKey={adminKey} onOpen={show} />}
       {tab === 'accounts' && <AccountsPanel adminKey={adminKey} />}
       {tab === 'market' && <MarketPanel adminKey={adminKey} />}
       {tab === 'enquiries' && <EnquiriesPanel adminKey={adminKey} />}
@@ -167,6 +252,36 @@ export function AdminConsole() {
       {tab === 'downloads' && <DownloadsPanel adminKey={adminKey} />}
       {tab === 'launch' && <LaunchPanel adminKey={adminKey} />}
     </div>
+
+    {/* On a phone, the sections sit under the thumb. The top strip stays for
+        a wide screen, where there is room for all nine. */}
+    <nav className="bottom-nav" aria-label="Dashboard sections">
+      {PRIMARY.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          className={'bottom-item' + (tab === item.id ? ' on' : '')}
+          aria-current={tab === item.id ? 'page' : undefined}
+          onClick={() => show(item.id)}
+        >
+          <span className="nav-ic">
+            <Icon name={item.icon} size={20} />
+          </span>
+          <em>{TABS.find((entry) => entry.id === item.id)?.label}</em>
+        </button>
+      ))}
+    </nav>
+
+    {/* A tap anywhere else closes the menu. */}
+    {moreOpen && (
+      <button
+        type="button"
+        className="menu-scrim"
+        aria-label="Close the menu"
+        onClick={() => setMoreOpen(false)}
+      />
+    )}
+    </>
   )
 }
 

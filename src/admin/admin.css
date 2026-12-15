@@ -1,21 +1,29 @@
+/* The same colours and shapes as the pet owner's app, so the dashboard reads
+   as the same product. */
 :root {
-  --bg: #f7f7f2;
-  --card: #ffffff;
+  --bg: #fbf4e4;
+  --card: #fffdf8;
   --ink: #292d29;
-  --mute: #5f665d;
-  --line: #e3e9dc;
+  --mute: #4e554b;
+  --line: #e8dcc4;
+  --line-strong: #cfbe9e;
   --acc: #145c42;
   --acc-ink: #ffffff;
   --soft: #e5eddf;
-  --ok: #2fa36b;
-  --ok-bg: #e7f5ed;
+  --seg: #f5ebd6;
+  --card-edge: rgba(20, 30, 20, 0.05);
+  --ok: #1e8656;
+  --ok-bg: #e5eddf;
   --warn: #8a5d00;
-  --warn-bg: #fdf3dd;
-  --danger: #d9503a;
-  --danger-bg: #fbe9e5;
-  --radius: 16px;
+  --warn-bg: #fbefc9;
+  --danger: #b23a26;
+  --danger-bg: #f9e2d3;
+  --radius: 22px;
+  --radius-sm: 14px;
   --font-head: "Bricolage Grotesque", "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --shadow: 0 1px 2px rgba(20, 30, 20, 0.05), 0 6px 16px -12px rgba(20, 30, 20, 0.22);
+  --shadow: 0 1px 2px rgba(20, 30, 20, 0.04), 0 14px 30px -24px rgba(20, 30, 20, 0.38),
+    0 3px 8px -6px rgba(20, 30, 20, 0.1);
+  --shadow-pop: 0 2px 4px rgba(20, 30, 20, 0.05), 0 20px 40px -28px rgba(20, 30, 20, 0.45);
   color-scheme: light;
 }
 
@@ -24,18 +32,22 @@
     --bg: #12140f;
     --card: #1a1d18;
     --ink: #f2f5ee;
-    --mute: #a6ada0;
-    --line: #2a2f28;
+    --mute: #b0b7ab;
+    --line: #343a32;
+    --line-strong: #3d4739;
     --acc: #c8f39a;
     --acc-ink: #16200f;
     --soft: #1f2a22;
+    --seg: #22271f;
+    --card-edge: rgba(242, 245, 238, 0.07);
     --ok: #4cc98a;
     --ok-bg: #1c2e23;
     --warn: #e2be5f;
     --warn-bg: #2b2516;
     --danger: #ff7a61;
     --danger-bg: #33201c;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 16px 32px -24px rgba(0, 0, 0, 0.8);
+    --shadow-pop: 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 44px -28px rgba(0, 0, 0, 0.9);
     color-scheme: dark;
   }
 }
@@ -49,8 +61,8 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: 14.5px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -67,15 +79,96 @@ a {
   max-width: 1040px;
   margin: 0 auto;
   padding: 22px 18px 80px;
+  /* The tab strip runs to both edges, so nothing else may push the page
+     sideways on a phone. */
+  overflow-x: clip;
 }
 
+/* The app bar sticks and is solid, so nothing scrolls under a gap. */
 .topbar {
+  position: sticky;
+  top: 0;
+  /* Above the scrim, so the More menu can open over the page. */
+  z-index: 40;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--line);
+  gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) 0 12px;
+  background: var(--bg);
+}
+
+.topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0 -18px;
+  z-index: -1;
+  background: var(--bg);
+}
+
+.head-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.menu-wrap {
+  position: relative;
+}
+
+button.more-btn.on {
+  background: var(--acc);
+  color: var(--acc-ink);
+}
+
+/* The menu drops from the More button in the header. */
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 31;
+  min-width: 200px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: var(--shadow-pop), inset 0 0 0 1px var(--card-edge);
+}
+
+.menu button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: none;
+  color: var(--ink);
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.menu button:hover,
+.menu button.on {
+  background: var(--seg);
+}
+
+.menu button.on {
+  color: var(--acc);
+  font-weight: 800;
+}
+
+/* A tap anywhere else closes the menu. */
+button.menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: default;
 }
 
 .brand {
@@ -85,9 +178,9 @@ a {
 }
 
 .mark {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
   background: var(--acc);
   color: var(--acc-ink);
   display: grid;
@@ -114,20 +207,26 @@ a {
 
 button {
   font: inherit;
-  font-weight: 600;
-  font-size: 12px;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: -0.005em;
   border: 0;
-  border-radius: 9px;
-  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  padding: 10px 15px;
   background: var(--acc);
   color: var(--acc-ink);
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 button.ghost {
-  background: var(--card);
+  background: var(--seg);
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line);
+  box-shadow: none;
 }
 
 button.decline {
@@ -137,10 +236,10 @@ button.decline {
 
 .notice {
   margin: 16px 0 0;
-  padding: 11px 14px;
-  border-radius: 12px;
-  background: var(--soft);
-  font-size: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--seg);
+  font-size: 12.5px;
   line-height: 1.55;
 }
 
@@ -154,15 +253,16 @@ button.decline {
 .stat {
   background: var(--card);
   border-radius: var(--radius);
-  padding: 12px 14px;
-  box-shadow: var(--shadow);
+  padding: 14px 15px;
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--card-edge);
 }
 
 .stat b {
   font-family: var(--font-head);
-  font-size: 26px;
+  font-size: 28px;
+  font-weight: 800;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
 }
 
 .stat span {
@@ -178,20 +278,22 @@ h2 {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 26px 0 10px;
+  margin: 26px 0 8px;
   font-family: var(--font-head);
-  font-size: 17px;
-  letter-spacing: -0.015em;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
 .count {
   font-family: "Manrope", system-ui, sans-serif;
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--mute);
-  background: var(--card);
+  background: var(--seg);
   border-radius: 999px;
   padding: 2px 8px;
+  letter-spacing: 0;
 }
 
 .filters {
@@ -207,21 +309,22 @@ h2 {
 }
 
 .empty {
-  margin: 0;
+  margin: 12px 0 0;
   padding: 16px;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--card);
-  box-shadow: inset 0 0 0 1px var(--line);
-  font-size: 12.5px;
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--card-edge);
+  font-size: 13px;
+  line-height: 1.5;
   color: var(--mute);
 }
 
 .application {
-  margin-top: 10px;
-  padding: 14px 16px;
+  margin-top: 12px;
+  padding: 16px;
   border-radius: var(--radius);
   background: var(--card);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--card-edge);
 }
 
 .application-head {
@@ -246,11 +349,11 @@ h2 {
 
 .pill {
   flex: none;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
-  padding: 3px 9px;
+  padding: 4px 9px;
   border-radius: 999px;
-  background: var(--bg);
+  background: var(--seg);
   color: var(--mute);
   white-space: nowrap;
 }
@@ -343,19 +446,19 @@ h2 {
 .reason-input {
   width: 100%;
   margin-top: 12px;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--bg);
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--seg);
   color: var(--ink);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .reason-input:focus {
   outline: none;
-  border-color: var(--acc);
-  box-shadow: 0 0 0 3px rgba(20, 92, 66, 0.16);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 55%, transparent),
+    0 0 0 5px color-mix(in srgb, var(--acc) 12%, transparent);
 }
 
 .declined-reason {
@@ -401,26 +504,27 @@ h2 {
 
 .event-form input {
   width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--card);
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--seg);
   color: var(--ink);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .event-form input:focus {
   outline: none;
-  border-color: var(--acc);
-  box-shadow: 0 0 0 3px rgba(20, 92, 66, 0.16);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 55%, transparent),
+    0 0 0 5px color-mix(in srgb, var(--acc) 12%, transparent);
 }
 
 .table-wrap {
   overflow-x: auto;
-  border-radius: 12px;
+  border-radius: var(--radius);
   background: var(--card);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--card-edge);
+  margin-top: 10px;
 }
 
 table {
@@ -464,8 +568,75 @@ td a {
     grid-template-columns: 1fr 1fr;
   }
 
+  /* The phone column matches the app's width and side margin, and leaves room
+     under the last card for the floating bar. */
   .admin {
-    padding: 18px 14px 60px;
+    max-width: 480px;
+    padding: 0 16px calc(112px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .topbar::before {
+    inset: 0 -16px;
+  }
+
+  /* The app's floating bar: a blurred pill that sits above the page. */
+  .bottom-nav {
+    display: flex;
+    gap: 2px;
+    position: fixed;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    width: min(452px, calc(100% - 24px));
+    z-index: 10;
+    padding: 6px;
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--card) 88%, transparent);
+    backdrop-filter: blur(24px) saturate(1.7);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    box-shadow: var(--shadow-pop), inset 0 0 0 1px var(--card-edge);
+  }
+
+  button.bottom-item {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 48px;
+    padding: 6px 2px 5px;
+    border-radius: 12px;
+    background: none;
+    color: var(--mute);
+    box-shadow: none;
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+  }
+
+  button.bottom-item .nav-ic {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 10px;
+  }
+
+  button.bottom-item em {
+    font-style: normal;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  button.bottom-item.on {
+    background: color-mix(in srgb, var(--acc) 12%, transparent);
+    color: var(--acc);
+    font-weight: 800;
   }
 
   /* An enquiry carries a message and a contact, so the row wraps on a phone
@@ -520,28 +691,46 @@ td a {
   }
 }
 
-/* The dashboard shell: a tab strip under the header, one panel at a time. */
+/* The dashboard shell: a tab strip under the header, one panel at a time.
+   The strip wraps, so every section shows on a phone without a sideways
+   scroll, and it sticks to the top while a long panel scrolls. */
+/* A wide screen gets a segmented control, like the app's sub-tabs. */
 .tabs {
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 72px);
+  z-index: 5;
   display: flex;
-  gap: 4px;
-  margin: 14px 0 6px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: thin;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin: 10px 0 2px;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--seg);
 }
 
 button.tab {
   flex: none;
   background: transparent;
   color: var(--mute);
-  box-shadow: inset 0 0 0 1px transparent;
-  padding: 7px 11px;
+  box-shadow: none;
+  padding: 9px 13px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
 }
 
 button.tab.on {
   background: var(--card);
   color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--line);
+  font-weight: 800;
+  box-shadow: 0 1px 2px rgba(20, 30, 20, 0.06), 0 8px 16px -12px rgba(20, 30, 20, 0.5);
+}
+
+/* The bottom bar belongs to the phone. */
+@media (min-width: 721px) {
+  .bottom-nav {
+    display: none;
+  }
 }
 
 .panel-head {
@@ -552,7 +741,7 @@ button.tab.on {
 }
 
 .panel-head h2 {
-  margin: 18px 0 12px;
+  margin: 22px 0 12px;
 }
 
 .panel-head button {
@@ -576,10 +765,10 @@ h1 {
 
 .signin-card {
   width: 100%;
-  max-width: 360px;
+  max-width: 380px;
   background: var(--card);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--card-edge);
   padding: 22px;
   display: flex;
   flex-direction: column;
@@ -593,18 +782,20 @@ h1 {
   color: var(--mute);
 }
 
+/* Fields are filled, like the app's: no outline, and a ring on focus. */
 .signin-card input,
 .search,
 .form-stack input,
 .form-stack textarea {
   width: 100%;
-  padding: 9px 11px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--bg);
+  padding: 11px 13px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--seg);
   color: var(--ink);
   font: inherit;
-  font-size: 13px;
+  font-size: 14px;
+  margin-top: 0;
 }
 
 .signin-card input:focus,
@@ -612,8 +803,8 @@ h1 {
 .form-stack input:focus,
 .form-stack textarea:focus {
   outline: none;
-  border-color: var(--acc);
-  box-shadow: 0 0 0 3px rgba(20, 92, 66, 0.16);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 55%, transparent),
+    0 0 0 5px color-mix(in srgb, var(--acc) 12%, transparent);
 }
 
 .search {
@@ -661,22 +852,23 @@ h1 {
   text-align: left;
   background: var(--card);
   color: var(--ink);
-  box-shadow: var(--shadow);
-  border-radius: 12px;
-  padding: 12px 14px;
-  font-size: 13px;
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--card-edge);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-size: 13.5px;
   font-weight: 600;
 }
 
 .badge {
   display: inline-block;
-  font-size: 10px;
+  font-size: 11.5px;
   font-weight: 700;
-  padding: 2px 8px;
+  padding: 4px 8px;
   border-radius: 999px;
-  background: var(--bg);
+  background: var(--seg);
   color: var(--mute);
   white-space: nowrap;
+  letter-spacing: 0.015em;
 }
 
 /* One account is a card, so a phone reads it without a sideways scroll. */
@@ -689,8 +881,8 @@ h1 {
 .account-card {
   background: var(--card);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 14px 16px;
+  box-shadow: var(--shadow), inset 0 0 0 1px var(--card-edge);
+  padding: 16px;
 }
 
 .account-head {
@@ -767,6 +959,10 @@ h1 {
     margin-top: 14px;
   }
 
+  /* A phone gets the bottom bar instead of the top strip. */
+  .tabs {
+    display: none;
+  }
 }
 
 /* iOS Safari zooms the page in when a field under 16px takes focus, and leaves
