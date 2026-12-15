@@ -316,7 +316,7 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
       </div>
 
       <div className="brand-foot">
-        <a className="brand-link" href="/home.html">
+        <a className="brand-link" href="/">
           <Logo height={26} />
           <span className="sr-only">About PetLyfe</span>
         </a>

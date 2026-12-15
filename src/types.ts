@@ -184,7 +184,21 @@ export type PetFile = {
   file: FileData
 }
 
-export type LogEntry = { t: string; who: string; what: string }
+export type LogEntry = {
+  t: string
+  who: string
+  what: string
+  /** The weekly-plan task this entry came from, so the tick stays on that task. */
+  task?: number
+}
+
+/** One task in the owner's own weekly plan, on one weekday. */
+export type WeekTask = {
+  id: number
+  /** 0 is Monday and 6 is Sunday, so the week reads the way it is worked. */
+  day: number
+  what: string
+}
 
 export type Expense = { id: number; cat: string; amt: number; date: string; note: string }
 
@@ -251,6 +265,8 @@ export type PetData = {
   claims: Claim[]
   files: PetFile[]
   log: LogEntry[]
+  /** The owner's own weekly plan for this pet, one list of tasks per day. */
+  week: WeekTask[]
   food: Food
   lost: Lost
   /** Symptom-checker selection for this pet. */
@@ -278,6 +294,7 @@ export type UserData = {
   acct: Account
   rec: HealthRecord[]
   log: LogEntry[]
+  week: WeekTask[]
   exp: Expense[]
   places: Place[]
   dir: Contact[]

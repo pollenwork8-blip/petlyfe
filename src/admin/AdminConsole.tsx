@@ -9,6 +9,7 @@ import { LaunchPanel } from './panels/LaunchPanel'
 import { MarketPanel } from './panels/MarketPanel'
 import { PaymentsPanel } from './panels/PaymentsPanel'
 import { PushPanel } from './panels/PushPanel'
+import { WaitlistPanel } from './panels/WaitlistPanel'
 
 type Tab =
   | 'overview'
@@ -20,6 +21,7 @@ type Tab =
   | 'events'
   | 'downloads'
   | 'launch'
+  | 'waitlist'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
@@ -31,6 +33,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'events', label: 'Events' },
   { id: 'downloads', label: 'Downloads' },
   { id: 'launch', label: 'Launch' },
+  { id: 'waitlist', label: 'Waitlist' },
 ]
 
 const KEY_NAME = 'petlyfe.admin.key'
@@ -251,10 +254,11 @@ export function AdminConsole() {
       {tab === 'events' && <EventsPanel adminKey={adminKey} />}
       {tab === 'downloads' && <DownloadsPanel adminKey={adminKey} />}
       {tab === 'launch' && <LaunchPanel adminKey={adminKey} />}
+      {tab === 'waitlist' && <WaitlistPanel adminKey={adminKey} />}
     </div>
 
     {/* On a phone, the sections sit under the thumb. The top strip stays for
-        a wide screen, where there is room for all nine. */}
+        a wide screen, where there is room for all ten. */}
     <nav className="bottom-nav" aria-label="Dashboard sections">
       {PRIMARY.map((item) => (
         <button

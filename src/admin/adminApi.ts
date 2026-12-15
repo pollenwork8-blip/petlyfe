@@ -45,6 +45,18 @@ export type PaymentRow = {
 
 export type AdminEvent = { id: string; title: string; date: string; place: string }
 
+/** One sign-up from the launch page. */
+export type WaitlistRow = {
+  id: number | string
+  email: string
+  phone: string
+  created_at: string
+  mailed_at: string | null
+}
+
+/** One sign-up from the shop's tracker waitlist. */
+export type ShopWaitlistRow = { email: string; colour: string }
+
 export type PushInfo = { phones: number; accounts: number; ready: boolean }
 
 export type Session = { ok: boolean; pushReady: boolean }
@@ -98,6 +110,12 @@ export const loadPayments = (key: string): Promise<PaymentRow[] | null> =>
 
 export const loadAdminEvents = (key: string): Promise<AdminEvent[] | null> =>
   call<AdminEvent[]>(key, 'events')
+
+export const loadWaitlist = (key: string): Promise<WaitlistRow[] | null> =>
+  call<WaitlistRow[]>(key, 'waitlist')
+
+export const loadShopWaitlist = (key: string): Promise<ShopWaitlistRow[] | null> =>
+  call<ShopWaitlistRow[]>(key, 'shop-waitlist')
 
 export const loadPushInfo = (key: string): Promise<PushInfo | null> =>
   call<PushInfo>(key, 'push')

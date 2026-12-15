@@ -258,7 +258,6 @@ export function App() {
                     setTab('safety')
                   }}
                   onOpenPlus={() => setTab('settings')}
-                  onOpenClaims={() => setTab('claims')}
                 />
               )}
               {tab === 'vax' && <VaccinesScreen />}
@@ -266,7 +265,6 @@ export function App() {
                 <RecordsScreen
                   onOpenSafety={() => setTab('safety')}
                   onOpenProfile={() => setTab('profile')}
-                  onOpenClaims={() => setTab('claims')}
                 />
               )}
               {tab === 'files' && <PetFilesScreen onOpenPlus={() => setTab('settings')} />}

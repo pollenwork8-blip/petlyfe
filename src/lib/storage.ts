@@ -13,6 +13,7 @@ import type {
   PetData,
   Tracker,
   UserData,
+  WeekTask,
 } from '../types'
 import { EMPTY_ADDRESS } from './address'
 import { cardId } from './idCard'
@@ -47,6 +48,7 @@ export function emptyPetSlot(id: string): PetData {
     claims: [],
     files: [],
     log: [],
+    week: [],
     food: { prices: {} },
     lost: {},
     sym: [],
@@ -83,6 +85,7 @@ export const DEFAULT_USER_DATA: UserData = {
   },
   rec: starter.rec,
   log: starter.log,
+  week: starter.week,
   exp: [],
   places: [],
   dir: [],
@@ -110,6 +113,7 @@ const petFieldsOf = (data: UserData | PetData) => ({
   claims: data.claims,
   files: data.files,
   log: data.log,
+  week: data.week,
   food: data.food,
   lost: data.lost,
   sym: data.sym,
@@ -321,6 +325,20 @@ function withClaims(value: unknown): Claim[] {
   })
 }
 
+/** A plan task is kept only while it names a weekday and a task. */
+function withWeek(value: unknown): WeekTask[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item): WeekTask[] => {
+    if (!item || typeof item !== 'object') return []
+    const task = item as Partial<WeekTask>
+    const id = Number(task.id)
+    const day = Number(task.day)
+    const what = text(task.what).trim()
+    if (!Number.isFinite(id) || !Number.isFinite(day) || day < 0 || day > 6 || !what) return []
+    return [{ id, day: Math.round(day), what }]
+  })
+}
+
 /** One pet rebuilt field by field, whether it came from a slot or from pre-multi-pet data. */
 function withPetSlot(value: unknown, index: number): PetData {
   const slot = (value && typeof value === 'object' ? value : {}) as Partial<PetData>
@@ -333,6 +351,7 @@ function withPetSlot(value: unknown, index: number): PetData {
     claims: withClaims(slot.claims),
     files: arr(slot.files),
     log: arr(slot.log),
+    week: withWeek(slot.week),
     food: { prices: {}, ...(slot.food ?? {}) },
     lost: slot.lost ?? {},
     sym: arr(slot.sym),
@@ -374,6 +393,7 @@ export function normalizeUserData(raw: unknown): UserData {
     rec: current.rec,
     claims: current.claims,
     log: current.log,
+    week: current.week,
     exp: arr(saved.exp),
     places: arr(saved.places),
     dir: arr(saved.dir),

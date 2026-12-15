@@ -891,6 +891,47 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .cal-embed .cal-items{margin-top:6px;padding-top:6px}
 .cal-embed .cal-item{font-size:11px}
 
+/* The weekly plan: the owner's own tasks, one day at a time, each one a tap
+   away from the log. The day strip shows a dot per task, the day list uses
+   soft tiles, and the add form sits on one line so it is quick to use. */
+.week-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.week-top .tag{flex:none;background:var(--acc-soft);color:var(--acc)}
+.week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.week-day{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:50px;padding:7px 2px 8px;border-radius:13px;background:var(--seg);color:var(--mute);font-size:10.5px;font-weight:800;letter-spacing:.01em;box-shadow:none;transition:background-color .16s ease,color .16s ease,transform .12s ease}
+.week-day:hover{filter:none;background:var(--acc-soft)}
+.week-day:active{transform:scale(.96)}
+.week-day.on{background:var(--acc);color:var(--acc-ink)}
+.week-day.today:not(.on){box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--acc)}
+.week-d{line-height:1.1}
+.week-dots{display:flex;align-items:center;justify-content:center;gap:3px;min-height:5px}
+.week-dots i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.75}
+.week-head{display:flex;align-items:center;gap:8px;margin:14px 0 0}
+.week-head b{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.week-head span{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+.week-head .week-today{margin-left:0;padding:3px 9px;border-radius:999px;background:var(--acc-soft);color:var(--acc)}
+.week-list{display:grid;gap:7px;margin-top:10px}
+.week-row{display:flex;align-items:center;gap:10px;padding:9px 8px 9px 10px;border-radius:14px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
+.week-row.is-done{background:var(--acc-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 24%,transparent)}
+.week-tick{flex:none;width:34px;height:34px;padding:0;border-radius:50%;background:var(--card);color:var(--acc);font-size:16px;font-weight:800;line-height:1;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 40%,var(--line));transition:transform .14s ease,background-color .16s ease,color .16s ease}
+.week-tick:hover{filter:none;background:var(--acc-soft);color:var(--acc)}
+.week-tick:active{transform:scale(.92)}
+.week-tick.on{background:var(--acc);color:var(--acc-ink);box-shadow:none}
+.week-what{min-width:0;flex:1}
+.week-what b{display:block;font-size:14.5px;font-weight:750;letter-spacing:-.012em;line-height:1.3;overflow-wrap:anywhere}
+.week-what span{display:block;margin-top:1px;font-size:11.5px;font-weight:600;color:var(--mute)}
+.week-del{flex:none;width:32px;height:32px;padding:0;border-radius:50%;background:none;color:var(--mute);font-size:16px;line-height:1;display:grid;place-items:center;box-shadow:none}
+.week-del:hover{filter:none;background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger)}
+.week-empty{display:flex;align-items:center;gap:10px;margin-top:10px;padding:12px;border-radius:14px;background:var(--field);border:1px dashed var(--line-strong)}
+.week-empty-ic{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--acc);font-size:17px;font-weight:800;line-height:1;box-shadow:inset 0 0 0 1px var(--line)}
+.week-empty b{display:block;font-size:13px;font-weight:750;line-height:1.3}
+.week-empty span{display:block;margin-top:1px;font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.4}
+.week-add{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:12px}
+.week-add label{flex:1;min-width:0;margin-top:0}
+.week-add input{height:44px;margin-top:5px}
+.week-add-btn{flex:none;height:44px;padding:0 18px;border-radius:12px}
+.week-add .week-err{flex:0 0 100%;margin:0}
+.week-card>small.note{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.5}
+
 /* One tap: three colour-coded log buttons that look pressable, say what they
    do, invite the first tap, and confirm it by filling with their highlight. */
 .tap-card{position:relative;overflow:hidden}

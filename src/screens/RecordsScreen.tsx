@@ -9,8 +9,8 @@ import { useToast } from '../components/ui/Toast'
 import { fmt } from '../lib/format'
 import { Icon } from '../lib/icons'
 import { usePet } from '../store/PetStore'
-import type { HealthRecord } from '../types'
-import { VisitReceipt } from './profile/DoctorVisits'
+import type { HealthRecord, Visit } from '../types'
+import { DoctorVisits, VisitReceipt } from './profile/DoctorVisits'
 import { CareReminders } from './records/CareReminders'
 import { Passport } from './records/Passport'
 import { TimelineForm } from './records/TimelineForm'
@@ -18,10 +18,9 @@ import { TimelineForm } from './records/TimelineForm'
 type RecordsScreenProps = {
   onOpenSafety: () => void
   onOpenProfile: () => void
-  onOpenClaims?: () => void
 }
 
-export function RecordsScreen({ onOpenSafety, onOpenProfile, onOpenClaims }: RecordsScreenProps) {
+export function RecordsScreen({ onOpenSafety, onOpenProfile }: RecordsScreenProps) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const [preview, setPreview] = useState<string | null>(null)
@@ -31,6 +30,20 @@ export function RecordsScreen({ onOpenSafety, onOpenProfile, onOpenClaims }: Rec
     ...state.rec.map((record) => ({ kind: 'record' as const, id: record.id, date: record.date, record })),
     ...state.visits.map((visit) => ({ kind: 'visit' as const, id: visit.id, date: visit.date, visit })),
   ].sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+
+  const removeVisit = (visit: Visit) => {
+    const index = state.visits.findIndex((item) => item.id === visit.id)
+    update((draft) => {
+      draft.visits = draft.visits.filter((item) => item.id !== visit.id)
+    })
+    notify('Visit deleted', {
+      label: 'Undo',
+      run: () =>
+        update((draft) => {
+          draft.visits.splice(index < 0 ? draft.visits.length : index, 0, visit)
+        }),
+    })
+  }
 
   const remove = (record: HealthRecord) => {
     const index = state.rec.findIndex((item) => item.id === record.id)
@@ -50,6 +63,7 @@ export function RecordsScreen({ onOpenSafety, onOpenProfile, onOpenClaims }: Rec
     <>
       <SectionTitle>Health timeline</SectionTitle>
       <TimelineForm />
+      <DoctorVisits formOnly />
 
       {entries.length === 0 && (
         <Card>
@@ -73,6 +87,14 @@ export function RecordsScreen({ onOpenSafety, onOpenProfile, onOpenClaims }: Rec
               <Note>{visit.reason ? 'Doctor visit · ' + visit.reason : 'Doctor visit'}</Note>
               <div className="row" style={{ marginTop: 8 }}>
                 <VisitReceipt file={visit.file} />
+                <Button
+                  variant="ghost"
+                  type="button"
+                  aria-label="Delete visit"
+                  onClick={() => removeVisit(visit)}
+                >
+                  <Icon name="trash" />
+                </Button>
               </div>
             </Card>
           )
@@ -126,11 +148,6 @@ export function RecordsScreen({ onOpenSafety, onOpenProfile, onOpenClaims }: Rec
           <Button type="button" variant="ghost" onClick={onOpenSafety}>
             Open symptom checker
           </Button>
-          {onOpenClaims && (
-            <Button type="button" variant="ghost" onClick={onOpenClaims}>
-              Prepare insurance claim
-            </Button>
-          )}
         </div>
       </Card>
 

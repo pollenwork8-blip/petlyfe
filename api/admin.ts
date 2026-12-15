@@ -18,6 +18,8 @@
  *   push      count the phones, or send one message to all of them
  *   events    list, add or remove an event
  *   downloads add one install report (no key), or read the list (with the key)
+ *   waitlist  every sign-up from the launch page
+ *   shop-waitlist  the shop's tracker waitlist (email and colour)
  *
  * Environment:
  *   SUPABASE_URL              project URL
@@ -349,6 +351,34 @@ async function downloads(res: any, url: string, service: string) {
   res.status(200).json(list)
 }
 
+/** Every sign-up from the launch page, newest first. */
+async function waitlist(res: any, url: string, service: string) {
+  const response = await fetch(
+    `${url}/rest/v1/launch_waitlist?select=id,email,phone,created_at,mailed_at&order=created_at.desc&limit=1000`,
+    { headers: headersOf(service) },
+  )
+  if (!response.ok) {
+    res.status(502).json({ error: 'could not read the waitlist' })
+    return
+  }
+  const body = await response.json().catch(() => null)
+  res.status(200).json(Array.isArray(body) ? body : [])
+}
+
+/** The shop tracker waitlist: the email and collar colour picked in the app. */
+async function shopWaitlist(res: any, url: string, service: string) {
+  const response = await fetch(
+    `${url}/rest/v1/waitlist?select=email,colour&order=email.asc&limit=1000`,
+    { headers: headersOf(service) },
+  )
+  if (!response.ok) {
+    res.status(502).json({ error: 'could not read the shop waitlist' })
+    return
+  }
+  const body = await response.json().catch(() => null)
+  res.status(200).json(Array.isArray(body) ? body : [])
+}
+
 export default async function handler(req: any, res: any) {
   // A closed enquiry or a fresh count must never come from a cache.
   res.setHeader('Cache-Control', 'no-store, max-age=0')
@@ -417,6 +447,14 @@ export default async function handler(req: any, res: any) {
     }
     if (route === 'downloads') {
       await downloads(res, url, service)
+      return
+    }
+    if (route === 'waitlist') {
+      await waitlist(res, url, service)
+      return
+    }
+    if (route === 'shop-waitlist') {
+      await shopWaitlist(res, url, service)
       return
     }
     res.status(404).json({ error: 'unknown route' })

@@ -1,6 +1,5 @@
 import { Logo } from '../ui/Logo'
 import { PetAvatar } from '../ui/PetAvatar'
-import { Notifications } from './Notifications'
 import { Icon } from '../../lib/icons'
 import { hasPetProfile, petName } from '../../lib/pet'
 import { usePet } from '../../store/PetStore'
@@ -50,7 +49,6 @@ export function Header({ active, onOpenProfile, onOpenBudget, onOpenAccount }: H
         >
           <Icon name="wallet" size={18} />
         </button>
-        <Notifications active={active} />
         <button
           type="button"
           className={active === 'settings' ? 'icon-btn on' : 'icon-btn'}

@@ -1,11 +1,12 @@
 /**
- * The daily jobs. Vercel calls this path twice a day (see vercel.json).
+ * The scheduled jobs. Vercel calls this path three times (see vercel.json).
  *
  * The 05:00 UTC run sends the care reminders. The 06:00 UTC run sends the
- * popular pet day. Each cron request carries its schedule in the
- * x-vercel-cron-schedule header, and the run that matches the pet day schedule
- * takes the second job. Both jobs sit in one function because the plan allows
- * twelve serverless functions, and this keeps the count at twelve.
+ * popular pet day. The Sunday 14:00 UTC run asks for the week's plan. Each cron
+ * request carries its schedule in the x-vercel-cron-schedule header, and the
+ * run that matches a schedule takes that job. All three jobs sit in one
+ * function because the plan allows twelve serverless functions, and this keeps
+ * the count at twelve.
  *
  * It reads every account that switched email reminders on, works out which
  * dates are due in the next week, and sends one short email per account. A
@@ -47,6 +48,8 @@ import {
 const SCHEDULE_HOUR_UTC = 5 // keep in step with "0 5 * * *" in vercel.json
 const DAY_SCHEDULE = '0 6 * * *' // the pet day run, also in vercel.json
 const DAY_HOUR_UTC = 6 // 08:00 in South Africa
+const WEEK_SCHEDULE = '0 14 * * 0' // the Sunday plan run, also in vercel.json
+const WEEK_HOUR_UTC = 14 // 16:00 in South Africa
 const APP_URL = 'https://www.petlyfe.co.za/app'
 
 type Row = { user_id: string; email: string }
@@ -97,6 +100,10 @@ export default async function handler(req: any, res: any) {
   const schedule = String(req.headers?.['x-vercel-cron-schedule'] ?? '')
   if (schedule === DAY_SCHEDULE) {
     await petDayRun(req, res)
+    return
+  }
+  if (schedule === WEEK_SCHEDULE) {
+    await weekRun(req, res)
     return
   }
   await reminderRun(req, res)
@@ -255,6 +262,118 @@ async function reminderRun(req: any, res: any) {
     await dropDead(url as string, headers, dead)
 
     res.status(200).json({ ok: true, today, window: until, ...report })
+  } catch (error) {
+    res.status(500).json({ error: String(error) })
+  }
+}
+
+/**
+ * The Sunday plan job: one push at 16:00 in South Africa, asking the owner to
+ * set up the week ahead. A row in reminder_sends claims the day for each
+ * account, so a retry cannot send it twice.
+ */
+async function weekRun(req: any, res: any) {
+  const secret = process.env.CRON_SECRET
+  if (secret) {
+    if (req.headers?.authorization !== 'Bearer ' + secret) {
+      res.status(401).json({ error: 'unauthorized' })
+      return
+    }
+  } else if (new Date().getUTCHours() !== WEEK_HOUR_UTC) {
+    // No secret set, so the URL is public. Only the scheduled hour may run it.
+    res.status(401).json({
+      error: 'not the scheduled time',
+      schedule: WEEK_SCHEDULE + ' UTC',
+      hint: 'Set CRON_SECRET to allow a call at any time.',
+    })
+    return
+  }
+
+  const url = process.env.SUPABASE_URL
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
+  const missing = [!url && 'SUPABASE_URL', !key && 'SUPABASE_SERVICE_ROLE_KEY'].filter(Boolean)
+  if (missing.length) {
+    res.status(500).json({ error: 'missing environment variables', missing })
+    return
+  }
+  if (!pushReady()) {
+    res.status(500).json({
+      error: 'missing environment variables',
+      missing: ['VAPID_PUBLIC_KEY', 'VAPID_PRIVATE_KEY'],
+    })
+    return
+  }
+
+  const today = saToday()
+  const headers = {
+    apikey: key as string,
+    Authorization: 'Bearer ' + key,
+    'Content-Type': 'application/json',
+  }
+  const report = { today, phones: 0, pushed: 0, skipped: 0, failed: 0 }
+  const dead: number[] = []
+
+  try {
+    const subRes = await fetch(
+      (url as string) + '/rest/v1/push_subs?select=id,user_id,endpoint,p256dh,auth&limit=2000',
+      { headers },
+    )
+    if (!subRes.ok) {
+      res.status(502).json({ error: 'could not read push phones', status: subRes.status })
+      return
+    }
+    const subs = (await subRes.json()) as PushSub[]
+    report.phones = subs.length
+    const phones = new Map<string, PushSub[]>()
+    for (const sub of subs) {
+      const list = phones.get(sub.user_id) ?? []
+      list.push(sub)
+      phones.set(sub.user_id, list)
+    }
+
+    for (const [userId, userPhones] of phones) {
+      const claim = await fetch(
+        (url as string) + '/rest/v1/reminder_sends?on_conflict=user_id,item_key,sent_on',
+        {
+          method: 'POST',
+          headers: { ...headers, Prefer: 'resolution=ignore-duplicates,return=representation' },
+          body: JSON.stringify([{ user_id: userId, item_key: 'week|' + today, sent_on: today }]),
+        },
+      )
+      if (!claim.ok) {
+        report.failed++
+        continue
+      }
+      const fresh = (await claim.json()) as unknown[]
+      if (!Array.isArray(fresh) || fresh.length === 0) {
+        report.skipped++
+        continue
+      }
+
+      // The pet's name makes the message read as this owner's own plan.
+      const stateRes = await fetch(
+        (url as string) +
+          '/rest/v1/app_state?select=data&user_id=eq.' +
+          encodeURIComponent(userId) +
+          '&limit=1',
+        { headers },
+      )
+      const rows = stateRes.ok ? ((await stateRes.json()) as { data: any }[]) : []
+      const pet = String(rows[0]?.data?.pet?.name || '').trim()
+
+      const result = await sendPush(userPhones, {
+        title: 'PetLyfe',
+        body: pet
+          ? 'Set up next week for ' + pet + '. Open the app and add the week’s tasks.'
+          : 'Set up next week. Open the app and add the week’s tasks.',
+        tag: 'week-' + today,
+      })
+      report.pushed += result.sent
+      dead.push(...result.dead)
+    }
+
+    await dropDead(url as string, headers, dead)
+    res.status(200).json({ ok: true, ...report })
   } catch (error) {
     res.status(500).json({ error: String(error) })
   }

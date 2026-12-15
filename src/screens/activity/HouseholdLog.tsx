@@ -10,6 +10,7 @@ import { Icon, type IconName } from '../../lib/icons'
 import { usePet } from '../../store/PetStore'
 import type { LogEntry } from '../../types'
 import { CareCalendar } from '../records/CareCalendar'
+import { WeeklyPlan } from './WeeklyPlan'
 
 /** The most recent entry of one kind, whatever order the stored log arrived in. */
 const latest = (entries: LogEntry[], what: string): LogEntry | null =>
@@ -614,6 +615,8 @@ export function HouseholdLog() {
           </div>
         )}
       </Card>
+
+      <WeeklyPlan />
     </>
   )
 }

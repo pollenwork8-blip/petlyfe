@@ -62,7 +62,7 @@ export function ResetPasswordScreen({ onDone }: { onDone: () => void }) {
   return (
     <div className="auth">
       <div className="auth-panel">
-        <a className="auth-logo" href="/home.html" aria-label="PetLyfe homepage">
+        <a className="auth-logo" href="/" aria-label="PetLyfe homepage">
           <Logo height={30} />
         </a>
 

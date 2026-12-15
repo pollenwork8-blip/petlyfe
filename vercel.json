@@ -28,6 +28,10 @@
       "schedule": "0 5 * * *"
     },
     {
+      "path": "/api/reminders",
+      "schedule": "0 14 * * 0"
+    },
+    {
       "path": "/api/tap-nudge",
       "schedule": "0 16 * * *"
     }

@@ -40,7 +40,7 @@ export function VisitReceipt({ file }: { file: FileData }) {
 }
 
 /** Doctor visits for the pet on screen: the doctor, the reason and the receipt. */
-export function DoctorVisits() {
+export function DoctorVisits({ formOnly = false }: { formOnly?: boolean }) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const [adding, setAdding] = useState(false)
@@ -141,7 +141,7 @@ export function DoctorVisits() {
         )}
       </Card>
 
-      {visits.map((visit, index) => (
+      {!formOnly && visits.map((visit, index) => (
         <Card key={visit.id}>
           <div className="row">
             <b>{visit.doctor || 'Doctor visit'}</b>

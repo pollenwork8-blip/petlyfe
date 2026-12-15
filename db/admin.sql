@@ -12,6 +12,8 @@ grant select on public.push_subs to service_role;
 grant select on public.app_downloads to service_role;
 grant select on public.ozow_payments to service_role;
 grant select on public.launch_waitlist to service_role;
+-- The shop's tracker waitlist: the admin reads it, no browser can.
+grant select on public.waitlist to service_role;
 grant select, insert, delete on public.events to service_role;
 grant select on public.market_enquiries to service_role;
 
