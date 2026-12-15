@@ -1591,7 +1591,7 @@ PetLyfe photo post. A woman crouching on a cobbled street giving a labrador a hi
 
 ---
 
-## Carousels — 8 sets, 41 slides
+## Carousels — 9 sets, 48 slides
 
 _Each carousel is a swipe, not a single image: a cover, the app itself on three screens, and a closing invitation. Half of them are walkthroughs, with the steps numbered and a rail that says where in the task you are. Post the slides in order as one carousel, and let the last one carry the link._
 
@@ -1937,4 +1937,65 @@ Join the waitlist at petlyfe.co.za/tracker
 
 ```
 #PetLyfe #PetTracker #GPSCollar #PetSafety #DogsofSouthAfrica
+```
+
+### Carousel · Why claims get rejected · car-claims · 7 slides
+
+_The save-this set: one reason a claim fails, the four documents that fix it, and the checklist inside PetLyfe. Seven slides on real dog photos._
+
+![Slide 1](exports/car-claims-01.jpg)
+
+_PetLyfe carousel, slide 1 of 7. A woman on a blue sofa beside her golden retriever, at a tablet. Headline on the photo: “Let’s talk insurance.” Line under it: a rejected claim is not always about your policy; a missing document can be enough._
+
+![Slide 2](exports/car-claims-02.jpg)
+
+_PetLyfe carousel, slide 2 of 7, on forest green. A woman and her ginger cat resting on a yellow blanket at home. Headline: “Two weeks later: declined.”_
+
+![Slide 3](exports/car-claims-03.jpg)
+
+_PetLyfe carousel, slide 3 of 7. A woman in a blue shirt writing in a notebook, her French bulldog beside her. Headline: “An itemized vet invoice.” Body copy says a card slip will not work, and the insurer needs every item line by line with the vet’s SAVC number._
+
+![Slide 4](exports/car-claims-04.jpg)
+
+_PetLyfe carousel, slide 4 of 7. A smiling man in a white t-shirt with his hand on his beagle at home. Headline: “Clinical or SOAP notes.” Body copy says the insurer wants the vet’s own notes and the date the symptoms started._
+
+![Slide 5](exports/car-claims-05.jpg)
+
+_PetLyfe carousel, slide 5 of 7. A woman on a blue sofa with her golden retriever and a tablet on the table. Headline: “Pre-auth and a script.” Body copy says big procedures often need pre-authorisation and take-home medicine needs a script._
+
+![Slide 6](exports/car-claims-06.jpg)
+
+_PetLyfe carousel, slide 6 of 7. A smiling man beside his beagle with its tongue out. Headline: “Check your claim deadline.” Body copy says chasing a clinic weeks later is hard, and a closed window means losing the money._
+
+![Slide 7](exports/car-claims-07.jpg)
+
+_PetLyfe carousel, slide 7 of 7. A hand writing a list in a notebook beside a French bulldog. Headline: “Nothing missing.” Four ticks: what to ask reception before you pay, missing notes and scripts flagged, the claim deadline counted down, and one packet to send._
+
+**Caption**
+
+```
+Let's talk insurance.
+
+A rejected claim is not always about your policy. One missing document can be enough.
+
+It is not the policy. It is the paperwork.
+
+When your pet is sick, you tap your card, take the slip and go home. Two weeks later the claim comes back declined, because a card slip is not an itemized invoice and nobody sent the clinical notes.
+
+Save this. Before you pay the vet, ask for:
+
+1. An itemized invoice. Every consultation, injection, scan and tablet, line by line, with the vet's SAVC registration number.
+2. The clinical or SOAP notes, with the exact date the symptoms started. That is how the insurer checks it is not a pre-existing condition.
+3. Pre-authorisation for a surgery, an X-ray or a scan, and a script or a dispensing label for take-home medicine.
+4. The date your claim window closes. Each insurer sets its own deadline, so check your policy. Miss it and you lose the money.
+
+PetLyfe is building the checklist for you: what to ask reception before you pay, what is still missing, how many days are left, and one packet to send.
+
+We open soon. Join the waitlist at petlyfe.co.za — the link is in our bio.
+```
+
+**Hashtags**
+
+```
+#PetLyfe #PetInsurance #InsuranceClaims #PetCare #SouthAfricanPets #DogsofSouthAfrica
 ```

@@ -75,7 +75,10 @@
   /* The picture takes the height the type does not need, so the card has no
      empty band under the copy. */
   .slide-photo .media { flex: 1; min-height: 460px; margin-top: 34px; border-radius: 28px; overflow: hidden; background: #292D29; box-shadow: 0 1px 2px rgba(20,30,20,.05), 0 18px 34px -26px rgba(20,30,20,.45), 0 4px 10px -8px rgba(20,30,20,.12); }
-  .slide-photo .media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .slide-photo .media img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(var(--zoom, 1)); }
+  /* A flip and a zoom let one picture come back later in the set without
+     looking like the same slide again. */
+  .media.flip img { transform: scaleX(-1) scale(var(--zoom, 1)); }
   .slide-photo .media.contain { background: #fff; }
   .slide-photo .media.contain img { object-fit: contain; }
   .slide-photo .media.narrow { width: 640px; align-self: center; background: #fff; }
@@ -83,6 +86,32 @@
   .slide-photo h1 { font-size: 68px; }
   .slide-photo .body { font-size: 24px; margin-top: 20px; max-width: 780px; }
   .slide-photo .foot { margin-top: 30px; }
+  /* overlay: the picture fills the card and the type sits on it. A dark fade
+     runs under the words, so the line stays clear on any photo. */
+  .slide-photo.overlay .media { position: absolute; inset: 0; flex: none; min-height: 0; margin: 0; border-radius: 0; box-shadow: none; }
+  .slide-photo.overlay .media::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(10,22,15,.74) 0%, rgba(10,22,15,.2) 24%, rgba(10,22,15,.7) 66%, rgba(10,22,15,.94) 100%);
+  }
+  .slide-photo.overlay .top, .slide-photo.overlay .stack, .slide-photo.overlay .foot { position: relative; z-index: 2; }
+  .slide-photo.overlay .stack { margin-top: auto; }
+  .slide-photo.overlay h1 { font-size: 100px; }
+  .slide-photo.overlay .body { font-size: 27px; max-width: 780px; margin-top: 26px; }
+  .slide-photo.overlay .eyebrow { color: #C8F39A; }
+  .slide-photo.overlay .site, .slide-photo.overlay .dots span { color: rgba(247,247,242,.85); }
+  .slide-photo.overlay .dots span { background: rgba(247,247,242,.35); }
+  .slide-photo.overlay .dots span.on { background: #C8F39A; }
+  /* list: a save-this slide. The picture is shorter, so the checklist under it
+     fits without squeezing either one. */
+  .slide-list .media { flex: 1; min-height: 372px; margin-top: 24px; border-radius: 28px; overflow: hidden; background: #292D29; box-shadow: 0 1px 2px rgba(20,30,20,.05), 0 18px 34px -26px rgba(20,30,20,.45), 0 4px 10px -8px rgba(20,30,20,.12); }
+  .slide-list .media img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(var(--zoom, 1)); }
+  .slide-list .stack { margin-top: 26px; }
+  .slide-list h1 { font-size: 58px; }
+  .slide-list .body { margin-top: 16px; font-size: 21px; line-height: 1.4; max-width: 760px; }
+  .slide-list .ticks { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+  .slide-list .ticks li { position: relative; padding-left: 36px; font-size: 21px; font-weight: 600; line-height: 1.3; }
+  .slide-list .ticks li::before { content: '✓'; position: absolute; left: 0; top: -1px; font-size: 22px; font-weight: 800; color: #C8F39A; }
+  .slide-list .foot { margin-top: 22px; }
   /* side: the phone runs the height of the card beside the type */
   .slide-side .side { display: flex; align-items: flex-end; gap: 30px; margin-top: auto; }
   .slide-side .col { width: 402px; flex: none; }
