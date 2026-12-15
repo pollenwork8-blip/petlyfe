@@ -68,20 +68,39 @@
   .dl-grid a:hover { background: var(--soft); }
   .dl-grid b { display: block; font-size: 13px; }
   .dl-grid span { display: block; margin-top: 2px; font-size: 11px; color: var(--mute); }
-  .week-head { margin: 16px 0 6px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
-  .calendar { margin-top: 54px; border-top: 1px solid var(--line); padding-top: 24px; }
+  .calendar { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 24px; scroll-margin-top: 68px; }
   .calendar h2 { margin: 0; font-family: 'Bricolage Grotesque','Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; font-size: 27px; font-weight: 800; letter-spacing: -.035em; }
   .calendar > p { max-width: 68ch; margin: 8px 0 0; font-size: 13.5px; color: var(--mute); }
-  .month { margin-top: 26px; }
-  .month-head { display: flex; align-items: baseline; gap: 10px; }
+  .month-nav { display: flex; gap: 8px; margin: 16px 0 2px; padding-bottom: 6px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .month-nav::-webkit-scrollbar { display: none; }
+  .month-jump { flex: 0 0 auto; display: inline-flex; align-items: baseline; gap: 5px; padding: 8px 13px; border-radius: 999px; background: var(--card); color: var(--ink); text-decoration: none; box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .month-jump span { font-size: 10px; font-weight: 700; color: var(--mute); }
+  .month-jump:hover, .month-jump.active { background: var(--acc); color: #fff; box-shadow: none; }
+  .month-jump:hover span, .month-jump.active span { color: rgba(255,255,255,.78); }
+  .month { margin-top: 12px; background: var(--card); border-radius: 16px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; scroll-margin-top: 68px; }
+  .month-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; cursor: pointer; list-style: none; user-select: none; }
+  .month-head::-webkit-details-marker { display: none; }
+  .month-head::after { content: ''; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--mute); border-bottom: 2px solid var(--mute); transform: rotate(45deg); transition: transform .15s ease; flex: 0 0 auto; }
+  .month[open] .month-head::after { transform: rotate(-135deg); }
+  .month-head:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
   .month-head h3 { margin: 0; font-size: 17px; }
   .month-head span { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
-  .month-note { margin: 4px 0 10px; font-size: 12.5px; color: var(--mute); }
-  table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; }
-  th { text-align: left; font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); padding: 10px 12px; background: #FAFAF6; border-bottom: 1px solid var(--line); }
-  td { padding: 9px 12px; border-bottom: 1px solid #F0F2EA; vertical-align: top; }
-  tr:last-child td { border-bottom: 0; }
-  td.date { white-space: nowrap; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .month-note { margin: 0; padding: 0 16px 12px; font-size: 12.5px; line-height: 1.55; color: var(--mute); }
+  .week { padding: 0 12px 12px; }
+  .week + .week { border-top: 1px solid #F0F2EA; padding-top: 2px; }
+  .week-head { margin: 10px 4px 8px; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--acc); }
+  .cal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .cal-row { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; background: #FAFAF6; box-shadow: inset 0 0 0 1px #EDF0E6; }
+  .cal-thumb { flex: 0 0 auto; width: 52px; height: 65px; border-radius: 8px; overflow: hidden; background: var(--soft); box-shadow: inset 0 0 0 1px rgba(20,30,20,.06); display: block; }
+  .cal-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .cal-thumb.blank { background: transparent; box-shadow: inset 0 0 0 1px var(--line); border: 1px dashed var(--line); }
+  .cal-main { min-width: 0; }
+  .cal-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .cal-date { font-size: 11.5px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .cal-track { font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--mute); }
+  .cal-title { margin-top: 4px; font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+  .cal-title a { color: var(--ink); text-decoration: none; }
+  .cal-title a:hover { color: var(--acc); text-decoration: underline; }
   .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: #F1F3EA; color: var(--mute); white-space: nowrap; }
   .pill.done { background: var(--soft); color: var(--acc); }
   .sources { margin-top: 30px; padding: 18px 20px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
@@ -89,14 +108,25 @@
   .sources ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.65; color: var(--mute); }
   .sources li + li { margin-top: 4px; }
   .sources b { color: var(--ink); }
+  #posts { margin-top: 40px; scroll-margin-top: 68px; }
+  .downloads { scroll-margin-top: 68px; }
   .foot { margin: 44px 0 0; font-size: 12px; line-height: 1.7; color: var(--mute); }
   code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
   @media (max-width: 800px) {
     .post { grid-template-columns: 1fr; }
     .shot { max-width: 320px; }
     .intro h1 { font-size: 30px; }
-    table { font-size: 12px; }
-    td, th { padding: 8px; }
+    .top-in { padding: 11px 14px; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .top-in::-webkit-scrollbar { display: none; }
+    .brand { font-size: 19px; }
+    .brand span { display: none; }
+    .top a.dl { font-size: 11.5px; padding: 7px 10px; white-space: nowrap; }
+    .month-head { padding: 13px 14px; }
+    .month-note { padding: 0 14px 12px; }
+    .week { padding: 0 8px 10px; }
+    .cal-row { gap: 10px; padding: 7px; }
+    .cal-thumb { width: 46px; height: 58px; }
+    .cal-title { font-size: 13px; }
   }
 </style>
 </head>
@@ -105,15 +135,16 @@
 <header class="top">
   <div class="top-in">
     <a class="brand" href="#top">PetLyfe<span>Social</span></a>
+    <a class="dl" href="#calendar">Calendar</a>
+    <a class="dl" href="#posts">Posts</a>
     <a class="dl" href="#downloads">Zips</a>
-    <a class="dl" href="calendar.md">Calendar</a>
     <a class="dl" href="captions.md">Captions</a>
   </div>
 </header>
 <main id="top">
   <div class="intro">
     <h1>55 posts. 9 carousels. 10 months of calendar.</h1>
-    <p>Four tracks and one design language: the three-card introduction that opens the account, the questions that fill the comments, the facts people save and the photo stories that make the feed feel human. Every card is exported at 1080 × 1350, with its caption, hashtags and alt text beside it. Everything is generated by <code>scripts/build-social.mjs</code>.</p>
+    <p>Four tracks and one design language: the three-card introduction that opens the account, the questions that fill the comments, the facts people save and the photo stories that make the feed feel human. Every card is exported at 1080 × 1350, with its caption, hashtags and alt text beside it. The ten-month calendar comes first; all posts follow below it. Everything is generated by <code>scripts/build-social.mjs</code>.</p>
     <div class="stats">
       <div><b>55</b>Designed posts</div>
       <div><b>9</b>Carousels</div>
@@ -121,6 +152,758 @@
       <div><b>15</b>Planned slots</div>
     </div>
   </div>
+    <section class="calendar" id="calendar">
+      <h2>December 2026 – September 2027</h2>
+      <p>Tap a month to open it, then a post to open its design. The three intro cards open the feed this week, one a day; after that, two posts a week, Tuesday and Friday. December to April is fully designed; May through September mixes the last of the pictures with the ideas still to write. The full plan is also in <a href="calendar.md">calendar.md</a>.</p>
+      <nav class="month-nav" aria-label="Jump to a month">
+        <a class="month-jump active" href="#month-2026-12-december" data-month="month-2026-12-december">December <span>2026</span></a>
+        <a class="month-jump" href="#month-2027-01-january" data-month="month-2027-01-january">January <span>2027</span></a>
+        <a class="month-jump" href="#month-2027-02-february" data-month="month-2027-02-february">February <span>2027</span></a>
+        <a class="month-jump" href="#month-2027-03-march" data-month="month-2027-03-march">March <span>2027</span></a>
+        <a class="month-jump" href="#month-2027-04-april" data-month="month-2027-04-april">April <span>2027</span></a>
+        <a class="month-jump" href="#month-2027-05-may" data-month="month-2027-05-may">May <span>2027</span></a>
+        <a class="month-jump" href="#month-2027-06-june" data-month="month-2027-06-june">June <span>2027</span></a>
+        <a class="month-jump" href="#month-2027-07-july" data-month="month-2027-07-july">July <span>2027</span></a>
+        <a class="month-jump" href="#month-2027-08-august" data-month="month-2027-08-august">August <span>2027</span></a>
+        <a class="month-jump" href="#month-2027-09-september" data-month="month-2027-09-september">September <span>2027</span></a>
+      </nav>
+      <details class="month" id="month-2026-12-december" open>
+        <summary class="month-head"><h3>December 2026</h3><span>6 posts</span></summary>
+        <p class="month-note">Launch week. Three intro cards, one a day from Tuesday, then the first photo card, the first question and the Christmas one.</p>
+        <div class="week">
+          <p class="week-head">Week 1 · 14–20 Dec</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/n-01-meet.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/n-01-meet.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 15 Dec</span><span class="cal-track">Intro</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/n-01-meet.html" target="_blank" rel="noopener">01 · One record. Every pet.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/n-02-file.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/n-02-file.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Wed 16 Dec</span><span class="cal-track">Intro</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/n-02-file.html" target="_blank" rel="noopener">02 · Their whole file, in your hand.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/n-03-care.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/n-03-care.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Thu 17 Dec</span><span class="cal-track">Intro</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/n-03-care.html" target="_blank" rel="noopener">03 · Get on the list.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-01-walk.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-01-walk.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 18 Dec</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-01-walk.html" target="_blank" rel="noopener">01 · Same route. Same friend.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 2 · 21–27 Dec</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/t-01-meet.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/t-01-meet.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 22 Dec</span><span class="cal-track">Tell us</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/t-01-meet.html" target="_blank" rel="noopener">01 · How did you two meet?</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-10-christmas.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-10-christmas.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 25 Dec</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-10-christmas.html" target="_blank" rel="noopener">10 · Dressed up. Deeply unimpressed.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </details>
+      <details class="month" id="month-2027-01-january">
+        <summary class="month-head"><h3>January 2027</h3><span>4 posts</span></summary>
+        <p class="month-note">New year, same dog. Three pictures this month, each with a different composition, so the grid never looks like a template.</p>
+        <div class="week">
+          <p class="week-head">Week 1 · 28 Dec – 3 Jan</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-06-corgi.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-06-corgi.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 1 Jan</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-06-corgi.html" target="_blank" rel="noopener">06 · Nobody sits here but her.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 2 · 11–17 Jan</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-07-hello.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-07-hello.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 12 Jan</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-07-hello.html" target="_blank" rel="noopener">07 · The ten-minute hello.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 3 · 18–24 Jan</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-08-belly.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-08-belly.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 22 Jan</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-08-belly.html" target="_blank" rel="noopener">08 · Belly up means the walk can wait.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 4 · 25–31 Jan</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/d-01-nose.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/d-01-nose.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 26 Jan</span><span class="cal-track">Did you know</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/d-01-nose.html" target="_blank" rel="noopener">01 · No two dog noses are the same.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </details>
+      <details class="month" id="month-2027-02-february">
+        <summary class="month-head"><h3>February 2027</h3><span>8 posts</span></summary>
+        <p class="month-note">Three questions, two facts and three photo stories: why we chose them, how life changed, and what breed they are.</p>
+        <div class="week">
+          <p class="week-head">Week 1 · 1–7 Feb</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/t-02-choose.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/t-02-choose.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 2 Feb</span><span class="cal-track">Tell us</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/t-02-choose.html" target="_blank" rel="noopener">02 · What made you choose them?</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-09-trio.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-09-trio.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 5 Feb</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-09-trio.html" target="_blank" rel="noopener">09 · Dogs. Cats. The ones in between.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 2 · 8–14 Feb</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/d-02-eyelids.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/d-02-eyelids.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 9 Feb</span><span class="cal-track">Did you know</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/d-02-eyelids.html" target="_blank" rel="noopener">02 · Dogs have three eyelids.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/t-03-changed.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/t-03-changed.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 12 Feb</span><span class="cal-track">Tell us</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/t-03-changed.html" target="_blank" rel="noopener">03 · How has your life changed since?</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 3 · 15–21 Feb</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-02-street.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-02-street.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 16 Feb</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-02-street.html" target="_blank" rel="noopener">02 · The street turns up.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/d-03-paws.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/d-03-paws.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 19 Feb</span><span class="cal-track">Did you know</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/d-03-paws.html" target="_blank" rel="noopener">03 · They sweat through their paws.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 4 · 22–28 Feb</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/t-04-breed.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/t-04-breed.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 23 Feb</span><span class="cal-track">Tell us</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/t-04-breed.html" target="_blank" rel="noopener">04 · So what’s their breed?</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-03-name.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-03-name.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 26 Feb</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-03-name.html" target="_blank" rel="noopener">03 · Say “walk” and watch.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </details>
+      <details class="month" id="month-2027-03-march">
+        <summary class="month-head"><h3>March 2027</h3><span>8 posts</span></summary>
+        <p class="month-note">Names, quirks and lessons: three questions, three facts and two photo stories, with the camera-roll photo every pet needs.</p>
+        <div class="week">
+          <p class="week-head">Week 1 · 1–7 Mar</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/t-05-name.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/t-05-name.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 2 Mar</span><span class="cal-track">Tell us</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/t-05-name.html" target="_blank" rel="noopener">05 · Their name. And the story behind it.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/d-04-born.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/d-04-born.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 5 Mar</span><span class="cal-track">Did you know</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/d-04-born.html" target="_blank" rel="noopener">04 · Puppies are born deaf and blind.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 2 · 8–14 Mar</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-11-family.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-11-family.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 9 Mar</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-11-family.html" target="_blank" rel="noopener">11 · The family photo, plus one.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/t-06-quirk.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/t-06-quirk.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 12 Mar</span><span class="cal-track">Tell us</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/t-06-quirk.html" target="_blank" rel="noopener">06 · What’s the one thing only they do?</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 3 · 15–21 Mar</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/d-05-taste.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/d-05-taste.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 16 Mar</span><span class="cal-track">Did you know</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/d-05-taste.html" target="_blank" rel="noopener">05 · 1,700 taste buds. We have 9,000.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-04-photo.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-04-photo.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 19 Mar</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-04-photo.html" target="_blank" rel="noopener">04 · The most important photo on your phone.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 4 · 22–28 Mar</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/t-07-taught.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/t-07-taught.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 23 Mar</span><span class="cal-track">Tell us</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/t-07-taught.html" target="_blank" rel="noopener">07 · What did they teach you?</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/d-06-faces.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/d-06-faces.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 26 Mar</span><span class="cal-track">Did you know</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/d-06-faces.html" target="_blank" rel="noopener">06 · They can read your face.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </details>
+      <details class="month" id="month-2027-04-april">
+        <summary class="month-head"><h3>April 2027</h3><span>8 posts</span></summary>
+        <p class="month-note">Autumn, and the fullest month of pictures: five photo stories, from the small dog to the park crowd, between two facts and one question.</p>
+        <div class="week">
+          <p class="week-head">Week 1 · 29 Mar – 4 Apr</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-05-face.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-05-face.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 2 Apr</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-05-face.html" target="_blank" rel="noopener">05 · A whole personality with ears.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 2 · 5–11 Apr</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/d-07-dream.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/d-07-dream.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 6 Apr</span><span class="cal-track">Did you know</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/d-07-dream.html" target="_blank" rel="noopener">07 · They dream, too.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/t-08-goodest.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/t-08-goodest.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 9 Apr</span><span class="cal-track">Tell us</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/t-08-goodest.html" target="_blank" rel="noopener">08 · Show us the goodest one you know.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 3 · 12–18 Apr</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-12-small.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-12-small.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 13 Apr</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-12-small.html" target="_blank" rel="noopener">12 · Small dog. Full-sized opinion.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/d-08-whiskers.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/d-08-whiskers.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 16 Apr</span><span class="cal-track">Did you know</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/d-08-whiskers.html" target="_blank" rel="noopener">08 · Whiskers are touch sensors.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 4 · 19–25 Apr</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-13-park.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-13-park.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 20 Apr</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-13-park.html" target="_blank" rel="noopener">13 · You came for the dog.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-15-intro.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-15-intro.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 23 Apr</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-15-intro.html" target="_blank" rel="noopener">15 · Nose to nose, then friends.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 5 · 26 Apr – 2 May</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-19-brush.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-19-brush.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 27 Apr</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-19-brush.html" target="_blank" rel="noopener">19 · Ten minutes with the brush.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </details>
+      <details class="month" id="month-2027-05-may">
+        <summary class="month-head"><h3>May 2027</h3><span>8 posts</span></summary>
+        <p class="month-note">Winter. The cold walk, the strut, the second human and the half hour that belongs to you, around the tracker waitlist and the next vaccination date.</p>
+        <div class="week">
+          <p class="week-head">Week 1 · 3–9 May</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-20-cold.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-20-cold.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 4 May</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-20-cold.html" target="_blank" rel="noopener">20 · Cold hands. Warm dog.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 7 May</span><span class="cal-track">Product</span><span class="pill ">To write</span></div>
+                <div class="cal-title">The tracker waitlist is still open.</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 2 · 10–16 May</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-16-strut.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-16-strut.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 11 May</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-16-strut.html" target="_blank" rel="noopener">16 · Not a walk. A strut.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 14 May</span><span class="cal-track">Did you know</span><span class="pill ">To write</span></div>
+                <div class="cal-title">Most dogs can learn around 165 words.</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 3 · 17–23 May</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-17-second.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-17-second.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 18 May</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-17-second.html" target="_blank" rel="noopener">17 · Your dog has a second human.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 21 May</span><span class="cal-track">Product</span><span class="pill ">To write</span></div>
+                <div class="cal-title">The next vaccination date, before it arrives.</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 4 · 24–30 May</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-14-space.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-14-space.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 25 May</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-14-space.html" target="_blank" rel="noopener">14 · No such thing as personal space.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-18-walkforyou.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-18-walkforyou.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 28 May</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-18-walkforyou.html" target="_blank" rel="noopener">18 · Some days the walk is for you.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </details>
+      <details class="month" id="month-2027-06-june">
+        <summary class="month-head"><h3>June 2027</h3><span>8 posts</span></summary>
+        <p class="month-note">Midwinter. Small jobs, big trust, quiet afternoons and one question, with the last ideas to write before spring.</p>
+        <div class="week">
+          <p class="week-head">Week 1 · 31 May – 6 Jun</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-21-nails.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-21-nails.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 1 Jun</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-21-nails.html" target="_blank" rel="noopener">21 · Small job. Big trust.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 4 Jun</span><span class="cal-track">Product</span><span class="pill ">To write</span></div>
+                <div class="cal-title">One place for the whole file: records, jabs, the ID card.</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 2 · 7–13 Jun</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-22-teeth.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-22-teeth.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 8 Jun</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-22-teeth.html" target="_blank" rel="noopener">22 · You know this face.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/t-09-heard.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/t-09-heard.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 11 Jun</span><span class="cal-track">Tell us</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/t-09-heard.html" target="_blank" rel="noopener">09 · Where did you hear about us?</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 3 · 14–20 Jun</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-23-hands.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-23-hands.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 15 Jun</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-23-hands.html" target="_blank" rel="noopener">23 · The bit they don’t love.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 18 Jun</span><span class="cal-track">Season</span><span class="pill ">To write</span></div>
+                <div class="cal-title">Midwinter: the dry skin, the warm spot, the short walk.</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 4 · 21–27 Jun</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-24-puppy.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-24-puppy.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 22 Jun</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-24-puppy.html" target="_blank" rel="noopener">24 · Nowhere to be.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 25 Jun</span><span class="cal-track">Product</span><span class="pill ">To write</span></div>
+                <div class="cal-title">The vet’s number, saved once, there when you need it.</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </details>
+      <details class="month" id="month-2027-07-july">
+        <summary class="month-head"><h3>July 2027</h3><span>8 posts</span></summary>
+        <p class="month-note">Portraits. Four faces, each framed differently, between the questions still to answer.</p>
+        <div class="week">
+          <p class="week-head">Week 1 · 28 Jun – 4 Jul</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-25-studio.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-25-studio.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 2 Jul</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-25-studio.html" target="_blank" rel="noopener">25 · Worth framing.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 2 · 5–11 Jul</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 6 Jul</span><span class="cal-track">Product</span><span class="pill ">To write</span></div>
+                <div class="cal-title">The whole history in one place: weights, jabs, the vet notes.</div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-26-corgi.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-26-corgi.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 9 Jul</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-26-corgi.html" target="_blank" rel="noopener">26 · Up on two.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 3 · 12–18 Jul</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 13 Jul</span><span class="cal-track">Tell us</span><span class="pill ">To write</span></div>
+                <div class="cal-title">Which one photo would you save if the phone died?</div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-27-collie.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-27-collie.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 16 Jul</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-27-collie.html" target="_blank" rel="noopener">27 · Face to face.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 4 · 19–25 Jul</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 20 Jul</span><span class="cal-track">Season</span><span class="pill ">To write</span></div>
+                <div class="cal-title">Spring is coming: the coat, the ticks, the first long walk.</div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-28-apricot.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-28-apricot.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 23 Jul</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-28-apricot.html" target="_blank" rel="noopener">28 · Coming toward you.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 5 · 26 Jul – 1 Aug</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 27 Jul</span><span class="cal-track">Tell us</span><span class="pill ">To write</span></div>
+                <div class="cal-title">Show us the sleeping position. All of them.</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </details>
+      <details class="month" id="month-2027-08-august">
+        <summary class="month-head"><h3>August 2027</h3><span>4 posts</span></summary>
+        <p class="month-note">The last of the pictures: a puppy who outgrew the bowl, one half in, one dressed for the weather, and a seasonal note.</p>
+        <div class="week">
+          <p class="week-head">Week 1 · 2–8 Aug</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-29-bowl.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-29-bowl.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 3 Aug</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-29-bowl.html" target="_blank" rel="noopener">29 · Started out in a bowl.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 6 Aug</span><span class="cal-track">Season</span><span class="pill ">To write</span></div>
+                <div class="cal-title">The last cold mornings, and the first warm ones.</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 2 · 9–15 Aug</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-30-peek.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-30-peek.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 10 Aug</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-30-peek.html" target="_blank" rel="noopener">30 · Half in, half out.</a></div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-31-teal.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-31-teal.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 13 Aug</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-31-teal.html" target="_blank" rel="noopener">31 · Dressed for it.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </details>
+      <details class="month" id="month-2027-09-september">
+        <summary class="month-head"><h3>September 2027</h3><span>8 posts</span></summary>
+        <p class="month-note">Spring. Four faces, one question and two product notes, as the days get longer.</p>
+        <div class="week">
+          <p class="week-head">Week 1 · 30 Aug – 5 Sep</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-33-vizsla.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-33-vizsla.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 3 Sep</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-33-vizsla.html" target="_blank" rel="noopener">33 · The look up.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 2 · 6–12 Sep</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 7 Sep</span><span class="cal-track">Product</span><span class="pill ">To write</span></div>
+                <div class="cal-title">A lost-pet poster in two minutes, not two hours.</div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-32-bench.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-32-bench.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 10 Sep</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-32-bench.html" target="_blank" rel="noopener">32 · They wait for you.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 3 · 13–19 Sep</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 14 Sep</span><span class="cal-track">Tell us</span><span class="pill ">To write</span></div>
+                <div class="cal-title">What is the strangest thing they are afraid of?</div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-34-crate.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-34-crate.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 17 Sep</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-34-crate.html" target="_blank" rel="noopener">34 · Outgrew the box.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 4 · 20–26 Sep</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 21 Sep</span><span class="cal-track">Season</span><span class="pill ">To write</span></div>
+                <div class="cal-title">Spring: the shedding, the ticks, the first swim.</div>
+              </div>
+            </li>
+            <li class="cal-row">
+              <a class="cal-thumb" href="posts/p-35-highfive.html" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="exports/p-35-highfive.jpg" alt="" width="52" height="65" loading="lazy"></a>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Fri 24 Sep</span><span class="cal-track">Photo</span><span class="pill done">Designed</span></div>
+                <div class="cal-title"><a href="posts/p-35-highfive.html" target="_blank" rel="noopener">35 · Good job.</a></div>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div class="week">
+          <p class="week-head">Week 5 · 27 Sep – 3 Oct</p>
+          <ul class="cal-list">
+            <li class="cal-row">
+              <span class="cal-thumb blank" aria-hidden="true"></span>
+              <div class="cal-main">
+                <div class="cal-meta"><span class="cal-date">Tue 28 Sep</span><span class="cal-track">Product</span><span class="pill ">To write</span></div>
+                <div class="cal-title">Weight, written down once a month, tells you more than memory.</div>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </details>
+      <div class="sources">
+        <h3>Sources for the facts</h3>
+        <ul>
+          <li><b>Nose prints:</b> Research imaging 60 dogs across 18 breeds found unique, stable nose patterns (PMC8697952); a second study followed ten beagles over ten months (PMC8468693).</li>
+          <li><b>Taste buds:</b> Dogs about 1,700, humans about 9,000 (PetMD; American Kennel Club; Whole Dog Journal).</li>
+          <li><b>Scent receptors:</b> Dogs up to about 300 million, humans about 6 million (Purina; AKC).</li>
+          <li><b>Everyday dog facts:</b> Third eyelid, paw-pad sweat glands, puppies born blind and deaf, dreaming, whiskers and reading human faces: American Kennel Club, PetMD and standard veterinary references.</li>
+          <li><b>Learning words:</b> Most dogs can learn around 165 words: standard behaviour references.</li>
+        </ul>
+      </div>
+    </section>
+  <div id="posts">
     <section class="track" id="intro">
       <div class="track-head">
         <h2>Intro</h2>
@@ -1776,6 +2559,7 @@ Tell us the trick your dog is proudest of.">Copy caption</button>
         </section>
       </div>
     </section>
+  </div>
     <section class="track" id="car-what">
       <div class="track-head"><h2>What PetLyfe is</h2><span class="track-count">Carousel · 6 slides</span></div>
       <p class="track-note">The story in six slides: what it is, why it exists, who it is for, what it does, the goal, and the waitlist. Real photos, no screens.</p>
@@ -2034,364 +2818,6 @@ PetLyfe opens soon. Join the waitlist at petlyfe.co.za. The link is in our bio."
         <a href="downloads/petlyfe-2027-09-september.zip"><b>September 2027</b><span>4 posts · JPG + captions</span></a>
       </div>
     </section>
-    <section class="calendar" id="calendar">
-      <h2>December 2026 – September 2027</h2>
-      <p>The three intro cards open the feed this week, one a day. After that, two posts a week, Tuesday and Friday. December to April is fully designed; May through September mixes the last of the pictures with the ideas still to write, in <a href="calendar.md">calendar.md</a>. Never two of the same track back to back.</p>
-    <section class="month">
-      <div class="month-head"><h3>December 2026</h3><span>6 posts</span></div>
-      <p class="month-note">Launch week. Three intro cards, one a day from Tuesday, then the first photo card, the first question and the Christmas one.</p>
-      <p class="week-head">Week 1 · 14–20 Dec</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 15 Dec</td><td>Intro</td><td><a href="posts/n-01-meet.html" target="_blank" rel="noopener">01 · One record. Every pet.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Wed 16 Dec</td><td>Intro</td><td><a href="posts/n-02-file.html" target="_blank" rel="noopener">02 · Their whole file, in your hand.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Thu 17 Dec</td><td>Intro</td><td><a href="posts/n-03-care.html" target="_blank" rel="noopener">03 · Get on the list.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 18 Dec</td><td>Photo</td><td><a href="posts/p-01-walk.html" target="_blank" rel="noopener">01 · Same route. Same friend.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 2 · 21–27 Dec</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 22 Dec</td><td>Tell us</td><td><a href="posts/t-01-meet.html" target="_blank" rel="noopener">01 · How did you two meet?</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 25 Dec</td><td>Photo</td><td><a href="posts/p-10-christmas.html" target="_blank" rel="noopener">10 · Dressed up. Deeply unimpressed.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-    </section>
-    <section class="month">
-      <div class="month-head"><h3>January 2027</h3><span>4 posts</span></div>
-      <p class="month-note">New year, same dog. Three pictures this month, each with a different composition, so the grid never looks like a template.</p>
-      <p class="week-head">Week 1 · 28 Dec – 3 Jan</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Fri 1 Jan</td><td>Photo</td><td><a href="posts/p-06-corgi.html" target="_blank" rel="noopener">06 · Nobody sits here but her.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 2 · 11–17 Jan</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 12 Jan</td><td>Photo</td><td><a href="posts/p-07-hello.html" target="_blank" rel="noopener">07 · The ten-minute hello.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 3 · 18–24 Jan</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Fri 22 Jan</td><td>Photo</td><td><a href="posts/p-08-belly.html" target="_blank" rel="noopener">08 · Belly up means the walk can wait.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 4 · 25–31 Jan</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 26 Jan</td><td>Did you know</td><td><a href="posts/d-01-nose.html" target="_blank" rel="noopener">01 · No two dog noses are the same.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-    </section>
-    <section class="month">
-      <div class="month-head"><h3>February 2027</h3><span>8 posts</span></div>
-      <p class="month-note">Three questions, two facts and three photo stories: why we chose them, how life changed, and what breed they are.</p>
-      <p class="week-head">Week 1 · 1–7 Feb</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 2 Feb</td><td>Tell us</td><td><a href="posts/t-02-choose.html" target="_blank" rel="noopener">02 · What made you choose them?</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 5 Feb</td><td>Photo</td><td><a href="posts/p-09-trio.html" target="_blank" rel="noopener">09 · Dogs. Cats. The ones in between.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 2 · 8–14 Feb</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 9 Feb</td><td>Did you know</td><td><a href="posts/d-02-eyelids.html" target="_blank" rel="noopener">02 · Dogs have three eyelids.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 12 Feb</td><td>Tell us</td><td><a href="posts/t-03-changed.html" target="_blank" rel="noopener">03 · How has your life changed since?</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 3 · 15–21 Feb</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 16 Feb</td><td>Photo</td><td><a href="posts/p-02-street.html" target="_blank" rel="noopener">02 · The street turns up.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 19 Feb</td><td>Did you know</td><td><a href="posts/d-03-paws.html" target="_blank" rel="noopener">03 · They sweat through their paws.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 4 · 22–28 Feb</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 23 Feb</td><td>Tell us</td><td><a href="posts/t-04-breed.html" target="_blank" rel="noopener">04 · So what’s their breed?</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 26 Feb</td><td>Photo</td><td><a href="posts/p-03-name.html" target="_blank" rel="noopener">03 · Say “walk” and watch.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-    </section>
-    <section class="month">
-      <div class="month-head"><h3>March 2027</h3><span>8 posts</span></div>
-      <p class="month-note">Names, quirks and lessons: three questions, three facts and two photo stories, with the camera-roll photo every pet needs.</p>
-      <p class="week-head">Week 1 · 1–7 Mar</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 2 Mar</td><td>Tell us</td><td><a href="posts/t-05-name.html" target="_blank" rel="noopener">05 · Their name. And the story behind it.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 5 Mar</td><td>Did you know</td><td><a href="posts/d-04-born.html" target="_blank" rel="noopener">04 · Puppies are born deaf and blind.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 2 · 8–14 Mar</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 9 Mar</td><td>Photo</td><td><a href="posts/p-11-family.html" target="_blank" rel="noopener">11 · The family photo, plus one.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 12 Mar</td><td>Tell us</td><td><a href="posts/t-06-quirk.html" target="_blank" rel="noopener">06 · What’s the one thing only they do?</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 3 · 15–21 Mar</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 16 Mar</td><td>Did you know</td><td><a href="posts/d-05-taste.html" target="_blank" rel="noopener">05 · 1,700 taste buds. We have 9,000.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 19 Mar</td><td>Photo</td><td><a href="posts/p-04-photo.html" target="_blank" rel="noopener">04 · The most important photo on your phone.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 4 · 22–28 Mar</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 23 Mar</td><td>Tell us</td><td><a href="posts/t-07-taught.html" target="_blank" rel="noopener">07 · What did they teach you?</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 26 Mar</td><td>Did you know</td><td><a href="posts/d-06-faces.html" target="_blank" rel="noopener">06 · They can read your face.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-    </section>
-    <section class="month">
-      <div class="month-head"><h3>April 2027</h3><span>8 posts</span></div>
-      <p class="month-note">Autumn, and the fullest month of pictures: five photo stories, from the small dog to the park crowd, between two facts and one question.</p>
-      <p class="week-head">Week 1 · 29 Mar – 4 Apr</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Fri 2 Apr</td><td>Photo</td><td><a href="posts/p-05-face.html" target="_blank" rel="noopener">05 · A whole personality with ears.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 2 · 5–11 Apr</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 6 Apr</td><td>Did you know</td><td><a href="posts/d-07-dream.html" target="_blank" rel="noopener">07 · They dream, too.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 9 Apr</td><td>Tell us</td><td><a href="posts/t-08-goodest.html" target="_blank" rel="noopener">08 · Show us the goodest one you know.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 3 · 12–18 Apr</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 13 Apr</td><td>Photo</td><td><a href="posts/p-12-small.html" target="_blank" rel="noopener">12 · Small dog. Full-sized opinion.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 16 Apr</td><td>Did you know</td><td><a href="posts/d-08-whiskers.html" target="_blank" rel="noopener">08 · Whiskers are touch sensors.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 4 · 19–25 Apr</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 20 Apr</td><td>Photo</td><td><a href="posts/p-13-park.html" target="_blank" rel="noopener">13 · You came for the dog.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 23 Apr</td><td>Photo</td><td><a href="posts/p-15-intro.html" target="_blank" rel="noopener">15 · Nose to nose, then friends.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 5 · 26 Apr – 2 May</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 27 Apr</td><td>Photo</td><td><a href="posts/p-19-brush.html" target="_blank" rel="noopener">19 · Ten minutes with the brush.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-    </section>
-    <section class="month">
-      <div class="month-head"><h3>May 2027</h3><span>8 posts</span></div>
-      <p class="month-note">Winter. The cold walk, the strut, the second human and the half hour that belongs to you, around the tracker waitlist and the next vaccination date.</p>
-      <p class="week-head">Week 1 · 3–9 May</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 4 May</td><td>Photo</td><td><a href="posts/p-20-cold.html" target="_blank" rel="noopener">20 · Cold hands. Warm dog.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 7 May</td><td>Product</td><td>The tracker waitlist is still open.</td><td><span class="pill ">To write</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 2 · 10–16 May</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 11 May</td><td>Photo</td><td><a href="posts/p-16-strut.html" target="_blank" rel="noopener">16 · Not a walk. A strut.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 14 May</td><td>Did you know</td><td>Most dogs can learn around 165 words.</td><td><span class="pill ">To write</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 3 · 17–23 May</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 18 May</td><td>Photo</td><td><a href="posts/p-17-second.html" target="_blank" rel="noopener">17 · Your dog has a second human.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 21 May</td><td>Product</td><td>The next vaccination date, before it arrives.</td><td><span class="pill ">To write</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 4 · 24–30 May</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 25 May</td><td>Photo</td><td><a href="posts/p-14-space.html" target="_blank" rel="noopener">14 · No such thing as personal space.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 28 May</td><td>Photo</td><td><a href="posts/p-18-walkforyou.html" target="_blank" rel="noopener">18 · Some days the walk is for you.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-    </section>
-    <section class="month">
-      <div class="month-head"><h3>June 2027</h3><span>8 posts</span></div>
-      <p class="month-note">Midwinter. Small jobs, big trust, quiet afternoons and one question, with the last ideas to write before spring.</p>
-      <p class="week-head">Week 1 · 31 May – 6 Jun</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 1 Jun</td><td>Photo</td><td><a href="posts/p-21-nails.html" target="_blank" rel="noopener">21 · Small job. Big trust.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 4 Jun</td><td>Product</td><td>One place for the whole file: records, jabs, the ID card.</td><td><span class="pill ">To write</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 2 · 7–13 Jun</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 8 Jun</td><td>Photo</td><td><a href="posts/p-22-teeth.html" target="_blank" rel="noopener">22 · You know this face.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 11 Jun</td><td>Tell us</td><td><a href="posts/t-09-heard.html" target="_blank" rel="noopener">09 · Where did you hear about us?</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 3 · 14–20 Jun</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 15 Jun</td><td>Photo</td><td><a href="posts/p-23-hands.html" target="_blank" rel="noopener">23 · The bit they don’t love.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 18 Jun</td><td>Season</td><td>Midwinter: the dry skin, the warm spot, the short walk.</td><td><span class="pill ">To write</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 4 · 21–27 Jun</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 22 Jun</td><td>Photo</td><td><a href="posts/p-24-puppy.html" target="_blank" rel="noopener">24 · Nowhere to be.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 25 Jun</td><td>Product</td><td>The vet’s number, saved once, there when you need it.</td><td><span class="pill ">To write</span></td></tr>
-        </tbody>
-      </table>
-    </section>
-    <section class="month">
-      <div class="month-head"><h3>July 2027</h3><span>8 posts</span></div>
-      <p class="month-note">Portraits. Four faces, each framed differently, between the questions still to answer.</p>
-      <p class="week-head">Week 1 · 28 Jun – 4 Jul</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Fri 2 Jul</td><td>Photo</td><td><a href="posts/p-25-studio.html" target="_blank" rel="noopener">25 · Worth framing.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 2 · 5–11 Jul</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 6 Jul</td><td>Product</td><td>The whole history in one place: weights, jabs, the vet notes.</td><td><span class="pill ">To write</span></td></tr>
-          <tr><td class="date">Fri 9 Jul</td><td>Photo</td><td><a href="posts/p-26-corgi.html" target="_blank" rel="noopener">26 · Up on two.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 3 · 12–18 Jul</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 13 Jul</td><td>Tell us</td><td>Which one photo would you save if the phone died?</td><td><span class="pill ">To write</span></td></tr>
-          <tr><td class="date">Fri 16 Jul</td><td>Photo</td><td><a href="posts/p-27-collie.html" target="_blank" rel="noopener">27 · Face to face.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 4 · 19–25 Jul</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 20 Jul</td><td>Season</td><td>Spring is coming: the coat, the ticks, the first long walk.</td><td><span class="pill ">To write</span></td></tr>
-          <tr><td class="date">Fri 23 Jul</td><td>Photo</td><td><a href="posts/p-28-apricot.html" target="_blank" rel="noopener">28 · Coming toward you.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 5 · 26 Jul – 1 Aug</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 27 Jul</td><td>Tell us</td><td>Show us the sleeping position. All of them.</td><td><span class="pill ">To write</span></td></tr>
-        </tbody>
-      </table>
-    </section>
-    <section class="month">
-      <div class="month-head"><h3>August 2027</h3><span>4 posts</span></div>
-      <p class="month-note">The last of the pictures: a puppy who outgrew the bowl, one half in, one dressed for the weather, and a seasonal note.</p>
-      <p class="week-head">Week 1 · 2–8 Aug</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 3 Aug</td><td>Photo</td><td><a href="posts/p-29-bowl.html" target="_blank" rel="noopener">29 · Started out in a bowl.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 6 Aug</td><td>Season</td><td>The last cold mornings, and the first warm ones.</td><td><span class="pill ">To write</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 2 · 9–15 Aug</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 10 Aug</td><td>Photo</td><td><a href="posts/p-30-peek.html" target="_blank" rel="noopener">30 · Half in, half out.</a></td><td><span class="pill done">Designed</span></td></tr>
-          <tr><td class="date">Fri 13 Aug</td><td>Photo</td><td><a href="posts/p-31-teal.html" target="_blank" rel="noopener">31 · Dressed for it.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-    </section>
-    <section class="month">
-      <div class="month-head"><h3>September 2027</h3><span>8 posts</span></div>
-      <p class="month-note">Spring. Four faces, one question and two product notes, as the days get longer.</p>
-      <p class="week-head">Week 1 · 30 Aug – 5 Sep</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Fri 3 Sep</td><td>Photo</td><td><a href="posts/p-33-vizsla.html" target="_blank" rel="noopener">33 · The look up.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 2 · 6–12 Sep</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 7 Sep</td><td>Product</td><td>A lost-pet poster in two minutes, not two hours.</td><td><span class="pill ">To write</span></td></tr>
-          <tr><td class="date">Fri 10 Sep</td><td>Photo</td><td><a href="posts/p-32-bench.html" target="_blank" rel="noopener">32 · They wait for you.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 3 · 13–19 Sep</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 14 Sep</td><td>Tell us</td><td>What is the strangest thing they are afraid of?</td><td><span class="pill ">To write</span></td></tr>
-          <tr><td class="date">Fri 17 Sep</td><td>Photo</td><td><a href="posts/p-34-crate.html" target="_blank" rel="noopener">34 · Outgrew the box.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 4 · 20–26 Sep</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 21 Sep</td><td>Season</td><td>Spring: the shedding, the ticks, the first swim.</td><td><span class="pill ">To write</span></td></tr>
-          <tr><td class="date">Fri 24 Sep</td><td>Photo</td><td><a href="posts/p-35-highfive.html" target="_blank" rel="noopener">35 · Good job.</a></td><td><span class="pill done">Designed</span></td></tr>
-        </tbody>
-      </table>
-      <p class="week-head">Week 5 · 27 Sep – 3 Oct</p>
-<table>
-        <thead><tr><th>Date</th><th>Track</th><th>Post</th><th>Status</th></tr></thead>
-        <tbody>
-          <tr><td class="date">Tue 28 Sep</td><td>Product</td><td>Weight, written down once a month, tells you more than memory.</td><td><span class="pill ">To write</span></td></tr>
-        </tbody>
-      </table>
-    </section>
-      <div class="sources">
-        <h3>Sources for the facts</h3>
-        <ul>
-          <li><b>Nose prints:</b> Research imaging 60 dogs across 18 breeds found unique, stable nose patterns (PMC8697952); a second study followed ten beagles over ten months (PMC8468693).</li>
-          <li><b>Taste buds:</b> Dogs about 1,700, humans about 9,000 (PetMD; American Kennel Club; Whole Dog Journal).</li>
-          <li><b>Scent receptors:</b> Dogs up to about 300 million, humans about 6 million (Purina; AKC).</li>
-          <li><b>Everyday dog facts:</b> Third eyelid, paw-pad sweat glands, puppies born blind and deaf, dreaming, whiskers and reading human faces: American Kennel Club, PetMD and standard veterinary references.</li>
-          <li><b>Learning words:</b> Most dogs can learn around 165 words: standard behaviour references.</li>
-        </ul>
-      </div>
-    </section>
     <p class="foot">Generated by <code>scripts/build-social.mjs</code>. Images in <code>exports/</code>; designs in <code>posts/</code>; carousel slides in <code>carousels/</code>.</p>
 </main>
 <script>
@@ -2419,6 +2845,33 @@ PetLyfe opens soon. Join the waitlist at petlyfe.co.za. The link is in our bio."
       setTimeout(() => { button.textContent = 'Copy caption' }, 1800)
     })
   })
+
+  const monthDetails = [...document.querySelectorAll('details.month')]
+  const monthJumps = [...document.querySelectorAll('.month-jump')]
+  const showMonth = (id) => {
+    const target = document.getElementById(id)
+    if (!target || !target.matches('details.month')) return null
+    monthDetails.forEach((item) => { item.open = item === target })
+    monthJumps.forEach((link) => link.classList.toggle('active', link.dataset.month === id))
+    return target
+  }
+  monthDetails.forEach((item) => {
+    item.addEventListener('toggle', () => {
+      if (!item.open) return
+      monthDetails.forEach((other) => { if (other !== item) other.open = false })
+      monthJumps.forEach((link) => link.classList.toggle('active', link.dataset.month === item.id))
+    })
+  })
+  monthJumps.forEach((link) => {
+    link.addEventListener('click', (event) => {
+      event.preventDefault()
+      const target = showMonth(link.dataset.month)
+      if (!target) return
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      history.replaceState(null, '', '#' + link.dataset.month)
+    })
+  })
+  if (location.hash) showMonth(location.hash.slice(1))
 </script>
 </body>
 </html>
