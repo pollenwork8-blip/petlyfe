@@ -243,8 +243,8 @@ export function WeeklyPlan() {
         </form>
 
         <Note>
-          Tap a task to add it to the log. A push message comes every Sunday at 16:00 to set up
-          the next week.
+          Tap a task to log it. Today’s tasks are the tap buttons in Today’s log. A push message
+          comes every Sunday at 16:00 to set up the next week.
         </Note>
       </Card>
     </>

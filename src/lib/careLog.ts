@@ -10,26 +10,6 @@ export const CARE_KINDS: CareKind[] = [
   { what: 'Walked', label: 'Walked', icon: 'map', tone: 'walk' },
 ]
 
-/** The icons an owner can pick for an activity of their own. */
-export const ICON_CHOICES: IconName[] = [
-  'paw',
-  'heart',
-  'map',
-  'clock',
-  'star',
-  'cake',
-  'home',
-  'bell',
-  'users',
-  'shop',
-  'camera',
-  'moon',
-  'sparkle',
-  'shield',
-  'pin',
-  'clip',
-]
-
 /**
  * The three defaults the owner kept, then the activities the owner added, each
  * with its icon. A default keeps its stored name in `what`, so old entries still
@@ -47,8 +27,32 @@ export function careKindsFor(acct: Account): CareKind[] {
   ]
 }
 
+/** The shown name for a stored entry: the old button name, else the text itself. */
+export function labelForEntry(acct: Account, what: string): string {
+  const kind = careKindsFor(acct).find((item) => item.what === what)
+  if (kind) return kind.label
+  const base = CARE_KINDS.find((item) => item.what === what)
+  return base ? (acct.tapEdits?.[what]?.label ?? base.label) : what
+}
+
+/** The icon and colour a weekly-plan task takes on the log tile. */
+export function taskLook(what: string): { icon: IconName; tone: string } {
+  const key = what.trim().toLowerCase()
+  if (/\b(feed|fed|food|meal|breakfast|lunch|dinner|kibble|water)\b/.test(key)) {
+    return { icon: 'paw', tone: 'feed' }
+  }
+  if (/\b(med|meds|medicine|medication|pill|pills|tablet|tablets|dose)\b/.test(key)) {
+    return { icon: 'heart', tone: 'meds' }
+  }
+  if (/\b(walk|walked|run|hike|play|train|training|exercise)\b/.test(key)) {
+    return { icon: 'map', tone: 'walk' }
+  }
+  return { icon: 'paw', tone: 'other' }
+}
+
 /** The tile colour an entry belongs to, so the log rows read at a glance. */
 export function logTone(what: string): string {
   const key = what.trim().toLowerCase()
-  return CARE_KINDS.find((kind) => kind.what.toLowerCase() === key)?.tone ?? 'other'
+  const exact = CARE_KINDS.find((kind) => kind.what.toLowerCase() === key)
+  return exact ? exact.tone : taskLook(what).tone
 }

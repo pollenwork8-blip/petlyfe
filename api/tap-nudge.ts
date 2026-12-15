@@ -2,9 +2,9 @@
  * The evening nudge for the toggle buttons.
  *
  * Vercel calls this once a day (see vercel.json), at 18:00 in South Africa. It
- * reads every account with a phone that takes a push, works out which of the
- * buttons the owner counts for the day are still open, and sends one short
- * message. A day with every button logged sends nothing.
+ * reads every account with a phone that takes a push, takes the tasks on today's
+ * weekly plan, works out which are still open, and sends one short message. A
+ * day with no tasks, or every task logged, sends nothing.
  *
  * Environment variables: the same SUPABASE_* and VAPID_* values as api/reminders.ts,
  * plus CRON_SECRET, which Vercel sends as a bearer token.
@@ -12,13 +12,6 @@
 import { dropDead, pushReady, sendPush, type PushSub } from './push-shared.js'
 
 const SCHEDULE_HOUR_UTC = 16 // 18:00 in South Africa; keep in step with vercel.json
-
-/** The three default buttons, with the name each is stored under. */
-const DEFAULTS = [
-  { what: 'Fed', label: 'Fed' },
-  { what: 'Medication given', label: 'Meds' },
-  { what: 'Walked', label: 'Walked' },
-]
 
 /** Midnight today in South Africa, as milliseconds since 1970. */
 const startOfToday = (now = new Date()): number => {
@@ -29,35 +22,43 @@ const startOfToday = (now = new Date()): number => {
 const theDay = (now = new Date()): string =>
   new Date(now.getTime() + 2 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
-type Button = { what: string; label: string }
+/** The weekday in South Africa, with 0 as Monday and 6 as Sunday. */
+const dayIndex = (now = new Date()): number =>
+  (new Date(now.getTime() + 2 * 60 * 60 * 1000).getUTCDay() + 6) % 7
 
-/** The buttons the owner counts for today, the same rule the app uses. */
-function countingButtons(data: any): Button[] {
-  const acct = data?.acct ?? {}
-  const hidden: string[] = Array.isArray(acct.tapHidden) ? acct.tapHidden : []
-  const off: string[] = Array.isArray(acct.dailyOff) ? acct.dailyOff : []
-  const edits: Record<string, { label?: string }> = acct.tapEdits ?? {}
-  const own: Button[] = Array.isArray(acct.logKinds) ? acct.logKinds : []
+type Task = { id: number; what: string }
 
-  return [
-    ...DEFAULTS.filter((kind) => !hidden.includes(kind.what)).map((kind) => ({
-      what: kind.what,
-      label: edits[kind.what]?.label || kind.label,
-    })),
-    ...own.map((kind) => ({ what: String(kind.what ?? ''), label: String(kind.label ?? kind.what ?? '') })),
-  ].filter((kind) => kind.what && !off.includes(kind.what))
+/** The active pet's saved record. New saves keep the pet fields in its slot. */
+function activePet(data: any): any {
+  const pets = Array.isArray(data?.pets) ? data.pets : []
+  const active = typeof data?.active === 'string' ? data.active : ''
+  return pets.find((pet: any) => pet?.id === active) ?? pets[0] ?? data ?? {}
 }
 
-/** The labels of the counting buttons with no entry since midnight. */
+/** Today's tasks from the weekly plan the owner set up. */
+function plannedToday(data: any, now = new Date()): Task[] {
+  const week = Array.isArray(activePet(data)?.week) ? activePet(data).week : []
+  const day = dayIndex(now)
+  return week.flatMap((task: any): Task[] => {
+    const id = Number(task?.id)
+    const what = String(task?.what ?? '').trim()
+    if (!Number.isFinite(id) || Number(task?.day) !== day || !what) return []
+    return [{ id, what }]
+  })
+}
+
+/** The names of today's plan tasks with no entry since midnight. */
 function stillOpen(data: any, since: number): string[] {
-  const buttons = countingButtons(data)
-  const log = Array.isArray(data?.log) ? data.log : []
+  const tasks = plannedToday(data)
+  const pet = activePet(data)
+  const log = Array.isArray(pet?.log) ? pet.log : Array.isArray(data?.log) ? data.log : []
   const done = new Set(
     log
       .filter((entry: any) => Date.parse(String(entry?.t ?? '')) >= since)
-      .map((entry: any) => String(entry?.what ?? '')),
+      .map((entry: any) => Number(entry?.task))
+      .filter(Number.isFinite),
   )
-  return buttons.filter((button) => !done.has(button.what)).map((button) => button.label)
+  return tasks.filter((task) => !done.has(task.id)).map((task) => task.what)
 }
 
 export default async function handler(req: any, res: any) {
