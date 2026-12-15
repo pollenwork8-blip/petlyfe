@@ -14,13 +14,12 @@ import { lostText } from '../lib/records'
 import { downloadLostPoster } from '../lib/lostPoster'
 import { hasPetProfile } from '../lib/pet'
 import { usePet } from '../store/PetStore'
-import { CareDirectory, InsuranceReadiness, SymptomChecker } from './safety/VetCare'
+import { CareDirectory, InsuranceReadiness } from './safety/VetCare'
 
 const PLACE_TYPES = ['Off-leash park', 'Pet-friendly café', '24h emergency vet', 'Hazard alert']
 
 const JUMP = [
   { id: 'safety-alert', label: 'Alert' },
-  { id: 'safety-symptoms', label: 'Symptoms' },
   { id: 'safety-contacts', label: 'Contacts' },
   { id: 'safety-places', label: 'Places' },
   { id: 'safety-insurance', label: 'Insurance' },
@@ -200,10 +199,6 @@ export function SafetyScreen({ onOpenProfile, target, onTargetDone }: SafetyScre
           </form>
         </FormCard>
         )}
-      </div>
-
-      <div id="safety-symptoms" className="jump-target">
-        <SymptomChecker />
       </div>
 
       <div id="safety-contacts" className="jump-target">

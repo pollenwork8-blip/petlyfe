@@ -269,8 +269,6 @@ export type PetData = {
   week: WeekTask[]
   food: Food
   lost: Lost
-  /** Symptom-checker selection for this pet. */
-  sym: number[]
   /** Null until a tracker is activated for this pet on this device. */
   tracker: Tracker | null
 }
@@ -279,7 +277,7 @@ export type PetData = {
  * Everything that belongs to one account.
  *
  * `pets` holds every pet on the account. The pet whose id is `active` is also
- * mirrored in `pet`, `vax`, `rec`, `files`, `log`, `food`, `lost`, `sym` and
+ * mirrored in `pet`, `vax`, `rec`, `files`, `log`, `food`, `lost` and
  * `tracker`, so screens read one pet without knowing about the others. The
  * store copies those fields back into the slot before every save.
  */
@@ -298,7 +296,6 @@ export type UserData = {
   exp: Expense[]
   places: Place[]
   dir: Contact[]
-  sym: number[]
   extra: Extra
   lost: Lost
   food: Food

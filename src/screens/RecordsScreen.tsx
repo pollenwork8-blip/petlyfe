@@ -16,11 +16,10 @@ import { Passport } from './records/Passport'
 import { TimelineForm } from './records/TimelineForm'
 
 type RecordsScreenProps = {
-  onOpenSafety: () => void
   onOpenProfile: () => void
 }
 
-export function RecordsScreen({ onOpenSafety, onOpenProfile }: RecordsScreenProps) {
+export function RecordsScreen({ onOpenProfile }: RecordsScreenProps) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const [preview, setPreview] = useState<string | null>(null)
@@ -141,15 +140,6 @@ export function RecordsScreen({ onOpenSafety, onOpenProfile }: RecordsScreenProp
           </Card>
         )
       })}
-
-      <Card>
-        <div className="k">Symptoms & vet</div>
-        <div className="row" style={{ marginTop: 8, justifyContent: 'flex-start', flexWrap: 'wrap' }}>
-          <Button type="button" variant="ghost" onClick={onOpenSafety}>
-            Open symptom checker
-          </Button>
-        </div>
-      </Card>
 
       <CareReminders />
       <Passport onOpenProfile={onOpenProfile} />

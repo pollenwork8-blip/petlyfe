@@ -261,12 +261,7 @@ export function App() {
                 />
               )}
               {tab === 'vax' && <VaccinesScreen />}
-              {tab === 'wallet' && (
-                <RecordsScreen
-                  onOpenSafety={() => setTab('safety')}
-                  onOpenProfile={() => setTab('profile')}
-                />
-              )}
+              {tab === 'wallet' && <RecordsScreen onOpenProfile={() => setTab('profile')} />}
               {tab === 'files' && <PetFilesScreen onOpenPlus={() => setTab('settings')} />}
               {tab === 'claims' && <ClaimsScreen />}
               {tab === 'safety' && (

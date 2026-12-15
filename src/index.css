@@ -112,26 +112,6 @@ nav button.promo em{font-weight:700}
 .map svg{display:block;width:100%;height:auto;background:var(--map);border-radius:11px}
 .bar{height:5px;border-radius:999px;background:var(--acc);margin-top:4px}
 .ok{color:var(--ok);display:inline-flex}
-.triage{display:flex;gap:8px;align-items:flex-start;margin:10px 0 0;padding:9px 11px;border-radius:10px;background:var(--seg);font-size:12px;line-height:1.5}
-.triage i{width:8px;height:8px;border-radius:50%;margin-top:4px;flex:none;background:var(--mute)}
-.triage.t1 i{background:#A87816}
-.triage.t2 i{background:#BF5F1D}
-.triage.t3 i{background:var(--danger)}
-.triage.result{margin:8px 0 2px;padding:9px 10px;border-radius:11px;align-items:center}
-.triage-body{min-width:0}
-.triage-body b{display:block;font-size:12.5px;line-height:1.4}
-.triage-body .note{display:block;margin-top:2px}
-.triage-body .btn{margin-top:7px;font-size:11.5px;padding:5px 9px}
-.sym-group{margin-top:9px}
-.sym-head{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
-.sym-head i{width:6px;height:6px;border-radius:50%;background:var(--mute)}
-.sym-head.l3 i{background:var(--danger)}
-.sym-head.l2 i{background:#BF5F1D}
-.sym-head.l1 i{background:#A87816}
-.sym-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px}
-.sym{background:var(--bg);color:var(--ink);font-size:11px;font-weight:600;line-height:1.3;text-align:left;justify-content:flex-start;padding:7px 9px;min-height:36px;border-radius:9px;box-shadow:inset 0 0 0 1px var(--line-strong)}
-.sym.on{background:var(--acc);color:var(--acc-ink);box-shadow:none}
-.sym.on:hover{filter:none}
 .ic{flex:none}
 .note{color:var(--mute);font-size:12px;line-height:1.55}
 .demo{color:var(--mute);font-size:11px;margin:8px 2px 0}
@@ -369,10 +349,6 @@ a.btn:hover{filter:brightness(.97)}
 .fb-post-who span{display:flex;align-items:center;gap:4px;margin-top:1px;font-size:10.5px;color:var(--mute)}
 .fb-icon-btn{flex:none;padding:7px;border-radius:9px;background:none;box-shadow:none;color:var(--mute)}
 /* Report and block: a small menu that opens on the post it belongs to. */
-/* The vet warning sits above the symptom checker, before any advice is read. */
-.vet-warning{display:flex;flex-direction:column;gap:3px;margin-bottom:10px;padding:10px 12px;border-radius:13px;background:var(--warn-soft,#FBEFD2);box-shadow:inset 0 0 0 1px rgba(160,120,30,.22)}
-.vet-warning b{font-size:12.5px;letter-spacing:-.01em}
-.vet-warning span{font-size:12px;line-height:1.5;color:var(--mute)}
 .fb-more{position:relative;flex:none}
 .fb-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;min-width:172px;padding:5px;border-radius:13px;background:var(--card);box-shadow:0 12px 30px rgba(20,30,20,.18),inset 0 0 0 1px var(--line);display:flex;flex-direction:column;gap:1px}
 .fb-menu.wide{min-width:220px}

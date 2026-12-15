@@ -51,7 +51,6 @@ export function emptyPetSlot(id: string): PetData {
     week: [],
     food: { prices: {} },
     lost: {},
-    sym: [],
     tracker: null,
   }
 }
@@ -89,7 +88,6 @@ export const DEFAULT_USER_DATA: UserData = {
   exp: [],
   places: [],
   dir: [],
-  sym: starter.sym,
   extra: {},
   lost: starter.lost,
   food: starter.food,
@@ -116,7 +114,6 @@ const petFieldsOf = (data: UserData | PetData) => ({
   week: data.week,
   food: data.food,
   lost: data.lost,
-  sym: data.sym,
   tracker: data.tracker,
 })
 
@@ -354,7 +351,6 @@ function withPetSlot(value: unknown, index: number): PetData {
     week: withWeek(slot.week),
     food: { prices: {}, ...(slot.food ?? {}) },
     lost: slot.lost ?? {},
-    sym: arr(slot.sym),
     tracker: withTracker(slot.tracker),
   }
 }
@@ -397,7 +393,6 @@ export function normalizeUserData(raw: unknown): UserData {
     exp: arr(saved.exp),
     places: arr(saved.places),
     dir: arr(saved.dir),
-    sym: current.sym,
     extra: saved.extra ?? {},
     lost: current.lost,
     food: current.food,
