@@ -80,6 +80,9 @@
     button[disabled]{opacity:.65; cursor:progress}
     .offer-line{margin:4px 0 0; font-size:12.5px; line-height:1.4; color:rgba(251,244,228,.84); text-align:center}
     .offer-line strong{font-weight:800; color:var(--cream)}
+    .places{margin:2px 0 0; font-size:12.5px; line-height:1.4; color:rgba(251,244,228,.84); text-align:center}
+    .places strong{font-weight:800; color:#F3C79A}
+    .places[hidden]{display:none}
     .note{margin:10px 0 0; font-size:12px; color:rgba(251,244,228,.64); text-align:center}
     .msg{margin:8px 0 0; font-size:13px; font-weight:600; color:#FFC9A8; min-height:1.1em; text-align:center}
     /* The form keeps its space, so the headline does not jump, but it is
@@ -111,6 +114,28 @@
     }
     @media (prefers-reduced-motion:reduce){
       .sent .toast{animation:none; transform:translate(-50%,0) scale(1)}
+    }
+    /* A real new sign-up can show here for a few seconds. It never blocks a tap. */
+    .joiner{
+      position:fixed; z-index:7; left:50%; top:calc(max(14px,env(safe-area-inset-top)) + 2px);
+      width:min(420px,calc(100% - 28px));
+      display:flex; align-items:center; gap:10px;
+      margin:0; padding:12px 14px; border-radius:16px;
+      background:rgba(251,244,228,.985); color:var(--ink); text-align:left;
+      box-shadow:0 16px 40px rgba(18,9,3,.42);
+      opacity:0; pointer-events:none;
+      transform:translate(-50%,-16px) scale(.97);
+      transition:opacity .25s ease, transform .3s ease;
+    }
+    .joiner.show{
+      opacity:1; transform:translate(-50%,0) scale(1);
+      transition:opacity .25s ease, transform .45s cubic-bezier(.2,.9,.3,1.08);
+    }
+    .joiner-dot{flex:none; width:10px; height:10px; border-radius:50%; background:#1E8656; box-shadow:0 0 0 4px rgba(30,134,86,.18)}
+    .joiner b{display:block; font-family:var(--head); font-size:14px; line-height:1.2; letter-spacing:-.01em}
+    .joiner-sub{display:block; margin-top:2px; font-size:12px; line-height:1.35; color:#5A3A1C}
+    @media (prefers-reduced-motion:reduce){
+      .joiner, .joiner.show{transition:none}
     }
     /* Two quiet routes under the form: put the app on the phone now, or ask
        for one alert when PetLyfe opens. */
@@ -147,6 +172,7 @@
       h1{font-size:52px}
       .lede{font-size:17px}
       .offer-line{text-align:left; font-size:13px}
+      .places{text-align:left}
       .note{text-align:left}
       footer{text-align:left; padding:0 56px 22px}
     }
@@ -190,7 +216,8 @@
         <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Email address" required>
         <label for="phone">Phone number</label>
         <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="Phone number, with country code" required>
-        <p class="offer-line"><strong>First 25 on the list:</strong> PetLyfe Plus for life for R49, once.</p>
+        <p class="offer-line" id="offer"><strong>First 25 on the list:</strong> PetLyfe Plus for life for R49, once.</p>
+        <p class="places" id="places" role="status" aria-live="polite" hidden></p>
         <button type="submit">Join the waitlist</button>
         <p class="note">We use these two details only to tell you when PetLyfe opens.</p>
         <p class="msg" id="msg" role="status" aria-live="polite"></p>
@@ -203,6 +230,14 @@
       </p>
       <p class="way-msg" id="way-msg" role="status" aria-live="polite"></p>
 
+    </div>
+  </div>
+
+  <div class="joiner" id="joiner" role="status" aria-live="polite">
+    <span class="joiner-dot" aria-hidden="true"></span>
+    <div>
+      <b>Someone has joined the waitlist.</b>
+      <span class="joiner-sub" id="joiner-line"></span>
     </div>
   </div>
 
@@ -226,11 +261,61 @@
       var installBtn = document.getElementById('install')
       var alertsBtn = document.getElementById('alerts')
       var wayMsg = document.getElementById('way-msg')
+      var offerLine = document.getElementById('offer')
+      var offerHTML = offerLine.innerHTML
+      var places = document.getElementById('places')
+      var joiner = document.getElementById('joiner')
+      var joinerLine = document.getElementById('joiner-line')
+      var placesSeen = null
+      var joinerTimer = 0
+      var joined = false
       var installPrompt = null
       var phone = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
       var installed = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches
 
       function say(text) { wayMsg.textContent = text }
+
+      /* The launch count is public, but names are not. Show the real places
+         left, and drop the offer line once all 25 places are taken. */
+      function showPlaces(data) {
+        if (data.full) {
+          offerLine.innerHTML = '<strong>All 25 places are taken.</strong> Join the list and we will tell you when PetLyfe opens.'
+          places.hidden = true
+          return
+        }
+        offerLine.innerHTML = offerHTML
+        if (data.taken > 0) {
+          places.innerHTML = '<strong>' + data.left + ' of 25</strong> launch places left.'
+          places.hidden = false
+        } else {
+          places.hidden = true
+        }
+      }
+
+      function showJoiner(line) {
+        joinerLine.textContent = line
+        joiner.classList.add('show')
+        clearTimeout(joinerTimer)
+        joinerTimer = setTimeout(function () { joiner.classList.remove('show') }, 5000)
+      }
+
+      function loadPlaces(first) {
+        if (joined || (!first && document.hidden)) return
+        fetch('/api/launch-waitlist', { cache: 'no-store' })
+          .then(function (response) { return response.ok ? response.json() : null })
+          .then(function (data) {
+            if (!data || typeof data.taken !== 'number' || typeof data.left !== 'number') return
+            showPlaces(data)
+            if (!first && placesSeen !== null && data.taken > placesSeen) {
+              showJoiner(data.full ? 'All 25 places are taken.' : data.left + ' of 25 launch places left.')
+            }
+            placesSeen = data.taken
+          })
+          .catch(function () { /* Keep the printed offer line when the count cannot be read. */ })
+      }
+
+      loadPlaces(true)
+      var placesTimer = setInterval(function () { loadPlaces(false) }, 30000)
 
       /* Chrome and Android hand over a prompt they can show; iPhone cannot, so
          it gets the two taps in words instead. */
@@ -349,6 +434,8 @@
           .then(function (result) {
             if (!result.ok) throw new Error((result.data && result.data.error) || 'We could not save your details. Try again.')
             body.classList.add('sent')
+            joined = true
+            clearInterval(placesTimer)
           })
           .catch(function (error) {
             msg.textContent = error.message
