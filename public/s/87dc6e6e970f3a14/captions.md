@@ -1,6 +1,6 @@
 # PetLyfe social — captions
 
-55 posts and 9 carousels, including the three-card introduction to the waitlist, written for the Instagram and Facebook feed. The designs are in [`posts/`](posts/) and [`carousels/`](carousels/) (one 1080×1350 page per card), the exported images in [`exports/`](exports/), and the eleven-month plan in [`calendar.md`](calendar.md). Read everything at once in [`index.html`](index.html).
+55 posts and 9 carousels, including the three-card introduction to the waitlist, written for the Instagram and Facebook feed. The designs are in [`posts/`](posts/) and [`carousels/`](carousels/) (one 1080×1350 page per card), the exported images in [`exports/`](exports/), and the ten-month plan in [`calendar.md`](calendar.md). Read everything at once in [`index.html`](index.html).
 
 ## Before you post
 

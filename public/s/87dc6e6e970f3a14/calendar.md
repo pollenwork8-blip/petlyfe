@@ -1,13 +1,12 @@
-# Eleven months of PetLyfe content
+# Ten months of PetLyfe content
 
-November 2026 to September 2027, two posts a week — 70 slots, 55 already designed and 15 outlined for writing. The three intro cards open the feed, one a day: what PetLyfe is, what is inside it, and the waitlist. After that the plan runs Tuesday and Friday. It is deliberately lopsided: November to April is finished work, and May through September mixes the last of the pictures with the ideas still to write.
+December 2026 to September 2027 — 70 slots, 55 already designed and 15 outlined for writing. The three intro cards open the feed this week, one a day: what PetLyfe is, what is inside it, and the waitlist. After that the plan runs Tuesday and Friday. It is deliberately lopsided: December to April is finished work, and May through September mixes the last of the pictures with the ideas still to write.
 
 ## The plan at a glance
 
 | Month | Weeks | Designed | To write |
 |---|---|---|---|
-| November 2026 | 2 | 3 | 0 |
-| December 2026 | 2 | 3 | 0 |
+| December 2026 | 2 | 6 | 0 |
 | January 2027 | 4 | 4 | 0 |
 | February 2027 | 4 | 8 | 0 |
 | March 2027 | 4 | 8 | 0 |
@@ -20,7 +19,7 @@ November 2026 to September 2027, two posts a week — 70 slots, 55 already desig
 
 ## How the feed runs
 
-- **Cadence:** Tuesday and Friday. Mornings, before the commute (06:30–07:30) and again at lunch, when the local feed is busiest. Friday's post should be the lighter one.
+- **Cadence:** the three intro cards go out one a day from the Tuesday, then Tuesday and Friday. Mornings, before the commute (06:30–07:30) and again at lunch, when the local feed is busiest. Friday's post should be the lighter one.
 - **Order:** alternate an image card with a text card, and never repeat a layout twice in a row — the seven compositions are dealt out in turn across the calendar below. The rhythm is _promise → question → fact → proof_, on repeat.
 - **Facebook:** the same image, the same caption, hashtags trimmed to two or three.
 - **Stories:** every designed post is a 4:5 image on a 9:16 canvas — give it 8–10px of cream on each side and it sits in Stories without a crop. Put the question posts into the Story with a question sticker; the answers become next month's "Tell us" posts.
@@ -29,39 +28,25 @@ November 2026 to September 2027, two posts a week — 70 slots, 55 already desig
 
 ## The months
 
-### November 2026
-
-_Pre-launch. Three cards, one a day: what PetLyfe is, what is inside it, and the waitlist._
-
-**Week 1 · 23–29 Nov**
-
-| Date | Track | Post | Status |
-|---|---|---|---|
-| Sat 28 Nov | Intro | [01 · One record. Every pet.](posts/n-01-meet.html) | Designed |
-| Sun 29 Nov | Intro | [02 · Their whole file, in your hand.](posts/n-02-file.html) | Designed |
-
-**Week 2 · 30 Nov – 6 Dec**
-
-| Date | Track | Post | Status |
-|---|---|---|---|
-| Mon 30 Nov | Intro | [03 · Get on the list.](posts/n-03-care.html) | Designed |
-
 ### December 2026
 
-_The first photo card, a question and the Christmas one, in the last two weeks before the tree comes down._
+_Launch week. Three intro cards, one a day from Tuesday, then the first photo card, the first question and the Christmas one._
 
-**Week 1 · 7–13 Dec**
-
-| Date | Track | Post | Status |
-|---|---|---|---|
-| Tue 8 Dec | Photo | [01 · Same route. Same friend.](posts/p-01-walk.html) | Designed |
-
-**Week 2 · 14–20 Dec**
+**Week 1 · 14–20 Dec**
 
 | Date | Track | Post | Status |
 |---|---|---|---|
-| Tue 15 Dec | Tell us | [01 · How did you two meet?](posts/t-01-meet.html) | Designed |
-| Fri 18 Dec | Photo | [10 · Dressed up. Deeply unimpressed.](posts/p-10-christmas.html) | Designed |
+| Tue 15 Dec | Intro | [01 · One record. Every pet.](posts/n-01-meet.html) | Designed |
+| Wed 16 Dec | Intro | [02 · Their whole file, in your hand.](posts/n-02-file.html) | Designed |
+| Thu 17 Dec | Intro | [03 · Get on the list.](posts/n-03-care.html) | Designed |
+| Fri 18 Dec | Photo | [01 · Same route. Same friend.](posts/p-01-walk.html) | Designed |
+
+**Week 2 · 21–27 Dec**
+
+| Date | Track | Post | Status |
+|---|---|---|---|
+| Tue 22 Dec | Tell us | [01 · How did you two meet?](posts/t-01-meet.html) | Designed |
+| Fri 25 Dec | Photo | [10 · Dressed up. Deeply unimpressed.](posts/p-10-christmas.html) | Designed |
 
 ### January 2027
 
