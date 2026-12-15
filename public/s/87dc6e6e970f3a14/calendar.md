@@ -1,6 +1,6 @@
 # Eleven months of PetLyfe content
 
-November 2026 to September 2027, two posts a week — 70 slots, 55 already designed and 15 outlined for writing. The three intro cards open the feed, one a day: what PetLyfe is, what is inside it, and the waitlist. After that the plan runs Tuesday and Friday. It is deliberately lopsided: the first five months are finished work, and May through September mix the last of the pictures with the ideas still to write.
+November 2026 to September 2027, two posts a week — 70 slots, 55 already designed and 15 outlined for writing. The three intro cards open the feed, one a day: what PetLyfe is, what is inside it, and the waitlist. After that the plan runs Tuesday and Friday. It is deliberately lopsided: November to April is finished work, and May through September mixes the last of the pictures with the ideas still to write.
 
 ## The plan at a glance
 
@@ -93,7 +93,7 @@ _New year, same dog. Three pictures this month, each with a different compositio
 
 ### February 2027
 
-_Stories month. Names, quirks and lessons — the posts that get saved and sent to a friend._
+_Three questions, two facts and three photo stories: why we chose them, how life changed, and what breed they are._
 
 **Week 1 · 1–7 Feb**
 
@@ -125,7 +125,7 @@ _Stories month. Names, quirks and lessons — the posts that get saved and sent 
 
 ### March 2027
 
-_The last fully designed month in the middle of the plan: names, quirks and lessons, with three pictures in different compositions._
+_Names, quirks and lessons: three questions, three facts and two photo stories, with the camera-roll photo every pet needs._
 
 **Week 1 · 1–7 Mar**
 
@@ -157,7 +157,7 @@ _The last fully designed month in the middle of the plan: names, quirks and less
 
 ### April 2027
 
-_Autumn, and the fullest month of pictures: the small one, the park crowd, the park hello and the brush, each in a different composition._
+_Autumn, and the fullest month of pictures: five photo stories, from the small dog to the park crowd, between two facts and one question._
 
 **Week 1 · 29 Mar – 4 Apr**
 
@@ -194,7 +194,7 @@ _Autumn, and the fullest month of pictures: the small one, the park crowd, the p
 
 ### May 2027
 
-_Winter. The cold walk, the strut, the second human and the half hour that belongs to you, around the tracker waitlist and the next date on the card._
+_Winter. The cold walk, the strut, the second human and the half hour that belongs to you, around the tracker waitlist and the next vaccination date._
 
 **Week 1 · 3–9 May**
 
@@ -226,7 +226,7 @@ _Winter. The cold walk, the strut, the second human and the half hour that belon
 
 ### June 2027
 
-_Midwinter. The small jobs, the faces and the quiet, with the last ideas to write before spring._
+_Midwinter. Small jobs, big trust, quiet afternoons and one question, with the last ideas to write before spring._
 
 **Week 1 · 31 May – 6 Jun**
 
@@ -295,7 +295,7 @@ _Portraits. Four faces, each framed differently, between the questions still to 
 
 ### August 2027
 
-_The last of the pictures: a puppy who outgrew the bowl and two small dogs dressed for the weather._
+_The last of the pictures: a puppy who outgrew the bowl, one half in, one dressed for the weather, and a seasonal note._
 
 **Week 1 · 2–8 Aug**
 
@@ -313,7 +313,7 @@ _The last of the pictures: a puppy who outgrew the bowl and two small dogs dress
 
 ### September 2027
 
-_Spring. Four faces, and the questions that come with longer days._
+_Spring. Four faces, one question and two product notes, as the days get longer._
 
 **Week 1 · 30 Aug – 5 Sep**
 
@@ -350,11 +350,11 @@ _Spring. Four faces, and the questions that come with longer days._
 
 ## Sources for the facts
 
-- **Nose prints:** research imaging 60 dogs across 18 breeds found unique, stable nose patterns (PMC8697952); a second study followed ten beagles over ten months (PMC8468693).
-- **Taste buds:** dogs ≈ 1,700, humans ≈ 9,000 (PetMD; American Kennel Club; Whole Dog Journal).
-- **Scent receptors:** dogs up to ~300 million, humans ~6 million (Purina; AKC).
-- **Third eyelid, paw-pad sweat glands, puppies born blind and deaf, dreaming, independent nostrils, colour vision:** as summarised by the AKC and Countryfile's dog-facts guides.
-- **42 teeth, shoulder blades not joined by bone, ~165 words:** standard veterinary and behaviour references.
+- **Nose prints:** Research imaging 60 dogs across 18 breeds found unique, stable nose patterns (PMC8697952); a second study followed ten beagles over ten months (PMC8468693).
+- **Taste buds:** Dogs about 1,700, humans about 9,000 (PetMD; American Kennel Club; Whole Dog Journal).
+- **Scent receptors:** Dogs up to about 300 million, humans about 6 million (Purina; AKC).
+- **Everyday dog facts:** Third eyelid, paw-pad sweat glands, puppies born blind and deaf, dreaming, whiskers and reading human faces: American Kennel Club, PetMD and standard veterinary references.
+- **Learning words:** Most dogs can learn around 165 words: standard behaviour references.
 
 ## Regenerating
 
