@@ -12,6 +12,7 @@ import { usePet } from '../../store/PetStore'
 import type { LogEntry, WeekTask } from '../../types'
 import { CareCalendar } from '../records/CareCalendar'
 import { WeeklyPlan } from './WeeklyPlan'
+import { WeeklyRecap } from './WeeklyRecap'
 
 /** The weekday the weekly plan uses: 0 is Monday and 6 is Sunday. */
 const dayIndex = (date: Date): number => (date.getDay() + 6) % 7
@@ -366,6 +367,8 @@ export function HouseholdLog() {
           </Slide>
         </div>
       </Card>
+
+      <WeeklyRecap />
 
       <Card>
         <div className="log-history">
