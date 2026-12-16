@@ -24,6 +24,7 @@ import {
   pullData,
   pushData,
   queuePush,
+  resetCloudData,
   type CloudCopy,
 } from '../lib/cloud'
 import { today } from '../lib/format'
@@ -69,6 +70,11 @@ type PetStore = {
    */
   signIn: (email: string, credential?: { salt: string; hash: string }) => void
   signOut: () => void
+  /**
+   * Blank the account's cloud copy and this phone's copy, ready for the first
+   * journey again. Returns false when the cloud write did not go through.
+   */
+  resetAccountOnline: () => Promise<boolean>
   /**
    * Open the app on the account a confirmation or reset link signed in at
    * Supabase, making the local account if this device has never held it.
@@ -316,6 +322,29 @@ export function PetProvider({ children }: { children: ReactNode }) {
     void cloudSignOut()
   }, [])
 
+  const resetAccountOnline = useCallback(async (): Promise<boolean> => {
+    if (!session) return false
+    const current = store.current as Stored
+    const mine = current.data[session]
+    const blank = normalizeUserData(DEFAULT_USER_DATA)
+    // Keep the owner's name, email and permanent handle; blank everything else.
+    blank.acct = {
+      ...blank.acct,
+      owner: mine?.acct.owner ?? '',
+      email: mine?.acct.email || session,
+      username: mine?.acct.username ?? '',
+    }
+    const data = storedUserData(blank)
+    const at = await resetCloudData(session, data)
+    if (!at) return false
+    current.data[session] = data
+    markSaved(current, session, at)
+    saveStore(current)
+    setState({ users: [...current.users], ...normalizeUserData(data) })
+    setSync({ state: 'saved', at })
+    return true
+  }, [session])
+
   const claimUsername = useCallback(
     async (raw: string): Promise<ClaimResult> => {
       const current = store.current as Stored
@@ -381,6 +410,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
       createUser,
       signIn,
       signOut,
+      resetAccountOnline,
       openCloud,
       claimUsername,
       switchPet,
@@ -395,6 +425,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
       createUser,
       signIn,
       signOut,
+      resetAccountOnline,
       openCloud,
       claimUsername,
       switchPet,

@@ -64,6 +64,32 @@ export async function pushData(
   return row?.applied ? 'saved' : 'stale'
 }
 
+/**
+ * Replace the account's cloud copy with a blank one, stamped with the server's
+ * time so every device adopts it on the next load. Returns the new stamp, or
+ * null when the write did not go through.
+ */
+export async function resetCloudData(
+  email: string,
+  data: StoredUserData,
+): Promise<string | null> {
+  try {
+    const id = await ownerId()
+    if (!id) return null
+    const { data: rows, error } = await supabase.rpc('reset_app_state', {
+      p_email: email,
+      p_data: data,
+    })
+    if (error) return null
+    const row = (Array.isArray(rows) ? rows[0] : rows) as
+      | { saved_at?: string; applied?: boolean }
+      | null
+    return row?.applied && typeof row.saved_at === 'string' ? row.saved_at : null
+  } catch {
+    return null
+  }
+}
+
 /** What the database said when a handle was offered for this account. */
 export type HandleResult = 'claimed' | 'taken' | 'locked' | 'invalid' | 'signed-out'
 

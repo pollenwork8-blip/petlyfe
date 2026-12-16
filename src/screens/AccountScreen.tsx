@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Field, Input } from '../components/ui/Field'
@@ -10,6 +10,7 @@ import { Note } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { Toggle } from '../components/ui/Toggle'
 import { formatAddress } from '../lib/address'
+import { cloudUser } from '../lib/auth'
 import { setForumMemberAddress } from '../lib/community'
 import { formText } from '../lib/file'
 import { haptic, setHapticsEnabled } from '../lib/haptics'
@@ -50,10 +51,23 @@ const jumpTo = (id: string) => {
 type AccountScreenProps = { email: string; onSignOut: () => void }
 
 export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
-  const { state, session, update, signOut } = usePet()
+  const { state, session, update, signOut, resetAccountOnline } = usePet()
   const { notify } = useToast()
   const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [confirmingOnline, setConfirmingOnline] = useState(false)
+  const [resettingOnline, setResettingOnline] = useState(false)
+  const [cloud, setCloud] = useState(false)
+
+  useEffect(() => {
+    let live = true
+    void cloudUser().then((user) => {
+      if (live) setCloud(Boolean(user))
+    })
+    return () => {
+      live = false
+    }
+  }, [])
   const account = state.acct
   const initial = (account.owner || email).trim().charAt(0).toUpperCase()
 
@@ -83,6 +97,16 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
     clearDeviceData()
     signOut()
     location.reload()
+  }
+
+  const resetOnline = async () => {
+    if (resettingOnline) return
+    setResettingOnline(true)
+    const ok = await resetAccountOnline()
+    if (!ok) {
+      setResettingOnline(false)
+      notify('Could not reset your account online. Check your connection and try again.')
+    }
   }
 
   return (
@@ -312,6 +336,50 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
             </div>
           )}
         </Card>
+        {cloud && (
+          <Card className="acct-danger">
+            <div className="k">Reset your account online</div>
+            <Note>
+              This blanks your online copy too. Your phone and any other device start again at
+              the first step. This cannot be undone.
+            </Note>
+            {confirmingOnline ? (
+              <div className="row" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
+                <Button
+                  variant="ghost"
+                  type="button"
+                  disabled={resettingOnline}
+                  onClick={() => setConfirmingOnline(false)}
+                >
+                  Keep my data
+                </Button>
+                <Button
+                  variant="ghost"
+                  type="button"
+                  disabled={resettingOnline}
+                  style={{
+                    color: 'var(--danger)',
+                    background: 'color-mix(in srgb, var(--danger) 14%, transparent)',
+                  }}
+                  onClick={() => void resetOnline()}
+                >
+                  {resettingOnline ? 'Resetting…' : 'Reset everything online'}
+                </Button>
+              </div>
+            ) : (
+              <div style={{ marginTop: 10 }}>
+                <Button
+                  variant="ghost"
+                  type="button"
+                  style={{ color: 'var(--danger)' }}
+                  onClick={() => setConfirmingOnline(true)}
+                >
+                  Reset account online
+                </Button>
+              </div>
+            )}
+          </Card>
+        )}
       </div>
 
       <div className="brand-foot">
