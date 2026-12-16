@@ -18,6 +18,7 @@ import {
   writeSession,
 } from '../lib/auth'
 import {
+  cancelQueuedPush,
   claimHandle,
   flushPush,
   forgetOwner,
@@ -27,6 +28,7 @@ import {
   resetCloudData,
   type CloudCopy,
 } from '../lib/cloud'
+import { loadCommunity } from '../lib/community'
 import { today } from '../lib/format'
 import { mergeSitterTicks, type SitterTick } from '../lib/sitter'
 import { normalizeUsername, USERNAME_PATTERN } from '../lib/username'
@@ -335,15 +337,31 @@ export function PetProvider({ children }: { children: ReactNode }) {
       username: mine?.acct.username ?? '',
     }
     const data = storedUserData(blank)
+    // A waiting save holds the old copy; drop it before it can go up.
+    cancelQueuedPush()
     const at = await resetCloudData(session, data)
-    if (!at) return false
+    if (!at) {
+      // The reset did not happen, so let the last local copy still go up.
+      const local = current.data[session]
+      const stamp = savedAt(current, session) ?? new Date().toISOString()
+      if (local) {
+        setSync({ state: 'saving', at: stamp })
+        queuePush(session, local, stamp, (result) => {
+          if (result === 'stale') void reconcile(session)
+          setSync({ state: result === 'saved' ? 'saved' : 'failed', at: stamp })
+        })
+      }
+      return false
+    }
     current.data[session] = data
     markSaved(current, session, at)
     saveStore(current)
     setState({ users: [...current.users], ...normalizeUserData(data) })
     setSync({ state: 'saved', at })
+    // Friends caches old posts on this device; read the cleared feed again.
+    void loadCommunity()
     return true
-  }, [session])
+  }, [reconcile, session])
 
   const claimUsername = useCallback(
     async (raw: string): Promise<ClaimResult> => {

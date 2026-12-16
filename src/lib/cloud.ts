@@ -65,9 +65,38 @@ export async function pushData(
 }
 
 /**
+ * Remove every file this account has uploaded, in both the public media bucket
+ * and the private document bucket. Files sit in a folder named by account id.
+ * A failed cleanup does not undo the row cleanup the server already made.
+ */
+async function clearCloudFiles(): Promise<void> {
+  try {
+    const id = await ownerId()
+    if (!id) return
+    for (const bucket of ['pet-media', 'pet-docs']) {
+      for (let round = 0; round < 50; round++) {
+        const { data, error } = await supabase.storage.from(bucket).list(id, { limit: 100 })
+        if (error || !Array.isArray(data) || data.length === 0) break
+        const paths = data
+          .map((item) => item?.name)
+          .filter((name): name is string => typeof name === 'string' && name.length > 0 && !name.endsWith('/'))
+          .map((name) => id + '/' + name)
+        if (paths.length === 0) break
+        const { error: removeError } = await supabase.storage.from(bucket).remove(paths)
+        if (removeError) break
+        if (data.length < 100) break
+      }
+    }
+  } catch {
+    /* keep the account clear even when a file store call fails */
+  }
+}
+
+/**
  * Replace the account's cloud copy with a blank one, stamped with the server's
- * time so every device adopts it on the next load. Returns the new stamp, or
- * null when the write did not go through.
+ * time so every device adopts it on the next load. The server also removes the
+ * account's other online rows, and the uploaded files go with them. Returns the
+ * new stamp, or null when the write did not go through.
  */
 export async function resetCloudData(
   email: string,
@@ -84,7 +113,9 @@ export async function resetCloudData(
     const row = (Array.isArray(rows) ? rows[0] : rows) as
       | { saved_at?: string; applied?: boolean }
       | null
-    return row?.applied && typeof row.saved_at === 'string' ? row.saved_at : null
+    if (!(row?.applied && typeof row.saved_at === 'string')) return null
+    await clearCloudFiles()
+    return row.saved_at
   } catch {
     return null
   }
@@ -110,6 +141,8 @@ export async function claimHandle(username: string): Promise<HandleResult | 'fai
 let queued: { email: string; data: StoredUserData; savedAt: string } | null = null
 let timer: number | undefined
 let report: ((result: PushResult) => void) | null = null
+// Bumped when a waiting save is dropped, so its late answer cannot be reported.
+let generation = 0
 
 /**
  * Screens save on every keystroke in some forms, so writes are coalesced: only
@@ -124,6 +157,7 @@ export function queuePush(
   queued = { email, data, savedAt }
   report = onResult ?? null
   if (timer) window.clearTimeout(timer)
+  const sent = generation
   timer = window.setTimeout(() => {
     timer = undefined
     const job = queued
@@ -131,8 +165,22 @@ export function queuePush(
     queued = null
     report = null
     if (!job) return
-    void pushData(job.email, job.data, job.savedAt).then((result) => notify?.(result))
+    void pushData(job.email, job.data, job.savedAt).then((result) => {
+      if (sent !== generation) return
+      notify?.(result)
+    })
   }, 800)
+}
+
+/** Drop a save still waiting to go up, so it cannot land after a reset. */
+export function cancelQueuedPush(): void {
+  generation += 1
+  queued = null
+  report = null
+  if (timer) {
+    window.clearTimeout(timer)
+    timer = undefined
+  }
 }
 
 /** Send the last queued copy now, e.g. when the tab is being closed. */
