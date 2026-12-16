@@ -14,19 +14,20 @@ import { Icon } from '../lib/icons'
 import { age, bdayIn, fmt, today } from '../lib/format'
 import { formText, readImage } from '../lib/file'
 import { formatAddress } from '../lib/address'
-import { hasPetProfile } from '../lib/pet'
+import { hasPetProfile, petName } from '../lib/pet'
 import { loadPet } from '../lib/storage'
 import { usePet } from '../store/PetStore'
-import type { FileData } from '../types'
+import type { FileData, Tab } from '../types'
 import { SitterLinkPanel } from './SitterLinkPanel'
 
 const GENDERS = ['Female', 'Male']
 
 type ProfileScreenProps = {
   onOpenLostAlert: () => void
+  onOpenTab: (tab: Tab) => void
 }
 
-export function ProfileScreen({ onOpenLostAlert }: ProfileScreenProps) {
+export function ProfileScreen({ onOpenLostAlert, onOpenTab }: ProfileScreenProps) {
   const { state, update, addPet } = usePet()
   const { notify } = useToast()
   const pet = state.pet
@@ -246,6 +247,48 @@ export function ProfileScreen({ onOpenLostAlert }: ProfileScreenProps) {
     )
   }
 
+  const name = petName(pet)
+  const steps = [
+    {
+      done: Boolean(pet.photo?.data),
+      title: 'Add ' + name + '’s photo',
+      note: 'A photo helps you spot ' + name + ' on the ID card and lost-pet poster.',
+      action: 'Add photo',
+      run: () => photoInput.current?.click(),
+    },
+    {
+      done: Boolean(pet.birthday),
+      title: 'Add ' + name + '’s birthday',
+      note: 'We use it to show ' + name + '’s age and count down to the big day.',
+      action: 'Add birthday',
+      run: startEditing,
+    },
+    {
+      done: Boolean(pet.microchip?.trim()),
+      title: 'Add ' + name + '’s microchip number',
+      note: 'It goes on the ID card and helps if ' + name + ' gets lost.',
+      action: 'Add microchip',
+      run: startEditing,
+    },
+    {
+      done: state.vax.length > 0,
+      title: 'Add ' + name + '’s first vaccine',
+      note: 'Keep each shot and its next due date in one place.',
+      action: 'Add vaccine',
+      run: () => onOpenTab('vax'),
+    },
+    {
+      done: state.files.length > 0,
+      title: 'Add a document for ' + name,
+      note: 'Keep insurance, pedigree or adoption papers ready when you need them.',
+      action: 'Add document',
+      run: () => onOpenTab('files'),
+    },
+  ]
+  const doneSteps = steps.filter((step) => step.done).length
+  const readiness = Math.round((doneSteps / steps.length) * 100)
+  const nextStep = steps.find((step) => !step.done) ?? null
+
   return (
     <>
       <Card className="big profile-hero">
@@ -281,6 +324,41 @@ export function ProfileScreen({ onOpenLostAlert }: ProfileScreenProps) {
           <button type="button" className="link-btn" onClick={() => photoInput.current?.click()}>
             {pet.photo ? 'Change photo' : 'Add photo'}
           </button>
+        </div>
+      </Card>
+      <Card className="next-step">
+        <div className="next-head">
+          <span className="k">{nextStep ? 'Next best step' : 'All set'}</span>
+          <span className="next-ready">{readiness}% ready</span>
+        </div>
+        <div className="next-title">
+          {nextStep ? nextStep.title : name + '’s profile is ready'}
+        </div>
+        <Note>
+          {nextStep
+            ? nextStep.note
+            : 'All ' + steps.length + ' steps are done. Keep care going in Today’s log.'}
+        </Note>
+        <div
+          className="next-meter"
+          role="progressbar"
+          aria-label="Profile steps done"
+          aria-valuemin={0}
+          aria-valuemax={steps.length}
+          aria-valuenow={doneSteps}
+        >
+          <i style={{ width: readiness + '%' }} />
+        </div>
+        <div className="next-foot">
+          <span>
+            {doneSteps} of {steps.length} steps done
+          </span>
+          <Button
+            type="button"
+            onClick={() => (nextStep ? nextStep.run() : onOpenTab('activity'))}
+          >
+            {nextStep ? nextStep.action : 'Open Today’s log'}
+          </Button>
         </div>
       </Card>
       <Card className="facts">

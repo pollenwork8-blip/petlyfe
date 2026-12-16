@@ -5,6 +5,8 @@ import { Field, Input } from '../../components/ui/Field'
 import { SectionTitle } from '../../components/ui/SectionTitle'
 import { Note } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
+import { careReaction } from '../../lib/careLog'
+import { petName } from '../../lib/pet'
 import { usePet } from '../../store/PetStore'
 import type { LogEntry } from '../../types'
 
@@ -71,7 +73,7 @@ export function WeeklyPlan() {
       draft.log.unshift(entry)
       draft.log = draft.log.slice(0, LOG_LIMIT)
     })
-    notify(what + ' logged', {
+    notify(what + ' logged. ' + careReaction(petName(state.pet), what, state.log.length), {
       label: 'Undo',
       run: () =>
         update((draft) => {

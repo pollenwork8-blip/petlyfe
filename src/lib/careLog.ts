@@ -50,6 +50,28 @@ export function taskLook(what: string): { icon: IconName; tone: string } {
   return { icon: 'paw', tone: 'other' }
 }
 
+/**
+ * A short, warm line from the pet after a care task is logged. The tone
+ * follows the task name, and `pick` rotates the lines on repeat taps.
+ */
+export function careReaction(name: string, what: string, pick = 0): string {
+  const who = name.trim() || 'Your pet'
+  const key = what.trim().toLowerCase()
+  let lines: string[]
+  if (/\b(water|drink|hydration)\b/.test(key)) {
+    lines = [who + ' is refreshed and happy.', 'Fresh water — nice care for ' + who + '.']
+  } else if (/\b(med|meds|medicine|medication|pill|pills|tablet|tablets|dose)\b/.test(key)) {
+    lines = ['Nice care for ' + who + '.', who + ' is in good hands.', 'Well done — ' + who + ' is cared for.']
+  } else if (/\b(walk|walked|run|hike|play|train|training|exercise)\b/.test(key)) {
+    lines = [who + ' had a great time!', who + '’s tail is wagging!', 'Happy ' + who + ' — nice one!']
+  } else if (/\b(feed|fed|food|meal|breakfast|lunch|dinner|kibble)\b/.test(key)) {
+    lines = [who + ' loved that meal!', 'Full belly, happy ' + who + '!', 'That’s a happy ' + who + '!']
+  } else {
+    lines = ['Nice care for ' + who + '.', who + ' is lucky to have you.', 'A little more care for ' + who + '.']
+  }
+  return lines[Math.abs(Math.trunc(pick)) % lines.length]
+}
+
 /** The tile colour an entry belongs to, so the log rows read at a glance. */
 export function logTone(what: string): string {
   const key = what.trim().toLowerCase()

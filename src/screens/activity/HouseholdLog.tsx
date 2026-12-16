@@ -4,8 +4,9 @@ import { Card } from '../../components/ui/Card'
 import { SectionTitle } from '../../components/ui/SectionTitle'
 import { Note, Tag } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
-import { labelForEntry, logTone, taskLook } from '../../lib/careLog'
+import { careReaction, labelForEntry, logTone, taskLook } from '../../lib/careLog'
 import { Icon } from '../../lib/icons'
+import { petName } from '../../lib/pet'
 import { pullSitterTicks } from '../../lib/sitter'
 import { usePet } from '../../store/PetStore'
 import type { LogEntry, WeekTask } from '../../types'
@@ -14,6 +15,9 @@ import { WeeklyPlan } from './WeeklyPlan'
 
 /** The weekday the weekly plan uses: 0 is Monday and 6 is Sunday. */
 const dayIndex = (date: Date): number => (date.getDay() + 6) % 7
+
+const WEEK_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const WEEK_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 
 /** The most recent entry of one plan task, whatever order the stored log has. */
 const latestForTask = (entries: LogEntry[], id: number): LogEntry | null =>
@@ -164,7 +168,7 @@ export function HouseholdLog() {
       draft.log.unshift(entry)
       draft.log = draft.log.slice(0, LOG_LIMIT)
     })
-    notify(task.what + ' logged', {
+    notify(task.what + ' logged. ' + careReaction(petName(state.pet), task.what, state.log.length), {
       label: 'Undo',
       run: () =>
         update((draft) => {
@@ -182,6 +186,30 @@ export function HouseholdLog() {
   const doneCount = todayTasks.filter((task) => loggedTaskToday(state.log, task.id)).length
   /** Every task on today's plan was logged, so the day's care is done. */
   const doneToday = todayTasks.length > 0 && doneCount === todayTasks.length
+  /** Seven paws, Monday to Sunday: a filled paw means care was logged that day. */
+  const now = new Date()
+  const monday = new Date(now)
+  monday.setHours(0, 0, 0, 0)
+  monday.setDate(monday.getDate() - dayIndex(now))
+  const careWeek = WEEK_LABELS.map((label, index) => {
+    const day = new Date(monday)
+    day.setDate(monday.getDate() + index)
+    const next = new Date(day)
+    next.setDate(day.getDate() + 1)
+    const cared = state.log.some((entry) => {
+      const when = new Date(entry.t)
+      return when >= day && when < next
+    })
+    return {
+      label,
+      name: WEEK_NAMES[index],
+      key: day.toISOString(),
+      cared,
+      today: index === dayIndex(now),
+      future: index > dayIndex(now),
+    }
+  })
+  const careDays = careWeek.filter((day) => day.cared).length
 
   return (
     <>
@@ -345,6 +373,44 @@ export function HouseholdLog() {
           <button type="button" className="cal-today" onClick={() => showSlide(1)}>
             Calendar
           </button>
+        </div>
+        <div className="paw-week">
+          <div className="paw-week-head">
+            <span className="k">This week</span>
+            <span className="paw-week-count">
+              {careDays === 0 ? 'Start today' : careDays + ' of 7 days'}
+            </span>
+          </div>
+          <ol className="paw-days" role="list" aria-label="Care logged this week">
+            {careWeek.map((day) => (
+              <li
+                key={day.key}
+                className={
+                  (day.cared ? 'is-cared ' : '') +
+                  (day.today ? 'is-today ' : '') +
+                  (day.future ? 'is-future' : '')
+                }
+              >
+                <span
+                  className="paw-mark"
+                  role="img"
+                  aria-label={
+                    day.name +
+                    (day.cared
+                      ? ': care logged'
+                      : day.future
+                        ? ': later this week'
+                        : ': no care logged')
+                  }
+                >
+                  <Icon name="paw" size={16} />
+                </span>
+                <span className="paw-day" aria-hidden="true">
+                  {day.label}
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
         <div className="log-day">
           <b>Today</b>

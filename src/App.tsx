@@ -353,6 +353,7 @@ export function App() {
                     setSafetyTarget('safety-alert')
                     setTab('safety')
                   }}
+                  onOpenTab={setTab}
                 />
               )}
               {tab === 'vax' && <VaccinesScreen />}
