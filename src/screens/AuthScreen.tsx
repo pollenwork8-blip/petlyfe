@@ -251,7 +251,12 @@ export function AuthScreen() {
             </Field>
             {mode === 'signup' && (
               <Field label="Confirm password">
-                <Input name="confirm" type="password" autoComplete="new-password" />
+                <Input
+                  name="confirm"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="Type your password again"
+                />
               </Field>
             )}
 

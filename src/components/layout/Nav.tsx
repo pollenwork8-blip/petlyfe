@@ -39,6 +39,7 @@ export function Nav({ active, onSelect }: NavProps) {
             <button
               key={item.group}
               type="button"
+              data-tour={item.group}
               className={[on ? 'on' : '', promo ? 'promo' : ''].filter(Boolean).join(' ') || undefined}
               aria-current={on ? 'page' : undefined}
               aria-label={

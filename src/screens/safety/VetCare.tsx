@@ -43,14 +43,14 @@ export function CareDirectory() {
       >
         <form onSubmit={addContact}>
           <Field label="Name">
-            <Input name="name" />
+            <Input name="name" placeholder="Dr Nkosi, Sunridge Vet" autoComplete="off" />
           </Field>
           <div className="grid">
             <Field label="Type">
               <Select name="type" options={CONTACT_TYPES} />
             </Field>
             <Field label="WhatsApp number">
-              <Input name="phone" type="tel" />
+              <Input name="phone" type="tel" inputMode="tel" placeholder="082 000 0000" autoComplete="tel" />
             </Field>
           </div>
           <FormActions onCancel={() => setAdding(false)}>

@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Button, LinkButton } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Empty } from '../components/ui/Empty'
+import { PlaceField } from '../components/ui/AddressFields'
 import { Field, Input, Select } from '../components/ui/Field'
 import { FormActions, FormCard } from '../components/ui/FormCard'
 import { SectionTitle } from '../components/ui/SectionTitle'
@@ -176,15 +177,32 @@ export function SafetyScreen({ onOpenProfile, target, onTargetDone }: SafetyScre
           }
         >
           <form onSubmit={updateCard}>
-            <Field label="Last seen (street / area)">
-              <Input name="last" defaultValue={state.lost.last ?? ''} />
-            </Field>
+            <PlaceField
+              name="last"
+              label="Last seen (street / area)"
+              defaultValue={state.lost.last ?? ''}
+              placeholder="e.g. Bryanston, Main Road"
+              autoComplete="off"
+            />
             <div className="grid">
               <Field label="Reward (R)">
-                <Input name="reward" type="number" defaultValue={state.lost.reward ?? ''} />
+                <Input
+                  name="reward"
+                  type="number"
+                  min="0"
+                  inputMode="decimal"
+                  defaultValue={state.lost.reward ?? ''}
+                  placeholder="0"
+                />
               </Field>
               <Field label="Contact phone">
-                <Input name="phone" type="tel" defaultValue={state.lost.phone ?? state.acct.phone} />
+                <Input
+                  name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  defaultValue={state.lost.phone ?? state.acct.phone}
+                  placeholder="082 000 0000"
+                />
               </Field>
             </div>
             <div style={{ marginTop: 8 }}>
@@ -223,14 +241,14 @@ export function SafetyScreen({ onOpenProfile, target, onTargetDone }: SafetyScre
         >
           <form onSubmit={addPlace}>
             <Field label="Place or alert">
-              <Input name="name" />
+              <Input name="name" placeholder="e.g. Riverbend dog park" />
             </Field>
             <div className="grid">
               <Field label="Type">
                 <Select name="type" options={PLACE_TYPES} />
               </Field>
               <Field label="Note">
-                <Input name="note" />
+                <Input name="note" placeholder="e.g. Busy after 5pm" />
               </Field>
             </div>
             <FormActions onCancel={() => setAddingPlace(false)}>

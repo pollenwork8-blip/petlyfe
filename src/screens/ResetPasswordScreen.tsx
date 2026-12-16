@@ -82,7 +82,12 @@ export function ResetPasswordScreen({ onDone }: { onDone: () => void }) {
             />
           </Field>
           <Field label="Confirm new password">
-            <Input name="confirm" type="password" autoComplete="new-password" />
+            <Input
+              name="confirm"
+              type="password"
+              autoComplete="new-password"
+              placeholder="Type your password again"
+            />
           </Field>
 
           {error && (

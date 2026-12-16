@@ -218,6 +218,7 @@ export function ShopScreen() {
                     type="email"
                     autoComplete="email"
                     inputMode="email"
+                    placeholder="you@example.com"
                   />
                 </Field>
                 <div className="cart-actions">

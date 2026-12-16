@@ -73,14 +73,14 @@ export function TimelineForm() {
             <Input type="date" name="next" />
           </Field>
           <Field label="Batch no.">
-            <Input name="batch" />
+            <Input name="batch" placeholder="e.g. A1234" autoComplete="off" />
           </Field>
           <Field label="Weight (kg)">
-            <Input name="wt" type="number" step="0.1" />
+            <Input name="wt" type="number" step="0.1" inputMode="decimal" placeholder="0.0" />
           </Field>
         </div>
         <Field label="Medication / notes">
-          <Input name="notes" />
+          <Input name="notes" placeholder="e.g. Annual booster, no side effects" />
         </Field>
         <Field label="Photo">
           <div

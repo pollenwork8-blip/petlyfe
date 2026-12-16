@@ -56,6 +56,8 @@ button.ghost,.btn.ghost{background:var(--seg);color:var(--ink);box-shadow:none}
 /* Fields carry no outline of their own: the fill marks the edge, and focus
    draws a solid ring so the active field is never ambiguous. */
 input,select,textarea{font:inherit;font-size:14px;width:100%;padding:11px 13px;border-radius:12px;border:0;background:var(--seg);color:var(--ink);margin-top:5px;appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%236B7168' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:12px 8px;padding-right:34px;cursor:pointer}
+select:disabled{opacity:.65;cursor:not-allowed}
 input::placeholder,textarea::placeholder{color:var(--mute);opacity:1}
 input:focus,select:focus,textarea:focus{outline:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 55%,transparent),0 0 0 5px color-mix(in srgb,var(--acc) 12%,transparent)}
 input[type=checkbox]{appearance:none;display:inline-grid;place-content:center;width:18px;height:18px;padding:0;border:1.5px solid var(--line-strong);border-radius:5px;background:var(--card);cursor:pointer;flex:none}
@@ -1359,3 +1361,25 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .sitter-state h1{font-family:var(--font-head);font-size:20px;font-weight:800;letter-spacing:-.025em;line-height:1.2;margin:0 0 6px}
 .sitter-state .note{margin:0;line-height:1.5}
 .sitter-state .btn{margin-top:12px}
+
+/* First-run walkthrough: the target stays bright inside a ring, and the card
+   sits above it with a clear step count. */
+.tour-ring{position:fixed;z-index:20;border-radius:18px;pointer-events:none;
+  box-shadow:0 0 0 9999px rgba(12,18,12,.62),0 0 0 2px color-mix(in srgb,var(--acc) 70%,transparent);
+  transition:top .2s ease,left .2s ease,width .2s ease,height .2s ease}
+.tour-backdrop{position:fixed;inset:0;z-index:20;background:rgba(12,18,12,.62)}
+.tour-wrap{position:fixed;inset:0;z-index:22;display:grid;place-items:center;padding:18px}
+.tour-card{width:min(400px,100%);padding:18px;border-radius:22px;background:var(--card);
+  box-shadow:var(--shadow-pop),inset 0 0 0 1px var(--card-edge);animation:toast-in .22s ease both;outline:none}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.tour-count{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.tour-skip{margin:0;font-size:12px}
+.tour-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--acc-soft);color:var(--acc);margin-bottom:10px}
+.tour-card h2{font-family:var(--font-head);font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:0 0 6px}
+.tour-card p{margin:0;color:var(--mute);font-size:13px;line-height:1.55}
+.tour-dots{display:flex;gap:5px;margin:14px 2px 0}
+.tour-dots i{display:block;width:7px;height:7px;border-radius:999px;background:var(--line-strong);transition:width .18s ease,background-color .18s ease}
+.tour-dots i.on{width:18px;background:var(--acc)}
+.tour-actions{display:flex;gap:8px;margin-top:14px}
+.tour-actions button{min-height:44px}
+.tour-next{flex:1}

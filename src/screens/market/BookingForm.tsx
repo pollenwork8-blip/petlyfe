@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
+import { PlaceField } from '../../components/ui/AddressFields'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
-import { Field, Input } from '../../components/ui/Field'
+import { Field, Input, Select } from '../../components/ui/Field'
 import { Note } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import { today } from '../../lib/format'
@@ -30,7 +31,8 @@ export function BookingForm({
   const [pet, setPet] = useState(state.pet.name)
   const [suburb, setSuburb] = useState(state.acct.address.suburb)
   const [day, setDay] = useState('')
-  const [groom, setGroom] = useState(service ?? '')
+  const offered = (service ?? '').split(',').map((item) => item.trim()).filter(Boolean)
+  const [groom, setGroom] = useState(offered[0] ?? service ?? '')
 
   const send = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -73,14 +75,13 @@ export function BookingForm({
             placeholder="e.g. Luna"
           />
         </Field>
-        <Field label="Suburb">
-          <Input
-            name="suburb"
-            value={suburb}
-            onChange={(event) => setSuburb(event.target.value)}
-            placeholder="Where the groom happens"
-          />
-        </Field>
+        <PlaceField
+          name="suburb"
+          label="Suburb"
+          value={suburb}
+          onChange={setSuburb}
+          placeholder="Where the groom happens"
+        />
         <Field label="Day you want">
           <Input
             name="day"
@@ -91,12 +92,21 @@ export function BookingForm({
           />
         </Field>
         <Field label="Service">
-          <Input
-            name="service"
-            value={groom}
-            onChange={(event) => setGroom(event.target.value)}
-            placeholder="e.g. bath, trim and nails"
-          />
+          {offered.length > 1 ? (
+            <Select
+              name="service"
+              options={offered}
+              value={groom}
+              onChange={(event) => setGroom(event.target.value)}
+            />
+          ) : (
+            <Input
+              name="service"
+              value={groom}
+              onChange={(event) => setGroom(event.target.value)}
+              placeholder="e.g. bath, trim and nails"
+            />
+          )}
         </Field>
         <div className="cart-actions">
           <Button variant="ghost" type="button" onClick={onClose}>

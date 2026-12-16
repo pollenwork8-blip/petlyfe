@@ -12,7 +12,7 @@ import { PET_TYPES, petTypeOf } from '../lib/petTypes'
 import { breedGroups, isKnownBreed } from '../lib/breeds'
 import { useToast } from '../components/ui/Toast'
 import { Icon } from '../lib/icons'
-import { age, bdayIn, fmt } from '../lib/format'
+import { age, bdayIn, fmt, today } from '../lib/format'
 import { formText, readImage } from '../lib/file'
 import { formatAddress } from '../lib/address'
 import { hasPetProfile } from '../lib/pet'
@@ -220,7 +220,7 @@ export function ProfileScreen({ onOpenLostAlert, onOpenPlus }: ProfileScreenProp
             />
           </Field>
           <Field label="Birthday">
-            <Input type="date" name="birthday" defaultValue={pet.birthday} />
+            <Input type="date" name="birthday" max={today()} defaultValue={pet.birthday} />
           </Field>
           <div className="row" style={{ marginTop: 8 }}>
             <Button variant="ghost" type="button" onClick={cancelEditing}>

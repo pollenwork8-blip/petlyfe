@@ -3,6 +3,8 @@ import { Header } from './components/layout/Header'
 import { Nav } from './components/layout/Nav'
 import { PetSwitcher } from './components/layout/PetSwitcher'
 import { SubTabs } from './components/layout/SubTabs'
+import { useToast } from './components/ui/Toast'
+import { Walkthrough, type WalkthroughMode } from './components/ui/Walkthrough'
 import { AuthScreen } from './screens/AuthScreen'
 import { InstallScreen } from './screens/InstallScreen'
 import { MapScreen } from './screens/MapScreen'
@@ -145,7 +147,9 @@ function groupOf(tab: Tab): Group | null {
 
 export function App() {
   const { state, session, signOut, update } = usePet()
+  const { notify } = useToast()
   const [tab, setTab] = useState<Tab>(() => loadTab(state))
+  const [tour, setTour] = useState<WalkthroughMode | null>(null)
   // Read before Supabase consumes the link's tokens: only a reset link needs
   // the extra step, a confirmation link goes straight into the app.
   const [recovering, setRecovering] = useState(() => isRecoveryLink())
@@ -272,7 +276,11 @@ export function App() {
               update((draft) => {
                 draft.acct.kind = kind
               })
-              if (kind === 'business') setTab('market')
+              if (kind === 'business') {
+                setTab('market')
+                notify('Business account ready — add your listing in the Market.')
+                setTour('business')
+              }
             }}
           />
         </main>
@@ -303,7 +311,14 @@ export function App() {
     return (
       <div className="app auth-shell">
         <main>
-          <SetupScreen onDone={() => setTab('activity')} onCancel={cancelSetup} />
+          <SetupScreen
+            onDone={(done) => {
+              setTab('activity')
+              notify((done?.petName || 'Your pet') + ' is all set — your care tasks are ready.')
+              if (!cancelSetup) setTour('pet')
+            }}
+            onCancel={cancelSetup}
+          />
         </main>
       </div>
     )
@@ -358,6 +373,10 @@ export function App() {
               {tab === 'settings' && (
             <AccountScreen
               email={signedIn}
+              onStartTour={(mode) => {
+                setTab(mode === 'business' ? 'market' : 'activity')
+                setTour(mode)
+              }}
               onSignOut={() => {
                 signOut()
                 setTab('profile')
@@ -369,6 +388,13 @@ export function App() {
         </main>
       </div>
       <Nav active={group} onSelect={goToGroup} />
+      {tour && (
+        <Walkthrough
+          mode={tour}
+          petName={state.pet.name.trim() || 'Your pet'}
+          onDone={() => setTour(null)}
+        />
+      )}
     </>
   )
 }

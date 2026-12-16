@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { PlaceField } from '../components/ui/AddressFields'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Empty } from '../components/ui/Empty'
@@ -261,15 +262,14 @@ export function NeighbourhoodScreen() {
 
         <Card>
           <form onSubmit={check}>
-            <Field label="Estate / suburb">
-              <Input
-                name="estate"
-                value={estate}
-                onChange={(event) => setEstate(event.target.value)}
-                placeholder="Riverbend Estate"
-                autoComplete="address-level2"
-              />
-            </Field>
+            <PlaceField
+              name="estate"
+              label="Estate / suburb"
+              value={estate}
+              onChange={setEstate}
+              placeholder="Riverbend Estate"
+              autoComplete="address-level2"
+            />
             <Field label="Group name (optional)">
               <Input
                 name="forum"

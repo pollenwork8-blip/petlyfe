@@ -1,4 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { AddressFields } from '../components/ui/AddressFields'
+import { BreedPicker } from '../components/ui/BreedPicker'
 import { Button } from '../components/ui/Button'
 import { Field, Input } from '../components/ui/Field'
 import { Logo } from '../components/ui/Logo'
@@ -8,9 +10,10 @@ import { taskLook } from '../lib/careLog'
 import { Icon } from '../lib/icons'
 import { PET_TYPES, petTypeOf } from '../lib/petTypes'
 import { readImage } from '../lib/file'
+import { breedGroups, isKnownBreed } from '../lib/breeds'
 import { today } from '../lib/format'
 import { usePet } from '../store/PetStore'
-import type { FileData, WeekTask } from '../types'
+import type { Address, FileData, WeekTask } from '../types'
 
 type SetupType = 'dog' | 'cat'
 
@@ -40,7 +43,7 @@ const STEP_NAMES = ['Details', 'Basics', 'Care'] as const
 const dayIndex = (date: Date): number => (date.getDay() + 6) % 7
 
 type SetupScreenProps = {
-  onDone: () => void
+  onDone: (result?: { petName: string }) => void
   /** Goes back to the first pet's profile. Only offered for an added pet. */
   onCancel?: () => void
 }
@@ -64,11 +67,7 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
   const [breed, setBreed] = useState(state.pet.breed ?? '')
   const [microchip, setMicrochip] = useState(state.pet.microchip ?? '')
   const [phone, setPhone] = useState(state.acct.phone)
-  const [street, setStreet] = useState(state.acct.address.street)
-  const [suburb, setSuburb] = useState(state.acct.address.suburb)
-  const [city, setCity] = useState(state.acct.address.city)
-  const [province, setProvince] = useState(state.acct.address.province)
-  const [postal, setPostal] = useState(state.acct.address.postal)
+  const [address, setAddress] = useState<Address>(state.acct.address)
   const [selected, setSelected] = useState<string[] | null>(null)
   const [custom, setCustom] = useState<string[]>([])
   const [customName, setCustomName] = useState('')
@@ -197,15 +196,15 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
       }
       draft.acct.phone = phone.trim()
       draft.acct.address = {
-        street: street.trim(),
-        suburb: suburb.trim(),
-        city: city.trim(),
-        province: province.trim(),
-        postal: postal.trim(),
+        street: address.street.trim(),
+        suburb: address.suburb.trim(),
+        city: address.city.trim(),
+        province: address.province.trim(),
+        postal: address.postal.trim(),
       }
       if (tasks.length) draft.week = [...(draft.week ?? []), ...tasks]
     })
-    onDone()
+    onDone({ petName: cleanName })
   }
 
   const heading =
@@ -217,6 +216,12 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
         ? 'Add what you know now. You can change it later.'
         : 'Choose what you do for ' + label + ' today. These become one-tap buttons in Today’s log.'
   const stepClass = 'setup-step' + (dir === 'back' ? ' back' : '')
+  const breedOptions = breedGroups(type)
+  const savedBreed = breed.trim()
+  const breedChoices =
+    breedOptions.length && savedBreed && !breedOptions.some((group) => group.breeds.includes(savedBreed))
+      ? [{ label: isKnownBreed(savedBreed) ? 'Saved' : 'Not in the list', breeds: [savedBreed] }, ...breedOptions]
+      : breedOptions
 
   return (
     <div className="auth setup">
@@ -359,13 +364,23 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
                 </select>
               </Field>
               <Field label="Breed">
-                <Input
-                  name="breed"
-                  value={breed}
-                  onChange={(event) => setBreed(event.target.value)}
-                  placeholder="Labrador, Mixed…"
-                  autoComplete="off"
-                />
+                {breedChoices.length ? (
+                  <BreedPicker
+                    key={type}
+                    name="breed"
+                    defaultValue={savedBreed}
+                    groups={breedChoices}
+                    onChange={setBreed}
+                  />
+                ) : (
+                  <Input
+                    name="breed"
+                    value={breed}
+                    onChange={(event) => setBreed(event.target.value)}
+                    placeholder="Labrador, Mixed…"
+                    autoComplete="off"
+                  />
+                )}
               </Field>
               <Field label="Microchip no.">
                 <Input
@@ -395,53 +410,7 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
                     autoComplete="tel"
                   />
                 </Field>
-                <Field label="Street address">
-                  <Input
-                    name="street"
-                    value={street}
-                    onChange={(event) => setStreet(event.target.value)}
-                    placeholder="14 Elm Street"
-                    autoComplete="address-line1"
-                  />
-                </Field>
-                <Field label="Suburb">
-                  <Input
-                    name="suburb"
-                    value={suburb}
-                    onChange={(event) => setSuburb(event.target.value)}
-                    placeholder="Bryanston"
-                    autoComplete="address-line2"
-                  />
-                </Field>
-                <Field label="City / town">
-                  <Input
-                    name="city"
-                    value={city}
-                    onChange={(event) => setCity(event.target.value)}
-                    placeholder="Johannesburg"
-                    autoComplete="address-level2"
-                  />
-                </Field>
-                <Field label="Province">
-                  <Input
-                    name="province"
-                    value={province}
-                    onChange={(event) => setProvince(event.target.value)}
-                    placeholder="Gauteng"
-                    autoComplete="address-level1"
-                  />
-                </Field>
-                <Field label="Postal code">
-                  <Input
-                    name="postal"
-                    value={postal}
-                    onChange={(event) => setPostal(event.target.value)}
-                    placeholder="2191"
-                    inputMode="numeric"
-                    autoComplete="postal-code"
-                    maxLength={10}
-                  />
-                </Field>
+                <AddressFields value={address} onChange={setAddress} />
               </div>
             </div>
           )}

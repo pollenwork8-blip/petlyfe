@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { AddressFields } from '../components/ui/AddressFields'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Field, Input } from '../components/ui/Field'
@@ -17,7 +18,7 @@ import { haptic, setHapticsEnabled } from '../lib/haptics'
 import { petName } from '../lib/pet'
 import { clearDeviceData } from '../lib/storage'
 import { usePet } from '../store/PetStore'
-import type { Theme } from '../types'
+import type { Address, Theme } from '../types'
 import { BackupCard } from './account/BackupCard'
 import { BillingCard } from './account/BillingCard'
 import { BlockedPeople } from './account/BlockedPeople'
@@ -48,9 +49,14 @@ const jumpTo = (id: string) => {
   target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
 }
 
-type AccountScreenProps = { email: string; onSignOut: () => void }
+type AccountScreenProps = {
+  email: string
+  onSignOut: () => void
+  /** Open the short walkthrough again from the App section. */
+  onStartTour?: (mode: 'pet' | 'business') => void
+}
 
-export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
+export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenProps) {
   const { state, session, update, signOut, resetAccountOnline } = usePet()
   const { notify } = useToast()
   const [editing, setEditing] = useState(false)
@@ -58,6 +64,7 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
   const [confirmingOnline, setConfirmingOnline] = useState(false)
   const [resettingOnline, setResettingOnline] = useState(false)
   const [cloud, setCloud] = useState(false)
+  const [address, setAddress] = useState<Address>(state.acct.address)
 
   useEffect(() => {
     let live = true
@@ -71,24 +78,29 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
   const account = state.acct
   const initial = (account.owner || email).trim().charAt(0).toUpperCase()
 
+  const openEdit = () => {
+    setAddress(account.address)
+    setEditing(true)
+  }
+
   const save = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
-    const address = {
-      street: formText(data, 'street').trim(),
-      suburb: formText(data, 'suburb').trim(),
-      city: formText(data, 'city').trim(),
-      province: formText(data, 'province').trim(),
-      postal: formText(data, 'postal').trim(),
+    const nextAddress = {
+      street: address.street.trim(),
+      suburb: address.suburb.trim(),
+      city: address.city.trim(),
+      province: address.province.trim(),
+      postal: address.postal.trim(),
     }
     update((draft) => {
       draft.acct.owner = formText(data, 'owner')
       draft.acct.email = formText(data, 'email')
       draft.acct.phone = formText(data, 'phone')
-      draft.acct.address = address
+      draft.acct.address = nextAddress
     })
     // Keep the estate group's membership in step with the account address.
-    setForumMemberAddress(session ?? '', formatAddress(address))
+    setForumMemberAddress(session ?? '', formatAddress(nextAddress))
     setEditing(false)
     notify('Account saved')
   }
@@ -150,7 +162,7 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
           title="Your details"
           action="Edit"
           open={editing}
-          onOpen={() => setEditing(true)}
+          onOpen={openEdit}
           summary={
             <div className="facts" style={{ marginTop: 10 }}>
               <div className="fact">
@@ -177,52 +189,12 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
               <Input name="owner" defaultValue={account.owner} autoComplete="name" />
             </Field>
             <Field label="Email">
-              <Input name="email" type="email" defaultValue={account.email} autoComplete="email" />
+              <Input name="email" type="email" inputMode="email" defaultValue={account.email} autoComplete="email" />
             </Field>
             <Field label="Phone">
-              <Input name="phone" type="tel" defaultValue={account.phone} autoComplete="tel" />
+              <Input name="phone" type="tel" inputMode="tel" defaultValue={account.phone} autoComplete="tel" />
             </Field>
-            <Field label="Street address">
-              <Input
-                name="street"
-                defaultValue={account.address.street}
-                placeholder="14 Elm Street"
-                autoComplete="address-line1"
-              />
-            </Field>
-            <Field label="Suburb">
-              <Input
-                name="suburb"
-                defaultValue={account.address.suburb}
-                placeholder="Bryanston"
-                autoComplete="address-line2"
-              />
-            </Field>
-            <Field label="City / town">
-              <Input
-                name="city"
-                defaultValue={account.address.city}
-                placeholder="Johannesburg"
-                autoComplete="address-level2"
-              />
-            </Field>
-            <Field label="Province">
-              <Input
-                name="province"
-                defaultValue={account.address.province}
-                placeholder="Gauteng"
-                autoComplete="address-level1"
-              />
-            </Field>
-            <Field label="Postal code">
-              <Input
-                name="postal"
-                defaultValue={account.address.postal}
-                placeholder="2191"
-                inputMode="numeric"
-                autoComplete="postal-code"
-              />
-            </Field>
+            <AddressFields value={address} onChange={setAddress} />
             <FormActions onCancel={() => setEditing(false)}>
               <Button type="submit">Save account</Button>
             </FormActions>
@@ -288,6 +260,19 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
                 if (next) haptic()
               }}
             />
+          </div>
+        </Card>
+        <Card>
+          <div className="k">Walkthrough</div>
+          <Note>A short tour of the main screens. Open it again here any time.</Note>
+          <div style={{ marginTop: 10 }}>
+            <Button
+              variant="ghost"
+              type="button"
+              onClick={() => onStartTour?.(account.kind === 'business' ? 'business' : 'pet')}
+            >
+              Open walkthrough
+            </Button>
           </div>
         </Card>
       </div>

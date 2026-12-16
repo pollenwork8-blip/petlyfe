@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { PlaceField } from '../components/ui/AddressFields'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Empty } from '../components/ui/Empty'
-import { Field, Input } from '../components/ui/Field'
+import { Field, Input, Textarea } from '../components/ui/Field'
 import { Note, Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { formText } from '../lib/file'
@@ -779,17 +780,21 @@ export function MarketScreen() {
                     </div>
                     <Note>PetLyfe checks the business, then hands the profile to you.</Note>
                     <Field label="Your name">
-                      <Input name="name" defaultValue={state.acct.owner} />
+                      <Input name="name" defaultValue={state.acct.owner} autoComplete="name" />
                     </Field>
                     <Field label="Your number or email">
                       <Input
                         name="contact"
                         defaultValue={state.acct.phone || state.acct.email}
+                        placeholder="Phone or email"
                       />
                     </Field>
-                    <Field label="Your suburb">
-                      <Input name="suburb" defaultValue={state.acct.address.suburb} />
-                    </Field>
+                    <PlaceField
+                      name="suburb"
+                      label="Your suburb"
+                      defaultValue={state.acct.address.suburb}
+                      placeholder="Your suburb"
+                    />
                     <Field label="Anything else">
                       <Input name="message" placeholder="Your role at the business" />
                     </Field>
@@ -933,7 +938,7 @@ export function MarketScreen() {
                 <Input name="contact" placeholder="So PetLyfe can follow up" />
               </Field>
               <Field label="Why you recommend them">
-                <Input name="note" placeholder="Optional" />
+                <Textarea name="note" rows={2} placeholder="Optional — what makes them good?" />
               </Field>
               <div className="cart-actions">
                 <Button variant="ghost" type="button" onClick={() => setShowForm(false)}>

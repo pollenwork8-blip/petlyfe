@@ -7,6 +7,8 @@ type BreedPickerProps = {
   defaultValue: string
   groups: BreedGroup[]
   placeholder?: string
+  /** Runs when the chosen or typed breed changes, for forms that keep state. */
+  onChange?: (breed: string) => void
 }
 
 /**
@@ -24,6 +26,7 @@ export function BreedPicker({
   defaultValue,
   groups,
   placeholder = 'Search breeds',
+  onChange,
 }: BreedPickerProps) {
   // The breed last picked or settled on, used when the text is only part of a name.
   const [chosen, setChosen] = useState(defaultValue)
@@ -88,6 +91,7 @@ export function BreedPicker({
     setChosen(breed)
     setPending(breed)
     setQuery(breed)
+    onChange?.(breed)
   }
 
   const choose = (breed: string) => {
@@ -139,6 +143,7 @@ export function BreedPicker({
     setChosen(keep)
     setPending(keep)
     setQuery(keep)
+    onChange?.(keep)
   }
 
   // Escape steps back out without keeping what was typed.
@@ -146,6 +151,7 @@ export function BreedPicker({
     typedIn.current = false
     setPending(chosen)
     setQuery(chosen)
+    onChange?.(chosen)
     setOpen(false)
   }
 
@@ -175,7 +181,9 @@ export function BreedPicker({
           setOpen(true)
           // Kept in step on every keystroke, so a Save that arrives before the
           // field blurs still stores what the field shows.
-          setPending(keepFor(text))
+          const next = keepFor(text)
+          setPending(next)
+          onChange?.(next)
         }}
         onBlur={(event) => {
           // Tabbing into the list is still inside the picker; anywhere else settles it.
