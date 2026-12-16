@@ -1,10 +1,16 @@
 /**
- * The admin side of the Market enquiry table.
+ * The admin side of the Market enquiry table, plus the public launch and sitter
+ * routes. The project may run twelve server functions, so these share one file.
  *
  * Anyone may send an enquiry; the app writes it straight to the database. Only
  * this function can read the list back, because it holds the service key and it
  * checks the admin key first, so a browser cannot read other people's contact
  * details.
+ *
+ * Public routes (no admin key):
+ *   launch, launch-alerts, launch-open  the waitlist and launch mail
+ *   sitter  one active sitter link's care sheet (GET) and a Done tap on
+ *           today's task (POST), both by the link's random token
  *
  * Environment:
  *   SUPABASE_URL              project URL
@@ -22,7 +28,7 @@
  * the same place as every other PetLyfe mail.
  */
 
-import { dropDead, pushReady, sendPush } from './push-shared.js'
+import { dropDead, pushReady, saToday, sendPush } from './push-shared.js'
 import { LAUNCH_MAIL_HTML, LAUNCH_MAIL_SUBJECT, LAUNCH_MAIL_TEXT } from '../src/lib/launchMail.js'
 import {
   LAUNCH_OPEN_MAIL_HTML,
@@ -393,12 +399,164 @@ async function openLaunch(
   }
 }
 
+const SITTER_TOKEN = /^[a-f0-9]{48}$/
+
+type SitterLinkRow = {
+  user_id?: string
+  pet_id?: string
+  sheet?: unknown
+  expires_at?: string
+}
+
+/**
+ * The sitter's care page: GET reads one active link's sheet, and POST adds a
+ * Done tap for one of today's tasks. A bad, stopped or expired token gives the
+ * same 404. A tap is written only after the task is found on the link's sheet
+ * for today, so the link cannot write anything else.
+ */
+async function sitterRoute(req: any, res: any, url: string, service: string) {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    res.status(405).json({ error: 'method not allowed' })
+    return
+  }
+  const raw = req.query?.token
+  const token =
+    typeof raw === 'string'
+      ? raw
+      : new URL(req.url ?? '/', 'http://local').searchParams.get('token') ?? ''
+  if (!SITTER_TOKEN.test(token)) {
+    res.status(404).json({ error: 'inactive' })
+    return
+  }
+  if (!url || !service) {
+    res.status(500).json({ error: 'unavailable' })
+    return
+  }
+
+  const headers = {
+    apikey: service,
+    Authorization: 'Bearer ' + service,
+  }
+  try {
+    const response = await fetch(
+      `${url}/rest/v1/sitter_links?token=eq.${token}&select=user_id,pet_id,sheet,expires_at`,
+      { headers: { ...headers, Accept: 'application/json' } },
+    )
+    if (!response.ok) {
+      res.status(500).json({ error: 'unavailable' })
+      return
+    }
+    const rows = (await response.json()) as SitterLinkRow[]
+    const link = Array.isArray(rows) ? rows[0] : null
+    const expires = typeof link?.expires_at === 'string' ? new Date(link.expires_at).getTime() : NaN
+    const ended = !Number.isFinite(expires) || expires <= Date.now()
+    if (
+      !link ||
+      !link.sheet ||
+      typeof link.sheet !== 'object' ||
+      Array.isArray(link.sheet) ||
+      typeof link.user_id !== 'string' ||
+      !link.user_id ||
+      typeof link.pet_id !== 'string' ||
+      ended
+    ) {
+      // An ended link keeps nothing on the server once someone opens it again.
+      if (link && ended) {
+        await fetch(`${url}/rest/v1/sitter_links?token=eq.${token}`, {
+          method: 'DELETE',
+          headers,
+        }).catch(() => undefined)
+      }
+      res.status(404).json({ error: 'inactive' })
+      return
+    }
+
+    const sheet = link.sheet as { week?: unknown }
+    const today = saToday()
+    const day = (new Date(today + 'T00:00:00Z').getUTCDay() + 6) % 7
+    const week = Array.isArray(sheet.week)
+      ? (sheet.week as { day?: unknown; what?: unknown; id?: unknown }[])
+      : []
+
+    if (req.method === 'GET') {
+      const doneResponse = await fetch(
+        `${url}/rest/v1/sitter_ticks?user_id=eq.${encodeURIComponent(link.user_id)}&pet_id=eq.${encodeURIComponent(link.pet_id)}&tick_date=eq.${today}&select=what`,
+        { headers: { ...headers, Accept: 'application/json' } },
+      ).catch(() => null)
+      const doneRows = doneResponse?.ok ? await doneResponse.json().catch(() => []) : []
+      const done = Array.isArray(doneRows)
+        ? doneRows.flatMap((item) => {
+            const what = item && typeof item === 'object' ? (item as { what?: unknown }).what : ''
+            return typeof what === 'string' && what ? [what] : []
+          })
+        : []
+      res.status(200).json({ sheet: link.sheet, expiresAt: link.expires_at, day, done })
+      return
+    }
+
+    const wanted = typeof req.body?.task === 'string' ? req.body.task.trim() : ''
+    if (!wanted || wanted.length > 60) {
+      res.status(400).json({ error: 'not today' })
+      return
+    }
+    const task = week.find(
+      (item) =>
+        item && item.day === day && typeof item.what === 'string' && item.what.trim() === wanted,
+    )
+    if (!task || typeof task.what !== 'string') {
+      res.status(400).json({ error: 'not today' })
+      return
+    }
+    const taskId =
+      typeof task.id === 'number' && Number.isFinite(task.id)
+        ? String(task.id)
+        : typeof task.id === 'string'
+          ? task.id.trim().slice(0, 40)
+          : ''
+    const what = task.what.trim().slice(0, 120)
+    const insert = await fetch(
+      `${url}/rest/v1/sitter_ticks?on_conflict=user_id,pet_id,tick_date,what`,
+      {
+        method: 'POST',
+        headers: {
+          ...headers,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=ignore-duplicates,return=minimal',
+        },
+        body: JSON.stringify([
+          {
+            user_id: link.user_id,
+            pet_id: link.pet_id,
+            tick_date: today,
+            day,
+            task_id: taskId,
+            what,
+          },
+        ]),
+      },
+    )
+    if (!insert.ok) {
+      res.status(500).json({ error: 'unavailable' })
+      return
+    }
+    res.status(200).json({ ok: true })
+  } catch {
+    res.status(500).json({ error: 'unavailable' })
+  }
+}
+
 export default async function handler(req: any, res: any) {
   // The list must never come from a cache: an entry closed a moment ago has to
   // read as done on the next refresh.
   res.setHeader('Cache-Control', 'no-store, max-age=0')
 
   const { url, service, admin, resend, from } = env()
+
+  if (req.query?.route === 'sitter') {
+    await sitterRoute(req, res, url, service)
+    return
+  }
 
   if (req.query?.route === 'launch') {
     if (!url || !service) {

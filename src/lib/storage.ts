@@ -339,9 +339,11 @@ function withWeek(value: unknown): WeekTask[] {
 /** One pet rebuilt field by field, whether it came from a slot or from pre-multi-pet data. */
 function withPetSlot(value: unknown, index: number): PetData {
   const slot = (value && typeof value === 'object' ? value : {}) as Partial<PetData>
+  const pet = withCardNo({ ...DEFAULT_PET, ...(slot.pet ?? {}) })
+  if (pet.sitterNote !== undefined && typeof pet.sitterNote !== 'string') delete pet.sitterNote
   return {
     id: slot.id || 'pet-' + (index + 1),
-    pet: withCardNo({ ...DEFAULT_PET, ...(slot.pet ?? {}) }),
+    pet,
     vax: arr(slot.vax),
     rec: arr(slot.rec),
     visits: arr(slot.visits),

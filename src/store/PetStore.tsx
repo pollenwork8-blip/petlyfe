@@ -20,6 +20,7 @@ import {
   type CloudCopy,
 } from '../lib/cloud'
 import { today } from '../lib/format'
+import { mergeSitterTicks, type SitterTick } from '../lib/sitter'
 import { normalizeUsername, USERNAME_PATTERN } from '../lib/username'
 import {
   DEFAULT_USER_DATA,
@@ -51,6 +52,8 @@ type PetStore = {
   /** Null while no account is open, so the copy is on this phone only. */
   sync: CloudSync | null
   update: (mutate: (draft: AppState) => void) => void
+  /** Add any new sitter Done taps to the pet's log, saving once if one is new. */
+  applySitterTicks: (ticks: SitterTick[]) => void
   createUser: (credential: Credential) => void
   /**
    * Open an account on this device. The cloud password check just passed, so the
@@ -252,6 +255,19 @@ export function PetProvider({ children }: { children: ReactNode }) {
     [persist],
   )
 
+  const applySitterTicks = useCallback(
+    (ticks: SitterTick[]) => {
+      if (ticks.length === 0) return
+      setState((prev) => {
+        const next: AppState = structuredClone(prev)
+        if (!mergeSitterTicks(next, ticks)) return prev
+        persist(next)
+        return next
+      })
+    },
+    [persist],
+  )
+
   const createUser = useCallback((credential: Credential) => {
     const current = store.current as Stored
     current.users.push(credential)
@@ -353,6 +369,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
       session,
       sync,
       update,
+      applySitterTicks,
       createUser,
       signIn,
       signOut,
@@ -366,6 +383,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
       session,
       sync,
       update,
+      applySitterTicks,
       createUser,
       signIn,
       signOut,

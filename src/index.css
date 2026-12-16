@@ -1186,3 +1186,55 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .sheet{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 .sheet-card b{display:block}
 .sheet-card .note{display:block;margin-top:2px}
+
+/* Sitter link: the owner's panel on Profile, and the read-only care page a
+   sitter opens from the shared link. */
+.profile-actions{flex-wrap:wrap;justify-content:flex-start}
+.sitter-link .note{display:block;margin-top:8px;line-height:1.5}
+.sitter-link-lead{margin-top:4px}
+.sitter-link-url{margin-top:10px}
+.sitter-link-url input{margin-top:0;font-size:12px;color:var(--ink);background:var(--field);text-overflow:ellipsis}
+.sitter-link-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sitter-link-actions .btn,.sitter-link-actions button{min-height:44px}
+.sitter-link-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px}
+.sitter-link-foot .note{margin-top:0}
+.sitter-link .auth-error{margin-top:8px}
+.app.auth-shell.sitter-shell::before{background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--acc-soft) 60%,var(--bg)))}
+.sitter{width:100%;max-width:440px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px))}
+.sitter-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px}
+.sitter-top>span{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.sitter-hero{display:flex;align-items:center;gap:14px}
+.sitter-hero .av{flex:none;width:72px;height:72px;font-size:30px;background:var(--acc-soft);color:var(--acc);box-shadow:inset 0 0 0 1px var(--line)}
+.sitter-name{font-family:var(--font-head);font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:0;overflow-wrap:anywhere}
+.sitter-sub{margin:4px 0 0;font-size:12.5px;font-weight:600;line-height:1.45;color:var(--mute);overflow-wrap:anywhere}
+.sitter-by{margin:4px 0 0;font-size:11.5px;font-weight:600;line-height:1.4;color:var(--mute);overflow-wrap:anywhere}
+.sitter-h{font-family:var(--font-head);font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:0 0 8px}
+.sitter-note{margin:0;font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.sitter .note{display:block;margin-top:10px;line-height:1.5}
+.sitter-tasks{display:grid;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.sitter-tasks li{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;border-radius:13px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line);font-size:13.5px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.sitter-tasks li::before{content:"";flex:none;width:8px;height:8px;margin-top:4px;border-radius:50%;background:var(--acc)}
+.sitter-task-list{display:grid;gap:8px;margin-top:10px}
+.sitter-task-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px 9px 13px;border-radius:14px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
+.sitter-task-row.is-done{background:var(--acc-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 24%,transparent)}
+.sitter-task-row b{min-width:0;font-size:13.5px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+.sitter-done{flex:none;min-height:44px;padding:8px 14px;border-radius:999px;background:var(--card);color:var(--acc);font-size:12.5px;font-weight:800;line-height:1.2;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 40%,var(--line));display:inline-flex;align-items:center;gap:5px}
+.sitter-done:hover{filter:none;background:var(--acc-soft);color:var(--acc)}
+.sitter-done.on{background:var(--acc);color:var(--acc-ink);box-shadow:none}
+.sitter-done:disabled{opacity:.75}
+.sitter-tick-hint{margin:10px 0 0;font-size:11.5px;font-weight:600;line-height:1.45;color:var(--mute)}
+.sitter-tick-error{margin:8px 0 0}
+.sitter-food{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:0;font-size:13.5px;line-height:1.45}
+.sitter-food span{color:var(--mute);font-weight:600}
+.sitter-contact{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.sitter-contact:first-of-type{border-top:0;padding-top:0}
+.sitter-contact:last-child{padding-bottom:0}
+.sitter-contact>div:first-child{min-width:0}
+.sitter-contact b{display:block;font-size:13.5px;font-weight:800;line-height:1.35;overflow-wrap:anywhere}
+.sitter-contact span{display:block;margin-top:1px;font-size:12px;color:var(--mute);line-height:1.4;overflow-wrap:anywhere}
+.sitter-contact-actions{display:flex;flex-wrap:wrap;gap:6px}
+.sitter-contact .btn{min-height:40px;padding:8px 13px}
+.sitter-stop{margin:14px 2px 0;text-align:center;font-size:11.5px;line-height:1.5;color:var(--mute)}
+.sitter-state h1{font-family:var(--font-head);font-size:20px;font-weight:800;letter-spacing:-.025em;line-height:1.2;margin:0 0 6px}
+.sitter-state .note{margin:0;line-height:1.5}
+.sitter-state .btn{margin-top:12px}

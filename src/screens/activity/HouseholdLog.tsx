@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { SectionTitle } from '../../components/ui/SectionTitle'
@@ -6,6 +6,7 @@ import { Note, Tag } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import { labelForEntry, logTone, taskLook } from '../../lib/careLog'
 import { Icon } from '../../lib/icons'
+import { pullSitterTicks } from '../../lib/sitter'
 import { usePet } from '../../store/PetStore'
 import type { LogEntry, WeekTask } from '../../types'
 import { CareCalendar } from '../records/CareCalendar'
@@ -82,7 +83,7 @@ function Slide({ id, label, active, onEnter, contentRef, children }: SlideProps)
  * swipe to the right.
  */
 export function HouseholdLog() {
-  const { state, update } = usePet()
+  const { state, update, session, applySitterTicks } = usePet()
   const { notify } = useToast()
   const who = state.acct.owner.trim() || 'You'
   const todayTasks = state.week.filter((task) => task.day === dayIndex(new Date()))
@@ -96,6 +97,37 @@ export function HouseholdLog() {
   const calendarRef = useRef<HTMLDivElement | null>(null)
   /** The height of the slide in view, so the block never leaves empty space. */
   const [paneHeight, setPaneHeight] = useState<number | null>(null)
+
+  // Sitter Done taps are saved at the server. Pull them while Today's log is on
+  // screen, so a tap made on the care page joins the owner's log as Sitter.
+  useEffect(() => {
+    if (!session) return
+    let cancelled = false
+    let busy = false
+    const sync = async () => {
+      if (busy || document.visibilityState === 'hidden') return
+      busy = true
+      try {
+        const ticks = await pullSitterTicks()
+        if (!cancelled && ticks.length > 0) applySitterTicks(ticks)
+      } finally {
+        busy = false
+      }
+    }
+    void sync()
+    const timer = window.setInterval(() => void sync(), 30000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void sync()
+    }
+    window.addEventListener('focus', onVisible)
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      cancelled = true
+      window.clearInterval(timer)
+      window.removeEventListener('focus', onVisible)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [applySitterTicks, session])
 
   useLayoutEffect(() => {
     const care = careRef.current

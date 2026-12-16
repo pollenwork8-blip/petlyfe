@@ -20,6 +20,7 @@ import { usePlan } from '../lib/plus'
 import { loadPet } from '../lib/storage'
 import { usePet } from '../store/PetStore'
 import type { FileData } from '../types'
+import { SitterLinkPanel } from './SitterLinkPanel'
 
 const GENDERS = ['Female', 'Male']
 
@@ -39,6 +40,7 @@ export function ProfileScreen({ onOpenLostAlert, onOpenPlus }: ProfileScreenProp
   const address = formatAddress(state.acct.address)
   const ready = hasPetProfile(pet)
   const [editing, setEditing] = useState(false)
+  const [sitterOpen, setSitterOpen] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [photo, setPhoto] = useState<FileData>(pet.photo ?? null)
   const [type, setType] = useState(() => petTypeOf(pet.emoji))
@@ -304,10 +306,18 @@ export function ProfileScreen({ onOpenLostAlert, onOpenPlus }: ProfileScreenProp
           <span className="fact-v">{pet.microchip || 'Not set'}</span>
         </div>
       </Card>
-      <div className="row" style={{ marginTop: 8 }}>
+      <div className="row profile-actions" style={{ marginTop: 8 }}>
         <Button onClick={startEditing}>Edit profile</Button>
         <Button type="button" variant="ghost" onClick={onOpenLostAlert}>
           <Icon name="shield" size={15} /> Lost-pet alert
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          aria-expanded={sitterOpen}
+          onClick={() => setSitterOpen((open) => !open)}
+        >
+          <Icon name="users" size={15} /> Sitter link
         </Button>
         <Button
           type="button"
@@ -323,6 +333,9 @@ export function ProfileScreen({ onOpenLostAlert, onOpenPlus }: ProfileScreenProp
           Add pet
         </Button>
       </div>
+      {sitterOpen && (
+        <SitterLinkPanel petId={state.active} onClose={() => setSitterOpen(false)} />
+      )}
       {locked && petGate && (
         <PlusLock title="More than one pet needs PetLyfe Plus" onOpenPlus={onOpenPlus}>
           One pet stays free. The plan adds every pet after that, each with its own records.

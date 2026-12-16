@@ -18,6 +18,8 @@ export type Pet = {
   insurer?: string
   /** The policy number saved with the last claim. */
   policy?: string
+  /** A short note for the pet sitter, shared only through a sitter link. */
+  sitterNote?: string
 }
 
 export type Vax = { id: number; name: string; date: string; next: string; file: FileData }
@@ -190,6 +192,8 @@ export type LogEntry = {
   what: string
   /** The weekly-plan task this entry came from, so the tick stays on that task. */
   task?: number
+  /** The sitter tick id when a sitter's Done tap added this entry, so it is not added twice. */
+  tickId?: number
 }
 
 /** One task in the owner's own weekly plan, on one weekday. */

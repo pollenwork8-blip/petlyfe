@@ -51,7 +51,8 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
     const time = when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
     events.push({
       date: ymd(when),
-      label: (names.get(entry.what) ?? entry.what) + ' · ' + time,
+      label:
+        (names.get(entry.what) ?? entry.what) + ' · ' + time + (entry.tickId ? ' · ' + entry.who : ''),
       kind: 'logged',
     })
   }

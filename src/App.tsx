@@ -7,6 +7,7 @@ import { AuthScreen } from './screens/AuthScreen'
 import { InstallScreen } from './screens/InstallScreen'
 import { MapScreen } from './screens/MapScreen'
 import { ResetPasswordScreen } from './screens/ResetPasswordScreen'
+import { SitterScreen } from './screens/SitterScreen'
 import { emailLink, isRecoveryLink, linkError } from './lib/auth'
 import { isInstalled } from './lib/install'
 import { setHapticsEnabled } from './lib/haptics'
@@ -100,6 +101,16 @@ const PET_TABS: Tab[] = ['activity', 'profile', 'vax', 'wallet', 'files', 'claim
 // "vet" and the retired "safety" tab now land on the Market.
 const LEGACY_TABS: Record<string, Tab> = { map: 'activity', vet: 'market', safety: 'market' }
 
+/** The sitter link token in the address bar, or null for a normal visit. */
+function shareToken(): string | null {
+  try {
+    const params = new URLSearchParams(window.location.search)
+    return params.has('share') ? (params.get('share') ?? '').trim() : null
+  } catch {
+    return null
+  }
+}
+
 function loadTab(state: AppState): Tab {
   // Activity is the tracker's screen. Until one is activated it has nothing to
   // show that works today, so those accounts open on the pet's profile instead.
@@ -137,6 +148,8 @@ export function App() {
   // always opens a browser, so the link has to finish there. A normal visit
   // still gets the install steps.
   const [linked] = useState(() => emailLink())
+  // A sitter link opens the care page for anyone who holds it.
+  const [share] = useState<string | null>(() => shareToken())
   // The last sub-tab visited in each group, so tapping a bottom-nav item returns
   // you to where you were (Vaccines, Records, …) instead of resetting to Profile.
   const [recent, setRecent] = useState<Partial<Record<Group, Tab>>>({})
@@ -159,6 +172,18 @@ export function App() {
     }
     if (group) setRecent((prev) => (prev[group] === tab ? prev : { ...prev, [group]: tab }))
   }, [tab, group])
+
+  // A sitter has no account and no install, so the care page opens before
+  // both checks. Only the token in the link decides what it shows.
+  if (share !== null) {
+    return (
+      <div className="app auth-shell sitter-shell">
+        <main>
+          <SitterScreen token={share} />
+        </main>
+      </div>
+    )
+  }
 
   // Sign up and log in belong to the installed app. A browser tab gets the
   // install steps instead, so the web never shows the forms. The dev build is
