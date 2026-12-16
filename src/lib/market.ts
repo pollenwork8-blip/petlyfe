@@ -1,5 +1,6 @@
 import type { FileData, MarketListing } from '../types'
 import { fmt, waNum } from './format'
+import { LISTINGS_OPEN } from './listing'
 import { supabase } from './supabase'
 
 /**
@@ -207,8 +208,9 @@ export type BookingDetails = { pet: string; suburb: string; day: string; service
 /**
  * The WhatsApp chat with the groomer, carrying the pet, the suburb, the day and
  * the service, so the groomer has the booking in the first message. Empty
- * fields are left out rather than sent blank. The app link and claim invite end
- * the message so the groomer can find PetLyfe and claim their listing there.
+ * fields are left out rather than sent blank. The app link ends the message so
+ * the groomer can find PetLyfe. The claim invite is added while listing sign-up
+ * is open.
  */
 export function bookingWhatsApp(
   business: string,
@@ -228,10 +230,11 @@ export function bookingWhatsApp(
       text += '\n\n' + filled.map(([label, value]) => `${label}: ${value.trim()}`).join('\n')
     }
   }
-  text +=
-    '\n\nPetLyfe app: ' +
-    MARKET_LINK +
-    '\n\nIs this your business? Claim your listing on PetLyfe: open the app, find your profile and tap “Claim this profile”.'
+  text += '\n\nPetLyfe app: ' + MARKET_LINK
+  if (LISTINGS_OPEN) {
+    text +=
+      '\n\nIs this your business? Claim your listing on PetLyfe: open the app, find your profile and tap “Claim this profile”.'
+  }
   const number = waNum(phone)
   return (number ? 'https://wa.me/' + number : 'https://wa.me/') + '?text=' + encodeURIComponent(text)
 }

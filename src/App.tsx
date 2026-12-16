@@ -15,6 +15,7 @@ import { StartChoice } from './screens/StartChoice'
 import { emailLink, isRecoveryLink, linkError } from './lib/auth'
 import { hasPetProfile } from './lib/pet'
 import { isInstalled } from './lib/install'
+import { LISTINGS_OPEN } from './lib/listing'
 import { setHapticsEnabled } from './lib/haptics'
 import { loadPet, TAB_KEY } from './lib/storage'
 import { isTrackerActive } from './lib/tracker'
@@ -263,11 +264,11 @@ export function App() {
     )
   }
 
-  // A new account says what it is for before pet setup. A business skips pet
-  // setup and opens the Market. An owner with any named pet is never asked.
+  // A new account starts with pet setup. The business listing role is hidden
+  // until launch; when it opens, a new account first picks pet or business.
   const isBusiness = state.acct.kind === 'business'
   const hasAnyPet = state.pets.some((slot) => hasPetProfile(slot.pet))
-  if (!hasPetProfile(state.pet) && !isBusiness && !state.acct.kind && !hasAnyPet) {
+  if (LISTINGS_OPEN && !hasPetProfile(state.pet) && !isBusiness && !state.acct.kind && !hasAnyPet) {
     return (
       <div className="app auth-shell">
         <main>
@@ -352,12 +353,11 @@ export function App() {
                     setSafetyTarget('safety-alert')
                     setTab('safety')
                   }}
-                  onOpenPlus={() => setTab('settings')}
                 />
               )}
               {tab === 'vax' && <VaccinesScreen />}
               {tab === 'wallet' && <RecordsScreen onOpenProfile={() => setTab('profile')} />}
-              {tab === 'files' && <PetFilesScreen onOpenPlus={() => setTab('settings')} />}
+              {tab === 'files' && <PetFilesScreen onOpenCare={() => setTab('settings')} />}
               {tab === 'claims' && <ClaimsScreen />}
               {tab === 'safety' && (
                 <SafetyScreen

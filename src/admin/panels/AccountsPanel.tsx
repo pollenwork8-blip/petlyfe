@@ -102,7 +102,7 @@ export function AccountsPanel({ adminKey }: { adminKey: string }) {
                   )}
                 </div>
                 {planOn(row) ? (
-                  <span className="badge ok">Plus until {date(row.plusUntil)}</span>
+                  <span className="badge ok">Care until {date(row.plusUntil)}</span>
                 ) : row.plusUntil ? (
                   <span className="badge">Ended {date(row.plusUntil)}</span>
                 ) : (

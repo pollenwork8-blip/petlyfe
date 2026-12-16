@@ -1,5 +1,6 @@
 import type { FileData } from '../types'
 import { uploadDocument, uploadImage } from './fileStore'
+import { careActive } from './plus'
 
 /** The largest file we still keep in the browser when the upload fails. */
 const LOCAL_FILE = 700_000
@@ -10,10 +11,18 @@ export async function readFile(file: File | null | undefined): Promise<FileData>
     alert('Please choose a file under 10 MB.')
     return null
   }
-  const stored = await uploadDocument(file)
-  if (stored) return stored
+  // Cloud files are part of PetLyfe Care. Without it, the file stays on this phone.
+  const care = await careActive()
+  if (care) {
+    const stored = await uploadDocument(file)
+    if (stored) return stored
+  }
   if (file.size > LOCAL_FILE) {
-    alert('The upload did not go through. Choose a file under 700 KB to keep it on this device.')
+    alert(
+      care
+        ? 'The upload did not go through. Choose a file under 700 KB to keep it on this device.'
+        : 'Choose a file under 700 KB to keep it on this phone, or use PetLyfe Care to save files up to 10 MB in the cloud.',
+    )
     return null
   }
   return new Promise((resolve) => {
@@ -30,6 +39,10 @@ export const formFile = (data: FormData, key: string): File | null => {
   return value instanceof File && value.size > 0 ? value : null
 }
 
+/**
+ * Read and shrink one image. With PetLyfe Care it goes to cloud storage.
+ * Without Care, or when the upload fails, the copy stays on this device.
+ */
 export async function readImage(file: File | null | undefined, max = 512): Promise<FileData> {
   if (!file || !file.size) return null
   if (!file.type.startsWith('image/')) {
@@ -72,8 +85,10 @@ export async function readImage(file: File | null | undefined, max = 512): Promi
     /* keep the original image */
   }
 
-  const stored = await uploadImage(small.data, file.name)
-  if (stored) return stored
-  // Offline or signed out: the base64 copy still shows and saves with the record.
+  if (await careActive()) {
+    const stored = await uploadImage(small.data, file.name)
+    if (stored) return stored
+  }
+  // Without Care, or the upload failed: the copy stays on this phone.
   return { name: file.name, type: small.type, data: small.data }
 }

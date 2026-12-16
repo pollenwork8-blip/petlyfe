@@ -132,6 +132,12 @@ export type Stored = {
    * that was offline cannot push yesterday's records over today's.
    */
   stamps?: Record<string, string>
+  /**
+   * The cloud copy this device last synced with, by account. It is the base
+   * for deciding whether local edits grew from that cloud copy or are a
+   * separate copy that must not replace an older cloud copy.
+   */
+  synced?: Record<string, string>
   /** Legacy single-pet data waiting for the first account to claim it. */
   carry?: StoredUserData
 }
@@ -145,6 +151,17 @@ export function savedAt(store: Stored, email: string): string | null {
 /** Record when the local copy was saved, so it can be compared with the cloud. */
 export function markSaved(store: Stored, email: string, at: string): void {
   store.stamps = { ...(store.stamps ?? {}), [email]: at }
+}
+
+/** The cloud copy this device last synced with, or null if it never synced. */
+export function syncedAt(store: Stored, email: string): string | null {
+  const at = store.synced?.[email]
+  return typeof at === 'string' && at ? at : null
+}
+
+/** Remember the cloud copy this device is now in step with. */
+export function markSynced(store: Stored, email: string, at: string): void {
+  store.synced = { ...(store.synced ?? {}), [email]: at }
 }
 
 /** Saved pets from before card numbers existed get one made once and then keep it. */
@@ -445,7 +462,7 @@ export function loadStore(): Stored {
 
     const parsed = JSON.parse(raw) as Partial<Stored> & Partial<AppState>
     if (parsed.data && typeof parsed.data === 'object') {
-      return { users: arr(parsed.users), data: parsed.data, stamps: parsed.stamps }
+      return { users: arr(parsed.users), data: parsed.data, stamps: parsed.stamps, synced: parsed.synced }
     }
 
     // Older layout: one shared data set alongside the accounts. Hand it to the
@@ -456,7 +473,7 @@ export function loadStore(): Stored {
     const list = arr(users as Credential[] | undefined)
     const converted: Stored = list.length
       ? { users: list, data: { [list[0].email]: storedUserData(legacy) } }
-      : { users: [], data: {}, carry: storedUserData(legacy) }
+      : { users: [], data: {}, synced: {}, carry: storedUserData(legacy) }
     saveStore(converted)
     return converted
   } catch {

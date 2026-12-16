@@ -7,11 +7,12 @@ import { Field, Input, Textarea } from '../components/ui/Field'
 import { Note, Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { formText } from '../lib/file'
-import { fmt, wa } from '../lib/format'
+import { fmt } from '../lib/format'
 import { Icon } from '../lib/icons'
 import { GROOMER_PHOTOS } from '../lib/photos'
 import { rand } from '../lib/billing'
 import {
+  LISTINGS_OPEN,
   listingInfo,
   refreshListing,
   startListing,
@@ -143,7 +144,7 @@ export function MarketScreen() {
   const { state, update } = usePet()
   const { notify } = useToast()
   // Browsing and booking stay free. A business listing is its own charge, one
-  // month at a time, and it is not part of the PetLyfe Plus plan.
+  // month at a time, and it is not part of the PetLyfe Care plan.
   const month = useListing()
   const [charge, setCharge] = useState<ListingInfo | null>(null)
   const [paying, setPaying] = useState(false)
@@ -287,16 +288,6 @@ export function MarketScreen() {
     )
   }
 
-  const share = (text: string) =>
-    window.open(wa(text), '_blank', 'noopener,noreferrer')
-
-  const invite = () => {
-    const place = where || 'your area'
-    share(
-      `Hi! I’m using PetLyfe, a market built for independent mobile groomers. We list mobile grooming only, so every groom happens at the pet’s home. Would you like your business listed in ${place}? Open the app here: ${MARKET_LINK} — then tap “Are you a mobile groomer? Ask to be listed” and send your details. PetLyfe checks every listing before it goes live.`,
-    )
-  }
-
   const suggest = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = event.currentTarget
@@ -397,8 +388,8 @@ export function MarketScreen() {
   }
 
   // A business account lands on the Market, so its listing card comes first.
-  const ownerPanel =
-    showListing && month.active ? (
+  // The business listing role is hidden until launch.
+  const ownerPanel = !LISTINGS_OPEN ? null : showListing && month.active ? (
       <ProviderListingForm
         place={where}
         previous={listing?.status === 'rejected' ? listing : undefined}
@@ -765,7 +756,7 @@ export function MarketScreen() {
                   </div>
                 )}
 
-                {claimFor?.id === groomer.id ? (
+                {LISTINGS_OPEN && claimFor?.id === groomer.id ? (
                   <form className="market-enquiry" onSubmit={submitClaim}>
                     <div className="market-enquiry-head">
                       <b>{'Claim ' + groomer.business}</b>
@@ -826,7 +817,7 @@ export function MarketScreen() {
                     </button>
                   </div>
                 )}
-                {claimFor?.id !== groomer.id && (
+                {LISTINGS_OPEN && claimFor?.id !== groomer.id && (
                   <button
                     type="button"
                     className="link-btn market-claim"
@@ -946,9 +937,6 @@ export function MarketScreen() {
                 </Button>
                 <Button type="submit">Add suggestion</Button>
               </div>
-              <button type="button" className="link-btn market-wa" onClick={invite}>
-                Send the invite on WhatsApp instead
-              </button>
             </form>
           </Card>
         </div>

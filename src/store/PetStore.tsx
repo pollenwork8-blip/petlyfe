@@ -30,6 +30,7 @@ import {
 } from '../lib/cloud'
 import { loadCommunity } from '../lib/community'
 import { today } from '../lib/format'
+import { refreshPlan, usePlan } from '../lib/plus'
 import { mergeSitterTicks, type SitterTick } from '../lib/sitter'
 import { normalizeUsername, USERNAME_PATTERN } from '../lib/username'
 import {
@@ -38,10 +39,12 @@ import {
   loadPet,
   loadStore,
   markSaved,
+  markSynced,
   normalizeUserData,
   saveStore,
   savedAt,
   storedUserData,
+  syncedAt,
   type Stored,
   type StoredUserData,
 } from '../lib/storage'
@@ -56,11 +59,79 @@ type ClaimResult =
  */
 export type CloudSync = { state: 'saved' | 'saving' | 'failed'; at: string | null }
 
+/** One copy's facts, shown when the user has to pick between two copies. */
+export type CopySummary = {
+  savedAt: string
+  pet: string
+  pets: number
+  records: number
+  files: number
+}
+
+/** Both copies hold data and Care needs the user to pick which one to keep. */
+export type CloudConflict = {
+  cloud: CopySummary
+  local: CopySummary
+}
+
+/**
+ * A copy holds something a person typed or added. A fresh sign-in on a new
+ * phone is blank and can take the cloud copy without asking.
+ */
+function hasContent(data: StoredUserData): boolean {
+  const full = normalizeUserData(data)
+  return full.pets.some(
+    (slot) =>
+      Boolean(
+        slot.pet.name.trim() ||
+          slot.pet.birthday ||
+          slot.pet.breed?.trim() ||
+          slot.pet.microchip?.trim() ||
+          slot.vax.length ||
+          slot.rec.length ||
+          slot.visits.length ||
+          slot.claims.length ||
+          slot.files.length ||
+          slot.log.length ||
+          slot.week.length ||
+          Object.keys(slot.lost ?? {}).length,
+      ),
+  )
+}
+
+/** Short facts for the two-copy choice sheet. */
+function summaryOf(data: StoredUserData, at: string): CopySummary {
+  const full = normalizeUserData(data)
+  const names = full.pets.map((slot) => slot.pet.name.trim()).filter(Boolean)
+  const records = full.pets.reduce(
+    (count, slot) =>
+      count +
+      slot.vax.length +
+      slot.rec.length +
+      slot.visits.length +
+      slot.claims.length +
+      slot.log.length,
+    0,
+  )
+  const files = full.pets.reduce((count, slot) => count + slot.files.length, 0)
+  return {
+    savedAt: at,
+    pet: names[0] ?? 'No pet name',
+    pets: full.pets.length,
+    records,
+    files,
+  }
+}
+
 type PetStore = {
   state: AppState
   session: string | null
   /** Null while no account is open, so the copy is on this phone only. */
   sync: CloudSync | null
+  /** Set when the phone and the cloud hold different copies of the account. */
+  conflict: CloudConflict | null
+  /** Pick which copy survives; the other one is replaced. */
+  resolveConflict: (choice: 'cloud' | 'phone') => Promise<'done' | 'failed' | 'changed'>
   update: (mutate: (draft: AppState) => void) => void
   /** Add any new sitter Done taps to the pet's log, saving once if one is new. */
   applySitterTicks: (ticks: SitterTick[]) => void
@@ -111,11 +182,27 @@ export function PetProvider({ children }: { children: ReactNode }) {
 
   /** Where the newest save stands with the account, shown in the claim editor. */
   const [sync, setSync] = useState<CloudSync | null>(null)
+  /** The two-copy choice sheet, and the cloud copy it is about. */
+  const [conflict, setConflict] = useState<CloudConflict | null>(null)
+  const conflictRef = useRef<{ email: string; cloud: CloudCopy } | null>(null)
+  // Saves go up only after reconcile has checked the cloud copy, so a phone
+  // that has never synced cannot overwrite older cloud records before the
+  // check or the user's choice.
+  const cloudReady = useRef(false)
 
-  /** Take the cloud copy as this device's copy, stamp and all. */
+  // Cloud saving is part of PetLyfe Care. Without Care, every change stays on
+  // this phone. Read the plan again when the signed-in account changes.
+  const plan = usePlan()
+  const careOn = plan.ready && plan.active
+  useEffect(() => {
+    void refreshPlan()
+  }, [session])
+
+  /** Take the cloud copy as this device's copy, stamps and all. */
   const adopt = useCallback((current: Stored, email: string, copy: CloudCopy) => {
     current.data[email] = copy.data
     markSaved(current, email, copy.savedAt)
+    markSynced(current, email, copy.savedAt)
     saveStore(current)
     if (readSession() === email) {
       setState({ users: [...current.users], ...normalizeUserData(copy.data) })
@@ -123,66 +210,154 @@ export function PetProvider({ children }: { children: ReactNode }) {
   }, [])
 
   /**
-   * The two copies meet here — on sign-in, on reload, and after a save the
-   * cloud refused — and the newer save wins. That means another device's later
-   * edit replaces an older copy on this one, and this device's offline edits
-   * still go up when they are the newer of the two.
+   * Bring this phone and the cloud into step. The cloud copy this phone last
+   * synced with is the base: new edits are safe to send only when that cloud
+   * copy has not moved on. A phone that never synced this account, or a phone
+   * and cloud that both changed, asks before either copy replaces the other.
    */
   const reconcile = useCallback(
     async (email: string) => {
       forgetOwner()
-      const startedAt = savedAt(store.current as Stored, email)
-      const cloud = await pullData()
-      const current = store.current as Stored
-      // An edit landed while the cloud was being read: let that save decide.
-      if (savedAt(current, email) !== startedAt) return
+      cloudReady.current = false
 
-      /** Send a copy and keep the screens told whether it arrived. */
-      const send = (data: StoredUserData, at: string) => {
-        setSync({ state: 'saving', at })
-        void pushData(email, data, at).then((result) => {
-          setSync({ state: result === 'saved' ? 'saved' : 'failed', at })
-        })
-      }
+      for (let round = 0; round < 4; round++) {
+        const current = store.current as Stored
+        const startedAt = savedAt(current, email)
+        const cloud = await pullData()
+        const now = store.current as Stored
+        // Local changed while the cloud was being read: read again so the
+        // decision uses the newest copy.
+        if (savedAt(now, email) !== startedAt) continue
 
-      const localAt = savedAt(current, email)
-      if (!cloud) {
-        const local = current.data[email]
-        if (!local) return
-        const at = localAt ?? new Date().toISOString()
-        markSaved(current, email, at)
-        saveStore(current)
-        send(local, at)
+        const localAt = savedAt(now, email)
+        const base = syncedAt(now, email)
+        const localData = now.data[email]
+
+        const done = (at: string) => {
+          setSync({ state: 'saved', at })
+          cloudReady.current = true
+        }
+
+        const takeCloud = (copy: CloudCopy) => {
+          adopt(now, email, copy)
+          done(copy.savedAt)
+        }
+
+        const ask = (copy: CloudCopy) => {
+          conflictRef.current = { email, cloud: copy }
+          cancelQueuedPush()
+          setConflict({
+            cloud: summaryOf(copy.data, copy.savedAt),
+            local: summaryOf(
+              localData ?? storedUserData(normalizeUserData(DEFAULT_USER_DATA)),
+              localAt ?? new Date().toISOString(),
+            ),
+          })
+          setSync(null)
+        }
+
+        if (!cloud) {
+          // No cloud copy yet: this phone starts the account in the cloud.
+          if (!localData) {
+            done(localAt ?? new Date().toISOString())
+            return
+          }
+          let at = localAt
+          if (!at) {
+            at = new Date().toISOString()
+            markSaved(now, email, at)
+            saveStore(now)
+          }
+          setSync({ state: 'saving', at })
+          const result = await pushData(email, localData, at)
+          if (savedAt(store.current as Stored, email) !== at) continue
+          if (result === 'stale') continue
+          if (result === 'saved') {
+            markSynced(now, email, at)
+            saveStore(now)
+            done(at)
+            return
+          }
+          setSync({ state: 'failed', at })
+          cloudReady.current = true
+          return
+        }
+
+        const cloudMs = new Date(cloud.savedAt).getTime()
+        const localMs = localAt ? new Date(localAt).getTime() : 0
+
+        // Same stamp, or nothing saved on this phone yet: keep the cloud copy.
+        if (!localAt || localAt === cloud.savedAt) {
+          takeCloud(cloud)
+          return
+        }
+
+        // This phone was in step with the cloud, and the cloud has not moved.
+        if (base && base === cloud.savedAt) {
+          if (localMs > cloudMs) {
+            setSync({ state: 'saving', at: localAt })
+            const result = await pushData(email, localData as StoredUserData, localAt)
+            if (savedAt(store.current as Stored, email) !== localAt) continue
+            if (result === 'stale') continue
+            if (result === 'saved') {
+              markSynced(now, email, localAt)
+              saveStore(now)
+              done(localAt)
+              return
+            }
+            setSync({ state: 'failed', at: localAt })
+            cloudReady.current = true
+            return
+          }
+          ask(cloud)
+          return
+        }
+
+        // Only the cloud changed since this phone last synced: take it.
+        if (base && localAt === base) {
+          takeCloud(cloud)
+          return
+        }
+
+        // A phone that never synced and holds no records yet takes the cloud.
+        if (!base && !hasContent(localData as StoredUserData)) {
+          takeCloud(cloud)
+          return
+        }
+
+        // This phone has its own edits and may not share the cloud history.
+        // Ask before either copy replaces the other.
+        ask(cloud)
         return
       }
 
-      const cloudAt = new Date(cloud.savedAt).getTime()
-      if (!localAt || cloudAt > new Date(localAt).getTime()) {
-        adopt(current, email, cloud)
-        setSync({ state: 'saved', at: cloud.savedAt })
-        return
-      }
-      if (new Date(localAt).getTime() > cloudAt) {
-        send(current.data[email], localAt)
-      }
+      // Local kept changing during each read. Keep it on the phone for now;
+      // the next save or reload will try again.
+      setSync({ state: 'failed', at: savedAt(store.current as Stored, email) })
     },
     [adopt],
   )
 
   // A reload asks the cloud first, so a later save from another device is what
   // the screens open with rather than being overwritten by this older copy.
+  // Only PetLyfe Care accounts sync; everyone else keeps a local copy.
   useEffect(() => {
-    if (session) void reconcile(session)
-  }, [reconcile, session])
-
-  // The stamp is the last save that went up, so the screens can show its age.
-  useEffect(() => {
-    if (!session) {
-      setSync(null)
+    conflictRef.current = null
+    setConflict(null)
+    cloudReady.current = false
+    setSync(null)
+    if (!session) return
+    if (!careOn) {
+      cancelQueuedPush()
       return
     }
-    setSync({ state: 'saved', at: savedAt(store.current as Stored, session) })
-  }, [session])
+    void reconcile(session)
+  }, [reconcile, session, careOn])
+
+  // The sync note shows only while Care is on and the cloud is in step.
+  useEffect(() => {
+    if (!session || !careOn) setSync(null)
+  }, [session, careOn])
 
   /**
    * Carry a cloud session into this browser: a confirmed email link, a reset
@@ -245,17 +420,30 @@ export function PetProvider({ children }: { children: ReactNode }) {
         const at = new Date().toISOString()
         markSaved(current, session, at)
         saveStore(current)
+        // Without Care, before the cloud check, or while a two-copy choice is
+        // open, the save stops on this phone. The time stamp still records when
+        // this copy changed, so Care can compare it with the cloud.
+        if (!careOn || !cloudReady.current || conflictRef.current) return
         setSync({ state: 'saving', at })
         queuePush(session, current.data[session], at, (result) => {
           // The cloud holds a later save: take it instead of losing the race.
           if (result === 'stale') void reconcile(session)
+          if (result === 'saved') {
+            const latest = store.current as Stored
+            const known = syncedAt(latest, session)
+            // Keep the later baseline if two saves finish out of order.
+            if (!known || new Date(at).getTime() >= new Date(known).getTime()) {
+              markSynced(latest, session, at)
+              saveStore(latest)
+            }
+          }
           setSync({ state: result === 'saved' ? 'saved' : 'failed', at })
         })
         return
       }
       saveStore(current)
     },
-    [reconcile, session],
+    [reconcile, session, careOn],
   )
 
   const update = useCallback(
@@ -344,10 +532,14 @@ export function PetProvider({ children }: { children: ReactNode }) {
       // The reset did not happen, so let the last local copy still go up.
       const local = current.data[session]
       const stamp = savedAt(current, session) ?? new Date().toISOString()
-      if (local) {
+      if (local && careOn) {
         setSync({ state: 'saving', at: stamp })
         queuePush(session, local, stamp, (result) => {
           if (result === 'stale') void reconcile(session)
+          if (result === 'saved') {
+            markSynced(current, session, stamp)
+            saveStore(current)
+          }
           setSync({ state: result === 'saved' ? 'saved' : 'failed', at: stamp })
         })
       }
@@ -355,13 +547,77 @@ export function PetProvider({ children }: { children: ReactNode }) {
     }
     current.data[session] = data
     markSaved(current, session, at)
+    markSynced(current, session, at)
     saveStore(current)
     setState({ users: [...current.users], ...normalizeUserData(data) })
-    setSync({ state: 'saved', at })
+    setSync(careOn ? { state: 'saved', at } : null)
     // Friends caches old posts on this device; read the cleared feed again.
     void loadCommunity()
     return true
-  }, [reconcile, session])
+  }, [reconcile, session, careOn])
+
+  /** Keep the copy the user picked and put the cloud back in step. */
+  const resolveConflict = useCallback(
+    async (choice: 'cloud' | 'phone'): Promise<'done' | 'failed' | 'changed'> => {
+      const pending = conflictRef.current
+      if (!pending) return 'done'
+      const current = store.current as Stored
+      const { email, cloud } = pending
+
+      if (choice === 'cloud') {
+        cancelQueuedPush()
+        adopt(current, email, cloud)
+        conflictRef.current = null
+        setConflict(null)
+        setSync({ state: 'saved', at: cloud.savedAt })
+        cloudReady.current = true
+        return 'done'
+      }
+
+      // Keep this phone's copy: send it up as the new cloud copy.
+      const local = current.data[email]
+      if (!local) {
+        cancelQueuedPush()
+        adopt(current, email, cloud)
+        conflictRef.current = null
+        setConflict(null)
+        setSync({ state: 'saved', at: cloud.savedAt })
+        cloudReady.current = true
+        return 'done'
+      }
+      const localAt = savedAt(current, email)
+      const at = localAt ?? new Date().toISOString()
+      if (!localAt) {
+        markSaved(current, email, at)
+        saveStore(current)
+      }
+      setSync({ state: 'saving', at })
+      const result = await pushData(email, local, at)
+      if (result === 'stale') {
+        // Another device wrote first. Read the cloud copy again and ask anew.
+        conflictRef.current = null
+        setConflict(null)
+        await reconcile(email)
+        return 'changed'
+      }
+      if (result === 'failed') {
+        setSync({ state: 'failed', at })
+        return 'failed'
+      }
+      conflictRef.current = null
+      setConflict(null)
+      markSynced(current, email, at)
+      saveStore(current)
+      cloudReady.current = true
+      setSync({ state: 'saved', at })
+      // An edit that landed during the upload still needs to go up.
+      if (savedAt(store.current as Stored, email) !== at) {
+        await reconcile(email)
+      }
+      return 'done'
+    },
+    [adopt, reconcile],
+  )
 
   const claimUsername = useCallback(
     async (raw: string): Promise<ClaimResult> => {
@@ -423,6 +679,8 @@ export function PetProvider({ children }: { children: ReactNode }) {
       state,
       session,
       sync,
+      conflict,
+      resolveConflict,
       update,
       applySitterTicks,
       createUser,
@@ -438,6 +696,8 @@ export function PetProvider({ children }: { children: ReactNode }) {
       state,
       session,
       sync,
+      conflict,
+      resolveConflict,
       update,
       applySitterTicks,
       createUser,

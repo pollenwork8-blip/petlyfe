@@ -5,15 +5,16 @@ import { Note, Tag } from '../../components/ui/Tag'
 import { rand } from '../../lib/billing'
 import { plusInfo, refreshPlan, startPlan, usePlan, type PlusInfo } from '../../lib/plus'
 
-/** What the plan adds. Kept in one list so the card, the locks and the text agree. */
+/** What PetLyfe Care adds. Kept in one list so the card and the text agree. */
 const PERKS = [
+  'Your records saved in the cloud, ready for a new phone',
+  'The same account on more than one phone',
+  'Photos and documents saved in the cloud',
   'Reminders by email, 7 days before a date is due',
-  'Pet files: insurance, pedigree and vet papers',
-  'More than one pet on the same account',
 ]
 
-/** The one paid plan, and the way to start it. */
-export function PlusCard() {
+/** PetLyfe Care: cloud saving for this account, and the way to start it. */
+export function CareCard() {
   const plan = usePlan()
   const [info, setInfo] = useState<PlusInfo | null>(null)
   const [busy, setBusy] = useState(false)
@@ -57,25 +58,25 @@ export function PlusCard() {
   return (
     <Card>
       <div className="row">
-        <b>Your plan</b>
+        <b>PetLyfe Care</b>
         <Tag>{plan.active ? 'On' : 'Not on'}</Tag>
       </div>
       <Note>
         {plan.active
-          ? 'Your plan is on until ' + until + '.'
-          : 'The daily care dates, the push message and the safety tools stay free. Plus adds the rest.'}
+          ? 'Care is on until ' + until + '. Your records and files are saved in the cloud.'
+          : 'PetLyfe Care keeps your records and files safe in the cloud. Everything works on this phone for free.'}
       </Note>
 
       {!plan.active && info?.price ? (
-        <div className="plus-price">
+        <div className="care-price">
           <b>{rand(info.price)}</b>
           <span>a month</span>
         </div>
       ) : null}
 
-      <div className="plus-perks">
+      <div className="care-perks">
         {PERKS.map((perk) => (
-          <div className="plus-perk" key={perk}>
+          <div className="care-perk" key={perk}>
             <span aria-hidden="true">✓</span>
             {perk}
           </div>
@@ -89,7 +90,7 @@ export function PlusCard() {
               {busy ? 'Opening Ozow…' : 'Pay with Ozow'}
             </Button>
           ) : (
-            <Note>The plan is not open for payment yet.</Note>
+            <Note>PetLyfe Care is not open for payment yet.</Note>
           )}
           {returning && (
             <div style={{ marginTop: 8 }}>

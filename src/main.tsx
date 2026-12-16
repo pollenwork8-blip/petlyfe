@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { SyncConflict } from './components/ui/SyncConflict'
 import { ToastProvider } from './components/ui/Toast'
 import { startHaptics } from './lib/haptics'
 import { PetProvider } from './store/PetStore'
@@ -40,6 +41,7 @@ createRoot(root).render(
     <PetProvider>
       <ToastProvider>
         <App />
+        <SyncConflict />
       </ToastProvider>
     </PetProvider>
   </StrictMode>,

@@ -13,16 +13,18 @@ import { Toggle } from '../components/ui/Toggle'
 import { formatAddress } from '../lib/address'
 import { cloudUser } from '../lib/auth'
 import { setForumMemberAddress } from '../lib/community'
+import { LISTINGS_OPEN } from '../lib/listing'
 import { formText } from '../lib/file'
 import { haptic, setHapticsEnabled } from '../lib/haptics'
 import { petName } from '../lib/pet'
+import { usePlan } from '../lib/plus'
 import { clearDeviceData } from '../lib/storage'
 import { usePet } from '../store/PetStore'
 import type { Address, Theme } from '../types'
 import { BackupCard } from './account/BackupCard'
 import { BillingCard } from './account/BillingCard'
 import { BlockedPeople } from './account/BlockedPeople'
-import { PlusCard } from './account/PlusCard'
+import { CareCard } from './account/CareCard'
 import { PushCard } from './account/PushCard'
 import { ReminderEmailCard } from './account/ReminderEmailCard'
 
@@ -35,7 +37,7 @@ const THEMES: { value: Theme; label: string }[] = [
 // One chip per section, so the long page can be reached without a long scroll.
 const JUMP = [
   { id: 'account-details', label: 'Details' },
-  { id: 'plus', label: 'Plus' },
+  { id: 'care', label: 'Care' },
   { id: 'account-alerts', label: 'Alerts' },
   { id: 'account-app', label: 'App' },
   { id: 'account-payments', label: 'Payments' },
@@ -59,6 +61,8 @@ type AccountScreenProps = {
 export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenProps) {
   const { state, session, update, signOut, resetAccountOnline } = usePet()
   const { notify } = useToast()
+  const plan = usePlan()
+  const care = plan.ready && plan.active
   const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [confirmingOnline, setConfirmingOnline] = useState(false)
@@ -117,7 +121,7 @@ export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenPr
     const ok = await resetAccountOnline()
     if (!ok) {
       setResettingOnline(false)
-      notify('Could not reset your account online. Check your connection and try again.')
+      notify('Could not reset your cloud copy. Check your connection and try again.')
     }
   }
 
@@ -202,9 +206,9 @@ export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenPr
         </FormCard>
       </div>
 
-      <div id="plus" className="jump-target">
-        <SectionTitle>PetLyfe Plus</SectionTitle>
-        <PlusCard />
+      <div id="care" className="jump-target">
+        <SectionTitle>PetLyfe Care</SectionTitle>
+        <CareCard />
       </div>
 
       <div id="account-alerts" className="jump-target">
@@ -232,7 +236,7 @@ export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenPr
 
         <PushCard />
 
-        <ReminderEmailCard onOpenPlus={() => jumpTo('plus')} />
+        <ReminderEmailCard onOpenCare={() => jumpTo('care')} />
       </div>
 
       <BlockedPeople />
@@ -262,19 +266,21 @@ export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenPr
             />
           </div>
         </Card>
-        <Card>
-          <div className="k">Walkthrough</div>
-          <Note>A quick tour of Friends, insurance claims and more. Open it again any time.</Note>
-          <div style={{ marginTop: 10 }}>
-            <Button
-              variant="ghost"
-              type="button"
-              onClick={() => onStartTour?.(account.kind === 'business' ? 'business' : 'pet')}
-            >
-              Open walkthrough
-            </Button>
-          </div>
-        </Card>
+        {(LISTINGS_OPEN || account.kind !== 'business') && (
+          <Card>
+            <div className="k">Walkthrough</div>
+            <Note>A quick tour of Friends, insurance claims and more. Open it again any time.</Note>
+            <div style={{ marginTop: 10 }}>
+              <Button
+                variant="ghost"
+                type="button"
+                onClick={() => onStartTour?.(account.kind === 'business' ? 'business' : 'pet')}
+              >
+                Open walkthrough
+              </Button>
+            </div>
+          </Card>
+        )}
       </div>
 
       <div id="account-payments" className="jump-target">
@@ -288,8 +294,9 @@ export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenPr
         <Card className="acct-danger">
           <div className="k">Reset this device</div>
           <Note>
-            This deletes your pet’s records, photos and settings on this device. It also signs
-            you out. Your account stays online. Sign in again to get it back.
+            {care
+              ? 'This deletes your pet’s records, photos and settings on this device. It also signs you out. Your cloud copy stays safe. Sign in again to get it back.'
+              : 'This deletes your pet’s records, photos and settings on this device. It also signs you out. Without PetLyfe Care, there is no cloud copy to get back.'}
           </Note>
           {confirming ? (
             <div className="row" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
@@ -321,12 +328,12 @@ export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenPr
             </div>
           )}
         </Card>
-        {cloud && (
+        {cloud && care && (
           <Card className="acct-danger">
-            <div className="k">Reset your account online</div>
+            <div className="k">Reset your cloud copy</div>
             <Note>
-              This blanks your online copy too. Your phone and any other device start again at
-              the first step. This cannot be undone.
+              This blanks your cloud copy too. Your phone and any other device start again at the
+              first step. This cannot be undone.
             </Note>
             {confirmingOnline ? (
               <div className="row" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>
@@ -348,7 +355,7 @@ export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenPr
                   }}
                   onClick={() => void resetOnline()}
                 >
-                  {resettingOnline ? 'Resetting…' : 'Reset everything online'}
+                  {resettingOnline ? 'Resetting…' : 'Reset everything in the cloud'}
                 </Button>
               </div>
             ) : (
@@ -359,7 +366,7 @@ export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenPr
                   style={{ color: 'var(--danger)' }}
                   onClick={() => setConfirmingOnline(true)}
                 >
-                  Reset account online
+                  Reset cloud copy
                 </Button>
               </div>
             )}

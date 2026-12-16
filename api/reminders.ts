@@ -87,7 +87,7 @@ function emailHtml(items: Due[]): string {
     '<p style="margin:16px 0 0;"><a href="' +
     APP_URL +
     '" style="display:inline-block;background:#145C42;color:#FFFDF8;text-decoration:none;padding:11px 18px;border-radius:10px;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:bold;">Open PetLyfe</a></p>' +
-    '<p style="margin:18px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#4E554B;">You get this because email reminders are on and PetLyfe Plus is active. Turn them off in Account → Notifications.</p>' +
+    '<p style="margin:18px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:1.6;color:#4E554B;">You get this because email reminders are on and PetLyfe Care is active. Turn them off in Account → Notifications.</p>' +
     '</td></tr>' +
     '<tr><td style="padding:14px 22px;background:#F8F1DF;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#4E554B;">PetLyfe Group (Pty) Ltd · Gauteng, South Africa</td></tr>' +
     '</table></td></tr></table></body></html>'
@@ -161,7 +161,7 @@ async function reminderRun(req: any, res: any) {
     const accounts = (await prefs.json()) as Row[]
     const mailTo = new Map(accounts.map((row) => [row.user_id, row.email || '']))
 
-    // Email reminders are a PetLyfe Plus feature. Push stays free, so a phone
+    // Email reminders are a PetLyfe Care feature. Push stays free, so a phone
     // still gets the care message without the plan. A failed read sends no
     // email: the push still goes out, and the next daily run tries again.
     const plans = await fetch(

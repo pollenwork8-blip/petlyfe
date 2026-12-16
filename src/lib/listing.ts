@@ -2,8 +2,14 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { supabase } from './supabase'
 
 /**
+ * The Market business listing role is hidden until launch. Set this to true
+ * when the listing sign-up is ready to open.
+ */
+export const LISTINGS_OPEN = false
+
+/**
  * The paid month of a Market business listing on this account. This is its own
- * charge, not PetLyfe Plus. The database holds the end date; this file reads it
+ * charge, not PetLyfe Care. The database holds the end date; this file reads it
  * and keeps one copy for the Market screen.
  */
 export type ListingMonth = { active: boolean; until: string | null }

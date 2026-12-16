@@ -10,9 +10,9 @@ import { usePet } from '../../store/PetStore'
 
 /**
  * The switch for email reminders. It is kept apart from the on-device toggles
- * because it is the only one that leaves the browser, and it needs PetLyfe Plus.
+ * because it is the only one that leaves the browser, and it needs PetLyfe Care.
  */
-export function ReminderEmailCard({ onOpenPlus }: { onOpenPlus?: () => void }) {
+export function ReminderEmailCard({ onOpenCare }: { onOpenCare?: () => void }) {
   const { state, session } = usePet()
   const { notify } = useToast()
   const plan = usePlan()
@@ -65,7 +65,7 @@ export function ReminderEmailCard({ onOpenPlus }: { onOpenPlus?: () => void }) {
         label="Reminders by email"
         description={
           locked
-            ? 'Part of PetLyfe Plus'
+            ? 'Part of PetLyfe Care'
             : fallback
               ? '7 days before a due date, to ' + (email || fallback)
               : 'Add an email to your details first'
@@ -74,7 +74,7 @@ export function ReminderEmailCard({ onOpenPlus }: { onOpenPlus?: () => void }) {
         disabled={saving}
         onToggle={() => {
           if (locked) {
-            onOpenPlus?.()
+            onOpenCare?.()
             return
           }
           if (!saving) void change(!enabled)
@@ -82,11 +82,11 @@ export function ReminderEmailCard({ onOpenPlus }: { onOpenPlus?: () => void }) {
       />
       {locked ? (
         <>
-          <Note>Email reminders are part of PetLyfe Plus. Your phone reminders still work.</Note>
-          {onOpenPlus && (
+          <Note>Email reminders are part of PetLyfe Care. Your phone reminders stay free.</Note>
+          {onOpenCare && (
             <div style={{ marginTop: 8 }}>
-              <Button type="button" variant="ghost" onClick={onOpenPlus}>
-                See PetLyfe Plus
+              <Button type="button" variant="ghost" onClick={onOpenCare}>
+                See PetLyfe Care
               </Button>
             </div>
           )}

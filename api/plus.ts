@@ -1,5 +1,5 @@
 /**
- * Starts one month of PetLyfe Plus through Ozow.
+ * Starts one month of PetLyfe Care through Ozow.
  *
  * The amount comes from the server, never from the browser, so a page cannot
  * ask for a one-rand month. The payment row is written first and the Ozow
@@ -190,7 +190,7 @@ export default async function handler(req: any, res: any) {
   const started = await write(e, {
     reference,
     amount,
-    detail: 'PetLyfe Plus · 1 month',
+    detail: 'PetLyfe Care · 1 month',
     status: 'New',
     user_id: userId,
   })

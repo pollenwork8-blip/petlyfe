@@ -5,7 +5,7 @@ import { Empty } from '../components/ui/Empty'
 import { Field, Input, Select } from '../components/ui/Field'
 import { FormActions } from '../components/ui/FormCard'
 import { ImageViewer } from '../components/ui/ImageViewer'
-import { PlusLock } from '../components/ui/PlusLock'
+import { CareLock } from '../components/ui/CareLock'
 import { Note, Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { formFile, formText, readFile, readImage } from '../lib/file'
@@ -53,12 +53,10 @@ function DocActions({ file, onView }: { file: FileData; onView: (src: string) =>
   )
 }
 
-export function PetFilesScreen({ onOpenPlus }: { onOpenPlus?: () => void }) {
+export function PetFilesScreen({ onOpenCare }: { onOpenCare?: () => void }) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const plan = usePlan()
-  // Documents stay readable; only new ones need the plan.
-  const locked = plan.ready && !plan.active
   const [adding, setAdding] = useState(false)
   const [busy, setBusy] = useState(false)
   const [preview, setPreview] = useState<string | null>(null)
@@ -122,10 +120,11 @@ export function PetFilesScreen({ onOpenPlus }: { onOpenPlus?: () => void }) {
     <>
       <h2>Pet files</h2>
 
-      {locked && !adding && (
-        <PlusLock title="Pet files are part of PetLyfe Plus" onOpenPlus={onOpenPlus}>
-          Keep insurance, pedigree and vet papers in one place. Your saved documents stay open.
-        </PlusLock>
+      {plan.ready && !plan.active && !adding && (
+        <CareLock title="Save your files in the cloud" onOpenCare={onOpenCare}>
+          Your files stay on this phone for free. With PetLyfe Care, they are saved in the cloud and
+          open on any phone.
+        </CareLock>
       )}
 
       {state.files.length === 0 && !adding && (
@@ -135,11 +134,9 @@ export function PetFilesScreen({ onOpenPlus }: { onOpenPlus?: () => void }) {
             title="No documents yet"
             hint="Keep insurance, pedigree and adoption papers here."
             action={
-              locked ? undefined : (
-                <Button type="button" onClick={() => setAdding(true)}>
-                  Add document
-                </Button>
-              )
+              <Button type="button" onClick={() => setAdding(true)}>
+                Add document
+              </Button>
             }
           />
         </Card>
@@ -216,15 +213,18 @@ export function PetFilesScreen({ onOpenPlus }: { onOpenPlus?: () => void }) {
           </form>
         </Card>
       ) : (
-        state.files.length > 0 &&
-        !locked && (
+        state.files.length > 0 && (
           <div style={{ marginTop: 8 }}>
             <Button onClick={() => setAdding(true)}>+ Add document</Button>
           </div>
         )
       )}
 
-      <Note>Images and PDFs up to 10 MB.</Note>
+      <Note>
+        {plan.active
+          ? 'Images and PDFs up to 10 MB. Files are saved in the cloud.'
+          : 'Images and PDFs. On this phone, PDFs stay under 700 KB.'}
+      </Note>
 
       <ImageViewer src={preview} alt="Pet document" onClose={() => setPreview(null)} />
     </>

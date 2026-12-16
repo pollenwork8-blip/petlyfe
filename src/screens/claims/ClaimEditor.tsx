@@ -119,16 +119,16 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
   const due = claimDueDate(draft)
   const pct = readiness.total ? Math.round((readiness.ready / readiness.total) * 100) : 100
 
-  /** One short line: did the newest save reach the account, or stay on this phone? */
+  /** One short line: did the newest save reach the cloud, or stay on this phone? */
   const cloudLine = !sync
-    ? 'Only on this phone. Sign in to open this claim on another phone.'
+    ? 'Only on this phone. PetLyfe Care saves it in the cloud.'
     : sync.state === 'saving'
-      ? 'Saving to your account…'
+      ? 'Saving to the cloud…'
       : sync.state === 'failed'
-        ? 'Not on your account yet. It is only on this phone.'
+        ? 'Not in the cloud yet. It is still on this phone.'
         : sync.at
-          ? 'On your account. Saved ' + timeAgo(sync.at) + '.'
-          : 'On your account.'
+          ? 'Saved in the cloud ' + timeAgo(sync.at) + '.'
+          : 'Saved in the cloud.'
   const cloudMiss = !sync || sync.state === 'failed'
 
   const set = (change: Partial<Claim>) => setDraft((current) => ({ ...current, ...change }))

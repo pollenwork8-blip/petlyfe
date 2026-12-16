@@ -2,10 +2,11 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { supabase } from './supabase'
 
 /**
- * PetLyfe Plus on this account. The database holds the end date; this file
- * reads it and keeps one copy for every screen. The server checks the plan
- * again before it sends an email, so this copy only decides what the screens
- * show.
+ * PetLyfe Care on this account. The database holds the end date; this file
+ * reads it and keeps one copy for every screen. Care covers cloud saving,
+ * cloud files and email reminders. The server checks the plan again before it
+ * sends an email, so this copy decides what the screens show and when a save
+ * or upload goes to the cloud.
  */
 export type Plan = { active: boolean; until: string | null }
 
@@ -95,6 +96,15 @@ export function usePlan(): PlanState {
     void refreshPlan()
   }, [])
   return plan
+}
+
+/**
+ * Whether PetLyfe Care is on for this account. Reads the plan again first, so
+ * a save or upload never goes to the cloud on a guess.
+ */
+export async function careActive(): Promise<boolean> {
+  await refreshPlan()
+  return state.active
 }
 
 /** Whether a month can be bought now, and the price the server set. */

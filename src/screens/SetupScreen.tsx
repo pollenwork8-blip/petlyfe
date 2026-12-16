@@ -184,6 +184,7 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
     }))
 
     update((draft) => {
+      if (!draft.acct.kind) draft.acct.kind = 'pet'
       draft.pet = {
         ...draft.pet,
         name: cleanName,

@@ -341,7 +341,7 @@ function OverviewPanel({
         </div>
         <div className="stat">
           <b>{show(data?.plus)}</b>
-          <span>Plus plans active</span>
+          <span>Care plans active</span>
         </div>
         <div className="stat">
           <b>{show(data?.phones)}</b>
