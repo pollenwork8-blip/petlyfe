@@ -11,6 +11,7 @@ import { pullSitterTicks } from '../../lib/sitter'
 import { usePet } from '../../store/PetStore'
 import type { LogEntry, WeekTask } from '../../types'
 import { CareCalendar } from '../records/CareCalendar'
+import { CareStreak } from './CareStreak'
 import { WeeklyPlan } from './WeeklyPlan'
 import { WeeklyRecap } from './WeeklyRecap'
 
@@ -367,6 +368,8 @@ export function HouseholdLog() {
           </Slide>
         </div>
       </Card>
+
+      <CareStreak />
 
       <WeeklyRecap />
 
