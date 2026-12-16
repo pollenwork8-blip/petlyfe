@@ -1187,6 +1187,51 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .sheet-card b{display:block}
 .sheet-card .note{display:block;margin-top:2px}
 
+/* First-run pet setup: a short three-step card that ends on Activity. */
+.setup{max-width:430px}
+.setup-panel .auth-logo{margin-bottom:14px}
+.setup-progress{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 14px}
+.setup-progress>span{font-size:11px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.setup-bars{display:flex;gap:4px}
+.setup-bars i{display:block;width:24px;height:4px;border-radius:999px;background:var(--line)}
+.setup-bars i.on{background:var(--acc)}
+.setup-panel .auth-head{text-align:left;margin-bottom:14px;animation:screen-in .18s ease-out both}
+.setup-panel .auth-head h1{font-size:23px}
+.setup-panel .auth-head p{text-align:left;margin:6px 0 0;max-width:none;font-size:12.5px}
+.setup-step{animation:screen-in .18s ease-out both}
+.setup-photo{margin:0 0 12px}
+.setup-photo .av{width:64px;height:64px;font-size:28px;background:var(--acc-soft);color:var(--acc);box-shadow:inset 0 0 0 1px var(--line)}
+.setup-photo .actions{align-items:center}
+.setup-group{margin-top:10px}
+.setup-step .note{display:block;margin-top:12px;font-size:11.5px;line-height:1.5}
+.setup-task-list{display:grid;gap:8px;margin-top:4px}
+.setup-task{display:flex;align-items:center;gap:10px;min-height:48px;margin:0;padding:10px 12px;
+  border-radius:14px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line);
+  color:var(--ink);font-size:13.5px;font-weight:700;letter-spacing:0;line-height:1.3;cursor:pointer}
+.setup-task.on{background:var(--acc-soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 35%,transparent)}
+.setup-task span{min-width:0;overflow-wrap:anywhere}
+.setup-panel input[type=checkbox]{appearance:none;display:inline-grid;place-content:center;flex:none;
+  width:20px;height:20px;padding:0;margin:0;border:1.5px solid var(--line-strong);border-radius:6px;
+  background:var(--card);box-shadow:none;cursor:pointer}
+.setup-panel input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
+.setup-actions{display:flex;gap:8px;margin-top:16px}
+.setup-actions button{min-height:46px}
+.setup-next{flex:1}
+.setup-cancel{width:100%;margin-top:8px}
+.setup-choices{display:grid;gap:10px}
+.setup-choice{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;text-align:left;
+  border-radius:16px;background:var(--field);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);
+  transition:background-color .16s ease,box-shadow .16s ease,transform .16s ease}
+.setup-choice:hover{background:var(--acc-soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 35%,transparent);filter:none}
+.setup-choice-icon{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:12px;background:var(--acc-soft);color:var(--acc)}
+.setup-choice-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.setup-choice-body b{font-family:var(--font-head);font-size:15px;font-weight:800;letter-spacing:-.015em;line-height:1.25}
+.setup-choice-body span{display:block;color:var(--mute);font-size:11.5px;font-weight:600;line-height:1.45}
+.setup-choice-note{margin:14px 2px 0;color:var(--mute);font-size:11.5px;line-height:1.5;text-align:center}
+@media (max-width:360px){
+  .setup-task{min-height:46px;padding:9px 10px}
+}
+
 /* Sitter link: the owner's panel on Profile, and the read-only care page a
    sitter opens from the shared link. */
 .profile-actions{flex-wrap:wrap;justify-content:flex-start}

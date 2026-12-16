@@ -7,11 +7,14 @@ import { AuthScreen } from './screens/AuthScreen'
 import { InstallScreen } from './screens/InstallScreen'
 import { MapScreen } from './screens/MapScreen'
 import { ResetPasswordScreen } from './screens/ResetPasswordScreen'
+import { SetupScreen } from './screens/SetupScreen'
 import { SitterScreen } from './screens/SitterScreen'
+import { StartChoice } from './screens/StartChoice'
 import { emailLink, isRecoveryLink, linkError } from './lib/auth'
+import { hasPetProfile } from './lib/pet'
 import { isInstalled } from './lib/install'
 import { setHapticsEnabled } from './lib/haptics'
-import { TAB_KEY } from './lib/storage'
+import { loadPet, TAB_KEY } from './lib/storage'
 import { isTrackerActive } from './lib/tracker'
 import { usePet } from './store/PetStore'
 import type { AppState, Group, Tab } from './types'
@@ -112,17 +115,19 @@ function shareToken(): string | null {
 }
 
 function loadTab(state: AppState): Tab {
-  // Activity is the tracker's screen. Until one is activated it has nothing to
-  // show that works today, so those accounts open on the pet's profile instead.
+  // Activity opens by default once a tracker is active. Other accounts start on
+  // the profile, but may return to Activity when they have a pet profile.
   const tracked = isTrackerActive(state.tracker)
-  const home: Tab = tracked ? 'activity' : 'profile'
+  const canActivity = tracked || hasPetProfile(state.pet)
+  // A business account has no pet to show, so its home is the Market listing card.
+  const home: Tab = tracked ? 'activity' : state.acct.kind === 'business' ? 'market' : 'profile'
   try {
     // Marketing links can name a screen, e.g. /?tab=shop from the waitlist.
     const requested = new URLSearchParams(window.location.search).get('tab')
     const saved = requested ?? localStorage.getItem(TAB_KEY)
     const id = saved ? (LEGACY_TABS[saved] ?? saved) : null
     if (id && TABS.includes(id as Tab)) {
-      if (id === 'activity' && !tracked) return home
+      if (id === 'activity' && !canActivity) return home
       return id as Tab
     }
   } catch {
@@ -139,7 +144,7 @@ function groupOf(tab: Tab): Group | null {
 }
 
 export function App() {
-  const { state, session, signOut } = usePet()
+  const { state, session, signOut, update } = usePet()
   const [tab, setTab] = useState<Tab>(() => loadTab(state))
   // Read before Supabase consumes the link's tokens: only a reset link needs
   // the extra step, a confirmation link goes straight into the app.
@@ -148,7 +153,7 @@ export function App() {
   // always opens a browser, so the link has to finish there. A normal visit
   // still gets the install steps.
   const [linked] = useState(() => emailLink())
-  // A sitter link opens the care page for anyone who holds it.
+  // A sitter link opens the read-only care page for anyone who holds it.
   const [share] = useState<string | null>(() => shareToken())
   // The last sub-tab visited in each group, so tapping a bottom-nav item returns
   // you to where you were (Vaccines, Records, …) instead of resetting to Profile.
@@ -249,6 +254,56 @@ export function App() {
       <div className="app auth-shell">
         <main>
           <AuthScreen />
+        </main>
+      </div>
+    )
+  }
+
+  // A new account says what it is for before pet setup. A business skips pet
+  // setup and opens the Market. An owner with any named pet is never asked.
+  const isBusiness = state.acct.kind === 'business'
+  const hasAnyPet = state.pets.some((slot) => hasPetProfile(slot.pet))
+  if (!hasPetProfile(state.pet) && !isBusiness && !state.acct.kind && !hasAnyPet) {
+    return (
+      <div className="app auth-shell">
+        <main>
+          <StartChoice
+            onPick={(kind) => {
+              update((draft) => {
+                draft.acct.kind = kind
+              })
+              if (kind === 'business') setTab('market')
+            }}
+          />
+        </main>
+      </div>
+    )
+  }
+
+  // A first pet or a newly added pet starts blank. Finish setup before the main
+  // app opens, so Activity has a name and tasks from the first visit. A second
+  // pet can be cancelled: drop the blank pet and return to the first pet.
+  if (!hasPetProfile(state.pet) && !isBusiness) {
+    const cancelSetup = state.pets.some(
+      (slot) => slot.id !== state.active && hasPetProfile(slot.pet),
+    )
+      ? () => {
+          update((draft) => {
+            const index = draft.pets.findIndex((slot) => slot.id === draft.active)
+            const back = draft.pets.find(
+              (slot) => slot.id !== draft.active && hasPetProfile(slot.pet),
+            )
+            if (index < 0 || !back) return
+            draft.pets.splice(index, 1)
+            loadPet(draft, back.id)
+          })
+          setTab('profile')
+        }
+      : undefined
+    return (
+      <div className="app auth-shell">
+        <main>
+          <SetupScreen onDone={() => setTab('activity')} onCancel={cancelSetup} />
         </main>
       </div>
     )

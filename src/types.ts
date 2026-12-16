@@ -74,6 +74,9 @@ export type Tracker = {
 /** One activity the owner added to the household log, with the icon it shows. */
 export type LogKind = { what: string; label: string; icon: string; tone: string }
 
+/** What the account is for. Unset means the person has not been asked yet. */
+export type AccountKind = 'pet' | 'business'
+
 export type Account = {
   owner: string
   email: string
@@ -92,6 +95,8 @@ export type Account = {
   /** The Market area this account last picked, so another account on the same
    * phone keeps its own. */
   marketArea?: string
+  /** True for a grooming business: it skips pet setup and opens on the Market. */
+  kind?: AccountKind
   /** Activities this owner added to the household log, each with its own icon. */
   logKinds?: LogKind[]
   /** New names and icons for the default tap buttons, keyed by the kind they keep. */

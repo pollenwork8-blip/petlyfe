@@ -180,6 +180,7 @@ export function MarketScreen() {
   const bookRef = useRef<HTMLDivElement>(null)
   const suggestions = state.market
   const listing = myListing
+  const isBusiness = state.acct.kind === 'business'
   const where = [state.acct.address.suburb, state.acct.address.city].filter(Boolean).join(', ')
   const openProvider = providers.find((entry) => entry.key === openKey) ?? null
   // A business with an approved listing keeps that card only, so the Market
@@ -394,8 +395,112 @@ export function MarketScreen() {
     })
   }
 
+  // A business account lands on the Market, so its listing card comes first.
+  const ownerPanel =
+    showListing && month.active ? (
+      <ProviderListingForm
+        place={where}
+        previous={listing?.status === 'rejected' ? listing : undefined}
+        onCancel={() => setShowListing(false)}
+        onSubmitted={() => {
+          setShowListing(false)
+          void refresh()
+        }}
+      />
+    ) : listing ? (
+      <Card className="market-listing">
+        <div className="row">
+          <div className="k">Your Market listing</div>
+          <Tag>{LISTING_STATUS[listing.status]}</Tag>
+        </div>
+        <b>{listing.business}</b>
+        <Note>
+          {[listing.areas, listing.insurance].filter(Boolean).join(' · ')} · sent{' '}
+          {fmt(listing.submitted)}
+        </Note>
+        <div className="market-listing-link">
+          <Note>
+            {listing.status === 'approved'
+              ? 'Your card is in the Market. Open it on any phone to check how it looks, or send the address to customers.'
+              : 'The Market opens at petlyfe.co.za/app?tab=market. Your card shows there once PetLyfe approves it.'}
+          </Note>
+          <a className="btn ghost" href={MARKET_LINK} target="_blank" rel="noopener noreferrer">
+            <Icon name="shop" size={14} />
+            Open the Market
+          </a>
+        </div>
+        {listing.status === 'pending' && (
+          <>
+            <Button variant="ghost" type="button" onClick={() => void withdraw(listing)}>
+              Withdraw request
+            </Button>
+          </>
+        )}
+        {listing.status === 'rejected' && (
+          <>
+            {listing.declineReason && (
+              <div className="market-decline">
+                <b>Why PetLyfe declined this</b>
+                <span>{listing.declineReason}</span>
+              </div>
+            )}
+            {month.active ? (
+              <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
+                Send details again
+              </Button>
+            ) : (
+              <Note>Your listing month has ended. Pay for a month to send details again.</Note>
+            )}
+          </>
+        )}
+      </Card>
+    ) : (
+      <Card className="market-owner">
+        <div className="row">
+          <div className="k with-ic">
+            <Icon name="shop" size={12} />
+            Are you a mobile groomer?
+          </div>
+          <Tag>Business</Tag>
+        </div>
+        {month.active ? (
+          <>
+            <Note>
+              Your listing month is on
+              {month.until ? ' until ' + fmt(month.until.slice(0, 10)) : ''}. Send your
+              business details to PetLyfe.
+            </Note>
+            <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
+              Ask to be listed
+            </Button>
+          </>
+        ) : (
+          <>
+            <Note>
+              A listing in the Market is its own charge, one month at a time. Browsing and
+              booking stay free for pet owners.
+            </Note>
+            {charge?.ready && charge.price ? (
+              <Button type="button" disabled={paying} onClick={() => void payListing()}>
+                {paying ? 'Opening Ozow…' : 'Pay ' + rand(charge.price) + ' for one month'}
+              </Button>
+            ) : (
+              <Note>The listing charge is not open for payment yet.</Note>
+            )}
+            {returning && (
+              <Button variant="ghost" type="button" onClick={() => void refreshListing()}>
+                I have paid — check again
+              </Button>
+            )}
+            {payNote && <Note>{payNote}</Note>}
+          </>
+        )}
+      </Card>
+    )
+
   return (
     <div className="market-page">
+      {isBusiness && !openProvider && ownerPanel}
       {!openProvider && (
       <Card className="market-cover">
         <img
@@ -811,106 +916,7 @@ export function MarketScreen() {
         )}
       </Card>
 
-      {showListing && month.active ? (
-        <ProviderListingForm
-          place={where}
-          previous={listing?.status === 'rejected' ? listing : undefined}
-          onCancel={() => setShowListing(false)}
-          onSubmitted={() => {
-            setShowListing(false)
-            void refresh()
-          }}
-        />
-      ) : listing ? (
-        <Card className="market-listing">
-          <div className="row">
-            <div className="k">Your Market listing</div>
-            <Tag>{LISTING_STATUS[listing.status]}</Tag>
-          </div>
-          <b>{listing.business}</b>
-          <Note>
-            {[listing.areas, listing.insurance].filter(Boolean).join(' · ')} · sent{' '}
-            {fmt(listing.submitted)}
-          </Note>
-          <div className="market-listing-link">
-            <Note>
-              {listing.status === 'approved'
-                ? 'Your card is in the Market. Open it on any phone to check how it looks, or send the address to customers.'
-                : 'The Market opens at petlyfe.co.za/app?tab=market. Your card shows there once PetLyfe approves it.'}
-            </Note>
-            <a className="btn ghost" href={MARKET_LINK} target="_blank" rel="noopener noreferrer">
-              <Icon name="shop" size={14} />
-              Open the Market
-            </a>
-          </div>
-          {listing.status === 'pending' && (
-            <>
-              <Button variant="ghost" type="button" onClick={() => void withdraw(listing)}>
-                Withdraw request
-              </Button>
-            </>
-          )}
-          {listing.status === 'rejected' && (
-            <>
-              {listing.declineReason && (
-                <div className="market-decline">
-                  <b>Why PetLyfe declined this</b>
-                  <span>{listing.declineReason}</span>
-                </div>
-              )}
-              {month.active ? (
-                <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
-                  Send details again
-                </Button>
-              ) : (
-                <Note>Your listing month has ended. Pay for a month to send details again.</Note>
-              )}
-            </>
-          )}
-        </Card>
-      ) : (
-        <Card className="market-owner">
-          <div className="row">
-            <div className="k with-ic">
-              <Icon name="shop" size={12} />
-              Are you a mobile groomer?
-            </div>
-            <Tag>Business</Tag>
-          </div>
-          {month.active ? (
-            <>
-              <Note>
-                Your listing month is on
-                {month.until ? ' until ' + fmt(month.until.slice(0, 10)) : ''}. Send your
-                business details to PetLyfe.
-              </Note>
-              <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
-                Ask to be listed
-              </Button>
-            </>
-          ) : (
-            <>
-              <Note>
-                A listing in the Market is its own charge, one month at a time. Browsing and
-                booking stay free for pet owners.
-              </Note>
-              {charge?.ready && charge.price ? (
-                <Button type="button" disabled={paying} onClick={() => void payListing()}>
-                  {paying ? 'Opening Ozow…' : 'Pay ' + rand(charge.price) + ' for one month'}
-                </Button>
-              ) : (
-                <Note>The listing charge is not open for payment yet.</Note>
-              )}
-              {returning && (
-                <Button variant="ghost" type="button" onClick={() => void refreshListing()}>
-                  I have paid — check again
-                </Button>
-              )}
-              {payNote && <Note>{payNote}</Note>}
-            </>
-          )}
-        </Card>
-      )}
+      {!isBusiness && ownerPanel}
     </div>
   )
 }
