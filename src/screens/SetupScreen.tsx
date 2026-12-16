@@ -14,6 +14,8 @@ import type { FileData, WeekTask } from '../types'
 
 type SetupType = 'dog' | 'cat'
 
+const GENDERS = ['Female', 'Male']
+
 const TASK_OPTIONS: Record<SetupType, { what: string; start: boolean }[]> = {
   dog: [
     { what: 'Morning walk', start: true },
@@ -44,12 +46,13 @@ type SetupScreenProps = {
 }
 
 /**
- * First-run pet setup: pet details, optional basics, then today's care tasks.
+ * First-run pet setup: pet details, basics and home, then today's care tasks.
  * Saving opens the Activity dashboard with the chosen tasks ready to tap.
  */
 export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
   const { state, update } = usePet()
   const [step, setStep] = useState(0)
+  const [dir, setDir] = useState<'next' | 'back'>('next')
   const [name, setName] = useState(state.pet.name)
   const [nameError, setNameError] = useState('')
   const [type, setType] = useState<SetupType>(() =>
@@ -57,13 +60,24 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
   )
   const [photo, setPhoto] = useState<FileData>(state.pet.photo ?? null)
   const [birthday, setBirthday] = useState(state.pet.birthday)
+  const [gender, setGender] = useState(state.pet.gender)
   const [breed, setBreed] = useState(state.pet.breed ?? '')
+  const [microchip, setMicrochip] = useState(state.pet.microchip ?? '')
+  const [phone, setPhone] = useState(state.acct.phone)
+  const [street, setStreet] = useState(state.acct.address.street)
+  const [suburb, setSuburb] = useState(state.acct.address.suburb)
+  const [city, setCity] = useState(state.acct.address.city)
+  const [province, setProvince] = useState(state.acct.address.province)
+  const [postal, setPostal] = useState(state.acct.address.postal)
   const [selected, setSelected] = useState<string[] | null>(null)
+  const [custom, setCustom] = useState<string[]>([])
+  const [customName, setCustomName] = useState('')
+  const [customError, setCustomError] = useState('')
 
   // Start with useful tasks ticked. A type change brings in that pet's list.
   useEffect(() => {
-    if (step === 2 && selected === null) setSelected(defaultTasks(type))
-  }, [step, selected, type])
+    if (step === 2 && selected === null) setSelected([...defaultTasks(type), ...custom])
+  }, [step, selected, type, custom])
 
   useEffect(() => {
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -71,7 +85,8 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
   }, [step])
 
   const label = name.trim() || 'your pet'
-  const chosen = selected ?? defaultTasks(type)
+  const options = [...TASK_OPTIONS[type].map((option) => option.what), ...custom]
+  const chosen = selected ?? [...defaultTasks(type), ...custom]
 
   const choosePhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0] ?? null
@@ -82,25 +97,51 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
 
   const chooseType = (next: SetupType) => {
     if (next === type) return
+    const keepCustom = custom.filter((what) => chosen.includes(what))
     setType(next)
-    setSelected(null)
+    setSelected([...defaultTasks(next), ...keepCustom])
   }
 
   const toggleTask = (what: string) => {
-    const current = selected ?? defaultTasks(type)
     setSelected(
-      current.includes(what) ? current.filter((item) => item !== what) : [...current, what],
+      chosen.includes(what) ? chosen.filter((item) => item !== what) : [...chosen, what],
     )
   }
 
   const toggleAllTasks = () => {
-    const all = TASK_OPTIONS[type].map((option) => option.what)
-    setSelected(chosen.length === all.length ? [] : all)
+    setSelected(chosen.length === options.length ? [] : [...options])
+  }
+
+  const addCustom = () => {
+    const what = customName.trim().replace(/\s+/g, ' ')
+    if (what.length < 2) {
+      setCustomError('Give the activity a name.')
+      return
+    }
+    if (options.some((item) => item.toLowerCase() === what.toLowerCase())) {
+      setCustomError('That activity is already in the list.')
+      return
+    }
+    setCustomError('')
+    setCustom([...custom, what])
+    setSelected([...chosen, what])
+    setCustomName('')
+  }
+
+  const removeCustom = (what: string) => {
+    setCustom((items) => items.filter((item) => item !== what))
+    setSelected(chosen.filter((item) => item !== what))
+    if (customError) setCustomError('')
+  }
+
+  const goTo = (next: number) => {
+    setDir(next < step ? 'back' : 'next')
+    setStep(next)
   }
 
   const back = () => {
     setNameError('')
-    setStep((current) => Math.max(0, current - 1))
+    goTo(Math.max(0, step - 1))
   }
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -111,18 +152,19 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
         return
       }
       setNameError('')
-      setStep(1)
+      goTo(1)
       return
     }
     if (step === 1) {
-      setStep(2)
+      goTo(2)
       return
     }
 
     const cleanName = name.trim().replace(/\s+/g, ' ')
     if (!cleanName) {
-      setStep(0)
       setNameError('Enter your pet’s name to continue.')
+      setDir('back')
+      setStep(0)
       return
     }
 
@@ -132,9 +174,9 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
         .filter((task) => task.day === day)
         .map((task) => task.what.trim().toLowerCase()),
     )
-    const picked = TASK_OPTIONS[type]
-      .map((option) => option.what)
-      .filter((what) => chosen.includes(what) && !kept.has(what.toLowerCase()))
+    const picked = options.filter(
+      (what) => chosen.includes(what) && !kept.has(what.toLowerCase()),
+    )
     const base = Date.now()
     const tasks: WeekTask[] = picked.map((what, index) => ({
       id: base + index,
@@ -148,8 +190,18 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
         name: cleanName,
         emoji: type,
         birthday: birthday.trim(),
+        gender,
         breed: breed.trim(),
+        microchip: microchip.trim(),
         photo,
+      }
+      draft.acct.phone = phone.trim()
+      draft.acct.address = {
+        street: street.trim(),
+        suburb: suburb.trim(),
+        city: city.trim(),
+        province: province.trim(),
+        postal: postal.trim(),
       }
       if (tasks.length) draft.week = [...(draft.week ?? []), ...tasks]
     })
@@ -162,8 +214,9 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
     step === 0
       ? 'Start with the name you call your pet.'
       : step === 1
-        ? 'Both fields are optional. Add what you know.'
+        ? 'Add what you know now. You can change it later.'
         : 'Choose what you do for ' + label + ' today. These become one-tap buttons in Today’s log.'
+  const stepClass = 'setup-step' + (dir === 'back' ? ' back' : '')
 
   return (
     <div className="auth setup">
@@ -173,12 +226,26 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
         </span>
 
         <div className="setup-progress">
-          <span>{`Step ${step + 1} of 3 · ${STEP_NAMES[step]}`}</span>
-          <div className="setup-bars" aria-hidden="true">
-            {[0, 1, 2].map((index) => (
-              <i key={index} className={index <= step ? 'on' : undefined} />
+          <ol className="setup-steps" aria-label="Setup steps">
+            {STEP_NAMES.map((stepName, index) => (
+              <li
+                key={stepName}
+                className={index < step ? 'done' : index === step ? 'on' : undefined}
+                aria-current={index === step ? 'step' : undefined}
+              >
+                <span className="setup-dot" aria-hidden="true">
+                  {index < step ? <Icon name="check" size={11} /> : index + 1}
+                </span>
+                <span className="setup-step-label">{stepName}</span>
+              </li>
             ))}
+          </ol>
+          <div className="setup-meter" aria-hidden="true">
+            <i key={step} style={{ width: `${((step + 1) / STEP_NAMES.length) * 100}%` }} />
           </div>
+          <span className="sr-only">
+            Step {step + 1} of {STEP_NAMES.length}: {STEP_NAMES[step]}
+          </span>
         </div>
 
         <div className="auth-head" key={step}>
@@ -188,7 +255,7 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
 
         <form onSubmit={submit} noValidate>
           {step === 0 && (
-            <div className="setup-step" key="details">
+            <div className={stepClass} key="details">
               <div className="setup-photo">
                 <label className="setup-photo-pick">
                   <span className="av" aria-hidden="true">
@@ -267,7 +334,7 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
           )}
 
           {step === 1 && (
-            <div className="setup-step" key="basics">
+            <div className={stepClass} key="basics">
               <Field label="Birthday">
                 <Input
                   type="date"
@@ -276,6 +343,20 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
                   value={birthday}
                   onChange={(event) => setBirthday(event.target.value)}
                 />
+              </Field>
+              <Field label="Gender">
+                <select
+                  name="gender"
+                  value={gender}
+                  onChange={(event) => setGender(event.target.value)}
+                >
+                  <option value="">Not set</option>
+                  {GENDERS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
               </Field>
               <Field label="Breed">
                 <Input
@@ -286,42 +367,164 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
                   autoComplete="off"
                 />
               </Field>
-              <Note>You can add or change these later on the profile.</Note>
+              <Field label="Microchip no.">
+                <Input
+                  name="microchip"
+                  value={microchip}
+                  onChange={(event) => setMicrochip(event.target.value)}
+                  placeholder="985113000123456"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={24}
+                />
+              </Field>
+
+              <div className="setup-section">
+                <span className="k with-ic">
+                  <Icon name="home" size={12} /> Home and contact
+                </span>
+                <Note>Your phone and home show on {label}’s ID card.</Note>
+                <Field label="Phone">
+                  <Input
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    value={phone}
+                    onChange={(event) => setPhone(event.target.value)}
+                    placeholder="082 000 0000"
+                    autoComplete="tel"
+                  />
+                </Field>
+                <Field label="Street address">
+                  <Input
+                    name="street"
+                    value={street}
+                    onChange={(event) => setStreet(event.target.value)}
+                    placeholder="14 Elm Street"
+                    autoComplete="address-line1"
+                  />
+                </Field>
+                <Field label="Suburb">
+                  <Input
+                    name="suburb"
+                    value={suburb}
+                    onChange={(event) => setSuburb(event.target.value)}
+                    placeholder="Bryanston"
+                    autoComplete="address-line2"
+                  />
+                </Field>
+                <Field label="City / town">
+                  <Input
+                    name="city"
+                    value={city}
+                    onChange={(event) => setCity(event.target.value)}
+                    placeholder="Johannesburg"
+                    autoComplete="address-level2"
+                  />
+                </Field>
+                <Field label="Province">
+                  <Input
+                    name="province"
+                    value={province}
+                    onChange={(event) => setProvince(event.target.value)}
+                    placeholder="Gauteng"
+                    autoComplete="address-level1"
+                  />
+                </Field>
+                <Field label="Postal code">
+                  <Input
+                    name="postal"
+                    value={postal}
+                    onChange={(event) => setPostal(event.target.value)}
+                    placeholder="2191"
+                    inputMode="numeric"
+                    autoComplete="postal-code"
+                    maxLength={10}
+                  />
+                </Field>
+              </div>
             </div>
           )}
 
           {step === 2 && (
-            <div className="setup-step" key="tasks">
+            <div className={stepClass} key="tasks">
               <div className="setup-task-top">
                 <span className="setup-task-count">
-                  {chosen.length} of {TASK_OPTIONS[type].length} chosen
+                  {chosen.length} of {options.length} chosen
                 </span>
                 <button type="button" className="link-btn setup-task-all" onClick={toggleAllTasks}>
-                  {chosen.length === TASK_OPTIONS[type].length ? 'Clear all' : 'Select all'}
+                  {chosen.length === options.length ? 'Clear all' : 'Select all'}
                 </button>
               </div>
               <div className="setup-task-list" role="group" aria-label="Today’s care tasks">
-                {TASK_OPTIONS[type].map((option) => {
-                  const checked = chosen.includes(option.what)
-                  const look = taskLook(option.what)
+                {options.map((what) => {
+                  const checked = chosen.includes(what)
+                  const look = taskLook(what)
+                  const isCustom = custom.includes(what)
                   return (
-                    <label key={option.what} className={checked ? 'setup-task on' : 'setup-task'}>
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleTask(option.what)}
-                      />
-                      <span
-                        className={'setup-task-ic tone-' + look.tone}
-                        aria-hidden="true"
-                      >
-                        <Icon name={look.icon} size={15} />
-                      </span>
-                      <span className="setup-task-what">{option.what}</span>
-                    </label>
+                    <div
+                      key={what}
+                      className={
+                        'setup-task' + (checked ? ' on' : '') + (isCustom ? ' is-custom' : '')
+                      }
+                    >
+                      <label className="setup-task-main">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={() => toggleTask(what)}
+                        />
+                        <span
+                          className={'setup-task-ic tone-' + look.tone}
+                          aria-hidden="true"
+                        >
+                          <Icon name={look.icon} size={15} />
+                        </span>
+                        <span className="setup-task-what">{what}</span>
+                      </label>
+                      {isCustom && (
+                        <button
+                          type="button"
+                          className="setup-task-del"
+                          aria-label={'Remove ' + what}
+                          onClick={() => removeCustom(what)}
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
                   )
                 })}
               </div>
+              <div className="setup-add">
+                <Field label="Add your own activity">
+                  <Input
+                    name="custom-task"
+                    value={customName}
+                    onChange={(event) => {
+                      setCustomName(event.target.value)
+                      if (customError) setCustomError('')
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        addCustom()
+                      }
+                    }}
+                    placeholder="e.g. Litter box, Evening play"
+                    maxLength={32}
+                    autoComplete="off"
+                  />
+                </Field>
+                <Button type="button" variant="ghost" className="setup-add-btn" onClick={addCustom}>
+                  Add
+                </Button>
+              </div>
+              {customError && (
+                <p className="auth-error" role="alert">
+                  {customError}
+                </p>
+              )}
               <Note>
                 {chosen.length
                   ? 'Tasks repeat each week. You can change them in the Weekly plan.'

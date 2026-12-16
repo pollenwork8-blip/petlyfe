@@ -1,7 +1,7 @@
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
-import { Field, Input, Select } from '../components/ui/Field'
+import { Field, Input } from '../components/ui/Field'
 import { BreedPicker } from '../components/ui/BreedPicker'
 import { IdCard } from '../components/ui/IdCard'
 import { Note } from '../components/ui/Tag'
@@ -194,7 +194,14 @@ export function ProfileScreen({ onOpenLostAlert, onOpenPlus }: ProfileScreenProp
             )}
           </div>
           <Field label="Gender">
-            <Select name="gender" defaultValue={pet.gender} options={GENDERS} />
+            <select name="gender" defaultValue={pet.gender}>
+              <option value="">Not set</option>
+              {GENDERS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
           </Field>
           <Field label="Breed">
             {breedChoices.length ? (

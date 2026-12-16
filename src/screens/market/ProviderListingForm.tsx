@@ -152,6 +152,11 @@ export function ProviderListingForm({ place, previous, onCancel, onSubmitted }: 
 
   const send = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    // Enter in a field moves to the next step instead of sending early.
+    if (step < STEPS.length - 1) {
+      next()
+      return
+    }
     const first = checkStep(0)
     const issue = first ?? checkStep(1)
     if (issue) {
@@ -164,8 +169,9 @@ export function ProviderListingForm({ place, previous, onCancel, onSubmitted }: 
     const form = event.currentTarget
     const data = new FormData(form)
     if (!data.get('consent')) {
-      setProblem('Tick the last box to send this')
-      notify('Tick the last box to send this')
+      const consent = 'Tick the box to confirm the details are correct.'
+      setProblem(consent)
+      notify(consent)
       return
     }
     setProblem('')
@@ -489,11 +495,13 @@ export function ProviderListingForm({ place, previous, onCancel, onSubmitted }: 
             </Button>
           )}
           {step < STEPS.length - 1 ? (
-            <Button type="button" onClick={next} disabled={busy}>
+            // A key keeps this button separate from the submit button, so the
+            // tap that opens the last step cannot also submit the form.
+            <Button key="step-next" type="button" onClick={next} disabled={busy}>
               Continue
             </Button>
           ) : (
-            <Button type="submit" disabled={busy}>
+            <Button key="step-send" type="submit" disabled={busy}>
               {busy ? 'Sending…' : 'Send for approval'}
             </Button>
           )}
