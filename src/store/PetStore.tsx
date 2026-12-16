@@ -9,7 +9,14 @@ import {
   type ReactNode,
 } from 'react'
 import type { AppState, Credential } from '../types'
-import { clearAuthHash, cloudSignOut, cloudUser, readSession, writeSession } from '../lib/auth'
+import {
+  clearAuthHash,
+  clearCloudSession,
+  cloudSignOut,
+  cloudUser,
+  readSession,
+  writeSession,
+} from '../lib/auth'
 import {
   claimHandle,
   flushPush,
@@ -302,6 +309,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(() => {
     writeSession(null)
+    clearCloudSession()
     setSession(null)
     setState({ users: [...(store.current as Stored).users], ...normalizeUserData(DEFAULT_USER_DATA) })
     forgetOwner()

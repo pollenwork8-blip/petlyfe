@@ -14,7 +14,7 @@ import { setForumMemberAddress } from '../lib/community'
 import { formText } from '../lib/file'
 import { haptic, setHapticsEnabled } from '../lib/haptics'
 import { petName } from '../lib/pet'
-import { STORAGE_KEY, TAB_KEY } from '../lib/storage'
+import { clearDeviceData } from '../lib/storage'
 import { usePet } from '../store/PetStore'
 import type { Theme } from '../types'
 import { BackupCard } from './account/BackupCard'
@@ -80,8 +80,7 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
   }
 
   const reset = () => {
-    localStorage.removeItem(STORAGE_KEY)
-    localStorage.removeItem(TAB_KEY)
+    clearDeviceData()
     signOut()
     location.reload()
   }
@@ -280,8 +279,8 @@ export function AccountScreen({ email, onSignOut }: AccountScreenProps) {
         <Card className="acct-danger">
           <div className="k">Reset this device</div>
           <Note>
-            This deletes your pet’s records, photos and settings on this device. It cannot be
-            undone.
+            This deletes your pet’s records, photos and settings on this device. It also signs
+            you out. Your account stays online. Sign in again to get it back.
           </Note>
           {confirming ? (
             <div className="row" style={{ justifyContent: 'flex-start', flexWrap: 'wrap' }}>

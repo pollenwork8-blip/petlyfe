@@ -215,9 +215,28 @@ export async function cloudSignIn(email: string, password: string): Promise<Clou
 
 export async function cloudSignOut(): Promise<void> {
   try {
-    await supabase.auth.signOut()
+    // Local scope clears this device first, so a slow or missing network never
+    // leaves the account signed in on the next launch.
+    await supabase.auth.signOut({ scope: 'local' })
   } catch {
     /* already signed out, or offline: the local session is cleared either way */
+  }
+}
+
+/**
+ * Drop the cloud session saved on this device at once, without waiting for the
+ * network. Sign-out and reset use it so a reload cannot restore the account.
+ */
+export function clearCloudSession(): void {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i)
+      if (key && key.startsWith('sb-') && key.includes('-auth-token')) {
+        localStorage.removeItem(key)
+      }
+    }
+  } catch {
+    /* storage unavailable: the reload still signs out this page */
   }
 }
 

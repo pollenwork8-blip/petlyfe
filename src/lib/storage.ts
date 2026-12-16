@@ -471,3 +471,16 @@ export function saveStore(store: Stored): void {
     /* storage full or unavailable: keep the in-memory session */
   }
 }
+
+/** Remove this device's app data, keeping only the install flags. */
+export function clearDeviceData(): void {
+  try {
+    const keep = new Set([INSTALLED_KEY, DOWNLOADED_KEY])
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i)
+      if (key && !keep.has(key)) localStorage.removeItem(key)
+    }
+  } catch {
+    /* storage unavailable: nothing to clear */
+  }
+}
