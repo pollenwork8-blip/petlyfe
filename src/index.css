@@ -1362,24 +1362,88 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .sitter-state .note{margin:0;line-height:1.5}
 .sitter-state .btn{margin-top:12px}
 
-/* First-run walkthrough: the target stays bright inside a ring, and the card
-   sits above it with a clear step count. */
+/* First-run walkthrough: the target stays bright inside a ring, and a bright
+   card talks the user through Friends and the main tools. */
 .tour-ring{position:fixed;z-index:20;border-radius:18px;pointer-events:none;
-  box-shadow:0 0 0 9999px rgba(12,18,12,.62),0 0 0 2px color-mix(in srgb,var(--acc) 70%,transparent);
-  transition:top .2s ease,left .2s ease,width .2s ease,height .2s ease}
-.tour-backdrop{position:fixed;inset:0;z-index:20;background:rgba(12,18,12,.62)}
-.tour-wrap{position:fixed;inset:0;z-index:22;display:grid;place-items:center;padding:18px}
-.tour-card{width:min(400px,100%);padding:18px;border-radius:22px;background:var(--card);
-  box-shadow:var(--shadow-pop),inset 0 0 0 1px var(--card-edge);animation:toast-in .22s ease both;outline:none}
-.tour-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.tour-count{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.tour-skip{margin:0;font-size:12px}
-.tour-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--acc-soft);color:var(--acc);margin-bottom:10px}
-.tour-card h2{font-family:var(--font-head);font-size:22px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:0 0 6px}
+  box-shadow:0 0 0 9999px rgba(12,18,12,.66),0 0 0 2px color-mix(in srgb,var(--acc) 75%,transparent);
+  transition:top .24s ease,left .24s ease,width .24s ease,height .24s ease}
+.tour-ring::after{content:"";position:absolute;inset:-5px;border-radius:22px;pointer-events:none;
+  border:2px solid color-mix(in srgb,var(--acc) 60%,transparent);animation:tour-pulse 1.9s ease-out infinite}
+@keyframes tour-pulse{0%{transform:scale(.97);opacity:.9}75%{transform:scale(1.06);opacity:0}100%{transform:scale(1.06);opacity:0}}
+.tour-backdrop{position:fixed;inset:0;z-index:20;
+  background:radial-gradient(circle at 50% 28%,rgba(12,18,12,.48),rgba(12,18,12,.8))}
+.tour-wrap{position:fixed;inset:0;z-index:22;display:grid;place-items:center;padding:14px}
+.tour-card{width:min(410px,100%);max-height:calc(100dvh - 28px);overflow-y:auto;scrollbar-width:none;
+  padding:16px 18px 18px;border-radius:26px;background:var(--card);outline:none;
+  box-shadow:0 24px 60px rgba(0,0,0,.34),inset 0 0 0 1px var(--card-edge);
+  animation:tour-in .3s cubic-bezier(.22,.9,.3,1.12) both}
+.tour-card::-webkit-scrollbar{display:none}
+@keyframes tour-in{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tour-count{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;
+  background:var(--field);font-size:10.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--mute)}
+.tour-count .ic{color:var(--acc)}
+.tour-skip{margin:0;font-size:12px;color:var(--mute)}
+.tour-progress{height:5px;margin:0 0 13px;border-radius:999px;background:var(--field);overflow:hidden}
+.tour-progress span{display:block;height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--butter) 70%,var(--acc)));
+  transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.tour-hero{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:88px;padding:14px;margin-bottom:14px;border-radius:20px;overflow:hidden;
+  background:linear-gradient(135deg,var(--acc-soft),color-mix(in srgb,var(--butter) 55%,var(--card)));
+  box-shadow:inset 0 0 0 1px var(--line)}
+.tour-hero::before,.tour-hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.tour-hero::before{width:120px;height:120px;right:-34px;top:-46px;background:color-mix(in srgb,var(--acc) 16%,transparent)}
+.tour-hero::after{width:64px;height:64px;right:38px;bottom:-30px;background:color-mix(in srgb,var(--butter) 85%,transparent)}
+.tour-hero.tone-friends{background:linear-gradient(135deg,color-mix(in srgb,var(--butter) 88%,var(--card)),color-mix(in srgb,var(--acc-soft) 82%,var(--card)))}
+.tour-hero.tone-friends::before{background:color-mix(in srgb,var(--butter) 70%,var(--acc) 14%)}
+.tour-hero.tone-party{background:linear-gradient(135deg,var(--acc-soft),color-mix(in srgb,var(--butter) 85%,var(--card)) 52%,color-mix(in srgb,var(--acc) 22%,var(--card)))}
+.tour-hero>*{position:relative;z-index:1}
+.tour-ic{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:18px;
+  background:var(--card);color:var(--acc);box-shadow:0 8px 20px rgba(0,0,0,.09),inset 0 0 0 1px var(--line);
+  animation:tour-bob 2.6s ease-in-out infinite}
+.tour-hero.tone-friends .tour-ic{color:var(--brown);background:var(--card)}
+@keyframes tour-bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+.tour-kicker{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--ink);
+  padding:6px 11px;border-radius:999px;background:color-mix(in srgb,var(--card) 84%,transparent);
+  box-shadow:inset 0 0 0 1px var(--line)}
+.tour-body{animation:tour-step .28s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tour-step{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tour-card h2{font-family:var(--font-head);font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.1;margin:0 0 7px}
 .tour-card p{margin:0;color:var(--mute);font-size:13px;line-height:1.55}
-.tour-dots{display:flex;gap:5px;margin:14px 2px 0}
-.tour-dots i{display:block;width:7px;height:7px;border-radius:999px;background:var(--line-strong);transition:width .18s ease,background-color .18s ease}
-.tour-dots i.on{width:18px;background:var(--acc)}
-.tour-actions{display:flex;gap:8px;margin-top:14px}
+.tour-list{display:grid;gap:7px;list-style:none;margin:12px 0 0;padding:0}
+.tour-list li{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;font-weight:700;line-height:1.35;color:var(--ink)}
+.tour-list li .ic{flex:none;margin-top:1px;color:var(--acc)}
+.tour-go{width:100%;min-height:46px;margin-top:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 72%,var(--butter)));
+  box-shadow:0 8px 18px color-mix(in srgb,var(--acc) 28%,transparent)}
+.tour-go:hover{transform:translateY(-1px);filter:brightness(1.03)}
+.tour-actions{display:flex;gap:8px;margin-top:13px}
 .tour-actions button{min-height:44px}
 .tour-next{flex:1}
+.tour-back{flex:none;padding:0 14px}
+.tour-done{box-shadow:inset 0 0 0 1px var(--line)}
+.tour-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tour-confetti i{position:absolute;top:-12px;left:50%;display:block;width:7px;height:7px;border-radius:2px;
+  background:var(--acc);opacity:0;animation:tour-fall 1.7s ease-out both}
+.tour-confetti i:nth-child(1){left:12%;background:var(--acc);animation-delay:.02s}
+.tour-confetti i:nth-child(2){left:23%;background:var(--butter);width:8px;height:8px;border-radius:50%;animation-delay:.16s}
+.tour-confetti i:nth-child(3){left:35%;background:var(--acc);animation-delay:.08s}
+.tour-confetti i:nth-child(4){left:47%;background:var(--butter);animation-delay:.22s}
+.tour-confetti i:nth-child(5){left:58%;background:var(--acc);width:8px;height:5px;animation-delay:.05s}
+.tour-confetti i:nth-child(6){left:69%;background:var(--butter);border-radius:50%;animation-delay:.18s}
+.tour-confetti i:nth-child(7){left:79%;background:var(--acc);animation-delay:.28s}
+.tour-confetti i:nth-child(8){left:88%;background:var(--butter);width:8px;height:8px;animation-delay:.11s}
+.tour-confetti i:nth-child(9){left:42%;background:var(--acc);width:5px;height:5px;animation-delay:.32s}
+.tour-confetti i:nth-child(10){left:63%;background:var(--butter);animation-delay:.38s}
+@keyframes tour-fall{0%{opacity:.95;transform:translateY(0) rotate(0deg)}100%{opacity:0;transform:translateY(110px) rotate(220deg)}}
+@media (max-width:360px){
+  .tour-card{padding:14px 14px 16px;border-radius:22px}
+  .tour-hero{min-height:76px;padding:12px;margin-bottom:12px}
+  .tour-ic{width:48px;height:48px;border-radius:15px}
+  .tour-card h2{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .tour-ring::after,.tour-ic,.tour-card,.tour-body,.tour-confetti i{animation:none}
+  .tour-confetti{display:none}
+}

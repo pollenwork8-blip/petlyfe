@@ -393,6 +393,17 @@ export function App() {
           mode={tour}
           petName={state.pet.name.trim() || 'Your pet'}
           onDone={() => setTour(null)}
+          onOpen={(next) => {
+            setTour(null)
+            setTab(next)
+            notify(
+              next === 'neighbourhood'
+                ? 'Welcome to Friends — say hello to your neighbours.'
+                : next === 'claims'
+                  ? 'Welcome to Claims — start a claim from here.'
+                  : 'Welcome to the Market.',
+            )
+          }}
         />
       )}
     </>

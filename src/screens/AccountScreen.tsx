@@ -264,7 +264,7 @@ export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenPr
         </Card>
         <Card>
           <div className="k">Walkthrough</div>
-          <Note>A short tour of the main screens. Open it again here any time.</Note>
+          <Note>A quick tour of Friends, insurance claims and more. Open it again any time.</Note>
           <div style={{ marginTop: 10 }}>
             <Button
               variant="ghost"
