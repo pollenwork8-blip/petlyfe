@@ -53,7 +53,7 @@ function stepsFor(mode: WalkthroughMode, petName: string): Step[] {
         title: 'Meet the local pet community',
         body: 'Choose a username, then share photos of your work, answer questions and join an estate group.',
         target: '[data-tour="neighbourhood"]',
-        highlights: ['Open timeline for every account', 'Estate groups and upcoming events'],
+        highlights: ['Open timeline for every account', 'Estate groups and upcoming events', 'Pet-friendly parks and cafés'],
         action: { label: 'Open Friends', tab: 'neighbourhood' },
       },
       {
@@ -93,16 +93,20 @@ function stepsFor(mode: WalkthroughMode, petName: string): Step[] {
       title: 'Today’s care lives on Activity',
       body: 'Tick off meals, meds and walks as you go. Ticks stay filled until midnight.',
       target: '.activity-head',
-      highlights: ['Today’s log and weekly plan', 'Pet-friendly parks and cafés'],
+      highlights: ['Today’s log and weekly plan', 'Care streak with weekly rest days'],
     },
     {
       icon: 'users',
       kicker: 'Friends',
       tone: 'friends',
       title: 'Meet your pet neighbours',
-      body: 'Choose a username, then post photos, like and comment. Join your estate group too.',
+      body: 'Choose a username, then post photos, like and comment. Join your estate group and find pet friendly places too.',
       target: '[data-tour="neighbourhood"]',
-      highlights: ['Open timeline for every account', 'Upcoming events and estate groups'],
+      highlights: [
+        'Open timeline for every account',
+        'Upcoming events and estate groups',
+        'Pet-friendly parks and cafés',
+      ],
       action: { label: 'Open Friends', tab: 'neighbourhood' },
     },
     {
