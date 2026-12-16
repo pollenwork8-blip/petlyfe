@@ -258,8 +258,9 @@ nav button.promo em{font-weight:700}
 .passport-badge.is-earned .passport-copy span{color:color-mix(in srgb,var(--acc) 72%,var(--ink))}
 .file-btn{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--seg);box-shadow:none;border-radius:11px;padding:8px 12px;margin:0;cursor:pointer}
 .link-btn{background:none;box-shadow:none;color:var(--acc);padding:3px 0;font-size:12px;font-weight:600;margin-top:4px}
-.id-preview{display:block;width:100%;margin-top:9px;padding:0;border:0;background:none;border-radius:14px;cursor:zoom-in;box-shadow:0 1px 2px rgba(20,30,20,.07),0 12px 26px -18px rgba(20,30,20,.45)}
-.id-canvas{display:block;width:100%;height:auto;border-radius:14px;background:#F7F7F2}
+.id-preview{display:block;width:100%;margin-top:10px;padding:0;border:0;background:none;border-radius:16px;cursor:zoom-in;box-shadow:0 2px 4px rgba(20,30,20,.08),0 18px 34px -20px rgba(8,35,25,.55);transition:transform .18s ease,box-shadow .18s ease}
+@media (hover:hover){.id-preview:not(:disabled):hover{filter:none;transform:translateY(-1px);box-shadow:0 4px 8px rgba(20,30,20,.09),0 22px 40px -20px rgba(8,35,25,.6)}}
+.id-canvas{display:block;width:100%;height:auto;border-radius:16px;background:#F5F0E4}
 button:not(:disabled):hover{filter:brightness(.97)}
 button:not(:disabled):active{transform:translateY(1px)}
 button:disabled{opacity:.55;cursor:not-allowed}
