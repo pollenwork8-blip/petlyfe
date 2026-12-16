@@ -19,6 +19,7 @@ import { loadPet } from '../lib/storage'
 import { usePet } from '../store/PetStore'
 import type { FileData, Tab } from '../types'
 import { SitterLinkPanel } from './SitterLinkPanel'
+import { PassportBadges } from './profile/PassportBadges'
 
 const GENDERS = ['Female', 'Male']
 
@@ -384,6 +385,7 @@ export function ProfileScreen({ onOpenLostAlert, onOpenTab }: ProfileScreenProps
           <span className="fact-v">{pet.microchip || 'Not set'}</span>
         </div>
       </Card>
+      <PassportBadges />
       <div className="row profile-actions" style={{ marginTop: 8 }}>
         <Button onClick={startEditing}>Edit profile</Button>
         <Button type="button" variant="ghost" onClick={onOpenLostAlert}>

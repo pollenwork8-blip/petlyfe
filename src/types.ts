@@ -20,6 +20,8 @@ export type Pet = {
   policy?: string
   /** A short note for the pet sitter, shared only through a sitter link. */
   sitterNote?: string
+  /** True once a sitter link was made for this pet, so the passport badge stays earned. */
+  sitterLinkMade?: boolean
 }
 
 export type Vax = { id: number; name: string; date: string; next: string; file: FileData }

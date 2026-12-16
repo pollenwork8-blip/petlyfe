@@ -358,6 +358,9 @@ function withPetSlot(value: unknown, index: number): PetData {
   const slot = (value && typeof value === 'object' ? value : {}) as Partial<PetData>
   const pet = withCardNo({ ...DEFAULT_PET, ...(slot.pet ?? {}) })
   if (pet.sitterNote !== undefined && typeof pet.sitterNote !== 'string') delete pet.sitterNote
+  if (pet.sitterLinkMade !== undefined && typeof pet.sitterLinkMade !== 'boolean') {
+    delete pet.sitterLinkMade
+  }
   return {
     id: slot.id || 'pet-' + (index + 1),
     pet,

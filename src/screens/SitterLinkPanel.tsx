@@ -43,6 +43,11 @@ export function SitterLinkPanel({ petId, onClose }: SitterLinkPanelProps) {
       if (cancelled) return
       setLink(found)
       setReady(true)
+      if (found && !state.pet.sitterLinkMade) {
+        update((draft) => {
+          draft.pet.sitterLinkMade = true
+        })
+      }
     })
     return () => {
       cancelled = true
@@ -70,6 +75,11 @@ export function SitterLinkPanel({ petId, onClose }: SitterLinkPanelProps) {
       return
     }
     setLink(result.link)
+    if (!state.pet.sitterLinkMade) {
+      update((draft) => {
+        draft.pet.sitterLinkMade = true
+      })
+    }
     setEditing(false)
     notify('Sitter link made')
   }
