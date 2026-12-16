@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Field, Input, Select, Textarea } from '../../components/ui/Field'
@@ -51,10 +51,19 @@ export function ProviderListingForm({ place, previous, onCancel, onSubmitted }: 
   const { notify } = useToast()
   const formRef = useRef<HTMLFormElement>(null)
   const [step, setStep] = useState(0)
+  const [problem, setProblem] = useState('')
   const [busy, setBusy] = useState(false)
   const [logo, setLogo] = useState<FileData>(previous?.logo ?? null)
   const [cover, setCover] = useState<FileData>(previous?.cover ?? null)
   const [gallery, setGallery] = useState<FileData[]>(previous?.gallery ?? [])
+
+  // Each step starts at the top of the form, so the new fields are in view.
+  useEffect(() => {
+    const card = formRef.current?.closest('.market-form')
+    if (!card) return
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    card.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
+  }, [step])
 
   /** The first problem on a step, or null when it can be left. */
   const checkStep = (index: number): string | null => {
@@ -126,22 +135,28 @@ export function ProviderListingForm({ place, previous, onCancel, onSubmitted }: 
   }
 
   const next = () => {
-    const problem = checkStep(step)
-    if (problem) {
-      notify(problem)
+    const issue = checkStep(step)
+    if (issue) {
+      setProblem(issue)
+      notify(issue)
       return
     }
+    setProblem('')
     setStep((current) => Math.min(STEPS.length - 1, current + 1))
   }
 
-  const back = () => setStep((current) => Math.max(0, current - 1))
+  const back = () => {
+    setProblem('')
+    setStep((current) => Math.max(0, current - 1))
+  }
 
   const send = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const first = checkStep(0)
-    const problem = first ?? checkStep(1)
-    if (problem) {
-      notify(problem)
+    const issue = first ?? checkStep(1)
+    if (issue) {
+      setProblem(issue)
+      notify(issue)
       setStep(first ? 0 : 1)
       return
     }
@@ -149,18 +164,22 @@ export function ProviderListingForm({ place, previous, onCancel, onSubmitted }: 
     const form = event.currentTarget
     const data = new FormData(form)
     if (!data.get('consent')) {
+      setProblem('Tick the last box to send this')
       notify('Tick the last box to send this')
       return
     }
+    setProblem('')
 
     const raw = formFile(data, 'proof')
     let proof = previous?.proof ?? null
     if (raw) {
       if (!raw.type.startsWith('image/') && raw.type !== 'application/pdf') {
+        setProblem('Proof must be an image or a PDF')
         notify('Proof must be an image or a PDF')
         return
       }
       if (raw.size > MAX_PROOF) {
+        setProblem('Keep proof under 700 KB')
         notify('Keep proof under 700 KB')
         return
       }
@@ -189,6 +208,7 @@ export function ProviderListingForm({ place, previous, onCancel, onSubmitted }: 
       sentGallery.length !== gallery.length
     ) {
       setBusy(false)
+      setProblem('Could not upload the files. Check your connection and try again.')
       notify('Could not upload the files. Check your connection and try again.')
       return
     }
@@ -221,6 +241,7 @@ export function ProviderListingForm({ place, previous, onCancel, onSubmitted }: 
     const saved = await saveListing(listing)
     if (!saved) {
       setBusy(false)
+      setProblem('Could not send the listing. Check your connection and try again.')
       notify('Could not send the listing. Check your connection and try again.')
       return
     }
@@ -238,6 +259,7 @@ export function ProviderListingForm({ place, previous, onCancel, onSubmitted }: 
     setLogo(null)
     setCover(null)
     setGallery([])
+    setProblem('')
     setStep(0)
     form.reset()
     notify(previous ? 'Listing sent again for approval' : 'Listing sent to PetLyfe for approval')
@@ -271,7 +293,13 @@ export function ProviderListingForm({ place, previous, onCancel, onSubmitted }: 
       </div>
       <Note>{STEPS[step].hint}</Note>
 
-      <form onSubmit={send} ref={formRef}>
+      <form
+        onSubmit={send}
+        ref={formRef}
+        onInput={() => {
+          if (problem) setProblem('')
+        }}
+      >
         <div className="market-step-panel" hidden={step !== 0}>
           <div className="market-upload">
             {logo?.data && (
@@ -445,6 +473,11 @@ export function ProviderListingForm({ place, previous, onCancel, onSubmitted }: 
           </label>
         </div>
 
+        {problem && (
+          <p className="auth-error market-form-error" role="alert">
+            {problem}
+          </p>
+        )}
         <div className="row market-step-nav">
           {step === 0 ? (
             <Button variant="ghost" type="button" onClick={onCancel}>

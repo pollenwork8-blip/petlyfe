@@ -4,6 +4,8 @@ import { Field, Input } from '../components/ui/Field'
 import { Logo } from '../components/ui/Logo'
 import { PetIcon } from '../components/ui/PetIcon'
 import { Note } from '../components/ui/Tag'
+import { taskLook } from '../lib/careLog'
+import { Icon } from '../lib/icons'
 import { PET_TYPES, petTypeOf } from '../lib/petTypes'
 import { readImage } from '../lib/file'
 import { today } from '../lib/format'
@@ -29,6 +31,8 @@ const TASK_OPTIONS: Record<SetupType, { what: string; start: boolean }[]> = {
 
 const defaultTasks = (type: SetupType): string[] =>
   TASK_OPTIONS[type].filter((option) => option.start).map((option) => option.what)
+
+const STEP_NAMES = ['Details', 'Basics', 'Care'] as const
 
 /** The weekday the weekly plan uses: 0 is Monday and 6 is Sunday. */
 const dayIndex = (date: Date): number => (date.getDay() + 6) % 7
@@ -87,6 +91,11 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
     setSelected(
       current.includes(what) ? current.filter((item) => item !== what) : [...current, what],
     )
+  }
+
+  const toggleAllTasks = () => {
+    const all = TASK_OPTIONS[type].map((option) => option.what)
+    setSelected(chosen.length === all.length ? [] : all)
   }
 
   const back = () => {
@@ -153,7 +162,7 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
     step === 0
       ? 'Start with the name you call your pet.'
       : step === 1
-        ? 'Add what you know.'
+        ? 'Both fields are optional. Add what you know.'
         : 'Choose what you do for ' + label + ' today. These become one-tap buttons in Today’s log.'
 
   return (
@@ -164,7 +173,7 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
         </span>
 
         <div className="setup-progress">
-          <span>Step {step + 1} of 3</span>
+          <span>{`Step ${step + 1} of 3 · ${STEP_NAMES[step]}`}</span>
           <div className="setup-bars" aria-hidden="true">
             {[0, 1, 2].map((index) => (
               <i key={index} className={index <= step ? 'on' : undefined} />
@@ -180,23 +189,36 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
         <form onSubmit={submit} noValidate>
           {step === 0 && (
             <div className="setup-step" key="details">
-              <div className="photo-pick setup-photo">
-                <div className="av" aria-hidden="true">
-                  {photo ? (
-                    <img src={photo.data} alt="" decoding="async" />
-                  ) : (
-                    <PetIcon type={type} size={28} />
-                  )}
-                </div>
-                <div className="actions">
-                  <label className="file-btn">
-                    {photo ? 'Replace photo' : 'Add photo'}
-                    <input type="file" accept="image/*" hidden onChange={choosePhoto} />
-                  </label>
+              <div className="setup-photo">
+                <label className="setup-photo-pick">
+                  <span className="av" aria-hidden="true">
+                    {photo ? (
+                      <img src={photo.data} alt="" decoding="async" />
+                    ) : (
+                      <PetIcon type={type} size={30} />
+                    )}
+                  </span>
+                  <span className="setup-photo-badge" aria-hidden="true">
+                    <Icon name="camera" size={14} />
+                  </span>
+                  <input type="file" accept="image/*" hidden onChange={choosePhoto} />
+                  <span className="sr-only">{photo ? 'Replace pet photo' : 'Add pet photo'}</span>
+                </label>
+                <div className="setup-photo-copy">
+                  <b>{photo ? 'Change photo' : 'Add a photo'}</b>
+                  <span>
+                    {photo
+                      ? 'Tap the photo to choose another.'
+                      : 'Optional. You can add or change it later.'}
+                  </span>
                   {photo && (
-                    <Button type="button" variant="ghost" onClick={() => setPhoto(null)}>
-                      Remove
-                    </Button>
+                    <button
+                      type="button"
+                      className="link-btn setup-photo-remove"
+                      onClick={() => setPhoto(null)}
+                    >
+                      Remove photo
+                    </button>
                   )}
                 </div>
               </div>
@@ -209,20 +231,22 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
                     setName(event.target.value)
                     if (nameError) setNameError('')
                   }}
-                  placeholder="Luna"
+                  placeholder="e.g. Luna"
+                  maxLength={40}
                   autoComplete="off"
                   aria-invalid={nameError ? true : undefined}
+                  aria-describedby={nameError ? 'setup-name-error' : undefined}
                 />
               </Field>
               {nameError && (
-                <p className="auth-error" role="alert">
+                <p id="setup-name-error" className="auth-error" role="alert">
                   {nameError}
                 </p>
               )}
 
               <div className="setup-group">
                 <span className="pet-type-label">Pet type</span>
-                <div className="pet-types" role="group" aria-label="Pet type">
+                <div className="pet-types setup-types" role="group" aria-label="Pet type">
                   {PET_TYPES.map((option) => {
                     const value: SetupType = option.value === 'cat' ? 'cat' : 'dog'
                     return (
@@ -262,15 +286,24 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
                   autoComplete="off"
                 />
               </Field>
-              <Note>Both are optional. You can add more to the profile later.</Note>
+              <Note>You can add or change these later on the profile.</Note>
             </div>
           )}
 
           {step === 2 && (
             <div className="setup-step" key="tasks">
+              <div className="setup-task-top">
+                <span className="setup-task-count">
+                  {chosen.length} of {TASK_OPTIONS[type].length} chosen
+                </span>
+                <button type="button" className="link-btn setup-task-all" onClick={toggleAllTasks}>
+                  {chosen.length === TASK_OPTIONS[type].length ? 'Clear all' : 'Select all'}
+                </button>
+              </div>
               <div className="setup-task-list" role="group" aria-label="Today’s care tasks">
                 {TASK_OPTIONS[type].map((option) => {
                   const checked = chosen.includes(option.what)
+                  const look = taskLook(option.what)
                   return (
                     <label key={option.what} className={checked ? 'setup-task on' : 'setup-task'}>
                       <input
@@ -278,15 +311,21 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
                         checked={checked}
                         onChange={() => toggleTask(option.what)}
                       />
-                      <span>{option.what}</span>
+                      <span
+                        className={'setup-task-ic tone-' + look.tone}
+                        aria-hidden="true"
+                      >
+                        <Icon name={look.icon} size={15} />
+                      </span>
+                      <span className="setup-task-what">{option.what}</span>
                     </label>
                   )
                 })}
               </div>
               <Note>
                 {chosen.length
-                  ? 'Tasks repeat each week. You can change them in Weekly plan.'
-                  : 'No tasks chosen. You can add them later in Weekly plan.'}
+                  ? 'Tasks repeat each week. You can change them in the Weekly plan.'
+                  : 'No tasks chosen. You can add them later in the Weekly plan.'}
               </Note>
             </div>
           )}

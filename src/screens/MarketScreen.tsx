@@ -454,6 +454,77 @@ export function MarketScreen() {
           </>
         )}
       </Card>
+    ) : isBusiness ? (
+      <Card className="market-owner market-start">
+        <div className="market-start-head">
+          <span className="market-start-icon" aria-hidden="true">
+            <Icon name="store" size={21} />
+          </span>
+          <div className="market-start-copy">
+            <div className="k">Your grooming business</div>
+            <b className="market-start-title">Get listed in the Market</b>
+          </div>
+        </div>
+        <p className="market-start-lede">
+          Pet owners use the Market to find mobile groomers and message them on WhatsApp. Add
+          your business so they can find you.
+        </p>
+        <ol className="market-start-steps" aria-label="Listing steps">
+          {[
+            ['Choose a listing month', 'Pay for one month to open your listing.'],
+            ['Add your business details', 'Share your areas, services and photos.'],
+            ['PetLyfe reviews it', 'Your card shows in the Market once approved.'],
+          ].map(([title, detail], index) => {
+            const number = index + 1
+            const current = month.active ? 2 : 1
+            const done = number < current
+            const on = number === current
+            return (
+              <li key={title} className={done ? 'done' : on ? 'on' : undefined}>
+                <span className="market-start-no" aria-hidden="true">
+                  {done ? '✓' : number}
+                </span>
+                <span className="market-start-step-copy">
+                  <b>{title}</b>
+                  <small>{detail}</small>
+                </span>
+              </li>
+            )
+          })}
+        </ol>
+        {month.active ? (
+          <>
+            <Note>
+              Your listing month is on
+              {month.until ? ' until ' + fmt(month.until.slice(0, 10)) : ''}. Add your
+              business details to send them to PetLyfe.
+            </Note>
+            <Button type="button" onClick={() => setShowListing(true)}>
+              Add your business details
+            </Button>
+          </>
+        ) : (
+          <>
+            {charge?.ready && charge.price ? (
+              <Button type="button" disabled={paying} onClick={() => void payListing()}>
+                {paying ? 'Opening Ozow…' : 'Pay ' + rand(charge.price) + ' for one month'}
+              </Button>
+            ) : (
+              <Note>The listing charge is not open for payment yet.</Note>
+            )}
+            {returning && (
+              <Button variant="ghost" type="button" onClick={() => void refreshListing()}>
+                I have paid — check again
+              </Button>
+            )}
+            {payNote && <Note>{payNote}</Note>}
+            <Note>
+              A listing in the Market is its own charge, one month at a time. Browsing and
+              booking stay free for pet owners.
+            </Note>
+          </>
+        )}
+      </Card>
     ) : (
       <Card className="market-owner">
         <div className="row">
@@ -501,7 +572,7 @@ export function MarketScreen() {
   return (
     <div className="market-page">
       {isBusiness && !openProvider && ownerPanel}
-      {!openProvider && (
+      {!openProvider && !isBusiness && (
       <Card className="market-cover">
         <img
           className="market-hero"
