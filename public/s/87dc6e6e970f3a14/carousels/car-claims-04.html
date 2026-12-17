@@ -23,7 +23,24 @@
   .stripe span:nth-child(3) { width: 18%; background: #E8A9B0; }
   .top { display: flex; align-items: center; justify-content: space-between; }
   .logo { display: block; }
-  .counter { font-size: 17px; font-weight: 800; letter-spacing: .2em; color: #145C42; font-variant-numeric: tabular-nums; }
+  .stripe { z-index: 4; }
+  .slide > *:not(.blobs):not(.stripe) { position: relative; z-index: 1; }
+  .blobs { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(72px); }
+  .blob.a { width: 540px; height: 540px; left: -180px; bottom: -170px; }
+  .blob.b { width: 470px; height: 470px; right: -160px; top: -140px; }
+  .blob.c { width: 330px; height: 330px; right: -120px; bottom: 90px; }
+  /* Tilted round stamp for the slide number. */
+  .counter {
+    position: relative; flex: none; width: 112px; height: 112px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    transform: rotate(-8deg); margin: -24px -8px -24px 0;
+    font-size: 16px; font-weight: 800; letter-spacing: .14em; font-variant-numeric: tabular-nums;
+    color: #145C42; background: rgba(247,247,242,.9);
+    box-shadow: 0 12px 26px -18px rgba(20,30,20,.45);
+  }
+  .counter::after { content: ''; position: absolute; inset: 8px; border-radius: 50%; border: 1.5px dashed currentColor; opacity: .42; }
+  .counter span { display: block; text-wrap: balance; }
   .eyebrow {
     display: flex; align-items: center; gap: 14px; margin: 0 0 26px;
     font-size: 19px; font-weight: 800; letter-spacing: .2em; text-transform: uppercase; color: #145C42;
@@ -74,7 +91,7 @@
      photo posts. The type sits under it, so a face is never covered. */
   /* The picture takes the height the type does not need, so the card has no
      empty band under the copy. */
-  .slide-photo .media { flex: 1; min-height: 460px; margin-top: 34px; border-radius: 28px; overflow: hidden; background: #292D29; box-shadow: 0 1px 2px rgba(20,30,20,.05), 0 18px 34px -26px rgba(20,30,20,.45), 0 4px 10px -8px rgba(20,30,20,.12); }
+  .slide-photo .media { flex: 1; min-height: 460px; margin-top: 34px; border-radius: 440px 440px 36px 36px; overflow: hidden; background: #292D29; box-shadow: 0 1px 2px rgba(20,30,20,.05), 0 18px 34px -26px rgba(20,30,20,.45), 0 4px 10px -8px rgba(20,30,20,.12); }
   .slide-photo .media img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(var(--zoom, 1)); }
   /* A flip and a zoom let one picture come back later in the set without
      looking like the same slide again. */
@@ -103,7 +120,7 @@
   .slide-photo.overlay .dots span.on { background: #C8F39A; }
   /* list: a save-this slide. The picture is shorter, so the checklist under it
      fits without squeezing either one. */
-  .slide-list .media { flex: 1; min-height: 372px; margin-top: 24px; border-radius: 28px; overflow: hidden; background: #292D29; box-shadow: 0 1px 2px rgba(20,30,20,.05), 0 18px 34px -26px rgba(20,30,20,.45), 0 4px 10px -8px rgba(20,30,20,.12); }
+  .slide-list .media { flex: 1; min-height: 372px; margin-top: 24px; border-radius: 440px 440px 36px 36px; overflow: hidden; background: #292D29; box-shadow: 0 1px 2px rgba(20,30,20,.05), 0 18px 34px -26px rgba(20,30,20,.45), 0 4px 10px -8px rgba(20,30,20,.12); }
   .slide-list .media img { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(var(--zoom, 1)); }
   .slide-list .stack { margin-top: 26px; }
   .slide-list h1 { font-size: 58px; }
@@ -137,6 +154,7 @@
 <body>
   <article class="slide slide-photo">
     <div class="stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="blobs" aria-hidden="true"><span class="blob a" style="background:rgba(200,243,154,.85)"></span><span class="blob b" style="background:rgba(232,169,176,.72)"></span><span class="blob c" style="background:rgba(242,138,60,.3)"></span></div>
     <div class="top"><svg class="logo" width="285" height="52" viewBox="0 0 1000 182.5" role="img" aria-label="PetLyfe"><g fill="#145C42">
 
   <g>
@@ -156,7 +174,7 @@
     <ellipse cx="165.02" cy="72.79" rx="9.51" ry="16.29"/>
   </g>
 
-</g></svg><span class="counter">04 / 07</span></div><div class="media"><img src="../photos/claim-beagle.jpg" alt="A smiling man in a white t-shirt with his hand on his beagle" style="object-position:42% 42%"></div><div class="stack"><p class="eyebrow">Missing piece 2 of 4</p><h1><span class="ln">Clinical</span><span class="ln">or SOAP</span><span class="ln">notes.</span></h1><p class="body">The vet’s own examination notes, and the exact date the symptoms started. That is how the insurer checks it is not pre-existing.</p></div><div class="foot"><div class="dots" aria-hidden="true"><span></span><span></span><span></span><span class="on"></span><span></span><span></span><span></span></div><span class="site">Join the waitlist at petlyfe.co.za</span></div>
+</g></svg><span class="counter"><span>04 / 07</span></span></div><div class="media"><img src="../photos/claim-beagle.jpg" alt="A smiling man in a white t-shirt with his hand on his beagle" style="object-position:42% 42%"></div><div class="stack"><p class="eyebrow">Missing piece 2 of 4</p><h1><span class="ln">Clinical</span><span class="ln">or SOAP</span><span class="ln">notes.</span></h1><p class="body">The vet’s own examination notes, and the exact date the symptoms started. That is how the insurer checks it is not pre-existing.</p></div><div class="foot"><div class="dots" aria-hidden="true"><span></span><span></span><span></span><span class="on"></span><span></span><span></span><span></span></div><span class="site">Join the waitlist at petlyfe.co.za</span></div>
   </article>
   <script>
     (() => {

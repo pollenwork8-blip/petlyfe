@@ -29,24 +29,37 @@
   /* The stripe from the masthead of every PetLyfe email, edge to edge. */
   .stripe { position: absolute; top: 0; left: 0; right: 0; height: 10px; display: flex; }
   .stripe span { display: block; height: 100%; }
+  .stripe { z-index: 4; }
   .stripe span:nth-child(1) { width: 62%; background: #C8F39A; }
   .stripe span:nth-child(2) { width: 20%; background: #F28A3C; }
   .stripe span:nth-child(3) { width: 18%; background: #E8A9B0; }
+  .post > *:not(.blobs):not(.stripe):not(.cat) { position: relative; z-index: 1; }
+  /* Soft blurred circles behind the type, so the card reads warm before it is read. */
+  .blobs { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(72px); }
+  .blob.a { width: 540px; height: 540px; left: -180px; bottom: -170px; }
+  .blob.b { width: 470px; height: 470px; right: -160px; top: -140px; }
+  .blob.c { width: 330px; height: 330px; right: -120px; bottom: 90px; }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-  /* Pinned to the card's top-right corner, not the type block, so it lands on
-     the picture on a photo-top card and beside the lockup everywhere else. */
+  /* Tilted round stamp tag: a sticker in the top-right corner, on the picture
+     where there is one, beside the lockup everywhere else. */
   .cat {
-    position: absolute; top: 88px; right: 96px; z-index: 3;
-    font-size: 15px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
-    padding: 8px 15px; border-radius: 999px; white-space: nowrap;
-    background: #E5EDDF;
+    position: absolute; top: 62px; right: 62px; z-index: 4;
+    width: 152px; height: 152px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    padding: 22px; transform: rotate(-8deg);
+    font-size: 15px; font-weight: 800; line-height: 1.2; letter-spacing: .12em; text-transform: uppercase;
+    background: #E6F1D6;
     color: #145C42;
+    box-shadow: 0 12px 26px -18px rgba(20,30,20,.45);
   }
-  .layout-photo-top .cat { top: 56px; right: 56px; }
-  .layout-photo-bottom .cat { top: 42px; right: 56px; }
-  .layout-photo-top .cat, .layout-photo-bottom .cat {
+  .cat::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; border: 1.5px dashed currentColor; opacity: .42; }
+  .cat span { display: block; max-width: 100px; text-wrap: balance; }
+  .layout-photo-top .cat { top: 42px; right: 44px; }
+  .layout-photo-bottom .cat { top: 42px; right: 62px; }
+  .layout-photo-top .cat, .layout-photo-bottom .cat, .layout-photo-inset .cat {
     background: #F7F7F2;
-    box-shadow: 0 8px 20px -12px rgba(20,30,20,.55);
+    box-shadow: 0 12px 26px -16px rgba(20,30,20,.5);
   }
   .logo { display: block; }
   .main { margin-top: auto; }
@@ -103,7 +116,8 @@
      it, photo-inset frames the picture inside the cream card. */
   .layout-photo-top, .layout-photo-bottom { padding: 0 40px; }
   .layout-photo-top .stripe, .layout-photo-bottom .stripe { z-index: 2; }
-  .media { flex: none; height: 620px; overflow: hidden; background: #292D29; border-radius: 28px; box-shadow: 0 1px 2px rgba(20,30,20,.05), 0 18px 34px -26px rgba(20,30,20,.45), 0 4px 10px -8px rgba(20,30,20,.12); }
+  /* Round photo window: a soft arch, like the PetLyfe mark, over the picture. */
+  .media { flex: none; height: 620px; overflow: hidden; background: #292D29; border-radius: 440px 440px 36px 36px; box-shadow: 0 1px 2px rgba(20,30,20,.05), 0 18px 34px -26px rgba(20,30,20,.45), 0 4px 10px -8px rgba(20,30,20,.12); }
   .layout-photo-top .media { margin-top: 40px; }
   .layout-photo-bottom .media { margin-top: 32px; margin-bottom: 40px; }
   .media.framed { flex: none; }
@@ -112,7 +126,8 @@
   .layout-photo-top .main, .layout-photo-bottom .main { margin-top: auto; }
   .layout-photo-top .body, .layout-photo-bottom .body { margin-top: 24px; max-width: 760px; font-size: 24px; line-height: 1.45; }
   .layout-photo-top .foot, .layout-photo-bottom .foot { margin-top: 30px; }
-  .layout-photo-inset .media { height: 600px; margin-top: 28px; border-radius: 28px; box-shadow: 0 1px 2px rgba(20,30,20,.05), 0 18px 34px -26px rgba(20,30,20,.45), 0 4px 10px -8px rgba(20,30,20,.12); }
+  .layout-photo-inset .media { height: 600px; margin-top: 28px; border-radius: 440px 440px 36px 36px; box-shadow: 0 1px 2px rgba(20,30,20,.05), 0 18px 34px -26px rgba(20,30,20,.45), 0 4px 10px -8px rgba(20,30,20,.12); }
+  .layout-photo-inset .media.framed { border-radius: 36px; }
   .layout-photo-inset .main { margin-top: auto; }
   .layout-photo-inset h1 { font-size: min(118px, 92px); }
   .layout-photo-inset .body { margin-top: 22px; max-width: 760px; font-size: 24px; line-height: 1.45; }
@@ -167,6 +182,8 @@
 <body>
   <article class="post layout-photo-bottom">
     <div class="stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+    <div class="blobs" aria-hidden="true"><span class="blob a" style="background:rgba(200,243,154,.85)"></span><span class="blob b" style="background:rgba(232,169,176,.72)"></span><span class="blob c" style="background:rgba(242,138,60,.3)"></span></div>
+    <span class="cat"><span>Photo</span></span>
     <div class="panel">
       <div class="top"><svg class="logo" width="252" height="46" viewBox="0 0 1000 182.5" role="img" aria-label="PetLyfe"><g fill="#145C42">
 
@@ -187,7 +204,7 @@
     <ellipse cx="165.02" cy="72.79" rx="9.51" ry="16.29"/>
   </g>
 
-</g></svg><span class="cat">Photo</span></div>
+</g></svg></div>
       <div class="main">
       <h1><span class="ln">Say “walk”</span><span class="ln">and watch.</span></h1>
     </div>
