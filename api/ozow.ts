@@ -184,47 +184,6 @@ async function write(
   }
 }
 
-/**
- * Setup check only: does the stored client get a token from this Ozow
- * environment? It reports the status and Ozow's reason, never the keys.
- */
-async function probeToken(
-  e: ReturnType<typeof env>,
-  base: { token: string; api: string },
-): Promise<{ status: number; ok: boolean; reason: string }> {
-  try {
-    const response = await fetch(base.token, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        Accept: 'application/json',
-        'User-Agent': 'PetLyfe/1.0',
-      },
-      body: new URLSearchParams({
-        client_id: e.id,
-        client_secret: e.secret,
-        scope: 'payments',
-        grant_type: 'client_credentials',
-      }),
-    })
-    const raw = await response.text().catch(() => '')
-    let body: { access_token?: string } = {}
-    try {
-      body = JSON.parse(raw)
-    } catch {
-      body = {}
-    }
-    const ok = response.ok && Boolean(body.access_token)
-    return { status: response.status, ok, reason: ok ? '' : why(e, raw) }
-  } catch (error) {
-    return {
-      status: 0,
-      ok: false,
-      reason: error instanceof Error ? error.message : 'could not reach Ozow',
-    }
-  }
-}
-
 export default async function handler(req: any, res: any) {
   res.setHeader('Cache-Control', 'no-store, max-age=0')
 
@@ -234,22 +193,12 @@ export default async function handler(req: any, res: any) {
   // stays a waitlist instead of failing at the last tap.
   if (req.method === 'GET') {
     const missing = missingSettings()
-    const out: Record<string, unknown> = {
+    res.status(200).json({
       ready: missing.length === 0,
       missing,
       price: e.price || null,
       test: e.test,
-    }
-    // Setup check: /api/ozow?probe=live or ?probe=staging says whether the
-    // stored client works there. It never returns the keys.
-    const probe = String(req.query?.probe ?? '')
-    if ((probe === 'live' || probe === 'staging') && e.id && e.secret) {
-      out.probe = {
-        where: probe,
-        ...(await probeToken(e, probe === 'live' ? PRODUCTION : STAGING)),
-      }
-    }
-    res.status(200).json(out)
+    })
     return
   }
 
