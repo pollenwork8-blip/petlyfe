@@ -14,11 +14,11 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Is PetLyfe free?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. Records, files, the printable identity card and the lost-pet poster are free. The PetLyfe 4G tracker is the only paid part."
-        }
+                  "name": "Is PetLyfe free?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Records, files, the printable ID card and the lost-pet poster are free. PetLyfe Care is an optional paid plan for cloud saving and email reminders, and the PetLyfe 4G tracker is a separate paid product."
+          }
       },
       {
         "@type": "Question",
@@ -30,11 +30,11 @@
       },
       {
         "@type": "Question",
-        "name": "Where do my pet’s records live?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "In your PetLyfe account, with a copy kept in the browser you use so the app works offline. Sign in on another phone and the records are there; clearing site data only clears the copy on that device."
-        }
+                  "name": "Where do my pet’s records live?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Without PetLyfe Care, your pet’s records stay in this browser so the app works offline. With Care, they also save to your PetLyfe account, so signing in on another phone brings them with you. Clearing site data only clears the copy on this device."
+          }
       },
       {
         "@type": "Question",
@@ -204,12 +204,14 @@
     .nav-actions{display:flex;align-items:center;gap:8px;margin-left:6px}
     .nav-actions .btn{font-size:13.5px;padding:11px 17px}
     /* The bar is transparent until the page scrolls, and the homepage opens on
-       the hero film, so before it turns solid its wordmark and links use the
+       the dark hero, so before it turns solid its wordmark and links use the
        light set. Dark theme already ships the light wordmark. */
     @media (prefers-color-scheme:light){
       .nav:not(.solid) .nav-links a:not(.btn){color:rgba(255,255,255,.86)}
       .nav:not(.solid) .nav-links a:not(.btn):hover{color:#fff;background:rgba(255,255,255,.14)}
       .nav:not(.solid) .nav-links a.nav-login{color:#fff}
+      .nav:not(.solid) .nav-links a.btn-primary,
+      .nav:not(.solid) .nav-links a.btn-primary:hover{background:var(--yellow);color:#16200F}
       .nav:not(.solid) .brand .lt{display:none}
       .nav:not(.solid) .brand .dk{display:block}
       .nav:not(.solid) .menu-btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.42);color:#fff}
@@ -222,8 +224,8 @@
       border:1px solid var(--line-strong);color:var(--ink);cursor:pointer;flex:none;
       transition:transform .12s ease,background-color .12s ease}
     .menu-btn span{display:block;width:18px;height:2px;border-radius:2px;background:currentColor}
-    /* the press reads on the film and on the solid bar alike: a tint of whatever
-       colour the button already uses, and a slight give */
+    /* the press reads on the dark hero and on the solid bar alike: a tint of
+       whatever colour the button already uses, and a slight give */
     .menu-btn:active{transform:scale(.94);background:color-mix(in srgb,currentColor 18%,transparent)}
     .nav:not(.solid) .menu-btn:active{background:rgba(255,255,255,.3)}
     /* on phones the auth pair stays in the top bar; only the download CTA
@@ -349,127 +351,177 @@
     @media (prefers-reduced-motion:reduce){ .btn{transition:none} .btn:hover{transform:none} }
 
     /* ---------- hero ---------- */
-    /* The hero is a film, not a still: an owner and her dog in a warm room cut
-       to the app's palette, with the copy over a green scrim so it reads on
-       every frame. The poster is the same room, so a slow connection, a
-       data-saving browser or a reduced-motion setting still gets a finished
-       hero instead of a hole. */
+    /* The hero sells the app: a deep green stage, the promise in big type,
+       the film as a card, and the real app screen in front of its lower edge.
+       The phone hangs below the card so the film stays visible. */
     .hero{position:relative;isolation:isolate;overflow:hidden;color:#fff;
       display:flex;align-items:center;min-height:calc(100vh + var(--seam));min-height:calc(100dvh + var(--seam));
-      padding:calc(76px + clamp(44px,6vw,84px)) 0 calc(clamp(50px,6.5vw,88px) + var(--seam));
-      background:#0D1A13 url("/home/hero-poster.webp") 64% center/cover no-repeat}
-    /* The footage is mirrored so the dog sits on the right, clear of the copy
-       column. The poster is the same frame, already flipped and graded.
-       A light grade lifts the film off the scrim: the clip was shot flat, and
-       without it the dark room reads as mud on a dim phone screen. */
-    .hero-media{position:absolute;inset:0;z-index:-2;width:100%;height:100%;
-      object-fit:cover;object-position:64% center;
-      filter:contrast(1.16) saturate(1.14) brightness(1.06)}
-    /* Two washes: one from the left so the headline always has a dark ground,
-       and a light one up from the feet so the buttons never float. Kept just
-       heavy enough for the white copy — the film has to stay visible. */
-    .hero::before{content:"";position:absolute;inset:0;z-index:-1;
+      padding:calc(76px + clamp(40px,5vw,72px)) 0 calc(clamp(44px,5vw,72px) + var(--seam));
       background:
-        linear-gradient(96deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.74) 34%,rgba(0,0,0,.4) 66%,rgba(0,0,0,.12) 100%),
-        linear-gradient(to top,rgba(0,0,0,.34),transparent 42%)}
-    .hero-copy{max-width:min(100%,600px)}
-    .hero-copy h1{
-      color:#fff;
-      margin-top:0;
-      /* the sentence runs longer than one comfortable line, so balance the rags
-         instead of leaving "your Pet." stranded on a short line of its own */
-      text-wrap:balance;
-    }
-    .hero-copy .lede{color:rgba(255,255,255,.92);margin-top:22px;max-width:35ch}
-    /* The film is brighter than the old flat hero, so the copy carries a soft
-       shadow: it holds white text over a shoulder or a bright wall without
-       needing a heavier scrim over the rest of the picture. */
-    .hero-copy h1,.hero-copy .lede{text-shadow:0 1px 3px rgba(8,22,16,.45),0 6px 22px rgba(8,22,16,.32)}
-    /* The brand green would sink into the scrim, so the phrase carries lime. */
+        radial-gradient(760px 520px at 86% 12%,rgba(200,243,154,.24),transparent 64%),
+        radial-gradient(620px 460px at 4% 96%,rgba(169,98,26,.32),transparent 62%),
+        linear-gradient(135deg,#0A261A 0%,#0E4430 48%,#145C42 100%)}
+    .hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+      background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px);
+      background-size:26px 26px;
+      -webkit-mask-image:linear-gradient(120deg,rgba(0,0,0,.55),transparent 58%);
+      mask-image:linear-gradient(120deg,rgba(0,0,0,.55),transparent 58%)}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);
+      gap:clamp(28px,4.4vw,64px);align-items:center}
+    .hero-badge{display:inline-flex;align-items:center;gap:10px;padding:6px 15px 6px 7px;border-radius:999px;
+      background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);
+      font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+    .hero-emblem{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:50%;
+      background:#A9621A;color:#fff;box-shadow:0 8px 18px -12px rgba(0,0,0,.85)}
+    .hero-emblem svg{display:block;width:15px;height:15px;fill:currentColor}
+    .hero-copy h1{margin-top:20px;font-size:clamp(38px,5vw,64px);line-height:.99;
+      letter-spacing:-.035em;text-wrap:balance}
+    .hero-copy .lede{color:rgba(255,255,255,.9);margin-top:22px;max-width:38ch;
+      font-size:clamp(17px,1.5vw,20px);line-height:1.45}
+    .hero-copy .nowrap{white-space:nowrap}
     .hero .mark{color:var(--yellow);box-shadow:none}
-    .hero-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:30px}
-    /* The app's Feed brown — the colour of the feed tag in the timeline — as a
-       small emblem beside the CTA, with the tag's own white ink for the paw.
-       Sized to the button so it adds colour without adding height. */
-    .hero-emblem{display:grid;place-items:center;width:52px;height:52px;flex:none;border-radius:50%;
-      background:#A9621A;color:#FFFFFF;box-shadow:0 12px 26px -18px rgba(0,0,0,.85);pointer-events:none}
-    .hero-emblem svg{display:block;width:26px;height:26px;fill:currentColor}
-    .hero .btn-primary{background:var(--yellow);color:#16200F;box-shadow:0 18px 34px -18px rgba(0,0,0,.75)}
+    .hero-actions{display:flex;flex-wrap:wrap;gap:11px;margin-top:32px}
+    .hero .btn-primary{background:var(--yellow);color:#16200F;padding:16px 28px;font-size:15.5px;
+      box-shadow:0 18px 34px -18px rgba(0,0,0,.75)}
     .hero .btn-primary:hover{box-shadow:0 22px 38px -18px rgba(0,0,0,.85)}
     .hero .btn-ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.38);
-      -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:none}
+      padding:16px 24px;font-size:15.5px;box-shadow:none}
     .hero .btn-ghost:hover{background:rgba(255,255,255,.18)}
+    .hero-note{margin-top:16px;font-size:12.5px;font-weight:600;line-height:1.5;
+      color:rgba(255,255,255,.72)}
+    .hero-stage{position:relative;padding-bottom:clamp(140px,12.5vw,175px)}
+    .hero-media-card{position:relative;width:100%;aspect-ratio:4/3;border-radius:30px;overflow:hidden;
+      background:#0D1A13 url("/home/hero-poster.webp") 64% center/cover no-repeat;
+      border:1px solid rgba(255,255,255,.22);
+      box-shadow:0 44px 90px -44px rgba(0,0,0,.8)}
+    .hero-media-card::after{content:"";position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(180deg,rgba(8,22,16,0) 46%,rgba(8,22,16,.5) 100%)}
+    .hero-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+      object-position:64% center;filter:contrast(1.12) saturate(1.12) brightness(1.04)}
+    /* Real app screens under a tab bar that taps its way through Activity, Pet,
+       Shop, Market and Friends: the tab dips as it is pressed, the highlight
+       moves to it, and the next screen slides in smoothly, four seconds a tab. */
+    .hero-phone{--tabbar:#FEFDF7;--tabbar-edge:rgba(20,30,20,.07);--tab-page:#FBF4E4;
+      --tab-on:#FFECC8;--tab-on-ink:#8A541B;--tab-off:#55534B;
+      --shop-bg:#0E5B41;--shop-ink:#FFFDF8;
+      position:absolute;left:50%;bottom:0;z-index:2;width:min(34%,170px);margin:0;
+      padding:3px;border-radius:16px;overflow:hidden;background:#FFFDF8;container-type:inline-size;
+      box-shadow:0 34px 60px -26px rgba(0,0,0,.85),inset 0 0 0 1px rgba(20,30,20,.08);
+      transform:translateX(-50%) rotate(-3deg)}
+    /* On the dark theme the app screen and the page are both near-black, so the
+       frame darkens too and keeps a thin light rim to hold its edge. */
+    @media (prefers-color-scheme:dark){
+      .hero-phone{--tabbar:#1A1E18;--tabbar-edge:rgba(255,255,255,.08);--tab-page:#10130D;
+        --tab-on:#33291A;--tab-on-ink:#F5E0C3;--tab-off:#AEB2A8;
+        --shop-bg:#C8F39A;--shop-ink:#12250A;
+        background:#333B2E;box-shadow:0 34px 60px -26px rgba(0,0,0,.85),inset 0 0 0 1px rgba(242,245,238,.2)}
+    }
+    .hero-screen{width:100%;aspect-ratio:760/1406;overflow:hidden;background:var(--tab-page)}
+    .hero-track{display:flex;width:600%;height:100%;
+      animation:hero-track 20s infinite;animation-delay:-1s}
+    .hero-page{display:block;flex:0 0 16.6667%}
+    .hero-page img{display:block;width:100%;height:auto}
+    .hero-tabbar{position:relative;display:grid;grid-template-columns:repeat(5,1fr);place-items:center;
+      width:100%;aspect-ratio:760/149;padding:0 3.16cqw 2.76cqw;background:var(--tab-page)}
+    .hero-tabbar::before{content:"";position:absolute;left:3.16cqw;right:3.16cqw;top:0;height:16.84cqw;
+      border-radius:5.26cqw;background:var(--tabbar);
+      box-shadow:inset 0 0 0 1px var(--tabbar-edge),0 .4cqw 2cqw rgba(10,20,12,.16)}
+    .hero-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      gap:.7cqw;width:17.1cqw;height:13.16cqw;border-radius:3.16cqw;color:var(--tab-off);
+      animation:hero-tab 20s infinite;animation-delay:calc(var(--i) * 4s - 1.6s)}
+    .hero-tab svg{display:block;width:5.79cqw;height:5.79cqw;fill:none;stroke:currentColor;stroke-width:2.1;
+      stroke-linecap:round;stroke-linejoin:round}
+    .hero-tab svg.fill{fill:currentColor;stroke:none}
+    .hero-tab b{font-family:var(--font-head);font-size:3.03cqw;font-weight:700;line-height:1;letter-spacing:-.01em}
+    .hero-shop{display:grid;place-items:center;width:5.79cqw;height:5.79cqw;border-radius:50%;
+      background:var(--shop-bg);color:var(--shop-ink)}
+    .hero-shop svg{width:3.3cqw;height:3.3cqw;stroke-width:2.3}
+    @media (prefers-reduced-motion:no-preference){
+      .hero-phone{animation:hero-phone-float 7s ease-in-out infinite}
+    }
+    @keyframes hero-phone-float{
+      0%,100%{transform:translateX(-50%) rotate(-3deg) translateY(0)}
+      50%{transform:translateX(-50%) rotate(-3deg) translateY(-6px)}
+    }
+    /* The strip holds each screen, then slides to the next as its tab is tapped.
+       The sixth page repeats the first so the wrap-around slide stays seamless. */
+    @keyframes hero-track{
+      0%,17%{transform:translateX(0);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      20%,37%{transform:translateX(-16.6667%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      40%,57%{transform:translateX(-33.3333%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      60%,77%{transform:translateX(-50%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      80%,97%{transform:translateX(-66.6667%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      100%{transform:translateX(-83.3333%)}
+    }
+    /* Each tab dips as if pressed, lights up, holds, then hands over as the
+       next tab presses at the same moment. */
+    @keyframes hero-tab{
+      0%{transform:scale(.84);background-color:var(--tab-on);color:var(--tab-on-ink);
+        animation-timing-function:cubic-bezier(.3,1.5,.5,1)}
+      2.2%,20%{transform:scale(1);background-color:var(--tab-on);color:var(--tab-on-ink)}
+      20.1%{transform:scale(1);background-color:transparent;color:var(--tab-off)}
+    }
+    @media (prefers-reduced-motion:reduce){
+      .hero-track,.hero-tab{animation:none}
+      .hero-tab:first-child{background-color:var(--tab-on);color:var(--tab-on-ink)}
+    }
+    .hero-float{position:absolute;z-index:3;display:flex;align-items:center;gap:10px;
+      padding:10px 14px 10px 10px;border-radius:16px;background:#FFFDF8;
+      color:#292D29;box-shadow:0 20px 40px -20px rgba(0,0,0,.7),inset 0 0 0 1px rgba(20,30,20,.06)}
+    .hero-float-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;
+      border-radius:11px;background:#E5EDDF;color:#145C42}
+    .hero-float-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;
+      stroke-linecap:round;stroke-linejoin:round}
+    .hero-float b{display:block;font-family:var(--font-head);font-size:13px;font-weight:800;
+      letter-spacing:-.01em;line-height:1.15}
+    .hero-float-a{top:18px;left:-14px}
+    .hero-float-b{top:18px;right:-14px}
     /* A still frame instead of the film when motion is unwelcome. */
     @media (prefers-reduced-motion:reduce){ .hero-media{display:none} }
-    /* On a phone the hero is taller than it is wide, so the frame is cropped
-       to a slice: hold the slice on the dog — head, ears and all — which is
-       the point of the shot. The copy covers most of the film here, so the
-       wash is lighter than on desktop — top to bottom, so the headline keeps
-       its ground and the room still shows below it. */
+    @media (max-width:960px){
+      .hero-grid{grid-template-columns:1fr;gap:clamp(28px,5vw,40px)}
+      .hero-stage{max-width:560px;margin:0 auto;width:100%}
+    }
+    /* The two-column stage is narrow just above the breakpoint, so one float
+       card steps aside until there is room for both. */
+    @media (min-width:961px) and (max-width:1040px){ .hero-float-b{display:none} }
     @media (max-width:860px){
-      .hero{padding:calc(76px + clamp(26px,5vw,42px)) 0 calc(clamp(38px,5vw,56px) + var(--seam));
-        background-position:56% center}
-      .hero-media{object-position:56% center}
-      .hero::before{background:
-        linear-gradient(to bottom,rgba(0,0,0,.84) 0%,rgba(0,0,0,.68) 46%,rgba(0,0,0,.3) 76%,rgba(0,0,0,.12) 100%),
-        linear-gradient(96deg,rgba(0,0,0,.72),rgba(0,0,0,.16))}
-      .hero-copy{max-width:none}
-      .hero-copy .lede{max-width:44ch}
+      .hero{padding:calc(76px + clamp(24px,5vw,38px)) 0 calc(clamp(36px,5vw,52px) + var(--seam))}
+      .hero-copy h1{font-size:clamp(36px,9vw,52px)}
+      .hero-media-card{border-radius:24px}
+      .hero-phone{width:min(40%,170px)}
+      .hero-stage{padding-bottom:clamp(110px,28vw,165px)}
+      .hero-float{padding:8px 11px 8px 8px;border-radius:13px;gap:8px}
+      .hero-float-icon{width:28px;height:28px;border-radius:9px}
+      .hero-float-icon svg{width:15px;height:15px}
+      .hero-float b{font-size:11.5px}
+      .hero-float-a{top:10px;left:-4px}
+      .hero-float-b{top:10px;right:-4px}
     }
     @media (max-width:560px){
-      .hero-copy .lede{max-width:none;margin-top:18px}
-      .hero-actions{margin-top:24px}
+      .hero .hero-actions{margin-top:24px;gap:9px}
+      .hero .btn-primary,.hero .btn-ghost{padding:14px 20px;font-size:14.5px}
+      .hero-note{margin-top:13px;font-size:11.5px}
+      .hero-float-b{display:none}
     }
-    @media (max-width:380px){ .hero-copy h1{text-wrap:balance} }
-
+    @media (max-width:380px){
+      .hero-copy h1{text-wrap:wrap}
+      .hero-badge{font-size:10.5px;letter-spacing:.05em;padding:5px 11px 5px 6px;gap:8px}
+      .hero-emblem{width:24px;height:24px}
+      .hero-emblem svg{width:13px;height:13px}
+      .hero-float-a{left:-2px}
+    }
     /* Sideways, a phone can be only 320px tall, and the copy then needs more
        room than the screen has: tighten the type and the gaps just enough that
-       the Download button clears the fold, with the film still filling it. */
+       the Download button clears the fold. */
     @media (orientation:landscape) and (max-height:360px){
-      .hero{padding-top:96px;padding-bottom:calc(16px + var(--seam))}
+      .hero{padding-top:92px;padding-bottom:calc(14px + var(--seam))}
       .hero-copy h1{font-size:30px}
       .hero-copy .lede{margin-top:10px}
-      .hero-actions{margin-top:16px}
+      .hero-note{display:none}
+      .hero .hero-actions{margin-top:14px}
+      .hero-stage{display:none}
     }
-
-    /* ---------- app screens tour (inside the product section) ---------- */
-    .tour{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(20px,3vw,40px);align-items:center;
-      margin-top:clamp(14px,2vw,22px);padding:clamp(18px,2.4vw,28px);border-radius:24px;
-      background:var(--surface);box-shadow:inset 0 0 0 1px var(--card-edge),var(--shadow);scroll-margin-top:104px}
-    .tour-stage{display:flex;align-items:center;justify-content:center}
-    .tour-phone{display:grid;width:min(100%,230px);padding:6px;border-radius:26px;background:var(--surface-2);
-      box-shadow:inset 0 0 0 1px var(--card-edge),var(--shadow-lg)}
-    .tour-shot{grid-area:1/1;margin:0;opacity:0;visibility:hidden;transform:translateY(12px) scale(.985);
-      transition:opacity .45s ease,transform .45s ease,visibility .45s}
-    .tour-shot img{display:block;width:100%;height:auto;border-radius:22px}
-    .tour-shot.is-active{opacity:1;visibility:visible;transform:none}
-    .tour-copy{display:flex;flex-direction:column;justify-content:center}
-    .tour-copy h3{font-family:var(--font-head);font-size:clamp(24px,2.4vw,30px);font-weight:800;
-      letter-spacing:-.025em;line-height:1.1;margin-top:10px}
-    .tour-lede{margin-top:9px;font-size:14.5px;line-height:1.6;color:var(--muted);max-width:46ch}
-    .tour-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
-    .tour-tab{font:inherit;font-size:12.5px;font-weight:700;padding:6px 12px;border-radius:999px;border:0;cursor:pointer;
-      background:var(--surface-2);color:var(--muted);box-shadow:inset 0 0 0 1px var(--card-edge);
-      transition:background .2s ease,color .2s ease,box-shadow .2s ease}
-    .tour-tab:hover{color:var(--ink)}
-    .tour-tab.is-active{background:var(--brand);color:var(--on-brand);box-shadow:none}
-    .tour-tab:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-    /* One note at a time, stacked so the tallest one holds the height still. */
-    .tour-desc{display:grid;margin-top:16px;max-width:50ch}
-    .tour-desc-item{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(6px);
-      transition:opacity .4s ease,transform .4s ease,visibility .4s}
-    .tour-desc-item.is-active{opacity:1;visibility:visible;transform:none}
-    .tour-desc-item b{font-family:var(--font-head);font-size:16.5px;font-weight:700;color:var(--ink)}
-    .tour-desc-item p{margin-top:5px;font-size:14.5px;line-height:1.6;color:var(--muted)}
-    .tour-note{margin-top:18px;font-size:11.5px;line-height:1.5;color:var(--muted);max-width:62ch}
-    @media (max-width:860px){
-      .tour{grid-template-columns:1fr;gap:clamp(16px,3vw,24px)}
-      .tour-stage{order:-1}
-      .tour-phone{max-width:230px}
-      .tour-copy{justify-content:flex-start}
-    }
-    /* With reduced motion the screens never rotate, so there is nothing to pause. */
-    @media (prefers-reduced-motion:reduce){ .tour-shot,.tour-desc-item{transition:none} }
 
     /* ---------- tracker ---------- */
     /* The card wears the footer's brown, so the tracker reads as the same brand
@@ -501,49 +553,29 @@
       .tracker-shot{filter:drop-shadow(0 22px 26px rgba(0,0,0,.6))}
     }
     @media (max-width:860px){
-      .tracker{grid-template-columns:1fr}
+      .tracker{grid-template-columns:1fr;padding:18px;gap:16px}
       .tracker-stage{order:-1;max-width:100%}
-      .tracker-features{grid-template-columns:1fr}
+      .tracker-features{grid-template-columns:1fr;margin-top:16px}
+      .tracker .hero-actions{margin-top:18px}
     }
 
-    /* ---------- three screens, at home in the product section ---------- */
-    /* These used to stand in the hero. The fan reads as one object: the
-       vaccination and budget screens sit behind the Activity screen, one
-       peeking out on each side, their inner edges crossing under the top card.
-       The deck is as wide as the fan, not as wide as the phone. */
-    .product-head{display:grid;grid-template-columns:1fr .9fr;gap:clamp(20px,4vw,48px);
-      align-items:center;margin-bottom:clamp(26px,3.4vw,44px)}
-    .product-head .section-head{margin-bottom:0}
-    .app-deck{--phone:250px;position:relative;display:grid;place-items:center;justify-self:center;
-      width:100%;max-width:430px}
-    .app-phone{display:block;width:min(100%,var(--phone));padding:7px;border-radius:24px;background:var(--surface);
-      box-shadow:inset 0 0 0 1px var(--card-edge),0 2px 4px rgba(20,30,20,.05),0 26px 50px -34px rgba(20,30,20,.42)}
-    .app-phone img{width:100%;height:auto;border-radius:19px}
-    .app-phone.main{position:relative;z-index:3}
-    .app-phone.side{position:absolute;top:50%;width:min(100%,calc(var(--phone) * .92))}
-    .app-phone.side.left{left:0;z-index:1;transform:translateY(-50%) rotate(-5deg)}
-    .app-phone.side.right{right:0;z-index:2;transform:translateY(-50%) rotate(5deg)}
-    /* The app screens and the page are both near-black in the dark theme, so
-       the stack gets a lighter frame, and the two behind a brighter rim and a
-       little more light, to keep their edges off the background. */
-    @media (prefers-color-scheme:dark){
-      .app-phone{background:#333B2E;
-        box-shadow:inset 0 0 0 1px rgba(242,245,238,.2),var(--shadow-lg)}
-      .app-phone.side{box-shadow:inset 0 0 0 1px rgba(242,245,238,.26),0 34px 70px -30px rgba(0,0,0,.95)}
-      .app-phone.side img{filter:brightness(1.2)}
-    }
-    /* Only the top card drifts: the two behind stay put so the stack keeps its
-       shape and the front screen is clearly the one in focus. */
-    @media (prefers-reduced-motion:no-preference){
-      .app-phone.main{animation:deck-float 9s ease-in-out infinite}
-    }
-    @keyframes deck-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
-    @media (max-width:860px){
-      .product-head{grid-template-columns:1fr;gap:clamp(22px,5vw,34px)}
-      .app-deck{order:-1;--phone:236px}
-    }
-    @media (max-width:560px){ .app-deck{--phone:212px} }
-    @media (max-width:380px){ .app-deck{--phone:190px} }
+    /* ---------- the app promise, a quiet band before the tracker ---------- */
+    .product-intro .section-head{margin:0 auto;text-align:center}
+
+    /* ---------- faq ---------- */
+    .faq-sec .section-head{margin:0 auto clamp(22px,3vw,38px);text-align:center}
+    .faq{max-width:840px;margin:0 auto;border-top:1px solid var(--line)}
+    .faq details{border-bottom:1px solid var(--line)}
+    .faq summary{display:flex;align-items:center;justify-content:space-between;gap:18px;cursor:pointer;
+      list-style:none;padding:16px 2px;font-family:var(--font-head);font-size:17px;font-weight:700;
+      letter-spacing:-.015em;line-height:1.3}
+    .faq summary:hover{color:var(--brand)}
+    .faq summary::-webkit-details-marker{display:none}
+    .faq summary::after{content:"+";font-family:"Manrope",sans-serif;font-size:22px;font-weight:600;color:var(--muted);line-height:1}
+    .faq details[open] summary::after{content:"−"}
+    .faq details p{padding:0 28px 18px 2px;max-width:68ch;color:var(--muted);font-size:14.5px;line-height:1.65}
+    .faq-more{margin:20px auto 0;max-width:840px;text-align:center;font-size:14px;color:var(--muted)}
+    .faq-more a{color:var(--brand);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 
     /* ---------- steps ---------- */
     .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,1.4vw,18px);counter-reset:s}
@@ -563,11 +595,14 @@
     .how-fig{width:clamp(170px,21vw,285px);height:auto;margin-bottom:-18px;flex:none;
       filter:drop-shadow(0 16px 24px rgba(41,45,41,.14))}
     @media (max-width:760px){
-      .how-head{flex-wrap:wrap;gap:10px}
-      .how-head .section-head{flex:1 1 100%}
-      .how-fig{width:min(48%,170px);margin-left:auto;margin-bottom:-4px}
+      .how-head{gap:12px;margin-bottom:18px}
+      .how-head .section-head{flex:1;min-width:0}
+      .how-fig{width:96px;margin-bottom:-2px}
     }
-    @media (max-width:780px){ .steps{grid-template-columns:1fr} }
+    @media (max-width:780px){
+      .steps{grid-template-columns:1fr;gap:10px}
+      .step{padding:18px 20px}
+    }
 
     /* ---------- final cta ---------- */
     .cta-band{position:relative;border-radius:34px;overflow:hidden;background:var(--yellow);color:var(--ink);
@@ -627,10 +662,10 @@
 
     /* ---------- footer ---------- */
     /* The footer carries the app's feed brown and stands as its own closing
-       panel: 90% of the screen tall, the columns centred in that space and the
-       legal line on the bottom edge. White is the only tint on this brown that
-       still meets contrast, so hierarchy comes from size and weight instead. */
-    footer{display:flex;min-height:90vh;min-height:90svh;
+       panel: one screen tall, the columns centred in that space and the legal
+       line on the bottom edge. White is the only tint on this brown that still
+       meets contrast, so hierarchy comes from size and weight instead. */
+    footer{display:flex;min-height:100vh;min-height:100svh;
       margin-top:calc(-1 * var(--seam));
       background:#A9621A;color:#fff;border:0;
       border-radius:clamp(26px,3.6vw,54px) clamp(26px,3.6vw,54px) 0 0;
@@ -742,6 +777,8 @@
         <a class="opt" href="/tracker">Tracker</a>
         <a class="opt" href="#product">The app</a>
         <a class="opt" href="#how">How it works</a>
+        <a class="opt" href="/blog">Blog</a>
+        <a class="opt opt-2" href="#faq">FAQ</a>
         <span class="nav-actions">
           <a class="btn btn-primary sm nav-download" href="/app" data-install>Download app</a>
         </span>
@@ -759,6 +796,8 @@
             <h4>PetLyfe</h4>
             <a href="#product">The app</a>
             <a href="#how">How it works</a>
+            <a href="/blog">Blog</a>
+            <a href="#faq">FAQ</a>
           </div>
           <div class="mega-col">
             <h4>Coming to PetLyfe</h4>
@@ -803,6 +842,8 @@
       <a href="/tracker">Tracker</a>
       <a href="#product">The app</a>
       <a href="#how">How it works</a>
+      <a href="/blog">Blog</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <div class="menu-cta">
       <a class="btn btn-primary" href="/app" data-install>Download app</a>
@@ -813,115 +854,114 @@
   <main>
     <!-- hero -->
     <section class="hero">
-      <video class="hero-media" autoplay muted loop playsinline preload="metadata"
-        poster="/home/hero-poster.webp" aria-hidden="true" tabindex="-1">
-        <source src="/home/hero-walk.mp4" type="video/mp4">
-      </video>
       <div class="wrap">
-        <div class="hero-copy" data-reveal>
-          <h1>The vet asks for the file. <span class="mark">You have it.</span></h1>
-          <p class="lede">Vaccinations, microchip, files and the photo you would need if they got out — one record on your phone, turned into an ID card and a lost-pet poster you can print.</p>
-          <div class="hero-actions">
-            <span class="hero-emblem" aria-hidden="true">
-              <svg viewBox="0 0 24 24" focusable="false">
-                <ellipse cx="6.6" cy="8" rx="2" ry="2.5"/>
-                <ellipse cx="11.4" cy="6.1" rx="2" ry="2.6"/>
-                <ellipse cx="16.2" cy="7.4" rx="2" ry="2.5"/>
-                <ellipse cx="19.4" cy="11" rx="1.8" ry="2.2"/>
-                <path d="M11.6 11.1c3.2 0 5.8 2.4 5.8 5.1 0 2.1-1.6 3.3-3.5 3.3-.9 0-1.6-.4-2.3-.4s-1.4.4-2.3.4c-1.9 0-3.5-1.2-3.5-3.3 0-2.7 2.6-5.1 5.8-5.1Z"/>
-              </svg>
+        <div class="hero-grid">
+          <div class="hero-copy" data-reveal>
+            <span class="hero-badge">
+              <span class="hero-emblem" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <ellipse cx="6.6" cy="8" rx="2" ry="2.5"/>
+                  <ellipse cx="11.4" cy="6.1" rx="2" ry="2.6"/>
+                  <ellipse cx="16.2" cy="7.4" rx="2" ry="2.5"/>
+                  <ellipse cx="19.4" cy="11" rx="1.8" ry="2.2"/>
+                  <path d="M11.6 11.1c3.2 0 5.8 2.4 5.8 5.1 0 2.1-1.6 3.3-3.5 3.3-.9 0-1.6-.4-2.3-.4s-1.4.4-2.3.4c-1.9 0-3.5-1.2-3.5-3.3 0-2.7 2.6-5.1 5.8-5.1Z"/>
+                </svg>
+              </span>
+              The PetLyfe app
             </span>
-            <a class="btn btn-primary" href="/app" data-install>Download the app</a>
+            <h1>Every record. Every jab. <span class="mark">One app.</span></h1>
+            <p class="lede">Vaccinations, vet files, ID card and <span class="nowrap">lost-pet poster</span> — all on one record.</p>
+            <div class="hero-actions">
+              <a class="btn btn-primary" href="/app" data-install>Download the app</a>
+              <a class="btn btn-ghost" href="#product">See the app</a>
+            </div>
+            <p class="hero-note">Free to start · Works offline · iPhone &amp; Android</p>
+          </div>
+
+          <div class="hero-stage" data-reveal>
+            <div class="hero-media-card">
+              <video class="hero-media" autoplay muted loop playsinline preload="metadata"
+                poster="/home/hero-poster.webp" aria-hidden="true" tabindex="-1">
+                <source src="/home/hero-walk.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="hero-phone" role="img"
+              aria-label="The PetLyfe app: the Activity, Pet, Shop, Market and Friends tabs, pressed one after another">
+              <div class="hero-screen" aria-hidden="true">
+                <div class="hero-track">
+                  <picture class="hero-page">
+                    <source media="(prefers-color-scheme: dark)" srcset="/home/app-activity-dark.webp">
+                    <img src="/home/app-activity.webp" width="760" height="1555" alt="">
+                  </picture>
+                  <picture class="hero-page">
+                    <source media="(prefers-color-scheme: dark)" srcset="/home/app-profile-dark.webp">
+                    <img src="/home/app-profile.webp" width="760" height="1555" alt="">
+                  </picture>
+                  <picture class="hero-page">
+                    <source media="(prefers-color-scheme: dark)" srcset="/home/app-shop-dark.webp">
+                    <img src="/home/app-shop.webp" width="760" height="1555" alt="">
+                  </picture>
+                  <picture class="hero-page">
+                    <source media="(prefers-color-scheme: dark)" srcset="/home/app-market-dark.webp">
+                    <img src="/home/app-market.webp" width="760" height="1555" alt="">
+                  </picture>
+                  <picture class="hero-page">
+                    <source media="(prefers-color-scheme: dark)" srcset="/home/app-friends-dark.webp">
+                    <img src="/home/app-friends.webp" width="760" height="1555" alt="">
+                  </picture>
+                  <picture class="hero-page">
+                    <source media="(prefers-color-scheme: dark)" srcset="/home/app-activity-dark.webp">
+                    <img src="/home/app-activity.webp" width="760" height="1555" alt="">
+                  </picture>
+                </div>
+              </div>
+              <div class="hero-tabbar" aria-hidden="true">
+                <span class="hero-tab" style="--i:0">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><path d="M12 2.4v3M12 18.6v3M2.4 12h3M18.6 12h3"/></svg>
+                  <b>Activity</b>
+                </span>
+                <span class="hero-tab" style="--i:1">
+                  <svg class="fill" viewBox="0 0 24 24"><ellipse cx="6.6" cy="8" rx="2" ry="2.5"/><ellipse cx="11.4" cy="6.1" rx="2" ry="2.6"/><ellipse cx="16.2" cy="7.4" rx="2" ry="2.5"/><ellipse cx="19.4" cy="11" rx="1.8" ry="2.2"/><path d="M11.6 11.1c3.2 0 5.8 2.4 5.8 5.1 0 2.1-1.6 3.3-3.5 3.3-.9 0-1.6-.4-2.3-.4s-1.4.4-2.3.4c-1.9 0-3.5-1.2-3.5-3.3 0-2.7 2.6-5.1 5.8-5.1Z"/></svg>
+                  <b>Pet</b>
+                </span>
+                <span class="hero-tab" style="--i:2">
+                  <span class="hero-shop"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="12" rx="2.6"/><path d="M9 8V6.4a3 3 0 0 1 6 0V8"/></svg></span>
+                  <b>Shop</b>
+                </span>
+                <span class="hero-tab" style="--i:3">
+                  <svg viewBox="0 0 24 24"><path d="M4 9.8 5.5 5h13L20 9.8"/><path d="M5.6 9.8v9.2h12.8V9.8"/><path d="M9.6 19v-4.4h4.8V19"/></svg>
+                  <b>Market</b>
+                </span>
+                <span class="hero-tab" style="--i:4">
+                  <svg viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3"/><path d="M3.6 19.2a5.4 5.4 0 0 1 10.8 0"/><circle cx="16.8" cy="9.4" r="2.3"/><path d="M16.3 14.7a4.4 4.4 0 0 1 4.3 4.5"/></svg>
+                  <b>Friends</b>
+                </span>
+              </div>
+            </div>
+            <div class="hero-float hero-float-a" aria-hidden="true">
+              <span class="hero-float-icon">
+                <svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>
+              </span>
+              <b>Vaccinations up to date</b>
+            </div>
+            <div class="hero-float hero-float-b" aria-hidden="true">
+              <span class="hero-float-icon">
+                <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+              </span>
+              <b>Lost-pet poster ready</b>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- the app -->
-    <section class="section" id="product">
+    <section class="section product-intro" id="product">
       <div class="wrap">
-        <div class="product-head">
-          <div class="section-head" data-reveal>
-            <span class="kicker">The PetLyfe app</span>
-            <h2>Every tab.<br>One pet record.</h2>
-            <p class="lede">Profile, vaccinations, records, files, safety, budget and the neighbourhood — all built on the same pet, so nothing is typed twice.</p>
-          </div>
-
-          <div class="app-deck" data-reveal>
-            <picture class="app-phone side left">
-              <source media="(prefers-color-scheme: dark)" srcset="/home/app-vaccines-dark.webp">
-              <img src="/home/app-vaccines.webp" width="760" height="1555" loading="lazy" decoding="async"
-                alt="The Vaccinations screen: each jab and vet visit with the date it was given and the date it is next due">
-            </picture>
-            <picture class="app-phone side right">
-              <source media="(prefers-color-scheme: dark)" srcset="/home/app-budget-dark.webp">
-              <img src="/home/app-budget.webp" width="760" height="1555" loading="lazy" decoding="async"
-                alt="The Budget screen: what this month costs, split by category, and the list of expenses">
-            </picture>
-            <picture class="app-phone main">
-              <source media="(prefers-color-scheme: dark)" srcset="/home/app-activity-dark.webp">
-              <img src="/home/app-activity.webp" width="760" height="1555" loading="lazy" decoding="async"
-                alt="The Activity screen: the live location map and the tracker card, with the household log below">
-            </picture>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- inside the app -->
-    <section class="section" id="app-screens">
-      <div class="wrap">
-        <div class="tour" data-tour data-reveal>
-          <div class="tour-stage">
-            <div class="tour-phone">
-              <figure class="tour-shot is-active" data-shot aria-hidden="false">
-                <picture>
-                  <source media="(prefers-color-scheme: dark)" srcset="/home/app-activity-dark.webp">
-                  <img src="/home/app-activity.webp" width="760" height="1555" loading="lazy" decoding="async"
-                    alt="The Activity screen: the live location map and the tracker card, with the household log below">
-                </picture>
-              </figure>
-              <figure class="tour-shot" data-shot aria-hidden="true">
-                <picture>
-                  <source media="(prefers-color-scheme: dark)" srcset="/home/app-vaccines-dark.webp">
-                  <img src="/home/app-vaccines.webp" width="760" height="1555" loading="lazy" decoding="async"
-                    alt="The Vaccinations screen: each jab and vet visit with the date it was given and the date it is next due">
-                </picture>
-              </figure>
-              <figure class="tour-shot" data-shot aria-hidden="true">
-                <picture>
-                  <source media="(prefers-color-scheme: dark)" srcset="/home/app-budget-dark.webp">
-                  <img src="/home/app-budget.webp" width="760" height="1555" loading="lazy" decoding="async"
-                    alt="The Budget screen: what this month costs, split by category, and the list of expenses">
-                </picture>
-              </figure>
-            </div>
-          </div>
-          <div class="tour-copy">
-            <span class="kicker">Inside the app</span>
-            <h3>The tabs you open every day.</h3>
-            <p class="tour-lede">Everything the app knows about your pet lives on the same record. These are the three screens you come back to.</p>
-            <div class="tour-tabs" role="group" aria-label="Choose an app screen">
-              <button class="tour-tab is-active" type="button" data-tour-btn aria-pressed="true">Activity</button>
-              <button class="tour-tab" type="button" data-tour-btn aria-pressed="false">Vaccinations</button>
-              <button class="tour-tab" type="button" data-tour-btn aria-pressed="false">Budget</button>
-            </div>
-            <div class="tour-desc">
-              <div class="tour-desc-item is-active" data-desc aria-hidden="false">
-                <b>The everyday log</b>
-                <p>Fed, Meds and Walked in one tap, logged for the household — with the day’s tracking map on the same screen.</p>
-              </div>
-              <div class="tour-desc-item" data-desc aria-hidden="true">
-                <b>Jabs and due dates</b>
-                <p>Every jab and vet visit with the date it was given and the date it is next due, so a reminder never depends on a drawer of paperwork.</p>
-              </div>
-              <div class="tour-desc-item" data-desc aria-hidden="true">
-                <b>What the month costs</b>
-                <p>What you spend this month by category, next to the food plan that says when the bag runs out.</p>
-              </div>
-            </div>
-            <p class="tour-note">The tracker’s location, safe zones and history appear in these same screens when the collar ships in March.</p>
-          </div>
+        <div class="section-head" data-reveal>
+          <span class="kicker">The PetLyfe app</span>
+          <h2>Every tab.<br>One pet record.</h2>
+          <p class="lede">Profile, vaccinations, records, files, safety, budget and the neighbourhood — all built on the same pet, so nothing is typed twice.</p>
         </div>
       </div>
     </section>
@@ -1007,6 +1047,43 @@
       </div>
     </section>
 
+    <!-- faq -->
+    <section class="section faq-sec" id="faq">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <span class="kicker">Questions</span>
+          <h2>PetLyfe, answered.</h2>
+        </div>
+        <div class="faq" data-reveal>
+          <details>
+            <summary>Is PetLyfe free?</summary>
+            <p>Yes. Records, files, the printable ID card and the lost-pet poster are free. PetLyfe Care is an optional paid plan for cloud saving and email reminders, and the PetLyfe 4G tracker is a separate paid product.</p>
+          </details>
+          <details>
+            <summary>Do I need the tracker to use the app?</summary>
+            <p>No. The app works fully on its own. The tracker adds live location, safe-zone alerts, location history and battery status.</p>
+          </details>
+          <details>
+            <summary>Where do my pet’s records live?</summary>
+            <p>Without PetLyfe Care, your pet’s records stay in this browser so the app works offline. With Care, they also save to your PetLyfe account, so signing in on another phone brings them with you. Clearing site data only clears the copy on this device.</p>
+          </details>
+          <details>
+            <summary>What do I do if my pet goes missing?</summary>
+            <p>Open the lost-pet alert, share the missing-pet message on WhatsApp, then save or print the poster. Your pet’s photo, breed, microchip and your number are already on it.</p>
+          </details>
+          <details>
+            <summary>Does it work without a connection?</summary>
+            <p>Yes. Records, cards and posters work offline. Sending a message on WhatsApp or checking the tracker needs a connection.</p>
+          </details>
+          <details>
+            <summary>When does the tracker launch, and what does it cost?</summary>
+            <p>March is the plan, and there is no price yet. The app&#39;s Shop takes a collar colour and an email for the waitlist — nothing is charged. We save the email on this device and on our launch list, so we can tell you when the tracker opens. Full details are on the tracker page.</p>
+          </details>
+        </div>
+        <p class="faq-more">Want the full guides? Read the <a href="/blog">PetLyfe blog</a> on vaccinations, microchips and lost pets.</p>
+      </div>
+    </section>
+
     <!-- final cta -->
     <section class="section">
       <div class="wrap">
@@ -1074,6 +1151,8 @@
             <h4>PetLyfe</h4>
             <a href="#product">The app</a>
             <a href="#how">How it works</a>
+            <a href="/blog">Blog</a>
+            <a href="#faq">FAQ</a>
             <a href="/app" data-install>Download the app</a>
           </div>
           <div>
@@ -1195,80 +1274,6 @@
           revealer.observe(el)
         })
       }
-    }
-
-    // app-screen tour: the three screens take turns, and each line of copy
-    // picks its screen. Pauses on hover/focus, and stays still when the
-    // reader asks for less motion.
-    const tour = document.querySelector('[data-tour]')
-    if (tour) {
-      const shots = [...tour.querySelectorAll('[data-shot]')]
-      const tabs = [...tour.querySelectorAll('[data-tour-btn]')]
-      const notes = [...tour.querySelectorAll('[data-desc]')]
-      const calm = matchMedia('(prefers-reduced-motion: reduce)')
-      let current = 0
-      let tourTimer
-
-      const show = (next) => {
-        current = (next + shots.length) % shots.length
-        shots.forEach((shot, i) => {
-          const on = i === current
-          shot.classList.toggle('is-active', on)
-          shot.setAttribute('aria-hidden', String(!on))
-        })
-        tabs.forEach((tab, i) => {
-          const on = i === current
-          tab.classList.toggle('is-active', on)
-          tab.setAttribute('aria-pressed', String(on))
-        })
-        notes.forEach((note, i) => {
-          const on = i === current
-          note.classList.toggle('is-active', on)
-          note.setAttribute('aria-hidden', String(!on))
-        })
-      }
-      const DWELL = 4200
-      // True while the reader has tabbed into the section.
-      let keyboardHold = false
-      const stop = () => clearInterval(tourTimer)
-      // A screen and its note take the next turn on their own. Hovering or
-      // tabbing in stops the rotation; leaving starts it again. force=true is
-      // a pick: it restarts even while the pointer is still over the card.
-      const start = (force = false) => {
-        stop()
-        if (calm.matches) return
-        if (!force && (keyboardHold || tour.matches(':hover'))) return
-        tourTimer = setInterval(() => show(current + 1), DWELL)
-      }
-
-      tabs.forEach((tab, i) =>
-        tab.addEventListener('click', () => {
-          keyboardHold = false
-          show(i)
-          start(true)
-        }),
-      )
-      tour.addEventListener('mouseenter', stop)
-      tour.addEventListener('mouseleave', () => start())
-      // Tabbing in holds the tour while the chips are in use. A mouse click
-      // leaves focus on the chip too, but only keyboard focus holds it.
-      tour.addEventListener('focusin', (event) => {
-        const el = event.target
-        if (el instanceof Element && el.matches(':focus-visible')) {
-          keyboardHold = true
-          stop()
-        }
-      })
-      tour.addEventListener('focusout', (event) => {
-        if (tour.contains(event.relatedTarget)) return
-        keyboardHold = false
-        start()
-      })
-      document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()))
-      calm.addEventListener?.('change', () => start())
-
-      show(0)
-      start()
     }
 
     // Download buttons: store routing, the install prompt, installed detection

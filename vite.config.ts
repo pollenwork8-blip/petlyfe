@@ -78,6 +78,10 @@ const CLEAN_URLS: Record<string, string> = {
   '/launch': '/launch.html',
   '/app': '/app.html',
   '/tracker': '/tracker.html',
+  '/blog': '/blog.html',
+  '/blog/pet-vaccination-schedule-south-africa': '/blog/pet-vaccination-schedule-south-africa.html',
+  '/blog/lost-pet-south-africa-first-24-hours': '/blog/lost-pet-south-africa-first-24-hours.html',
+  '/blog/pet-microchip-south-africa': '/blog/pet-microchip-south-africa.html',
 }
 
 function cleanUrls(): Plugin {

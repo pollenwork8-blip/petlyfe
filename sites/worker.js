@@ -22,6 +22,16 @@ export default {
       if (app.ok) return app
     }
 
+    // Blog pages are plain HTML files; map the clean addresses to the files.
+    if (isPage && (url.pathname === '/blog' || url.pathname === '/blog/')) {
+      const blog = await env.ASSETS.fetch(new URL('/blog.html', url))
+      if (blog.ok) return blog
+    }
+    if (isPage && url.pathname.startsWith('/blog/') && !url.pathname.endsWith('.html')) {
+      const post = await env.ASSETS.fetch(new URL(`${url.pathname}.html`, url))
+      if (post.ok) return post
+    }
+
     const isManifest =
       url.pathname === '/manifest.webmanifest' &&
       (request.method === 'GET' || request.method === 'HEAD')
