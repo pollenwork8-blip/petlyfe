@@ -117,6 +117,12 @@ export default async function handler(req: any, res: any) {
       `${url}/rest/v1/ozow_payments?select=reference,status,user_id&reference=eq.${encodeURIComponent(reference)}`,
       { headers },
     )
+    if (!current.ok) {
+      // Without the row we cannot tell who paid. Ask Ozow to send it again.
+      console.error('ozow notify read failed', current.status)
+      res.status(500).json({ error: 'could not read the payment' })
+      return
+    }
     const rows = (await current.json().catch(() => [])) as {
       status?: string
       user_id?: string | null
@@ -148,14 +154,16 @@ export default async function handler(req: any, res: any) {
     }
 
     // A paid month is added once per payment reference, so a repeated
-    // notification cannot add the same month twice. PLP is PetLyfe Plus and
+    // notification cannot add the same month twice. PLP is PetLyfe Care and
     // MKL is a Market business listing; they are two separate charges.
+    // The grant runs on every Complete message, even when the row already says
+    // Complete, so a grant that failed is done again when Ozow resends it.
     const grant = reference.startsWith('PLP')
       ? 'grant_plus'
       : reference.startsWith('MKL')
         ? 'grant_listing'
         : ''
-    if (status === 'Complete' && before?.status !== 'Complete' && grant && before?.user_id) {
+    if (status === 'Complete' && grant && before?.user_id) {
       const granted = await fetch(`${url}/rest/v1/rpc/${grant}`, {
         method: 'POST',
         headers,
