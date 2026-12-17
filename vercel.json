@@ -1,9 +1,5 @@
 {
   "cleanUrls": true,
-  "redirects": [
-    { "source": "/", "destination": "/launch", "permanent": false },
-    { "source": "/index.html", "destination": "/launch", "permanent": false }
-  ],
   "rewrites": [
     { "source": "/api/launch-waitlist", "destination": "/api/enquiries?route=launch" },
     { "source": "/api/launch-alerts", "destination": "/api/enquiries?route=launch-alerts" },

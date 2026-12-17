@@ -8,16 +8,10 @@ export default {
     const url = new URL(request.url)
     const isPage = request.method === 'GET' || request.method === 'HEAD'
 
-    // The homepage is closed while the waitlist runs: the root, its file and
-    // the old /home address all land on the launch page, as Vercel does.
-    if (
-      isPage &&
-      (url.pathname === '/' ||
-        url.pathname === '/index.html' ||
-        url.pathname === '/home' ||
-        url.pathname === '/home.html')
-    ) {
-      return Response.redirect(new URL('/launch' + url.search, url).toString(), 307)
+    // The old /home address lands on the open homepage. The root and its file
+    // are served directly, so the main site opens at launch.
+    if (isPage && (url.pathname === '/home' || url.pathname === '/home.html')) {
+      return Response.redirect(new URL('/' + url.search, url).toString(), 307)
     }
 
     // The app is built as app.html and answers at /app, the address every
