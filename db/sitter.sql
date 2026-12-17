@@ -26,11 +26,13 @@ drop policy if exists "owners read their own sitter links" on public.sitter_link
 drop policy if exists "owners add their own sitter links" on public.sitter_links;
 drop policy if exists "owners remove their own sitter links" on public.sitter_links;
 
+drop policy if exists "owners read their own sitter links" on public.sitter_links;
 create policy "owners read their own sitter links" on public.sitter_links
   for select to authenticated using (user_id = auth.uid());
 
 -- A link lasts at most 7 days (8 allows for clock drift). There is no update
 -- policy: a new link replaces the old one, so an owner cannot extend one.
+drop policy if exists "owners add their own sitter links" on public.sitter_links;
 create policy "owners add their own sitter links" on public.sitter_links
   for insert to authenticated
   with check (
@@ -39,6 +41,7 @@ create policy "owners add their own sitter links" on public.sitter_links
     and expires_at <= now() + interval '8 days'
   );
 
+drop policy if exists "owners remove their own sitter links" on public.sitter_links;
 create policy "owners remove their own sitter links" on public.sitter_links
   for delete to authenticated
   using (user_id = auth.uid());

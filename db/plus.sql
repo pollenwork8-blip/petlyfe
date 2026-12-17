@@ -26,6 +26,7 @@ grant select on public.plus_subs to authenticated;
 grant select, insert, update, delete on public.plus_subs to service_role;
 grant select, insert on public.plus_grants to service_role;
 
+drop policy if exists "read own plan" on public.plus_subs;
 create policy "read own plan" on public.plus_subs
   for select to authenticated using (user_id = auth.uid());
 

@@ -63,30 +63,36 @@ drop policy if exists "owners remove their own details" on public.market_listing
 
 -- The public card and profile read only approved listings. No sign-in is needed
 -- to read one, because a shared Market link should open for anyone.
+drop policy if exists "approved listings are public" on public.market_listings;
 create policy "approved listings are public" on public.market_listings
   for select to anon, authenticated using (status = 'approved');
 
 -- An owner sees the application whatever its status, so a pending or declined
 -- one still shows on their Market screen.
+drop policy if exists "owners read their own listing" on public.market_listings;
 create policy "owners read their own listing" on public.market_listings
   for select to authenticated using (submitted_by = auth.uid());
 
+drop policy if exists "owners send a listing" on public.market_listings;
 create policy "owners send a listing" on public.market_listings
   for insert to authenticated
   with check (submitted_by = auth.uid() and status = 'pending');
 
 -- A declined application can be sent again. It always goes back to pending, so
 -- an owner can never approve themselves.
+drop policy if exists "owners change a pending listing" on public.market_listings;
 create policy "owners change a pending listing" on public.market_listings
   for update to authenticated
   using (submitted_by = auth.uid() and status in ('pending','rejected'))
   with check (submitted_by = auth.uid() and status = 'pending');
 
+drop policy if exists "owners withdraw a pending listing" on public.market_listings;
 create policy "owners withdraw a pending listing" on public.market_listings
   for delete to authenticated
   using (submitted_by = auth.uid() and status in ('pending','rejected'));
 
 -- The private details belong to the owner of the listing they point at.
+drop policy if exists "owners read their own details" on public.market_listing_private;
 create policy "owners read their own details" on public.market_listing_private
   for select to authenticated
   using (exists (
@@ -94,6 +100,7 @@ create policy "owners read their own details" on public.market_listing_private
     where l.id = listing_id and l.submitted_by = auth.uid()
   ));
 
+drop policy if exists "owners add their own details" on public.market_listing_private;
 create policy "owners add their own details" on public.market_listing_private
   for insert to authenticated
   with check (exists (
@@ -101,6 +108,7 @@ create policy "owners add their own details" on public.market_listing_private
     where l.id = listing_id and l.submitted_by = auth.uid()
   ));
 
+drop policy if exists "owners change their own details" on public.market_listing_private;
 create policy "owners change their own details" on public.market_listing_private
   for update to authenticated
   using (exists (
@@ -112,6 +120,7 @@ create policy "owners change their own details" on public.market_listing_private
     where l.id = listing_id and l.submitted_by = auth.uid()
   ));
 
+drop policy if exists "owners remove their own details" on public.market_listing_private;
 create policy "owners remove their own details" on public.market_listing_private
   for delete to authenticated
   using (exists (

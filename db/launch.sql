@@ -51,18 +51,25 @@ grant select, insert, update, delete on public.app_state to service_role;
 grant select on public.forum_reports to service_role;
 grant select on public.forum_blocks to service_role;
 
+drop policy if exists "send a report" on public.forum_reports;
 create policy "send a report" on public.forum_reports
   for insert to authenticated with check (reporter = auth.uid());
+drop policy if exists "see own blocks" on public.forum_blocks;
 create policy "see own blocks" on public.forum_blocks
   for select to authenticated using (user_id = auth.uid());
+drop policy if exists "add a block" on public.forum_blocks;
 create policy "add a block" on public.forum_blocks
   for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "remove a block" on public.forum_blocks;
 create policy "remove a block" on public.forum_blocks
   for delete to authenticated using (user_id = auth.uid());
+drop policy if exists "see own reminder prefs" on public.reminder_prefs;
 create policy "see own reminder prefs" on public.reminder_prefs
   for select to authenticated using (user_id = auth.uid());
+drop policy if exists "set own reminder prefs" on public.reminder_prefs;
 create policy "set own reminder prefs" on public.reminder_prefs
   for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "change own reminder prefs" on public.reminder_prefs;
 create policy "change own reminder prefs" on public.reminder_prefs
   for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
@@ -75,23 +82,30 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values ('pet-docs', 'pet-docs', false, 10485760, array['application/pdf','image/jpeg','image/png','image/webp','text/plain'])
 on conflict (id) do update set public = false, file_size_limit = 10485760;
 
+drop policy if exists "own media upload" on storage.objects;
 create policy "own media upload" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'pet-media' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "own media change" on storage.objects;
 create policy "own media change" on storage.objects
   for update to authenticated
   using (bucket_id = 'pet-media' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "own media delete" on storage.objects;
 create policy "own media delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'pet-media' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "media is public" on storage.objects;
 create policy "media is public" on storage.objects
   for select to public using (bucket_id = 'pet-media');
+drop policy if exists "own doc upload" on storage.objects;
 create policy "own doc upload" on storage.objects
   for insert to authenticated
   with check (bucket_id = 'pet-docs' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "own doc read" on storage.objects;
 create policy "own doc read" on storage.objects
   for select to authenticated
   using (bucket_id = 'pet-docs' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "own doc delete" on storage.objects;
 create policy "own doc delete" on storage.objects
   for delete to authenticated
   using (bucket_id = 'pet-docs' and (storage.foldername(name))[1] = auth.uid()::text);
@@ -112,10 +126,13 @@ create table if not exists public.market_enquiries (
   status text not null default 'new' check (status in ('new','done'))
 );
 alter table public.market_enquiries enable row level security;
+drop policy if exists "anyone can send an enquiry" on public.market_enquiries;
 create policy "anyone can send an enquiry" on public.market_enquiries
   for insert to anon, authenticated with check (true);
+drop policy if exists "admin reads enquiries" on public.market_enquiries;
 create policy "admin reads enquiries" on public.market_enquiries
   for select to authenticated using ((auth.jwt() ->> 'email') = 'synca@petlyfe.co.za');
+drop policy if exists "admin closes enquiries" on public.market_enquiries;
 create policy "admin closes enquiries" on public.market_enquiries
   for update to authenticated using ((auth.jwt() ->> 'email') = 'synca@petlyfe.co.za')
   with check ((auth.jwt() ->> 'email') = 'synca@petlyfe.co.za');

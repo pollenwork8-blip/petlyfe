@@ -26,6 +26,7 @@ grant select on public.listing_subs to authenticated;
 grant select, insert, update, delete on public.listing_subs to service_role;
 grant select, insert on public.listing_grants to service_role;
 
+drop policy if exists "read own listing month" on public.listing_subs;
 create policy "read own listing month" on public.listing_subs
   for select to authenticated using (user_id = auth.uid());
 

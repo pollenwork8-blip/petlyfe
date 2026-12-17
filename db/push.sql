@@ -23,15 +23,19 @@ grant select, insert, update, delete on public.push_subs to authenticated;
 -- too: row level security does not work around a missing table grant.
 grant select, insert, update, delete on public.push_subs to service_role;
 
+drop policy if exists "read own push phones" on public.push_subs;
 create policy "read own push phones" on public.push_subs
   for select to authenticated using (user_id = auth.uid());
 
+drop policy if exists "add own push phone" on public.push_subs;
 create policy "add own push phone" on public.push_subs
   for insert to authenticated with check (user_id = auth.uid());
 
+drop policy if exists "update own push phone" on public.push_subs;
 create policy "update own push phone" on public.push_subs
   for update to authenticated using (user_id = auth.uid())
   with check (user_id = auth.uid());
 
+drop policy if exists "remove own push phone" on public.push_subs;
 create policy "remove own push phone" on public.push_subs
   for delete to authenticated using (user_id = auth.uid());

@@ -26,16 +26,20 @@ grant select on public.events to anon, authenticated;
 grant insert, delete on public.events to authenticated;
 grant select on public.event_admins to authenticated;
 
+drop policy if exists "events are readable" on public.events;
 create policy "events are readable" on public.events
   for select to public using (true);
+drop policy if exists "admin publishes an event" on public.events;
 create policy "admin publishes an event" on public.events
   for insert to authenticated
   with check (exists (select 1 from public.event_admins where user_id = auth.uid()));
+drop policy if exists "admin removes an event" on public.events;
 create policy "admin removes an event" on public.events
   for delete to authenticated
   using (exists (select 1 from public.event_admins where user_id = auth.uid()));
 
 -- A signed-in account may read its own admin row, which is all the check above needs.
+drop policy if exists "read own admin row" on public.event_admins;
 create policy "read own admin row" on public.event_admins
   for select to authenticated using (user_id = auth.uid());
 
