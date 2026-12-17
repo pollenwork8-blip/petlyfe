@@ -104,11 +104,33 @@ function newReference(): string {
 // One token lasts four hours; the safety margin stops a call at the edge.
 let cached: { token: string; until: number } | null = null
 
+/** A short, safe reason from an Ozow answer: no keys and no long body. */
+function why(e: ReturnType<typeof env>, raw: string): string {
+  let body: { code?: string; title?: string; detail?: string; error?: string; error_description?: string } = {}
+  try {
+    body = JSON.parse(raw)
+  } catch {
+    body = {}
+  }
+  const plain = [body.code ?? body.error ?? '', body.title ?? body.error_description ?? '', body.detail ?? '']
+    .map((part) => String(part).trim())
+    .filter(Boolean)
+    .join(' — ')
+  let text = (plain || raw.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 180)
+  if (e.id.length >= 4) text = text.split(e.id).join('***')
+  if (e.secret.length >= 4) text = text.split(e.secret).join('***')
+  return text
+}
+
 async function accessToken(e: ReturnType<typeof env>): Promise<string> {
   if (cached && cached.until > Date.now()) return cached.token
   const response = await fetch(e.base.token, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Accept: 'application/json',
+      'User-Agent': 'PetLyfe/1.0',
+    },
     body: new URLSearchParams({
       client_id: e.id,
       client_secret: e.secret,
@@ -116,11 +138,17 @@ async function accessToken(e: ReturnType<typeof env>): Promise<string> {
       grant_type: 'client_credentials',
     }),
   })
-  const body = (await response.json().catch(() => ({}))) as {
-    access_token?: string
-    expires_in?: string | number
+  const raw = await response.text().catch(() => '')
+  let body: { access_token?: string; expires_in?: string | number } = {}
+  try {
+    body = JSON.parse(raw)
+  } catch {
+    body = {}
   }
-  if (!response.ok || !body.access_token) throw new Error('ozow token refused')
+  if (!response.ok || !body.access_token) {
+    const more = why(e, raw)
+    throw new Error('ozow token refused: HTTP ' + response.status + (more ? ' ' + more : ''))
+  }
   const seconds = Number(body.expires_in ?? 14400)
   const life = Number.isFinite(seconds) ? Math.max(60, seconds - 300) : 13800
   cached = { token: body.access_token, until: Date.now() + life * 1000 }
@@ -222,23 +250,42 @@ export default async function handler(req: any, res: any) {
         notifyUrl: `${e.app}/api/ozow-notify`,
       }),
     })
-    const answer = (await response.json().catch(() => ({}))) as {
-      redirectUrl?: string
-      errors?: unknown
-      errorMessage?: string
+    const raw = await response.text().catch(() => '')
+    let answer: { redirectUrl?: string } = {}
+    try {
+      answer = JSON.parse(raw)
+    } catch {
+      answer = {}
     }
     if (response.ok && answer.redirectUrl) {
       redirectUrl = answer.redirectUrl
     } else {
-      refused = answer.errorMessage || JSON.stringify(answer.errors ?? 'refused')
+      const more = why(e, raw)
+      refused = 'HTTP ' + response.status + (more ? ': ' + more : '')
     }
   } catch (error) {
     refused = error instanceof Error ? error.message : 'could not reach Ozow'
   }
 
   if (!redirectUrl) {
-    console.error('ozow payment refused', reference, refused.slice(0, 200))
-    res.status(502).json({ error: 'Ozow did not start the payment', detail: refused.slice(0, 200) })
+    console.error('ozow payment refused', reference, refused.slice(0, 240))
+    // Keep the row truthful: the customer sees an error in Billing, not a
+    // payment that looks like it is still waiting.
+    await fetch(`${e.url}/rest/v1/ozow_payments?reference=eq.${encodeURIComponent(reference)}`, {
+      method: 'PATCH',
+      headers: {
+        apikey: e.service,
+        Authorization: 'Bearer ' + e.service,
+        'Content-Type': 'application/json',
+        Prefer: 'return=minimal',
+      },
+      body: JSON.stringify({
+        status: 'Error',
+        status_message: refused.slice(0, 500),
+        updated_at: new Date().toISOString(),
+      }),
+    }).catch(() => undefined)
+    res.status(502).json({ error: 'Ozow did not start the payment', detail: refused.slice(0, 240) })
     return
   }
 
