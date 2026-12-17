@@ -9,7 +9,14 @@ import { useToast } from '../components/ui/Toast'
 import { loadPayments, rand, type Payment } from '../lib/billing'
 import { Icon, type IconName } from '../lib/icons'
 import { startTracker, trackerInfo, type TrackerInfo } from '../lib/ozow'
-import { DEFAULT_COLOUR, TRACKER, colourFilter, colourHex, emailProblem } from '../lib/shop'
+import {
+  DEFAULT_COLOUR,
+  TRACKER,
+  TRACKER_WAITLIST_ONLY,
+  colourFilter,
+  colourHex,
+  emailProblem,
+} from '../lib/shop'
 import { joinWaitlist, readWaitlist, type WaitlistEntry } from '../lib/waitlist'
 import { usePet } from '../store/PetStore'
 import { ShopOrders } from './shop/ShopOrders'
@@ -60,9 +67,8 @@ const SLIDES = SHOTS.length
 type View = 'shop' | 'orders'
 
 /**
- * The shop sells the tracker through Ozow when the server has its keys: pick a
- * colour, pay on Ozow's page, then come back here. Until then it stays a
- * waitlist: pick a colour, give an email, done.
+ * The tracker shop is a waitlist: pick a colour, give an email, done. The Ozow
+ * payment flow stays in the code, but TRACKER_WAITLIST_ONLY keeps it off.
  */
 export function ShopScreen() {
   const { state, update } = usePet()
@@ -87,9 +93,13 @@ export function ShopScreen() {
   const [returnRef] = useState(
     () => new URLSearchParams(window.location.search).get('ozow') ?? '',
   )
-  const price = info?.ready && typeof info.price === 'number' && info.price > 0 ? info.price : 0
+  const price =
+    !TRACKER_WAITLIST_ONLY && info?.ready && typeof info.price === 'number' && info.price > 0
+      ? info.price
+      : 0
 
   useEffect(() => {
+    if (TRACKER_WAITLIST_ONLY) return
     void trackerInfo().then(setInfo)
   }, [])
 

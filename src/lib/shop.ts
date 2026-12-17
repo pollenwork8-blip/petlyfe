@@ -28,6 +28,9 @@ export const TRACKER: ShopProduct = {
   ],
 }
 
+/** The tracker stays on the waitlist until Ozow raises the site's payment limit. */
+export const TRACKER_WAITLIST_ONLY = true
+
 export const DEFAULT_COLOUR = 'Lime'
 
 export const colourHex = (name: string): string =>
