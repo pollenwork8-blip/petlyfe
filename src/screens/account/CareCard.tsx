@@ -43,7 +43,9 @@ export function CareCard() {
         ? 'Payment is not open yet.'
         : result.state === 'signed-out'
           ? 'Sign in again to pay.'
-          : 'Could not start the payment. Check your connection and try again.',
+          : result.detail
+            ? 'Could not start the payment: ' + result.detail
+            : 'Could not start the payment. Check your connection and try again.',
     )
   }
 

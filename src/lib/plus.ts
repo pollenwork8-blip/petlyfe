@@ -127,7 +127,7 @@ export type StartResult =
   | { state: 'started'; url: string }
   | { state: 'closed' }
   | { state: 'signed-out' }
-  | { state: 'failed'; status?: number }
+  | { state: 'failed'; status?: number; detail?: string }
 
 /** Start one month. The browser opens the Ozow link the server returns. */
 export async function startPlan(): Promise<StartResult> {
@@ -151,7 +151,13 @@ export async function startPlan(): Promise<StartResult> {
     }
 
     if (response.status === 503) return { state: 'closed' }
-    if (!response.ok) return { state: 'failed', status: response.status }
+    if (!response.ok) {
+      const body = await response.json().catch(() => null)
+      const detail = [body?.error, body?.detail]
+        .filter((part: unknown): part is string => typeof part === 'string' && part.length > 0)
+        .join(': ')
+      return { state: 'failed', status: response.status, detail: detail || undefined }
+    }
     const body = await response.json().catch(() => null)
     return typeof body?.url === 'string' && body.url
       ? { state: 'started', url: body.url }

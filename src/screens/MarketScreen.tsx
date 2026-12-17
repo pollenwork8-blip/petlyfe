@@ -284,7 +284,9 @@ export function MarketScreen() {
         ? 'The listing charge is not open for payment yet.'
         : result.state === 'signed-out'
           ? 'Sign in again to pay.'
-          : 'Could not start the payment. Check your connection and try again.',
+          : result.detail
+            ? 'Could not start the payment: ' + result.detail
+            : 'Could not start the payment. Check your connection and try again.',
     )
   }
 

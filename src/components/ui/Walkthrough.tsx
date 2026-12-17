@@ -134,7 +134,7 @@ function stepsFor(mode: WalkthroughMode, petName: string): Step[] {
       icon: 'shop',
       kicker: 'Shop',
       title: 'Meet the PetLyfe tracker',
-      body: 'The 4G GPS tracker is in development. Pick a colour and join the waitlist. Nothing is charged today.',
+      body: 'The 4G GPS tracker is in development. Pick a colour to pay through Ozow, or join the waitlist.',
       target: '[data-tour="shop"]',
       highlights: ['Planned: live location and safe-zone alerts', 'Planned: location history and battery status'],
     },

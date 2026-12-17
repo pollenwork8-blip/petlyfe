@@ -1,12 +1,14 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Field, Input } from '../components/ui/Field'
 import { SectionTitle } from '../components/ui/SectionTitle'
 import { Segmented } from '../components/ui/Segmented'
-import { Tag } from '../components/ui/Tag'
+import { Note, Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
+import { loadPayments, rand, type Payment } from '../lib/billing'
 import { Icon, type IconName } from '../lib/icons'
+import { startTracker, trackerInfo, type TrackerInfo } from '../lib/ozow'
 import { DEFAULT_COLOUR, TRACKER, colourFilter, colourHex, emailProblem } from '../lib/shop'
 import { joinWaitlist, readWaitlist, type WaitlistEntry } from '../lib/waitlist'
 import { usePet } from '../store/PetStore'
@@ -58,12 +60,12 @@ const SLIDES = SHOTS.length
 type View = 'shop' | 'orders'
 
 /**
- * The shop is a waitlist while the tracker has no price: pick a colour, give an
- * email, done. A reservation made before pricing was withdrawn still lives in
- * Reservations, and its tracker can still be activated from there.
+ * The shop sells the tracker through Ozow when the server has its keys: pick a
+ * colour, pay on Ozow's page, then come back here. Until then it stays a
+ * waitlist: pick a colour, give an email, done.
  */
 export function ShopScreen() {
-  const { state } = usePet()
+  const { state, update } = usePet()
   const { notify } = useToast()
   const track = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<View>('shop')
@@ -76,6 +78,20 @@ export function ShopScreen() {
     const mine = state.acct.email.trim().toLowerCase()
     return mine ? readWaitlist().find((entry) => entry.email === mine) ?? null : null
   })
+  const [info, setInfo] = useState<TrackerInfo | null>(null)
+  const [paying, setPaying] = useState(false)
+  const [payNote, setPayNote] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [paid, setPaid] = useState<Payment | null>(null)
+  // Set when Ozow sends the customer back here: /app?tab=shop&ozow=REF.
+  const [returnRef] = useState(
+    () => new URLSearchParams(window.location.search).get('ozow') ?? '',
+  )
+  const price = info?.ready && typeof info.price === 'number' && info.price > 0 ? info.price : 0
+
+  useEffect(() => {
+    void trackerInfo().then(setInfo)
+  }, [])
 
   const show = (index: number) => {
     const gallery = track.current
@@ -104,6 +120,84 @@ export function ShopScreen() {
     setJoined(joinWaitlist(email, colour))
     notify('You’re on the waitlist')
   }
+
+  /** Start one tracker payment in the picked colour. */
+  const pay = async () => {
+    if (paying) return
+    setPaying(true)
+    setPayNote('')
+    const result = await startTracker(colour)
+    if (result.state === 'started') {
+      window.location.href = result.url
+      return
+    }
+    setPaying(false)
+    setPayNote(
+      result.state === 'closed'
+        ? 'Payment is not open yet.'
+        : result.state === 'signed-out'
+          ? 'Sign in again to pay.'
+          : result.detail
+            ? 'Could not start the payment: ' + result.detail
+            : 'Could not start the payment. Check your connection and try again.',
+    )
+  }
+
+  /** Check one payment after Ozow sends the customer back. */
+  const check = async (reference: string) => {
+    if (checking) return
+    setChecking(true)
+    setPayNote('')
+    const rows = await loadPayments()
+    setChecking(false)
+    if (rows === null) {
+      setPayNote('Could not check the payment. Check your connection and try again.')
+      return
+    }
+    const row = rows.find((entry) => entry.reference === reference)
+    if (!row) {
+      setPayNote('We could not find that payment yet. Wait a moment and check again.')
+      return
+    }
+    if (row.status === 'Complete') {
+      setPaid(row)
+      const picked = TRACKER.colours.some((option) => option.name === row.detail)
+        ? row.detail
+        : colour
+      // One reservation per paid reference, saved on this device with the rest
+      // of the account's orders.
+      update((draft) => {
+        if (draft.orders.some((order) => order.no === row.reference)) return
+        draft.orders.unshift({
+          id: 'order-' + row.reference,
+          no: row.reference,
+          placed: row.created,
+          status: 'reserved',
+          lines: [{ product: TRACKER.id, name: TRACKER.name, colour: picked, qty: 1 }],
+          address: { ...state.acct.address },
+          contact: {
+            name: state.acct.owner,
+            email: state.acct.email,
+            phone: state.acct.phone,
+          },
+          note: '',
+        })
+      })
+      notify('Payment received — your tracker is reserved')
+      return
+    }
+    if (row.status === 'New' || row.status === 'Pending') {
+      setPayNote('Your payment is still being confirmed. Wait a moment and check again.')
+      return
+    }
+    setPayNote('That payment was not completed. You can try again.')
+  }
+
+  useEffect(() => {
+    if (returnRef) void check(returnRef)
+    // Runs once when the screen opens with a payment reference from Ozow.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   return (
     <>
@@ -168,13 +262,16 @@ export function ShopScreen() {
             <div className="device-offer">
               <div>
                 <div className="k">Price</div>
-                <div className="device-price">Set before launch</div>
+                <div className="device-price">
+                  {price > 0 ? rand(price) : 'Set before launch'}
+                </div>
               </div>
-              <Tag>Launching March</Tag>
+              <Tag>{price > 0 ? (info?.test ? 'Test payments' : 'Pay by Ozow') : 'Launching March'}</Tag>
             </div>
             <div className="device-terms">
-              We’re still setting the price. Join the waitlist with a colour and an email — nothing
-              is charged today.
+              {price > 0
+                ? 'Pick a colour, then pay through Ozow. After the payment you come back here.'
+                : 'We’re still setting the price. Join the waitlist with a colour and an email — nothing is charged today.'}
             </div>
 
             <div className="k" id="device-colour" style={{ marginTop: 8 }}>
@@ -194,7 +291,41 @@ export function ShopScreen() {
               ))}
             </div>
 
-            {joined ? (
+            {price > 0 ? (
+              paid ? (
+                <>
+                  <div className="row" style={{ marginTop: 10 }}>
+                    <span className="k">Paid</span>
+                    <Tag>{paid.detail || colour}</Tag>
+                  </div>
+                  <div className="note" style={{ marginTop: 4 }}>
+                    Thank you. Your tracker is reserved — open Reservations to see it. Reference{' '}
+                    {paid.reference}.
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="cart-actions">
+                    <Button type="button" disabled={paying} onClick={() => void pay()}>
+                      {paying ? 'Opening Ozow…' : 'Pay ' + rand(price) + ' with Ozow'}
+                    </Button>
+                  </div>
+                  {returnRef !== '' && (
+                    <div className="cart-actions">
+                      <Button
+                        variant="ghost"
+                        type="button"
+                        disabled={checking}
+                        onClick={() => void check(returnRef)}
+                      >
+                        {checking ? 'Checking…' : 'I have paid — check again'}
+                      </Button>
+                    </div>
+                  )}
+                  {payNote && <Note>{payNote}</Note>}
+                </>
+              )
+            ) : joined ? (
               <>
                 <div className="row" style={{ marginTop: 10 }}>
                   <span className="k">On the waitlist</span>

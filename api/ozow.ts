@@ -147,6 +147,9 @@ async function write(
       },
       body: JSON.stringify(row),
     })
+    if (!response.ok) {
+      console.error('ozow_payments write failed', method, response.status, (await response.text()).slice(0, 200))
+    }
     return response.ok
   } catch {
     return false
@@ -245,6 +248,7 @@ export default async function handler(req: any, res: any) {
   }
 
   if (!redirectUrl) {
+    console.error('ozow payment refused', reference, refused.slice(0, 200))
     await write(
       e,
       { status: 'Error', status_message: refused.slice(0, 500), updated_at: new Date().toISOString() },
