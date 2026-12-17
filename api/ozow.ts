@@ -251,6 +251,8 @@ export default async function handler(req: any, res: any) {
       },
       body: JSON.stringify({
         siteCode: e.site,
+        // The server runs outside South Africa, so the region must be named.
+        region: 'ZA',
         amount: { currency: 'ZAR', value: amount },
         merchantReference: reference,
         beneficiaryReference: 'PETLYFE',
