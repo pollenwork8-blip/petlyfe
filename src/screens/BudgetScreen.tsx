@@ -238,7 +238,7 @@ export function BudgetScreen() {
         )}
       </Card>
 
-      <FormCard title="Add an expense" action="Add" open={adding} onOpen={() => setAdding(true)}>
+      <FormCard id="add-expense" title="Add an expense" action="Add" open={adding} onOpen={() => setAdding(true)}>
         <form onSubmit={addExpense}>
           <div className="chips" role="group" aria-label="Category">
             {CATEGORIES.map((option) => (
@@ -292,6 +292,19 @@ export function BudgetScreen() {
                 state.exp.length === 0
                   ? 'Log food, vet or grooming costs and the monthly split above fills in.'
                   : 'Use the arrows above to look at another month, or add an expense.'
+              }
+              action={
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setAdding(true)
+                    document
+                      .getElementById('add-expense')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+                  }}
+                >
+                  Add an expense
+                </Button>
               }
             />
           </div>

@@ -225,11 +225,17 @@ export function SafetyScreen({ onOpenProfile, target, onTargetDone }: SafetyScre
 
       <div id="safety-places" className="jump-target">
         <SectionTitle>Safe places &amp; hazards</SectionTitle>
-        {state.places.length === 0 && (
+        {state.places.length === 0 && !addingPlace && (
           <Card>
             <Empty
               icon="pin"
               title="No places saved"
+              hint="Save a park, café or hazard so it is ready when you need it."
+              action={
+                <Button type="button" onClick={() => setAddingPlace(true)}>
+                  Add a safe place
+                </Button>
+              }
             />
           </Card>
         )}
@@ -282,7 +288,7 @@ export function SafetyScreen({ onOpenProfile, target, onTargetDone }: SafetyScre
       </div>
 
       <div id="safety-insurance" className="jump-target">
-        <InsuranceReadiness />
+        <InsuranceReadiness onOpenProfile={onOpenProfile} />
       </div>
     </>
   )

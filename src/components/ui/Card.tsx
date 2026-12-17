@@ -1,11 +1,11 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { Icon, type IconName } from '../../lib/icons'
 
-type CardProps = { children: ReactNode; className?: string; style?: CSSProperties }
+type CardProps = { children: ReactNode; className?: string; style?: CSSProperties; id?: string }
 
-export function Card({ children, className, style }: CardProps) {
+export function Card({ children, className, style, id }: CardProps) {
   return (
-    <div className={className ? `card ${className}` : 'card'} style={style}>
+    <div id={id} className={className ? `card ${className}` : 'card'} style={style}>
       {children}
     </div>
   )

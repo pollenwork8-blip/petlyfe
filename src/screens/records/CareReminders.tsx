@@ -11,7 +11,7 @@ import { petName } from '../../lib/pet'
 import { allRecords, type FlatRecord } from '../../lib/records'
 import { usePet } from '../../store/PetStore'
 
-export function CareReminders() {
+export function CareReminders({ onAdd }: { onAdd: () => void }) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const due = allRecords(state)
@@ -56,6 +56,11 @@ export function CareReminders() {
             icon="clock"
             title="No reminders yet"
             hint="Add a record with a next due date and it appears here."
+            action={
+              <Button type="button" onClick={onAdd}>
+                Add a dated record
+              </Button>
+            }
           />
         )}
         {due.map((record) => {

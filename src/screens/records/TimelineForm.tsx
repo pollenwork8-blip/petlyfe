@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { FormActions, FormCard } from '../../components/ui/FormCard'
 import { Field, Input, Select } from '../../components/ui/Field'
@@ -9,12 +9,17 @@ import type { FileData } from '../../types'
 
 const RECORD_TYPES = ['Vaccine', 'Rabies', 'Deworming', 'Tick/flea', 'Vet visit', 'Medication']
 
-export function TimelineForm() {
+export function TimelineForm({ openRequest = 0 }: { openRequest?: number }) {
   const { update } = usePet()
   const { notify } = useToast()
   const [busy, setBusy] = useState(false)
   const [open, setOpen] = useState(false)
   const [photo, setPhoto] = useState<FileData>(null)
+
+  // Another screen can ask the form to open, e.g. from an empty state.
+  useEffect(() => {
+    if (openRequest > 0) setOpen(true)
+  }, [openRequest])
 
   const pickPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const image = await readImage(event.target.files?.[0], 1200)
@@ -56,6 +61,7 @@ export function TimelineForm() {
 
   return (
     <FormCard
+      id="add-record"
       title="Add a record"
       action="+ Add record"
       open={open}

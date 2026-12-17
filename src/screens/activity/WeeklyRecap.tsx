@@ -21,15 +21,22 @@ function thisWeek(now: Date): { start: Date; end: Date } {
 }
 
 /**
- * Sunday recap: the care logged this week, plus a short note from the pet.
- * It reads the local log only, so every account gets it for free, even offline.
+ * Weekly recap: the care logged this week, plus a short note from the pet.
+ * On Sunday it shows every week. After the first week (the log holds an entry
+ * from before this Monday) it shows on any day. It reads the local log only,
+ * so every account gets it for free, even offline.
  */
 export function WeeklyRecap() {
   const { state } = usePet()
   const now = new Date()
-  if (dayIndex(now) !== 6) return null
-
+  const sunday = dayIndex(now) === 6
   const { start, end } = thisWeek(now)
+  const afterFirstWeek = state.log.some((entry) => {
+    const when = new Date(entry.t)
+    return !Number.isNaN(when.getTime()) && when < start
+  })
+  if (!sunday && !afterFirstWeek) return null
+
   const entries = state.log.filter((entry) => {
     const when = new Date(entry.t)
     return when >= start && when < end
@@ -66,8 +73,8 @@ export function WeeklyRecap() {
   return (
     <Card className="recap">
       <div className="recap-head">
-        <span className="k">Sunday recap</span>
-        <span className="recap-week">This week</span>
+        <span className="k">{sunday ? 'Sunday recap' : 'Weekly recap'}</span>
+        <span className="recap-week">{sunday ? 'This week' : 'So far this week'}</span>
       </div>
       <h3 className="recap-title">{Who + '’s week in care'}</h3>
 

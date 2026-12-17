@@ -62,6 +62,16 @@ export function FriendsTimeline() {
     setComposing(false)
   }
 
+  /** Empty states use this: open the composer when a username is set, else show the form. */
+  const startPost = () => {
+    if (!username) {
+      document.getElementById('friends-username')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
+    setComposing(true)
+    document.getElementById('friends-timeline-composer')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
   const post = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!forum || !username) return
@@ -86,11 +96,13 @@ export function FriendsTimeline() {
   return (
     <>
       {!username && (
-        <UsernameForm intro="Choose a Pet Friends username to post, like and comment." />
+        <div id="friends-username">
+          <UsernameForm intro="Choose a Pet Friends username to post, like and comment." />
+        </div>
       )}
 
       {username && (
-        <Card className="fb-composer">
+        <Card className="fb-composer" id="friends-timeline-composer">
           <div className="fb-composer-top">
             <span className="fb-av">{initial(username)}</span>
             {!composing && (
@@ -146,7 +158,7 @@ export function FriendsTimeline() {
         </Card>
       )}
 
-      <UpcomingEvents />
+      <UpcomingEvents onStart={startPost} />
 
       <div className="fb-feed-head">
         <b>Latest</b>
@@ -157,7 +169,16 @@ export function FriendsTimeline() {
 
       {feed.length === 0 && (
         <Card>
-          <Empty icon="users" title="No posts yet" hint="Start the conversation." />
+          <Empty
+            icon="users"
+            title="No posts yet"
+            hint="Start the conversation."
+            action={
+              <Button type="button" variant="ghost" onClick={startPost}>
+                Start a post
+              </Button>
+            }
+          />
         </Card>
       )}
 

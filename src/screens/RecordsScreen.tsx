@@ -23,6 +23,13 @@ export function RecordsScreen({ onOpenProfile }: RecordsScreenProps) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const [preview, setPreview] = useState<string | null>(null)
+  // Bumped by the empty states below, so "Add a record" opens the form above.
+  const [recordAsk, setRecordAsk] = useState(0)
+
+  const openRecord = () => {
+    setRecordAsk((count) => count + 1)
+    document.getElementById('add-record')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
   // Doctor visits and health records share one list, newest first, so the
   // timeline holds the pet's whole health history.
   const entries = [
@@ -61,7 +68,7 @@ export function RecordsScreen({ onOpenProfile }: RecordsScreenProps) {
   return (
     <>
       <SectionTitle>Health timeline</SectionTitle>
-      <TimelineForm />
+      <TimelineForm openRequest={recordAsk} />
       <DoctorVisits formOnly />
 
       {entries.length === 0 && (
@@ -70,6 +77,11 @@ export function RecordsScreen({ onOpenProfile }: RecordsScreenProps) {
             icon="clip"
             title="Nothing logged yet"
             hint="Add a visit, treatment or weight check above."
+            action={
+              <Button type="button" onClick={openRecord}>
+                Add a record
+              </Button>
+            }
           />
         </Card>
       )}
@@ -141,7 +153,7 @@ export function RecordsScreen({ onOpenProfile }: RecordsScreenProps) {
         )
       })}
 
-      <CareReminders />
+      <CareReminders onAdd={openRecord} />
       <Passport onOpenProfile={onOpenProfile} />
 
       <ImageViewer src={preview} alt="Record photo" onClose={() => setPreview(null)} />

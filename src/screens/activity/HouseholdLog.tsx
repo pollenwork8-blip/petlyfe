@@ -283,6 +283,18 @@ export function HouseholdLog() {
               </div>
             )}
 
+            {state.log.length === 0 && todayTasks.length > 0 && (
+              <div className="first-tap" role="status">
+                <span className="first-tap-ic" aria-hidden="true">
+                  <Icon name="paw" size={16} />
+                </span>
+                <div>
+                  <b>Start with one tap</b>
+                  <p>Log your first care for {petName(state.pet)} below. It takes a second.</p>
+                </div>
+              </div>
+            )}
+
             <div
               className={`tap-card${todayTasks.length > 0 ? ' log-tap' : ''}${
                 state.log.length === 0 && todayTasks.length > 0 ? ' is-ready' : ''

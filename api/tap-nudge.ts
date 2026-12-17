@@ -4,7 +4,8 @@
  * Vercel calls this once a day (see vercel.json), at 18:00 in South Africa. It
  * reads every account with a phone that takes a push, takes the tasks on today's
  * weekly plan, works out which are still open, and sends one short message. A
- * day with no tasks, or every task logged, sends nothing.
+ * day with no tasks gets a short plan reminder instead. Every task logged sends
+ * nothing.
  *
  * Environment variables: the same SUPABASE_* and VAPID_* values as api/reminders.ts,
  * plus CRON_SECRET, which Vercel sends as a bearer token.
@@ -45,6 +46,13 @@ function plannedToday(data: any, now = new Date()): Task[] {
     if (!Number.isFinite(id) || Number(task?.day) !== day || !what) return []
     return [{ id, what }]
   })
+}
+
+/** Whether any care was logged since midnight, even for a task no longer planned. */
+function loggedSince(data: any, since: number): boolean {
+  const pet = activePet(data)
+  const log = Array.isArray(pet?.log) ? pet.log : Array.isArray(data?.log) ? data.log : []
+  return log.some((entry: any) => Date.parse(String(entry?.t ?? '')) >= since)
 }
 
 /** The names of today's plan tasks with no entry since midnight. */
@@ -126,7 +134,29 @@ export default async function handler(req: any, res: any) {
         continue
       }
       const rows = (await stateRes.json()) as { data: any }[]
-      const open = stillOpen(rows[0]?.data, since)
+      const data = rows[0]?.data
+      // A day with no planned tasks gets a plan reminder, so the nudge still
+      // helps. A day whose tasks are all logged sends nothing.
+      if (plannedToday(data).length === 0) {
+        // Care already logged today: do not ask for a plan.
+        if (loggedSince(data, since)) {
+          report.skipped++
+          continue
+        }
+        const pet = String(data?.pet?.name || '').trim()
+        const result = await sendPush(userPhones, {
+          title: 'Plan tomorrow',
+          body: pet
+            ? 'No tasks were planned today. Open the app and add tomorrow’s care for ' + pet + '.'
+            : 'No tasks were planned today. Open the app and add tomorrow’s care.',
+          tag: 'plan-' + today,
+        })
+        report.pushed += result.sent
+        dead.push(...result.dead)
+        continue
+      }
+
+      const open = stillOpen(data, since)
       if (open.length === 0) {
         report.skipped++
         continue

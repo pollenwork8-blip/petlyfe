@@ -13,6 +13,8 @@ type FormCardProps = {
   summary?: ReactNode
   /** Content that stays visible whether the form is open or closed. */
   detail?: ReactNode
+  /** Optional anchor id, so a button elsewhere can scroll here. */
+  id?: string
   children: ReactNode
 }
 
@@ -20,9 +22,9 @@ type FormCardProps = {
  * A card whose fields stay hidden until asked for. The caller sets `open` back to
  * false when the form is saved, so a filled-in form never lingers on the screen.
  */
-export function FormCard({ title, action, open, onOpen, summary, detail, children }: FormCardProps) {
+export function FormCard({ title, action, open, onOpen, summary, detail, id, children }: FormCardProps) {
   return (
-    <Card>
+    <Card id={id}>
       <div className="row">
         <div className="k">{title}</div>
         {!open && (

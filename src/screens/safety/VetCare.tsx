@@ -19,6 +19,11 @@ export function CareDirectory() {
   const { state, update } = usePet()
   const [adding, setAdding] = useState(false)
 
+  const openAdd = () => {
+    setAdding(true)
+    document.getElementById('add-contact')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
   const addContact = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     const form = event.currentTarget
@@ -36,6 +41,7 @@ export function CareDirectory() {
     <>
       <SectionTitle>Vets, groomers &amp; sitters</SectionTitle>
       <FormCard
+        id="add-contact"
         title="Save a vet, groomer or sitter"
         action="Add"
         open={adding}
@@ -59,11 +65,17 @@ export function CareDirectory() {
         </form>
       </FormCard>
 
-      {state.dir.length === 0 && (
+      {state.dir.length === 0 && !adding && (
         <Card>
           <Empty
             icon="users"
             title="No contacts saved"
+            hint="Save your vet, groomer or sitter so you can message them fast."
+            action={
+              <Button type="button" onClick={openAdd}>
+                Add a contact
+              </Button>
+            }
           />
         </Card>
       )}
@@ -109,7 +121,7 @@ export function CareDirectory() {
   )
 }
 
-export function InsuranceReadiness() {
+export function InsuranceReadiness({ onOpenProfile }: { onOpenProfile: () => void }) {
   const { state } = usePet()
   const current = today()
   const yearAgo = ymd(new Date(Date.now() - 365 * 864e5))
@@ -143,6 +155,12 @@ export function InsuranceReadiness() {
           <Empty
             icon="shield"
             title="Nothing to score yet"
+            hint="Add your pet to see your insurance readiness."
+            action={
+              <Button type="button" onClick={onOpenProfile}>
+                Add your pet
+              </Button>
+            }
           />
         </Card>
       </>

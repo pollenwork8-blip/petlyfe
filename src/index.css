@@ -1001,6 +1001,20 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .tap-card .note{display:block;margin-top:3px;font-size:11.5px}
 .tap-plan-btn{margin-top:10px}
 #weekly-plan{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 84px)}
+/* One warm line above the tap buttons until the first care log is made. */
+.first-tap{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--butter);box-shadow:inset 0 0 0 1px var(--card-edge)}
+.first-tap-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--brown)}
+.first-tap b{display:block;font-family:var(--font-head);font-size:14px;font-weight:800;letter-spacing:-.015em;line-height:1.25}
+.first-tap p{margin:2px 0 0;font-size:12px;font-weight:600;color:var(--mute);line-height:1.4}
+/* Reminder prompt on Activity: shown after the first log while push is off. */
+.push-prompt{padding-top:12px}
+.push-prompt-head{display:flex;align-items:flex-start;gap:10px}
+.push-prompt-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--butter);color:var(--brown)}
+.push-prompt-copy{flex:1;min-width:0}
+.push-prompt-title{font-family:var(--font-head);font-size:15.5px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin-top:3px}
+.push-prompt-copy p{margin:5px 0 0;font-size:12px;font-weight:600;color:var(--mute);line-height:1.45}
+.push-prompt-x{flex:none;border:0;background:none;color:var(--mute);font-size:20px;line-height:1;padding:0 2px;cursor:pointer}
+.push-prompt-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px}
 .tap-feed{--tap:var(--tap-feed);--tap-soft:var(--tap-feed-soft);--tap-ink:var(--tap-feed-ink)}
 .tap-meds{--tap:var(--tap-meds);--tap-soft:var(--tap-meds-soft);--tap-ink:var(--tap-meds-ink)}
 .tap-walk{--tap:var(--tap-walk);--tap-soft:var(--tap-walk-soft);--tap-ink:var(--tap-walk-ink)}

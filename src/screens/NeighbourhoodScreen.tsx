@@ -230,6 +230,24 @@ export function NeighbourhoodScreen() {
     removeForumReply(myForum.id, postId, replyId)
   }
 
+  /** Empty states use this: open the composer when a username is set, else show the form. */
+  const startPost = () => {
+    if (!username) {
+      document.getElementById('group-username')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      return
+    }
+    setComposing(true)
+    document.getElementById('group-composer')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
+
+  /** The "No groups yet" empty state sends the reader to the estate field above. */
+  const focusEstate = () => {
+    const field = document.querySelector<HTMLInputElement>('input[name="estate"]')
+    if (!field) return
+    field.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    field.focus({ preventScroll: true })
+  }
+
   /** Members are shown by their current handle, falling back to the name on the post. */
   const nameOf = (who: string, fallback: string) =>
     myForum?.members.find((forumMember) => forumMember.email === who)?.name ?? fallback
@@ -258,7 +276,7 @@ export function NeighbourhoodScreen() {
           </div>
         </section>
 
-        {usernameForm}
+        <div id="group-username">{usernameForm}</div>
 
         <Card>
           <form onSubmit={check}>
@@ -318,6 +336,11 @@ export function NeighbourhoodScreen() {
               icon="users"
               title="No groups yet"
               hint="Start the first one for your estate above."
+              action={
+                <Button type="button" variant="ghost" onClick={focusEstate}>
+                  Find your estate group
+                </Button>
+              }
             />
           ) : (
             groups.map((forum) => (
@@ -371,7 +394,7 @@ export function NeighbourhoodScreen() {
         </button>
       </section>
 
-      {usernameForm}
+      <div id="group-username">{usernameForm}</div>
 
       <div className="fb-feed-head">
         <b>Group activity</b>
@@ -382,7 +405,7 @@ export function NeighbourhoodScreen() {
       </div>
 
       {username && (
-      <Card className="fb-composer">
+      <Card className="fb-composer" id="group-composer">
         <div className="fb-composer-top">
           <span className="fb-av">{initial(username)}</span>
           {!composing && (
@@ -447,6 +470,11 @@ export function NeighbourhoodScreen() {
               myForum.members.length > 1
                 ? 'Be the first to post.'
                 : 'You are the first member here.'
+            }
+            action={
+              <Button type="button" variant="ghost" onClick={startPost}>
+                Write a post
+              </Button>
             }
           />
         </Card>

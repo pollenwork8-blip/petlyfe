@@ -13,6 +13,7 @@ import { hasPetProfile, petName } from '../lib/pet'
 import { isTrackerActive } from '../lib/tracker'
 import { usePet } from '../store/PetStore'
 import { HouseholdLog } from './activity/HouseholdLog'
+import { PushPrompt } from './activity/PushPrompt'
 
 const WAYPOINTS = [
   { x: 120, y: 150, n: 'Home' },
@@ -259,6 +260,9 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
       {/* One log, above or below the tracker: without a tracker (or before any
           entry) it leads, because care logging is what works on day one. */}
       {logAbove && <HouseholdLog />}
+
+      {/* After the first care log, ask for phone reminders while push is off. */}
+      {ready && state.log.length > 0 && <PushPrompt />}
 
       {!ready ? (
         <Card className="big">
