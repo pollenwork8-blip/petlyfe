@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Free Lost Pet Poster Maker | PetLyfe</title>
+  <meta name="description" content="Make a lost pet poster in your browser. Add your pet’s photo, last seen place and phone number, then print or save it as a PDF. Free, no sign-in.">
+  <link rel="canonical" href="https://www.petlyfe.co.za/tools/lost-pet-poster">
+  <meta name="theme-color" content="#FBF4E4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12140F" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="PetLyfe">
+  <meta property="og:locale" content="en_ZA">
+  <meta property="og:title" content="Free lost pet poster maker | PetLyfe">
+  <meta property="og:description" content="Make a lost pet poster in your browser. Add your pet’s photo, last seen place and phone number, then print or save it as a PDF. Free, no sign-in.">
+  <meta property="og:url" content="https://www.petlyfe.co.za/tools/lost-pet-poster">
+  <meta property="og:image" content="https://www.petlyfe.co.za/blog/og/lost-pet-poster-tool.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Free lost pet poster maker from PetLyfe">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://www.petlyfe.co.za/blog/og/lost-pet-poster-tool.jpg">
+  <link rel="icon" href="/icons/petlyfe-icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/icons/petlyfe-icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="/blog.css">
+  <script src="/store-links.js"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "@id": "https://www.petlyfe.co.za/tools/lost-pet-poster#app",
+        "name": "Lost pet poster maker",
+        "url": "https://www.petlyfe.co.za/tools/lost-pet-poster",
+        "description": "Make a lost pet poster in your browser. Add your pet’s photo, last seen place and phone number, then print or save it as a PDF. Free, no sign-in.",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any browser",
+        "inLanguage": "en-ZA",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "ZAR" },
+        "publisher": {
+          "@type": "Organization",
+          "name": "PetLyfe Group (Pty) Ltd",
+          "url": "https://www.petlyfe.co.za/",
+          "logo": { "@type": "ImageObject", "url": "https://www.petlyfe.co.za/icons/petlyfe-icon-180.png" }
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "PetLyfe", "item": "https://www.petlyfe.co.za/" },
+          { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://www.petlyfe.co.za/blog" },
+          { "@type": "ListItem", "position": 3, "name": "Lost pet poster maker", "item": "https://www.petlyfe.co.za/tools/lost-pet-poster" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://www.petlyfe.co.za/tools/lost-pet-poster#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is the lost pet poster maker free?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is free and needs no sign-in. Type your pet’s details, print the poster or save it as a PDF." }
+          },
+          {
+            "@type": "Question",
+            "name": "Do my details or photo get uploaded?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Everything you type and the photo you choose stay in your browser on your device. Nothing is sent to us. When you close the page, the details are gone." }
+          },
+          {
+            "@type": "Question",
+            "name": "Should I offer a reward on the poster?",
+            "acceptedAnswer": { "@type": "Answer", "text": "The Cape of Good Hope SPCA advises against offering a reward because it attracts scammers. Share the facts and a phone number you will answer instead." }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    .tool-head { padding: clamp(28px, 4.5vw, 52px) 0 clamp(18px, 2.5vw, 28px) }
+    .tool-head h1 { margin-top: 14px; font-size: clamp(30px, 4.4vw, 46px); line-height: 1.05; letter-spacing: -.03em }
+    .tool-head .article-lede { margin-top: 16px }
+    .tool-grid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: clamp(22px, 3vw, 40px); align-items: start; padding-bottom: clamp(40px, 6vw, 64px) }
+    @media (max-width: 900px) { .tool-grid { grid-template-columns: 1fr } }
+
+    .tool-form { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: clamp(18px, 2.4vw, 26px); box-shadow: var(--shadow-sm); display: grid; gap: 14px }
+    .tool-form h2 { font-size: 20px }
+    .field { display: grid; gap: 5px }
+    .field label { font-size: 12.5px; font-weight: 800; letter-spacing: .02em; color: var(--ink) }
+    .field .hint { font-weight: 600; color: var(--muted); font-size: 11.5px }
+    .field input, .field select, .field textarea { width: 100%; font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 12px }
+    .field textarea { resize: vertical; min-height: 66px }
+    .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px }
+    .field input[type="file"] { padding: 8px; font-size: 13px }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+    @media (max-width: 420px) { .form-row { grid-template-columns: 1fr } }
+    .tool-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px }
+    .tool-actions .btn { cursor: pointer; font-family: inherit; padding: 13px 20px }
+    button.btn { border: 1px solid transparent }
+    button.btn-ghost { border-color: var(--line-strong) }
+    .tool-status { font-size: 13px; font-weight: 600; color: var(--muted); min-height: 1.2em; margin: 0 }
+    .tool-note { font-size: 12.5px; line-height: 1.55; color: var(--muted); margin: 0 }
+
+    /* ---------- the poster (A4 proportions) ---------- */
+    .poster-stage { display: grid; gap: 10px; justify-items: center }
+    .poster { width: 100%; max-width: 620px; aspect-ratio: 210 / 297; background: #fff; color: #1c1f1c; border: 1px solid rgba(0, 0, 0, .14); border-radius: 6px; box-shadow: 0 14px 40px -20px rgba(0, 0, 0, .45); overflow: hidden; display: flex; flex-direction: column; font-family: "Manrope", system-ui, sans-serif; padding: 4.2% 5% 4% }
+    .poster-top { background: #145C42; color: #fff; text-align: center; border-radius: 10px; padding: 3.4% 3%; }
+    .poster-top strong { display: block; font-family: "Bricolage Grotesque", "Manrope", sans-serif; font-weight: 800; font-size: clamp(28px, 5.4vw, 54px); letter-spacing: .04em; line-height: 1 }
+    .poster-top span { display: block; margin-top: 1.4%; font-size: clamp(11px, 1.5vw, 15px); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .92 }
+    .poster-photo { margin-top: 3%; flex: 1 1 auto; min-height: 0; border-radius: 10px; background: #F1F3EE; border: 2px dashed #B9C2B7; display: flex; align-items: center; justify-content: center; overflow: hidden; text-align: center; color: #6C756A; font-weight: 700; font-size: clamp(12px, 1.7vw, 16px); padding: 3% }
+    .poster-photo img { width: 100%; height: 100%; object-fit: cover; display: block }
+    .poster-photo.has-photo { border-style: solid; border-color: #DDE3DA; padding: 0 }
+    .poster-body { padding-top: 3% }
+    .poster-name { font-family: "Bricolage Grotesque", "Manrope", sans-serif; font-weight: 800; font-size: clamp(22px, 3.6vw, 36px); letter-spacing: -.02em; line-height: 1.05; overflow-wrap: anywhere }
+    .poster-detail { margin-top: 1.2%; font-size: clamp(12px, 1.7vw, 16px); font-weight: 600; line-height: 1.4; color: #3F463E; overflow-wrap: anywhere }
+    .poster-seen { margin-top: 2.4%; font-size: clamp(12.5px, 1.75vw, 16.5px); font-weight: 700; line-height: 1.4; color: #1c1f1c; overflow-wrap: anywhere }
+    .poster-call { margin-top: 3%; background: #C8F39A; border-radius: 10px; padding: 2.6% 3%; text-align: center }
+    .poster-call small { display: block; font-size: clamp(10px, 1.35vw, 13px); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #29401A }
+    .poster-call b { display: block; margin-top: .6%; font-family: "Bricolage Grotesque", "Manrope", sans-serif; font-weight: 800; font-size: clamp(24px, 4.4vw, 44px); letter-spacing: -.01em; line-height: 1.05; color: #16200F; overflow-wrap: anywhere }
+    .poster-chase { margin-top: 1.6%; text-align: center; font-size: clamp(10.5px, 1.4vw, 13.5px); font-weight: 700; color: #3F463E }
+    .poster-brand { margin-top: 2%; text-align: center; font-size: clamp(9px, 1.15vw, 11px); font-weight: 700; letter-spacing: .06em; color: #7B837A; text-transform: uppercase }
+    .poster-tip { font-size: 12.5px; color: var(--muted); text-align: center; max-width: 56ch; margin: 0 }
+
+    /* ---------- print: only the poster, on one A4 page ---------- */
+    @media print {
+      @page { size: A4 portrait; margin: 10mm }
+      html, body { background: #fff !important }
+      .top, .page-foot, .tool-head, .tool-form, .poster-tip, .tool-faq, .tool-cta { display: none !important }
+      body { color: #000 }
+      main { display: block }
+      .tool-grid { display: block; padding: 0; margin: 0 }
+      .poster-stage { display: block }
+      .poster { width: 100%; max-width: none; height: 277mm; aspect-ratio: auto; border: 0; border-radius: 0; box-shadow: none; margin: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="PetLyfe home">
+        <img class="lt" src="/brand/petlyfe-light.svg" alt="PetLyfe" width="148" height="27">
+        <img class="dk" src="/brand/petlyfe-dark.svg" alt="" aria-hidden="true" width="148" height="27">
+      </a>
+      <nav class="top-nav" aria-label="Site">
+        <a href="/blog">Blog</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/tracker">Tracker</a>
+        <a class="top-cta" href="/app" data-install>Download app</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <header class="tool-head">
+      <div class="wrap">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">PetLyfe</a><span aria-hidden="true">/</span>
+          <a href="/blog">Blog</a><span aria-hidden="true">/</span>
+          <span aria-current="page">Lost-pet poster</span>
+        </nav>
+        <span class="kicker">Free tool</span>
+        <h1>Lost pet poster maker</h1>
+        <p class="article-lede">Type your pet’s details. Print the poster or save it as a PDF. Free, no sign-in, and your photo and details stay in your browser on this device.</p>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="tool-grid">
+        <form class="tool-form" id="posterForm" autocomplete="off">
+          <h2>Your pet’s details</h2>
+          <div class="field">
+            <label for="photo">Photo <span class="hint">(optional)</span></label>
+            <input id="photo" name="photo" type="file" accept="image/*">
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="kind">Kind of pet</label>
+              <select id="kind" name="kind">
+                <option>Dog</option>
+                <option>Cat</option>
+                <option>Other pet</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="name">Pet’s name</label>
+              <input id="name" name="name" type="text" maxlength="40" placeholder="e.g. Bella">
+            </div>
+          </div>
+          <div class="field">
+            <label for="looks">Breed, colour or size <span class="hint">(optional)</span></label>
+            <input id="looks" name="looks" type="text" maxlength="90" placeholder="e.g. Small brown lab cross, red collar">
+          </div>
+          <div class="field">
+            <label for="seen">Last seen where?</label>
+            <input id="seen" name="seen" type="text" maxlength="110" placeholder="e.g. Near 7th Street, Linden, Johannesburg">
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="date">Last seen when? <span class="hint">(optional)</span></label>
+              <input id="date" name="date" type="date">
+            </div>
+            <div class="field">
+              <label for="phone">Your phone number</label>
+              <input id="phone" name="phone" type="tel" inputmode="tel" maxlength="24" placeholder="e.g. 082 123 4567">
+            </div>
+          </div>
+          <div class="field">
+            <label for="note">Extra note <span class="hint">(optional)</span></label>
+            <textarea id="note" name="note" maxlength="180" placeholder="e.g. Nervous. Please do not chase. Microchip number if you have it."></textarea>
+          </div>
+          <div class="tool-actions">
+            <button class="btn btn-primary" type="button" id="printBtn">Print or save PDF</button>
+            <button class="btn btn-ghost" type="button" id="copyBtn">Copy message for WhatsApp</button>
+            <button class="btn btn-ghost" type="button" id="clearBtn">Clear</button>
+          </div>
+          <p class="tool-status" id="toolStatus" role="status"></p>
+          <p class="tool-note">Nothing is uploaded. The photo and details stay in your browser and are gone when you close this page.</p>
+        </form>
+
+        <div class="poster-stage">
+          <section class="poster" id="poster" aria-label="Lost pet poster preview">
+            <div class="poster-top">
+              <strong>LOST PET</strong>
+              <span id="posterKind">Dog</span>
+            </div>
+            <div class="poster-photo" id="posterPhoto">Add a clear photo</div>
+            <div class="poster-body">
+              <div class="poster-name" id="posterName">Your pet’s name</div>
+              <div class="poster-detail" id="posterLooks"></div>
+              <div class="poster-seen" id="posterSeen"></div>
+              <div class="poster-call">
+                <small>If you see this pet, please call</small>
+                <b id="posterPhone">082 000 0000</b>
+              </div>
+              <div class="poster-chase" id="posterNote"></div>
+              <div class="poster-brand">A lost pet poster from PetLyfe · petlyfe.co.za</div>
+            </div>
+          </section>
+          <p class="poster-tip">Tip: print on A4 paper, put it in a plastic sleeve, and hang it at busy corners near where your pet went missing. Then read our guide on <a href="/blog/lost-pet-south-africa-first-24-hours">what to do in the first 24 hours</a>.</p>
+        </div>
+      </div>
+
+      <div class="tool-faq" style="max-width:780px;margin:0 auto;padding-bottom:clamp(40px,6vw,64px)">
+        <h2 style="font-size:clamp(24px,2.6vw,30px);margin-bottom:12px">Common questions</h2>
+        <div class="faq-list">
+          <details>
+            <summary>Is the lost pet poster maker free?</summary>
+            <p>Yes. It is free and needs no sign-in. Type your pet’s details, print the poster or save it as a PDF.</p>
+          </details>
+          <details>
+            <summary>Do my details or photo get uploaded?</summary>
+            <p>No. Everything you type and the photo you choose stay in your browser on your device. Nothing is sent to us. When you close the page, the details are gone.</p>
+          </details>
+          <details>
+            <summary>Should I offer a reward on the poster?</summary>
+            <p>The Cape of Good Hope SPCA advises against offering a reward because it attracts scammers. Share the facts and a phone number you will answer instead.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="article-wrap tool-cta">
+      <div class="cta-band">
+        <div>
+          <h2>Have the poster ready before you need it.</h2>
+          <p>PetLyfe keeps your pet’s photo, microchip and your number on one record, and builds the poster and WhatsApp message for you. Free to start, works offline.</p>
+        </div>
+        <div class="actions">
+          <a class="btn btn-primary" href="/app" data-install>Download the app</a>
+          <a class="btn btn-ghost" href="/blog/lost-pet-south-africa-first-24-hours">Read the lost-pet guide</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="page-foot">
+    <div class="wrap">
+      <p>© 2026 PetLyfe Group (Pty) Ltd (Reg. No. 2026/966363/07). PetLyfe is a trading name of PetLyfe Group (Pty) Ltd.</p>
+      <nav aria-label="Footer">
+        <a href="/">Home</a>
+        <a href="/blog">Blog</a>
+        <a href="/#faq">FAQ</a>
+        <a href="/tracker">Tracker</a>
+        <a href="/tools/lost-pet-poster">Lost-pet poster</a>
+        <a href="/about">About</a>
+        <a href="/app" data-install>Get the app</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/cookies">Cookies</a>
+        <a href="mailto:care@petlyfe.co.za">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id)
+      const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+      const kind = $('kind'), name = $('name'), looks = $('looks'), seen = $('seen'), date = $('date'), phone = $('phone'), note = $('note'), photo = $('photo')
+      const status = $('toolStatus')
+      let photoUrl = null
+
+      const fmtDate = (value) => {
+        if (!value) return ''
+        const [y, m, d] = value.split('-').map(Number)
+        if (!y || !m || !d) return ''
+        return `${d} ${MONTHS[m - 1]} ${y}`
+      }
+
+      const render = () => {
+        $('posterKind').textContent = kind.value
+        $('posterName').textContent = name.value.trim() || 'Your pet’s name'
+        const lookText = looks.value.trim()
+        $('posterLooks').textContent = lookText
+        $('posterLooks').style.display = lookText ? '' : 'none'
+        const seenText = seen.value.trim()
+        const whenText = fmtDate(date.value)
+        let seenLine = ''
+        if (seenText && whenText) seenLine = `Last seen on ${whenText}: ${seenText}`
+        else if (seenText) seenLine = `Last seen: ${seenText}`
+        else if (whenText) seenLine = `Last seen on ${whenText}`
+        $('posterSeen').textContent = seenLine
+        $('posterSeen').style.display = seenLine ? '' : 'none'
+        $('posterPhone').textContent = phone.value.trim() || '082 000 0000'
+        const noteText = note.value.trim()
+        $('posterNote').textContent = noteText
+        $('posterNote').style.display = noteText ? '' : 'none'
+      }
+
+      photo.addEventListener('change', () => {
+        const file = photo.files && photo.files[0]
+        const box = $('posterPhoto')
+        if (photoUrl) { URL.revokeObjectURL(photoUrl); photoUrl = null }
+        if (!file || !file.type.startsWith('image/')) {
+          box.classList.remove('has-photo'); box.textContent = 'Add a clear photo'
+          return
+        }
+        photoUrl = URL.createObjectURL(file)
+        const img = new Image()
+        img.alt = ''
+        img.onload = () => { box.textContent = ''; box.appendChild(img); box.classList.add('has-photo') }
+        img.src = photoUrl
+      })
+
+      ;[kind, name, looks, seen, date, phone, note].forEach((el) => {
+        el.addEventListener('input', render)
+        el.addEventListener('change', render)
+      })
+
+      $('printBtn').addEventListener('click', () => {
+        status.textContent = 'Choose “Save as PDF” as the printer to keep a digital copy.'
+        window.print()
+      })
+
+      $('copyBtn').addEventListener('click', async () => {
+        const parts = ['LOST ' + (kind.value || 'PET').toUpperCase()]
+        if (name.value.trim()) parts.push('Name: ' + name.value.trim())
+        if (looks.value.trim()) parts.push(looks.value.trim())
+        const seenText = seen.value.trim(); const whenText = fmtDate(date.value)
+        if (seenText || whenText) parts.push('Last seen' + (whenText ? ' on ' + whenText : '') + (seenText ? (whenText ? ': ' : ': ') + seenText : ''))
+        if (note.value.trim()) parts.push(note.value.trim())
+        parts.push('Please call ' + (phone.value.trim() || '[your number]') + '. Please share this message.')
+        const text = parts.join('\n')
+        try {
+          await navigator.clipboard.writeText(text)
+          status.textContent = 'Message copied. Paste it into a WhatsApp group or Facebook post.'
+        } catch {
+          const area = document.createElement('textarea')
+          area.value = text; area.style.position = 'fixed'; area.style.opacity = '0'
+          document.body.appendChild(area); area.select()
+          try { document.execCommand('copy'); status.textContent = 'Message copied. Paste it into a WhatsApp group or Facebook post.' } catch { status.textContent = 'Could not copy. Select the poster text and copy it by hand.' }
+          area.remove()
+        }
+      })
+
+      $('clearBtn').addEventListener('click', () => {
+        $('posterForm').reset()
+        const box = $('posterPhoto'); box.classList.remove('has-photo'); box.textContent = 'Add a clear photo'
+        if (photoUrl) { URL.revokeObjectURL(photoUrl); photoUrl = null }
+        status.textContent = ''
+        render()
+      })
+
+      render()
+    })()
+  </script>
+</body>
+</html>

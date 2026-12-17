@@ -82,6 +82,13 @@ const CLEAN_URLS: Record<string, string> = {
   '/blog/pet-vaccination-schedule-south-africa': '/blog/pet-vaccination-schedule-south-africa.html',
   '/blog/lost-pet-south-africa-first-24-hours': '/blog/lost-pet-south-africa-first-24-hours.html',
   '/blog/pet-microchip-south-africa': '/blog/pet-microchip-south-africa.html',
+  '/blog/new-puppy-checklist-south-africa': '/blog/new-puppy-checklist-south-africa.html',
+  '/blog/deworming-flea-tick-schedule-south-africa': '/blog/deworming-flea-tick-schedule-south-africa.html',
+  '/blog/dog-licence-south-africa': '/blog/dog-licence-south-africa.html',
+  '/blog/moving-house-with-pets-south-africa': '/blog/moving-house-with-pets-south-africa.html',
+  '/blog/when-your-pet-dies-south-africa': '/blog/when-your-pet-dies-south-africa.html',
+  '/about': '/about.html',
+  '/tools/lost-pet-poster': '/tools/lost-pet-poster.html',
 }
 
 function cleanUrls(): Plugin {
