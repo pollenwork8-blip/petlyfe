@@ -35,22 +35,31 @@
     <div class="wrap">
       <span class="kicker">Legal</span>
       <h1>Cookies &amp; storage</h1>
-      <p class="meta">Last updated 4 December 2026</p>
-      <p class="intro">PetLyfe does not set cookies. It keeps a copy of your records and your signed-in session in your browser’s local storage so the app works offline — this page lists exactly what is kept and how to remove it.</p>
+      <p class="meta">Last updated 17 December 2026</p>
+      <p class="intro">PetLyfe does not set cookies. It keeps your records, preferences and signed-in session in your browser’s local storage so the app works offline — this page lists exactly what is kept and how to remove it.</p>
 
       <div class="doc">
-        <p class="callout"><strong>No cookies, no tracking.</strong> We do not set first-party or third-party cookies, and we do not run analytics or advertising scripts. Everything below is browser storage on this device; your records are also saved to your PetLyfe account, and the last section explains how to remove that.</p>
+        <p class="callout"><strong>No cookies, no tracking.</strong> We do not set first-party or third-party cookies, and we do not run analytics or advertising scripts. Everything below is browser storage on this device. With PetLyfe Care, your records are also saved to your PetLyfe account, and the sections below explain how to remove that copy.</p>
 
         <h2>What is in local storage</h2>
         <p>Local storage is a small key/value store that belongs to this site in this browser. PetLyfe uses it for the app itself:</p>
         <ul class="keys">
-          <li><code>pawtrack1</code> — your accounts and every pet record: profile, vaccinations, visits, files, costs, provider listings, shop cart and shop orders.</li>
-          <li><code>pawtrack.session</code> — which account is currently signed in.</li>
+          <li><code>pawtrack1</code> — your accounts and the pet records held in this browser: profile, vaccinations, visits, files, costs, care log, weekly plan, shop cart and shop orders.</li>
+          <li><code>pawtrack.session</code> — which account is currently signed in on this device.</li>
           <li><code>sb-zlcmtkxebwpalrybwrik-auth-token</code> — the session issued by Supabase when you sign in, so you are not asked for your password on every visit. It holds a token, not your password.</li>
           <li><code>pawtrack.tab</code> — the last screen you had open, so the app returns there.</li>
-          <li><code>pawtrack.community.v1</code> — the estate community posts you see and create.</li>
-          <li><code>pawtrack.waitlist</code> — shop waitlist entries you add.</li>
+          <li><code>petlyfe.plus.…</code> — one key per signed-in account, holding the last known end date of PetLyfe Care so the plan still shows with a weak signal.</li>
+          <li><code>petlyfe.listing.…</code> — one key per signed-in account, holding the last known end date of a paid Market listing month.</li>
+          <li><code>pawtrack.community.v2</code> — a cached copy of the Friends and estate group posts, so the feed opens with no signal.</li>
+          <li><code>pawtrack.community.seen.v1</code> — how far you have read in each estate group, kept for this login only.</li>
+          <li><code>pawtrack.places.v1</code> — a cached copy of place reviews and votes.</li>
+          <li><code>petlyfe.events.v2</code> — a cached copy of the events list.</li>
+          <li><code>pawtrack.waitlist</code> — tracker waitlist entries you add on this device.</li>
+          <li><code>petlyfe.push.lastTest</code> — the result of the last push test you sent.</li>
+          <li><code>petlyfe.push.promptOff</code> — remembers that you chose “Not now” on the reminder card.</li>
           <li><code>petlyfe.installed</code> — remembers that this browser installed the app, so the homepage can offer “Open app”.</li>
+          <li><code>petlyfe.downloaded</code> — remembers that this device already reported its install, so one download is counted once.</li>
+          <li><code>petlyfe.cookie-consent</code> — the date you accepted the cookie notice on the homepage, so it is not shown again.</li>
         </ul>
         <p>There are no advertising identifiers, no analytics identifiers and no cross-site identifiers in that list.</p>
 
@@ -62,26 +71,27 @@
         <ul>
           <li><strong>Google Fonts</strong> serves the typefaces used on this site.</li>
           <li><strong>WhatsApp</strong> opens only when you choose to share a message or contact a provider.</li>
+          <li><strong>Ozow</strong> opens only when you choose to pay. Its payment page is run by Ozow and governed by Ozow’s own privacy policy.</li>
+          <li><strong>Your phone’s push service</strong> delivers notifications only if you turn them on.</li>
         </ul>
-        <p>We do not receive or store anything those services collect.</p>
+        <p>We do not receive or store anything those services collect, beyond the payment result Ozow sends us and the push address your browser gives us when you turn notifications on.</p>
 
         <h2>How to clear it</h2>
-        <p>Use your browser’s site-data settings for this site — for example “Clear cookies and site data” in Chrome, or “Manage website data” in Safari. Removing the data signs you out and deletes the copy of your records held in this browser; your account and records stay in the PetLyfe database and load again when you sign in. Export any identity cards or lost-pet posters you want to keep first.</p>
-        <p>To remove only the app-installed flag, clear this site’s local storage; to keep your records but stop the offline cache, unregister the service worker in your browser’s developer tools or clear only cached files.</p>
+        <p>Use your browser’s site-data settings for this site — for example “Clear cookies and site data” in Chrome, or “Manage website data” in Safari. Removing the data signs you out and deletes the copy of your records held in this browser. With PetLyfe Care, your account and records stay in the PetLyfe database and load again when you sign in; without Care, the records held only in this browser are gone. Export any identity cards or lost-pet posters you want to keep first.</p>
+        <p>To remove only the app-installed flag, clear this site’s local storage; to keep your records but stop the offline cache, unregister the service worker in your browser’s developer tools or clear only cached files. To remove your account and the copy saved with Care, email <a href="mailto:care@petlyfe.co.za">care@petlyfe.co.za</a>.</p>
 
         <h2>Changes</h2>
         <p>If a future feature adds a cookie or a new storage key, this page will list it before or when it ships, and the date above will change.</p>
 
         <h2>Contact</h2>
-        <p>Questions about storage or this page: <strong>PetLyfe Group (Pty) Ltd</strong>, Gauteng, South Africa. Support contact details will be published in the site footer.</p>
-        <!-- TODO(owner): add the real support/legal email and phone number here and in the site footer -->
+        <p>Questions about storage or this page: <strong>PetLyfe Group (Pty) Ltd</strong> (registration number 2026/966363/07), Gauteng, South Africa. Email <a href="mailto:care@petlyfe.co.za">care@petlyfe.co.za</a>.</p>
       </div>
     </div>
   </main>
 
   <footer class="page-foot">
     <div class="wrap">
-      <p>© 2026 PetLyfe Group (Pty) Ltd. All rights reserved.</p>
+      <p>© 2026 PetLyfe Group (Pty) Ltd (Reg. No. 2026/966363/07). All rights reserved.</p>
       <nav aria-label="Legal pages">
         <a href="/privacy">Privacy</a>
         <a href="/terms">Terms</a>

@@ -372,6 +372,15 @@ export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenPr
             )}
           </Card>
         )}
+        <Card>
+          <div className="k">Delete your account</div>
+          <Note>
+            To delete your account and everything saved with it, email{' '}
+            <a href="mailto:care@petlyfe.co.za">care@petlyfe.co.za</a> from the address your
+            account uses. Without PetLyfe Care, your records exist only on this device, so
+            resetting this device removes them.
+          </Note>
+        </Card>
       </div>
 
       <div className="brand-foot">
@@ -379,6 +388,13 @@ export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenPr
           <Logo height={26} />
           <span className="sr-only">About PetLyfe</span>
         </a>
+        <p className="acct-legal">
+          <a href="/privacy">Privacy</a>
+          <span aria-hidden="true"> · </span>
+          <a href="/terms">Terms</a>
+          <span aria-hidden="true"> · </span>
+          <a href="/cookies">Cookies</a>
+        </p>
       </div>
     </>
   )

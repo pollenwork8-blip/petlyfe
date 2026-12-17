@@ -296,6 +296,17 @@ export function AuthScreen() {
             </button>
           </span>
         </div>
+        <p className="auth-legal">
+          By creating an account or signing in, you agree to the{' '}
+          <a href="/terms" target="_blank" rel="noopener">
+            Terms of use
+          </a>{' '}
+          and the{' '}
+          <a href="/privacy" target="_blank" rel="noopener">
+            Privacy policy
+          </a>
+          .
+        </p>
       </div>
 
     </div>
