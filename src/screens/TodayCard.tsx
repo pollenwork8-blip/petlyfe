@@ -61,7 +61,7 @@ export function TodayCard({ onOpen }: TodayCardProps) {
 
   const now = new Date()
   const name = petName(state.pet)
-  const owner = state.acct.owner.trim()
+  const owner = String(state.acct.owner ?? '').trim()
   const hour = now.getHours()
   const hello = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
   const greeting = owner ? hello + ', ' + owner : hello
@@ -79,7 +79,7 @@ export function TodayCard({ onOpen }: TodayCardProps) {
   // marked done on the reminders list stay hidden until their date changes.
   const due = allRecords(state)
     .flatMap((record) => {
-      if (!record.next || state.done[record.key]) return []
+      if (!record.next || state.done?.[record.key]) return []
       const left = dleft(record.next)
       return left <= SOON_DAYS ? [{ ...record, next: record.next, left }] : []
     })
@@ -87,7 +87,7 @@ export function TodayCard({ onOpen }: TodayCardProps) {
 
   const tasks = (state.week ?? []).filter((task) => task.day === dayIndex(now))
   const isDone = (id: number): boolean =>
-    state.log.some((entry) => {
+    (state.log ?? []).some((entry) => {
       if (entry.task !== id) return false
       const when = new Date(entry.t)
       return !Number.isNaN(when.getTime()) && ymd(when) === current
@@ -103,7 +103,7 @@ export function TodayCard({ onOpen }: TodayCardProps) {
   })
   const dueTitle = due.some((item) => item.left < 0)
     ? 'Care is due'
-    : due[0].left === 0
+    : due[0]?.left === 0
       ? 'Due today'
       : 'Coming up soon'
 
