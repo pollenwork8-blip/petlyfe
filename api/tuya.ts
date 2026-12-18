@@ -65,9 +65,9 @@ function stringToSign(method: string, path: string, query: Record<string, string
   return `${method.toUpperCase()}\n${contentHash}\n\n${url}`
 }
 
-function sign(clientId: string, secret: string, token: string | null, t: string, method: string, path: string, query: Record<string, string>, body: unknown, nonce: string = ''): string {
+function sign(clientId: string, secret: string, token: string | null, t: string, method: string, path: string, query: Record<string, string>, body: unknown): string {
   const sts = stringToSign(method, path, query, body)
-  const message = token ? `${clientId}${token}${t}${nonce}${sts}` : `${clientId}${t}${nonce}${sts}`
+  const message = token ? `${clientId}${token}${t}${sts}` : `${clientId}${t}${sts}`
   return hmacSha256Hex(message, secret)
 }
 
@@ -89,8 +89,7 @@ async function accessToken(e: ReturnType<typeof env>): Promise<string> {
   const path = '/v1.0/token'
   const query = { grant_type: '1' }
   const t = Date.now().toString()
-  const n = ''
-  const sig = sign(e.id, e.secret, null, t, 'GET', path, query, null, n)
+  const sig = sign(e.id, e.secret, null, t, 'GET', path, query, null)
   const qs = 'grant_type=1'
   const response = await fetch(`${e.base}${path}?${qs}`, {
     method: 'GET',
@@ -117,8 +116,7 @@ async function accessToken(e: ReturnType<typeof env>): Promise<string> {
 
 async function tuyaGet(e: ReturnType<typeof env>, token: string, path: string, query: Record<string, string>): Promise<any> {
   const t = Date.now().toString()
-  const n = ''
-  const sig = sign(e.id, e.secret, token, t, 'GET', path, query, null, n)
+  const sig = sign(e.id, e.secret, token, t, 'GET', path, query, null)
   const keys = Object.keys(query).sort()
   const qs = keys.map((k) => `${k}=${encodeURIComponent(query[k])}`).join('&')
   const url = `${e.base}${path}${qs ? '?' + qs : ''}`
