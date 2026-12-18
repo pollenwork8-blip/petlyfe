@@ -24,9 +24,9 @@ const NEEDED = ['TUYA_BASE_URL', 'TUYA_CLIENT_ID', 'TUYA_CLIENT_SECRET']
 
 function env() {
   return {
-    base: (process.env.TUYA_BASE_URL ?? '').replace(/\/+$/, ''),
-    id: process.env.TUYA_CLIENT_ID ?? '',
-    secret: process.env.TUYA_CLIENT_SECRET ?? '',
+    base: (process.env.TUYA_BASE_URL ?? '').trim().replace(/\/+$/, ''),
+    id: (process.env.TUYA_CLIENT_ID ?? '').trim(),
+    secret: (process.env.TUYA_CLIENT_SECRET ?? '').trim(),
     device: process.env.TUYA_DEVICE_ID ?? '',
     projectCode: process.env.TUYA_PROJECT_CODE ?? '',
   }
