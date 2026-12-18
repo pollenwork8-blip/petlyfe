@@ -12,6 +12,8 @@ import { HOME } from '../lib/petPlaces'
 import { hasPetProfile, petName } from '../lib/pet'
 import { isTrackerActive } from '../lib/tracker'
 import { usePet } from '../store/PetStore'
+import type { Tab } from '../types'
+import { TodayCard } from './TodayCard'
 import { HouseholdLog } from './activity/HouseholdLog'
 import { PushPrompt } from './activity/PushPrompt'
 
@@ -203,9 +205,10 @@ function SleepPanel() {
 type MapScreenProps = {
   onOpenProfile: () => void
   onOpenShop: () => void
+  onOpenTab: (tab: Tab) => void
 }
 
-export function MapScreen({ onOpenProfile }: MapScreenProps) {
+export function MapScreen({ onOpenProfile, onOpenTab }: MapScreenProps) {
   const { state } = usePet()
   const ready = hasPetProfile(state.pet)
   // Tracking is the tracker's part of the app: activating the device switches
@@ -248,6 +251,7 @@ export function MapScreen({ onOpenProfile }: MapScreenProps) {
 
   return (
     <>
+      {ready && <TodayCard onOpen={onOpenTab} />}
       <div className="activity-head page-head">
         <SectionTitle>Activity</SectionTitle>
         {ready && (

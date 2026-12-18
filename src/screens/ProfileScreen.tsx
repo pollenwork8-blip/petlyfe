@@ -19,6 +19,7 @@ import { loadPet } from '../lib/storage'
 import { usePet } from '../store/PetStore'
 import type { FileData, Tab } from '../types'
 import { SitterLinkPanel } from './SitterLinkPanel'
+import { TodayCard } from './TodayCard'
 import { PassportBadges } from './profile/PassportBadges'
 
 const GENDERS = ['Female', 'Male']
@@ -292,6 +293,7 @@ export function ProfileScreen({ onOpenLostAlert, onOpenTab }: ProfileScreenProps
 
   return (
     <>
+      <TodayCard onOpen={onOpenTab} />
       <Card className="big profile-hero">
         <button
           type="button"

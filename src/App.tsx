@@ -345,6 +345,7 @@ export function App() {
                 <MapScreen
                   onOpenProfile={() => setTab('profile')}
                   onOpenShop={() => setTab('shop')}
+                  onOpenTab={setTab}
                 />
               )}
               {tab === 'profile' && (
