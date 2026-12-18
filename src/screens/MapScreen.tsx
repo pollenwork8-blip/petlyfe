@@ -11,6 +11,7 @@ import { Icon } from '../lib/icons'
 import { HOME } from '../lib/petPlaces'
 import { hasPetProfile, petName } from '../lib/pet'
 import { isTrackerActive } from '../lib/tracker'
+import { tuyaInfo, tuyaLocation, type TuyaReading } from '../lib/tuya'
 import { usePet } from '../store/PetStore'
 import type { Tab } from '../types'
 import { TodayCard } from './TodayCard'
@@ -217,6 +218,11 @@ export function MapScreen({ onOpenProfile, onOpenTab }: MapScreenProps) {
   const [at, setAt] = useState(0)
   const [updated, setUpdated] = useState(() => new Date())
   const [metric, setMetric] = useState<Metric>('location')
+  const [tuyaReady, setTuyaReady] = useState(false)
+  const [tuyaMissing, setTuyaMissing] = useState<string[]>([])
+  const [tuyaReading, setTuyaReading] = useState<TuyaReading | null>(null)
+  const [tuyaError, setTuyaError] = useState<string | null>(null)
+  const [tuyaBusy, setTuyaBusy] = useState(false)
   // An empty log means Activity hasn't been used yet, so the log leads above the
   // tracker. Captured on open, so logging the first entry doesn't move the card
   // out from under the tap. A pet with no profile keeps its log below instead.
@@ -241,6 +247,43 @@ export function MapScreen({ onOpenProfile, onOpenTab }: MapScreenProps) {
     return () => window.clearInterval(id)
   }, [])
 
+  // Simple Tuya test: check readiness, then read the linked tracker once.
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      const info = await tuyaInfo()
+      if (cancelled || !info) return
+      setTuyaReady(info.ready)
+      setTuyaMissing(info.missing)
+      if (!info.ready) return
+      setTuyaBusy(true)
+      const result = await tuyaLocation()
+      if (cancelled) return
+      setTuyaBusy(false)
+      if (result.state === 'ok') {
+        setTuyaReading(result.reading)
+        setTuyaError(null)
+      } else if (result.state === 'failed') {
+        setTuyaError(result.detail ?? 'could not read the tracker')
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  const refreshTuya = async () => {
+    setTuyaBusy(true)
+    const result = await tuyaLocation()
+    setTuyaBusy(false)
+    if (result.state === 'ok') {
+      setTuyaReading(result.reading)
+      setTuyaError(null)
+    } else if (result.state === 'failed') {
+      setTuyaError(result.detail ?? 'could not read the tracker')
+    }
+  }
+
   const waypoint = WAYPOINTS[at]
   const location = waypoint.n === 'Home' ? 'At home' : 'Near ' + waypoint.n
   const pin = pinCoords(waypoint.x, waypoint.y)
@@ -252,6 +295,53 @@ export function MapScreen({ onOpenProfile, onOpenTab }: MapScreenProps) {
   return (
     <>
       {ready && <TodayCard onOpen={onOpenTab} />}
+      {ready && (
+        <Card className="tuya-test">
+          <div className="metric-top">
+            <div className="k with-ic">
+              <Icon name="pin" size={12} />
+              <span>Tuya tracker (test)</span>
+            </div>
+            <Tag>{tuyaReady ? 'Ready' : 'Not set up'}</Tag>
+          </div>
+          {!tuyaReady ? (
+            <p className="tuya-missing">
+              {tuyaMissing.length
+                ? 'Missing: ' + tuyaMissing.join(', ')
+                : 'Checking setup...'}
+            </p>
+          ) : tuyaReading ? (
+            <>
+              <div className="now-meta">
+                <span>{tuyaReading.name || tuyaReading.device_id}</span>
+                <span>{tuyaReading.online ? 'Online' : 'Offline'}</span>
+                <span>Battery {tuyaReading.battery ?? '—'}%</span>
+              </div>
+              <div className="now-meta">
+                <span>
+                  {tuyaReading.lat.toFixed(5)}, {tuyaReading.lon.toFixed(5)}
+                </span>
+                <span>{tuyaReading.protocol ?? ''}</span>
+                <span>
+                  Updated{' '}
+                  {tuyaReading.report_time
+                    ? new Date(tuyaReading.report_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : '—'}
+                </span>
+              </div>
+            </>
+          ) : tuyaError ? (
+            <p className="tuya-missing">{tuyaError}</p>
+          ) : (
+            <p className="tuya-missing">Reading tracker...</p>
+          )}
+          {tuyaReady && (
+            <Button type="button" onClick={refreshTuya} disabled={tuyaBusy}>
+              {tuyaBusy ? 'Reading...' : 'Refresh location'}
+            </Button>
+          )}
+        </Card>
+      )}
       <div className="activity-head page-head">
         <SectionTitle>Activity</SectionTitle>
         {ready && (

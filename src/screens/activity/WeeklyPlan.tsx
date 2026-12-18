@@ -39,7 +39,7 @@ const LOG_LIMIT = 200
  * tap logs one into the pet's log, so the history reads in their own words. A
  * push message asks for the next week every Sunday at 16:00.
  */
-export function WeeklyPlan() {
+export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const who = state.acct.owner.trim() || 'You'
@@ -119,10 +119,8 @@ export function WeeklyPlan() {
     })
   }
 
-  return (
+  const body = (
     <>
-      <SectionTitle>Weekly plan</SectionTitle>
-      <Card className="week-card">
         <div className="week-top">
           <span className="k">This week</span>
           <span className="tag">
@@ -248,7 +246,16 @@ export function WeeklyPlan() {
           Tap a task to log it. Today’s tasks are the tap buttons in Today’s log. A push message
           comes every Sunday at 16:00 to set up the next week.
         </Note>
-      </Card>
+    </>
+  )
+
+  // Inside the log block the plan is one slide, so it brings no title or card.
+  if (embedded) return <div className="week-card week-embed">{body}</div>
+
+  return (
+    <>
+      <SectionTitle>Weekly plan</SectionTitle>
+      <Card className="week-card">{body}</Card>
     </>
   )
 }

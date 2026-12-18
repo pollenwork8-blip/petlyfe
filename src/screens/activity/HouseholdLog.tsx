@@ -86,7 +86,7 @@ function Slide({ id, label, active, onEnter, contentRef, children }: SlideProps)
 /**
  * Today's log. The one-tap buttons are the tasks on today's weekly plan, so a
  * tap here and a tick on the plan are the same action. The calendar sits one
- * swipe to the right.
+ * swipe to the right, and the weekly plan one swipe more.
  */
 export function HouseholdLog() {
   const { state, update, session, applySitterTicks } = usePet()
@@ -96,11 +96,12 @@ export function HouseholdLog() {
   // The tile that was just tapped, so every tap replays the press animation
   // even when that task was already logged today.
   const [popped, setPopped] = useState<number | null>(null)
-  /** Care is slide one; the calendar sits on slide two, to its right. */
+  /** Care is slide one, the calendar slide two, the weekly plan slide three. */
   const [slide, setSlide] = useState(0)
   const trackRef = useRef<HTMLDivElement | null>(null)
   const careRef = useRef<HTMLDivElement | null>(null)
   const calendarRef = useRef<HTMLDivElement | null>(null)
+  const planRef = useRef<HTMLDivElement | null>(null)
   /** The height of the slide in view, so the block never leaves empty space. */
   const [paneHeight, setPaneHeight] = useState<number | null>(null)
 
@@ -138,14 +139,16 @@ export function HouseholdLog() {
   useLayoutEffect(() => {
     const care = careRef.current
     const calendar = calendarRef.current
-    if (!care || !calendar) return
-    const shown = slide === 0 ? care : calendar
+    const plan = planRef.current
+    if (!care || !calendar || !plan) return
+    const shown = slide === 0 ? care : slide === 1 ? calendar : plan
     const measure = () => setPaneHeight(shown.offsetHeight)
     measure()
     if (typeof ResizeObserver === 'undefined') return
     const observer = new ResizeObserver(measure)
     observer.observe(care)
     observer.observe(calendar)
+    observer.observe(plan)
     return () => observer.disconnect()
   }, [slide])
 
@@ -243,6 +246,16 @@ export function HouseholdLog() {
             onClick={() => showSlide(1)}
           >
             Calendar
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={slide === 2}
+            aria-controls="log-plan"
+            className={slide === 2 ? 'log-tab on' : 'log-tab'}
+            onClick={() => showSlide(2)}
+          >
+            Weekly plan
           </button>
         </div>
 
@@ -353,11 +366,7 @@ export function HouseholdLog() {
                     type="button"
                     variant="ghost"
                     className="tap-plan-btn"
-                    onClick={() =>
-                      document
-                        .getElementById('weekly-plan')
-                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                    }
+                    onClick={() => showSlide(2)}
                   >
                     Open weekly plan
                   </Button>
@@ -377,6 +386,18 @@ export function HouseholdLog() {
             }}
           >
             <CareCalendar embedded />
+          </Slide>
+
+          <Slide
+            id="log-plan"
+            label="Weekly plan"
+            active={slide === 2}
+            onEnter={() => showSlide(2)}
+            contentRef={(node) => {
+              planRef.current = node
+            }}
+          >
+            <WeeklyPlan embedded />
           </Slide>
         </div>
       </Card>
@@ -468,10 +489,6 @@ export function HouseholdLog() {
           </div>
         )}
       </Card>
-
-      <div id="weekly-plan">
-        <WeeklyPlan />
-      </div>
     </>
   )
 }

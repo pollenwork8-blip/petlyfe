@@ -925,7 +925,7 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .log-progress b{color:var(--ink)}
 /* The log block: latest care and one tap on the first slide, and the care
    calendar one swipe to the right. */
-.log-tabs{display:flex;gap:6px}
+.log-tabs{display:flex;flex-wrap:wrap;gap:6px}
 .log-tab{padding:6px 12px;border-radius:999px;background:var(--seg);color:var(--mute);font-size:11.5px;font-weight:700;box-shadow:none}
 .log-tab:hover{filter:none;background:var(--acc-soft)}
 .log-tab.on{background:var(--acc);color:var(--acc-ink)}
@@ -986,6 +986,9 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .week-add-btn{flex:none;height:44px;padding:0 18px;border-radius:12px}
 .week-add .week-err{flex:0 0 100%;margin:0}
 .week-card>small.note{display:block;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.5}
+/* Inside the log block the plan shares the card, so it needs no padding of its own. */
+.week-embed{padding-top:2px}
+.week-embed .week-top{margin-bottom:8px}
 
 /* One tap: three colour-coded log buttons that look pressable, say what they
    do, invite the first tap, and confirm it by filling with their highlight. */
@@ -1004,7 +1007,6 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .tap-hint{margin:10px 0 0;font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.45}
 .tap-card .note{display:block;margin-top:3px;font-size:11.5px}
 .tap-plan-btn{margin-top:10px}
-#weekly-plan{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 84px)}
 /* One warm line above the tap buttons until the first care log is made. */
 .first-tap{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--butter);box-shadow:inset 0 0 0 1px var(--card-edge)}
 .first-tap-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--brown)}
@@ -1576,3 +1578,6 @@ nav button.on{color:var(--brown);background:var(--butter)}
   .tour-ring::after,.tour-ic,.tour-card,.tour-body,.tour-confetti i{animation:none}
   .tour-confetti{display:none}
 }
+
+.tuya-test{margin-bottom:12px}
+.tuya-missing{margin:8px 0 0;font-size:13px;color:var(--mute)}
