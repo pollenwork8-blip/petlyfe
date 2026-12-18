@@ -95,6 +95,63 @@ const TRACKS = {
   },
 }
 
+/**
+ * Series stamps: each series gets its own short text and colour, so a row of
+ * cards or a carousel reads as part of a set at a glance. The palette stays
+ * inside the brand: forest, lime, orange, rose, butter and the app's water tint.
+ */
+const SERIES = {
+  start: { title: 'Start here', bg: '#E5EDDF', ink: FOREST },
+  tellus: { title: 'Tell us', bg: ROSE, ink: INK },
+  walk: { title: 'Walk', bg: LIME, ink: FOREST },
+  nose: { title: 'Nose', bg: ORANGE, ink: INK },
+  home: { title: 'Home', bg: '#F2C84B', ink: INK },
+  care: { title: 'Care', bg: FOREST, ink: CREAM },
+  portrait: { title: 'Portrait', bg: '#BEE2F2', ink: INK },
+  claims: { title: 'Claims', bg: INK, ink: LIME },
+}
+
+/* The tracks give the default series; photo posts are split by what they are about. */
+const TRACK_SERIES = { intro: 'start', tellus: 'tellus', dyk: 'nose', photo: 'home' }
+const PHOTO_SERIES = {
+  'p-01-walk': 'walk',
+  'p-02-street': 'walk',
+  'p-03-name': 'walk',
+  'p-13-park': 'walk',
+  'p-16-strut': 'walk',
+  'p-18-walkforyou': 'walk',
+  'p-20-cold': 'walk',
+  'p-15-intro': 'nose',
+  'p-04-photo': 'portrait',
+  'p-05-face': 'portrait',
+  'p-25-studio': 'portrait',
+  'p-26-corgi': 'portrait',
+  'p-31-teal': 'portrait',
+  'p-19-brush': 'care',
+  'p-21-nails': 'care',
+  'p-22-teeth': 'care',
+  'p-23-hands': 'care',
+  'p-28-apricot': 'care',
+  'p-29-bowl': 'care',
+  'p-30-peek': 'care',
+  'p-34-crate': 'care',
+  'p-35-highfive': 'care',
+}
+const seriesOfPost = (post) => SERIES[PHOTO_SERIES[post.id] || TRACK_SERIES[post.track] || 'start']
+
+const CAR_SERIES = {
+  'car-what': 'start',
+  'car-setup': 'start',
+  'car-track': 'start',
+  'car-street': 'walk',
+  'car-multi': 'home',
+  'car-day': 'care',
+  'car-vet': 'care',
+  'car-poster': 'care',
+  'car-claims': 'claims',
+}
+const seriesOfCar = (car) => SERIES[CAR_SERIES[car.id] || 'start']
+
 const posts = [
   {
     id: 'n-01-meet',
@@ -1272,10 +1329,11 @@ function postHtml(post) {
   }
   const blobSet = onCream ? BLOBS.cream : BLOBS[post.tone] || BLOBS.cream
   const blobBlock = `<div class="blobs" aria-hidden="true"><span class="blob a" style="background:${blobSet[0]}"></span><span class="blob b" style="background:${blobSet[1]}"></span><span class="blob c" style="background:${blobSet[2]}"></span></div>`
-  /* The category sits top right, opposite the lockup: a round, slightly tilted
-     stamp tag so it reads as a friendly sticker rather than a label. */
+  /* The series stamp sits top right, opposite the lockup: a round, slightly
+     tilted sticker in the series colour, so each set is easy to spot. */
   const topBlock = `<div class="top">${logo(logoHeight, onCream ? FOREST : ink)}</div>`
-  const catBlock = `<span class="cat"><span>${track.title}</span></span>`
+  const series = seriesOfPost(post)
+  const catBlock = `<span class="cat" style="background:${series.bg};color:${series.ink}"><span>${series.title}</span></span>`
   const headline = `<h1>${post.lines.map((line) => `<span class="ln">${line}</span>`).join('')}</h1>`
   const mainBlock = `<div class="main">
       ${headline}
@@ -1417,8 +1475,9 @@ function postHtml(post) {
   .blob.b { width: 470px; height: 470px; right: -160px; top: -140px; }
   .blob.c { width: 330px; height: 330px; right: -120px; bottom: 90px; }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-  /* Tilted round stamp tag: a sticker in the top-right corner, on the picture
-     where there is one, beside the lockup everywhere else. */
+  /* Tilted round series stamp: a sticker in the top-right corner, on the
+     picture where there is one, beside the lockup everywhere else. Text and
+     colour come from the series; the cream fallback never shows. */
   .cat {
     position: absolute; top: 62px; right: 62px; z-index: 4;
     width: 152px; height: 152px; border-radius: 50%;
@@ -1434,7 +1493,6 @@ function postHtml(post) {
   .layout-photo-top .cat { top: 42px; right: 44px; }
   .layout-photo-bottom .cat { top: 42px; right: 62px; }
   .layout-photo-top .cat, .layout-photo-bottom .cat, .layout-photo-inset .cat {
-    background: ${CREAM};
     box-shadow: 0 12px 26px -16px rgba(20,30,20,.5);
   }
   .logo { display: block; }
@@ -2206,7 +2264,9 @@ function slideHtml(car, slide, index) {
   const dots = `<div class="dots" aria-hidden="true">${car.slides
     .map((_, i) => `<span${i === index ? ' class="on"' : ''}></span>`)
     .join('')}</div>`
-  const top = `<div class="top">${logo(52, onForest || onPhoto ? CREAM : FOREST)}<span class="counter"><span>${count} / ${total}</span></span></div>`
+  const series = seriesOfCar(car)
+  const seriesStamp = `<span class="series" style="background:${series.bg};color:${series.ink}"><span>${series.title}</span></span>`
+  const top = `<div class="top">${logo(52, onForest || onPhoto ? CREAM : FOREST)}<div class="stamps">${seriesStamp}<span class="counter"><span>${count} / ${total}</span></span></div></div>`
   /* Soft blurred colour circles behind the type. */
   const blobs = onForest
     ? ['rgba(200,243,154,.24)', 'rgba(242,138,60,.16)', 'rgba(247,247,242,.12)']
@@ -2239,7 +2299,7 @@ function slideHtml(car, slide, index) {
     slide.kind === 'cover'
       ? `${top}<div class="stack">${eyebrow}${head}${body}</div><div class="foot">${dots}<span class="site">${ctaLine}</span></div>`
       : slide.kind === 'cta'
-        ? `<div class="cta">${logo(76, CREAM)}${head}${body}<p class="url">${SITE}</p></div><div class="foot">${dots}<span class="site">${ctaLine}</span></div>`
+        ? `${seriesStamp.replace('class="series"', 'class="series cta-stamp"')}<div class="cta">${logo(76, CREAM)}${head}${body}<p class="url">${SITE}</p></div><div class="foot">${dots}<span class="site">${ctaLine}</span></div>`
         : slide.kind === 'step'
           ? `${top}<div class="stack">${eyebrow}${head}${body}${rail}</div>${phone}`
           : slide.kind === 'side'
@@ -2280,6 +2340,18 @@ function slideHtml(car, slide, index) {
   .blob.a { width: 540px; height: 540px; left: -180px; bottom: -170px; }
   .blob.b { width: 470px; height: 470px; right: -160px; top: -140px; }
   .blob.c { width: 330px; height: 330px; right: -120px; bottom: 90px; }
+  .stamps { display: flex; align-items: center; gap: 12px; }
+  /* Tilted round series stamp, matching the post stamps. */
+  .series {
+    position: relative; flex: none; width: 112px; height: 112px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px;
+    transform: rotate(6deg);
+    font-size: 14px; font-weight: 800; line-height: 1.16; letter-spacing: .12em; text-transform: uppercase;
+    box-shadow: 0 12px 26px -18px rgba(20,30,20,.45);
+  }
+  .series::after { content: ''; position: absolute; inset: 8px; border-radius: 50%; border: 1.5px dashed currentColor; opacity: .42; }
+  .series span { display: block; max-width: 82px; text-wrap: balance; }
+  .slide.slide-cta > .series.cta-stamp { position: absolute; top: 56px; right: 64px; }
   /* Tilted round stamp for the slide number. */
   .counter {
     position: relative; flex: none; width: 112px; height: 112px; border-radius: 50%;
@@ -2398,7 +2470,7 @@ function slideHtml(car, slide, index) {
     margin: 34px 0 0; font-size: 22px; font-weight: 800; letter-spacing: .18em;
     text-transform: uppercase; color: ${LIME};
   }
-  .slide-cta .foot { position: absolute; left: 96px; right: 96px; bottom: 58px; }
+  .slide.slide-cta > .foot { position: absolute; left: 96px; right: 96px; bottom: 58px; }
 </style>
 </head>
 <body>
@@ -3358,7 +3430,7 @@ One type system, shared with the app and the email templates:
 
 - **Type:** Bricolage Grotesque 800 for the headline, Manrope for everything else. Both are loaded from Google Fonts, the same request the site makes.
 - **Colour:** cream \`#F7F7F2\` canvas, forest \`#145C42\`, ink \`#292D29\`, muted \`#4E554B\`, and the three brand colours taking whole cards in turn: lime \`#C8F39A\`, orange \`#F28A3C\`, rose \`#E8A9B0\`. The brand colours take whole cards in turn, with the type in forest or ink on top. Every tone is a gradient, not a flat fill: a tint of a second brand colour bleeding in from one corner over a deeper end of the first, which is what makes the colour read crisp.
-- **Elements:** the real logo lockup from the site's own file, set large enough to lead the card (58px tall on text cards, 52 on framed photo cards, 46 on full-bleed photo cards), the three-segment stripe from the email masthead on cream cards (lime / orange / rose — a colour card runs clean to the top edge instead), one underlined word, a category pill in the top-right corner (Intro, Tell us, Did you know, Photo), and a footer with the action: join the waitlist, answer in the comments, or start at petlyfe.co.za. Photographs and colour panels sit on the app's soft shape — 28px corners and the same layered shadow as its cards. No card carries a kicker: the headline and one short line do the work.
+- **Elements:** the real logo lockup from the site's own file, set large enough to lead the card (58px tall on text cards, 52 on framed photo cards, 46 on full-bleed photo cards), the three-segment stripe from the email masthead on cream cards (lime / orange / rose — a colour card runs clean to the top edge instead), one underlined word, a tilted round series stamp in the top-right corner with its own text and colour (Start here, Tell us, Walk, Nose, Home, Care, Portrait, Claims), a matching series stamp beside the slide number on carousels, and a footer with the action: join the waitlist, answer in the comments, or start at petlyfe.co.za. Photographs and colour panels sit on the app's soft shape — 28px corners and the same layered shadow as its cards. No card carries a kicker: the headline and one short line do the work.
 - **Layout:** a 96px margin on every side, the headline set in the lower half, and nothing else. The space above the type is the design.
 
 ## Carousels

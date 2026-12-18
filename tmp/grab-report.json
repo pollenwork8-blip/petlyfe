@@ -1,0 +1,76 @@
+[
+  {
+    "id": "kleinkaap-restaurant",
+    "pages": [
+      "https://kleinkaap.co.za/restaurant/"
+    ],
+    "saved": []
+  },
+  {
+    "id": "ark-walk-park",
+    "pages": [
+      "https://arkwalkpark.co.za/projects-6",
+      "https://arkwalkpark.co.za/"
+    ],
+    "saved": []
+  },
+  {
+    "id": "royal-r-us",
+    "pages": [
+      "https://royalrus.co.za/"
+    ],
+    "saved": []
+  },
+  {
+    "id": "wow-tails",
+    "pages": [
+      "https://wowtailssalon.co.za/",
+      "https://wowtailssalon.co.za/gallery/"
+    ],
+    "saved": [
+      {
+        "file": "1.jpg",
+        "from": "https://wowtailssalon.co.za/wp-content/uploads/2023/03/doggi-1.jpg",
+        "kb": 197,
+        "w": 1000,
+        "h": 749
+      },
+      {
+        "file": "2.jpg",
+        "from": "https://wowtailssalon.co.za/wp-content/uploads/2023/03/doggi-1-768x575.jpg",
+        "kb": 45,
+        "w": 768,
+        "h": 575
+      }
+    ]
+  },
+  {
+    "id": "blind-tiger-parkview",
+    "pages": [
+      "https://blindtiger.co.za/index.php/gallery/"
+    ],
+    "saved": [
+      {
+        "file": "1.jpg",
+        "from": "https://i0.wp.com/blindtiger.co.za/wp-content/uploads/2018/01/BlindTiger_HR-6-4.jpg?w=1500&ssl=1",
+        "kb": 132,
+        "w": 1500,
+        "h": 1000
+      },
+      {
+        "file": "2.jpg",
+        "from": "https://i0.wp.com/blindtiger.co.za/wp-content/uploads/2018/01/BlindTiger_HR-6-4.jpg?resize=768%2C512&ssl=1",
+        "kb": 52,
+        "w": 768,
+        "h": 512
+      },
+      {
+        "file": "3.jpg",
+        "from": "https://i0.wp.com/blindtiger.co.za/wp-content/uploads/2018/01/BlindTiger_HR-6-4.jpg?resize=1024%2C683&ssl=1",
+        "kb": 83,
+        "w": 1024,
+        "h": 683
+      }
+    ]
+  }
+]

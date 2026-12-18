@@ -41,8 +41,9 @@
   .blob.b { width: 470px; height: 470px; right: -160px; top: -140px; }
   .blob.c { width: 330px; height: 330px; right: -120px; bottom: 90px; }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-  /* Tilted round stamp tag: a sticker in the top-right corner, on the picture
-     where there is one, beside the lockup everywhere else. */
+  /* Tilted round series stamp: a sticker in the top-right corner, on the
+     picture where there is one, beside the lockup everywhere else. Text and
+     colour come from the series; the cream fallback never shows. */
   .cat {
     position: absolute; top: 62px; right: 62px; z-index: 4;
     width: 152px; height: 152px; border-radius: 50%;
@@ -58,7 +59,6 @@
   .layout-photo-top .cat { top: 42px; right: 44px; }
   .layout-photo-bottom .cat { top: 42px; right: 62px; }
   .layout-photo-top .cat, .layout-photo-bottom .cat, .layout-photo-inset .cat {
-    background: #F7F7F2;
     box-shadow: 0 12px 26px -16px rgba(20,30,20,.5);
   }
   .logo { display: block; }
@@ -183,7 +183,7 @@
   <article class="post layout-photo-bottom">
     <div class="stripe" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="blobs" aria-hidden="true"><span class="blob a" style="background:rgba(200,243,154,.85)"></span><span class="blob b" style="background:rgba(232,169,176,.72)"></span><span class="blob c" style="background:rgba(242,138,60,.3)"></span></div>
-    <span class="cat"><span>Photo</span></span>
+    <span class="cat" style="background:#F2C84B;color:#292D29"><span>Home</span></span>
     <div class="panel">
       <div class="top"><svg class="logo" width="252" height="46" viewBox="0 0 1000 182.5" role="img" aria-label="PetLyfe"><g fill="#145C42">
 

@@ -43,7 +43,7 @@ import {
   sendPush,
   type Due,
   type PushSub,
-} from './push-shared.js'
+} from '../lib/push-shared.js'
 
 const SCHEDULE_HOUR_UTC = 5 // keep in step with "0 5 * * *" in vercel.json
 const DAY_SCHEDULE = '0 6 * * *' // the pet day run, also in vercel.json

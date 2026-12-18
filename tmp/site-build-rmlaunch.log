@@ -1,0 +1,42 @@
+
+> petlyfe@1.0.0 build
+> tsc --noEmit && vite build && node scripts/check-deploy.mjs
+
+vite v5.4.11 building for production...
+transforming...
+✓ 187 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/manifest.webmanifest                  0.84 kB
+dist/admin.html                            1.36 kB │ gzip:   0.65 kB
+dist/app.html                              2.94 kB │ gzip:   1.25 kB
+dist/index.html                           73.66 kB │ gzip:  19.10 kB
+dist/assets/admin-MZ1GgZZP.css             6.86 kB │ gzip:   2.02 kB
+dist/assets/app-DIXB4n7K.css              85.91 kB │ gzip:  15.98 kB
+dist/assets/download-BC42q3lR.js           0.35 kB │ gzip:   0.27 kB
+dist/assets/PlusLock-gDg1g9FA.js           0.47 kB │ gzip:   0.30 kB
+dist/assets/FormCard-B_ER_YcA.js           0.56 kB │ gzip:   0.31 kB
+dist/assets/billing-BHYXdgpo.js            0.68 kB │ gzip:   0.44 kB
+dist/assets/ImageViewer-D7BP6gu8.js        0.69 kB │ gzip:   0.41 kB
+dist/assets/marketEnquiries-CcV4Q_uE.js    0.98 kB │ gzip:   0.52 kB
+dist/assets/shop-DFnhiVXV.js               1.07 kB │ gzip:   0.55 kB
+dist/assets/records-BDW15Pw_.js            1.15 kB │ gzip:   0.65 kB
+dist/assets/plus-4Ra2R2g5.js               1.97 kB │ gzip:   0.89 kB
+dist/assets/events-Drc1hzUS.js             2.50 kB │ gzip:   1.18 kB
+dist/assets/PetFilesScreen-imZ2_G7B.js     4.06 kB │ gzip:   1.91 kB
+dist/assets/VaccinesScreen-HCrK98Jb.js     5.04 kB │ gzip:   1.94 kB
+dist/assets/ShopScreen-SEV8PYN5.js         6.89 kB │ gzip:   2.73 kB
+dist/assets/BudgetScreen-C_4e6zJ0.js       8.18 kB │ gzip:   3.21 kB
+dist/assets/RecordsScreen-DWC8zLA6.js      8.49 kB │ gzip:   3.42 kB
+dist/assets/SafetyScreen-DWt6puPi.js      14.47 kB │ gzip:   5.69 kB
+dist/assets/ProfileScreen-CPFJhlJP.js     15.74 kB │ gzip:   5.96 kB
+dist/assets/admin-CzsT2bSI.js             16.53 kB │ gzip:   4.60 kB
+dist/assets/FriendsScreen-Dwdqi7r6.js     19.94 kB │ gzip:   5.73 kB
+dist/assets/AccountScreen-BEK_BxRb.js     22.97 kB │ gzip:   7.61 kB
+dist/assets/MarketScreen-DQVyayX1.js      35.71 kB │ gzip:  10.87 kB
+dist/assets/app-B6ta0iyf.js              108.54 kB │ gzip:  33.68 kB
+dist/assets/storage-Du3UyDj1.js          387.66 kB │ gzip: 111.67 kB
+✓ built in 2.15s
+note: freebuff-sites-build/manifest.json is a static deploy artifact — deploy sites.deploy.json instead, or the manifest Worker is dropped.
+deploy check ok — use sites_deploy manifestPath=sites.deploy.json (worker + dist).
+A static upload of dist/ alone serves the manifest without the related-app id.

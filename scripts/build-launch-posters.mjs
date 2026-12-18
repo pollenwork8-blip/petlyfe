@@ -95,7 +95,7 @@ const p1 = frame(
   `:root{--fade:${CREAM}}
   .poster{background:${CREAM};display:flex;align-items:center;justify-content:center}
   .mark{width:620px}
-  .stamp{top:auto;right:105px;bottom:105px;background:#E9F4D8}`,
+  .stamp{top:auto;right:105px;bottom:105px;background:#E5EDDF;color:#145C42}`,
   `<div class="stripe" aria-hidden="true"><span style="background:${LIME}"></span><span style="background:${ORANGE}"></span><span style="background:${FOREST}"></span></div>
    <div class="blobs" aria-hidden="true"><span class="blob a" style="background:rgba(200,243,154,.85)"></span><span class="blob b" style="background:rgba(232,169,176,.72)"></span><span class="blob c" style="background:rgba(242,138,60,.3)"></span></div>
    <span class="stamp"><span>Launching soon</span></span>
@@ -109,7 +109,7 @@ const p2 = frame(
   .poster{background:${CREAM};display:flex;flex-direction:column;padding:64px 76px 34px}
   .shot{height:560px}
   .panel{flex:1;display:flex;flex-direction:column;padding:34px 0 0}
-  .stamp{top:42px;right:48px;background:#E9F4D8}
+  .stamp{top:42px;right:48px;background:#E5EDDF;color:#145C42}
   h1{font-size:82px;line-height:1.02;color:${INK}}
   h1 em{font-style:normal;display:block;width:fit-content;color:${FOREST};box-shadow:inset 0 -.16em 0 ${LIME}}
   .body{color:${MUTED};max-width:840px;margin-top:18px}
@@ -138,7 +138,7 @@ const p3 = frame(
   .shot{height:530px}
   .shot::after{background:linear-gradient(180deg,rgba(200,243,154,0) 76%,${LIME} 100%)}
   .panel{flex:1;display:flex;flex-direction:column;padding:28px 0 0}
-  .stamp{top:42px;left:48px}
+  .stamp{top:42px;left:48px;background:${FOREST};color:#F7F7F2}
   h1{font-size:92px;line-height:.99;color:${FOREST}}
   h1 span{display:block}
   .price{display:flex;align-items:baseline;gap:16px;margin:20px 0 0}
@@ -169,7 +169,7 @@ const p4 = frame(
   .poster{background:${CREAM};display:flex;flex-direction:column;padding:64px 76px 34px}
   .shot{height:560px}
   .panel{flex:1;display:flex;flex-direction:column;padding:34px 0 0}
-  .stamp{top:42px;right:48px;background:#E9F4D8}
+  .stamp{top:42px;right:48px;background:#E8A9B0;color:#292D29}
   h1{font-size:92px;line-height:1;color:${FOREST}}
   h1 span{display:block}
   .body{color:${MUTED};max-width:820px;margin:20px 0 0}

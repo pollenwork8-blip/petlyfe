@@ -1,0 +1,15 @@
+
+> petlyfe@1.0.0 dev
+> vite
+
+
+  VITE v5.4.11  ready in 429 ms
+
+  ➜  Local:   http://localhost:3000/
+  ➜  Network: http://10.90.135.251:3000/
+8:26:35 PM [vite] vite.config.ts changed, restarting server...
+8:26:35 PM [vite] server restarted.
+8:28:49 PM [vite] .env.local changed, restarting server...
+8:28:49 PM [vite] server restarted.
+8:28:53 PM [vite] .env.local changed, restarting server...
+8:28:53 PM [vite] server restarted.

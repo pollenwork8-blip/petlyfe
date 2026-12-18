@@ -1,0 +1,10 @@
+[
+  {
+    "id": "fussy-vegan-greenside",
+    "site": "https://thefussyvegan.co.za/locations/greenside",
+    "saved": [],
+    "failed": [
+      "https://thefussyvegan.co.za/locations/greenside HTTP 429"
+    ]
+  }
+]

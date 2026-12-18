@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { timeAgo } from '../../lib/format'
 import {
   loadLaunch,
@@ -22,7 +22,7 @@ export function LaunchPanel({ adminKey }: { adminKey: string }) {
   const [shop, setShop] = useState<ShopWaitlistRow[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [sending, setSending] = useState(false)
-  const [sendError, setSendError] = useState('')
+  const [launchError, setLaunchError] = useState('')
   const [listError, setListError] = useState('')
   const [shopError, setShopError] = useState('')
   const [result, setResult] = useState('')
@@ -39,7 +39,7 @@ export function LaunchPanel({ adminKey }: { adminKey: string }) {
     setInfo(nextInfo)
     setList(nextList)
     setShop(nextShop)
-    setSendError(
+    setLaunchError(
       nextInfo === null ? 'Could not read the launch counts. Check the key and the connection.' : '',
     )
     setListError(
@@ -59,12 +59,12 @@ export function LaunchPanel({ adminKey }: { adminKey: string }) {
 
   const send = async () => {
     setSending(true)
-    setSendError('')
+    setLaunchError('')
     setResult('')
     const answer = await sendLaunch(adminKey)
     if (!answer) {
       setSending(false)
-      setSendError('The send did not run. Check the key and the connection.')
+      setLaunchError('The send did not run. Check the key and the connection.')
       return
     }
     setResult(
@@ -76,26 +76,11 @@ export function LaunchPanel({ adminKey }: { adminKey: string }) {
   }
 
   const needle = query.trim().toLowerCase()
-
-  const visible = useMemo(() => {
-    if (!needle) return list ?? []
-    return (list ?? []).filter((row) =>
-      [row.email, row.phone].join(' ').toLowerCase().includes(needle),
-    )
-  }, [list, needle])
-
-  const visibleShop = useMemo(() => {
-    if (!needle) return shop ?? []
-    return (shop ?? []).filter((row) =>
-      [row.email, row.colour].join(' ').toLowerCase().includes(needle),
-    )
-  }, [shop, needle])
-
+  const matches = (...parts: (string | null | undefined)[]) =>
+    parts.join(' ').toLowerCase().includes(needle)
+  const visible = (list ?? []).filter((row) => matches(row.email, row.phone))
+  const visibleShop = (shop ?? []).filter((row) => matches(row.email, row.colour))
   const sent = (list ?? []).filter((row) => row.mailed_at).length
-  const total = (list?.length ?? 0) + (shop?.length ?? 0)
-  const ready = list !== null || shop !== null
-  const show = (value: number | undefined) =>
-    loading && value === undefined ? '…' : value === undefined ? '—' : value
 
   return (
     <>
@@ -106,20 +91,20 @@ export function LaunchPanel({ adminKey }: { adminKey: string }) {
         </button>
       </div>
 
-      {sendError && (
+      {launchError && (
         <p className="declined-reason">
           <b>Launch</b>
-          {sendError}
+          {launchError}
         </p>
       )}
 
       <section className="stats">
         <div className="stat">
-          <b>{show(info?.emails)}</b>
+          <b>{info ? info.emails : loading ? '…' : '—'}</b>
           <span>Names not mailed</span>
         </div>
         <div className="stat">
-          <b>{show(info?.phones)}</b>
+          <b>{info ? info.phones : loading ? '…' : '—'}</b>
           <span>Phones not pushed</span>
         </div>
         <div className="stat">
@@ -147,9 +132,7 @@ export function LaunchPanel({ adminKey }: { adminKey: string }) {
         </button>
       </div>
 
-      <h2>
-        Waitlist <span className="count">{ready ? total : '—'}</span>
-      </h2>
+      <h2>Waitlist</h2>
       <input
         className="search"
         type="search"

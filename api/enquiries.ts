@@ -28,7 +28,7 @@
  * the same place as every other PetLyfe mail.
  */
 
-import { dropDead, pushReady, saToday, sendPush } from './push-shared.js'
+import { dropDead, pushReady, saToday, sendPush } from '../lib/push-shared.js'
 import { LAUNCH_MAIL_HTML, LAUNCH_MAIL_SUBJECT, LAUNCH_MAIL_TEXT } from '../src/lib/launchMail.js'
 import {
   LAUNCH_OPEN_MAIL_HTML,

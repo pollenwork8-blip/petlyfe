@@ -33,7 +33,7 @@ import {
   type Due,
   type PushMessage,
   type PushSub,
-} from './push-shared.js'
+} from '../lib/push-shared.js'
 import { nextPetDay, petDayOn } from '../src/lib/petDays.js'
 
 /** Which words the caller wants. A missing or odd name means the short test. */

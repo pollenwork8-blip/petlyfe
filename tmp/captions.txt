@@ -1,0 +1,671 @@
+### 0 slug=? title=?
+The vet asks for the file. You are still scrolling.
+
+The microchip number is in a photo. The vaccination card is in a drawer. The one picture you would need is somewhere in the camera roll.
+
+PetLyfe puts it all on one record — vaccinations, microchip, files and the photo — on your phone, ready when someone asks.
+
+PetLyfe is live. Start with your pet at ${SITE}
+
+### 1 slug=? title=?
+You fill in the profile once — photo, breed, microchip, your number.
+
+Everything else is made from it: an ID card for the vet's desk, vaccination records with the next date due, a lost-pet poster you can print, and a group for your street.
+
+Four things from one form, there before you need them.
+
+PetLyfe is live at ${SITE}
+
+### 2 slug=? title=?
+The gate is open and the street is quiet.
+
+That is the moment PetLyfe is built for. The poster already has their photo, their microchip and your number on it. Print it, post it, and the neighbours who would help you look are already in the group.
+
+You do not want to need an app like this. You want it to be there if you do.
+
+PetLyfe is free to start at ${SITE}
+
+### 3 slug=? title=?
+Three days. We care.
+
+On Tuesday, the vaccination card stops living in a drawer. The microchip number stops being a photo. The one picture you would need is already on the record.
+
+One app on your phone holds all of it, ready when someone asks.
+
+PetLyfe opens Tuesday 1 December at petlyfe.co.za
+
+### 4 slug=? title=?
+Two days. We care.
+
+The gate is open and the street is quiet. That is the hour this app is built for.
+
+The lost-pet poster is made on the phone in your hand: no signal, no printer, no missing details. Print it, or send it to your street.
+
+PetLyfe opens Tuesday 1 December at petlyfe.co.za
+
+### 5 slug=? title=?
+One day. We care.
+
+Built for the person who fills in the forms a pet cannot: the microchip number, the vet's file, the next jab due.
+
+All of it on one record, on your phone, at the vet, the gate or the shelter.
+
+PetLyfe opens tomorrow, Tuesday 1 December, at petlyfe.co.za
+
+### 6 slug=? title=?
+We started PetLyfe with one question.
+
+Would this help someone who loves their pet?
+
+If the answer was no, it did not make it in. Not a social network with a vet tab, not a shop with an app attached — just the things that matter when it matters: your pet's records, their ID card, the lost-pet poster you hope you never need, and the people on your street who would help you look.
+
+PetLyfe is live. Start with your pet at ${SITE}
+
+### 7 slug=? title=?
+Care is easy to write on a landing page. It is harder to build.
+
+You can tell what an app cares about by what it does when things go wrong: the signal drops, the vet asks for the file, the dog gets out at 6pm on a Sunday.
+
+We built for those hours first. Everything else followed.
+
+See what it holds at ${SITE}
+
+### 8 slug=? title=?
+At the vet's desk, nobody wants to scroll.
+
+Your pet's photo, breed, microchip number and your contact number in one card, made from the profile you already filled in.
+
+Show it at the vet, the gate, the shelter, or to the groomer who needs to know your dog is nervous. It is already waiting in PetLyfe.
+
+Make the card yours at ${SITE}
+
+### 9 slug=? title=?
+The worst hour of owning a pet has no signal.
+
+So the poster is made on your phone, from what you already saved: the photo, the name, the microchip, the number to call. Add where they were last seen, save the PDF, print it at the corner shop.
+
+No server, no app store, no waiting. We hope you never open this screen.
+
+Fill in the profile now, so the poster is ready at ${SITE}
+
+### 10 slug=? title=?
+"Where's the vaccination card?"
+
+It is the question that finds you at the worst time — a new vet, a new groomer, a boarding kennel the week you are flying out.
+
+Keep the dates, the files and the next one due in one place, with a reminder before it comes around.
+
+Keep the next date at ${SITE}
+
+### 11 slug=? title=?
+Your dog does not care about star ratings. You do, a little, when it is 4pm, the car is hot, and you need somewhere they are welcome.
+
+Pet-friendly places near your home pin, nearest first, rated by owners who take their pets there.
+
+No guessing, and no drive across town to a gate with a "no dogs" sign.
+
+Find them at ${SITE}
+
+### 12 slug=? title=?
+Someone's dog gets out. The group chat goes quiet, then it does not.
+
+One group for your estate: a hello, a vet tip, a recommendation for the groomer who is good with anxious dogs — and the twenty people who will walk the block when it matters.
+
+You will not need it every week. You will be glad it is there the week you do.
+
+Find yours at ${SITE}
+
+### 13 slug=? title=?
+A collar that can tell you where they are.
+
+The PetLyfe 4G GPS tracker clips to the collar and pairs with the app for location and routes.
+
+The waitlist is open: pick a colour, leave an email. No payment is taken, and the price is confirmed before launch — we would rather say nothing than guess at a number.
+
+Join the waitlist at ${SITE}/tracker
+
+### 14 slug=? title=?
+Start with the pet you would do anything for.
+
+Add them once — name, photo, microchip, the vet's number — and the ID card and lost-pet poster fill themselves in from there.
+
+That is the whole trick. Everything else is there when you need it, not before.
+
+Begin at ${SITE}
+
+PetLyfe Group (Pty) Ltd · Gauteng, South Africa
+
+### 15 slug=? title=?
+How did you two meet?
+
+The adoption form you filled in twice because you got a question wrong. The friend whose dog had puppies. A car park at 9pm and a decision you made in about four seconds. The shelter dog who walked past everyone else and sat down in front of you.
+
+We want the whole story — the version you tell at braais.
+
+Tell us in the comments. And if you're reading this with a pet asleep on your feet: go on, tell us about them.
+
+### 16 slug=? title=?
+Be honest: what actually made you choose them?
+
+For some of us it was the eyes. For some, a name on a shelter page. For a few, it was that nobody else wanted the anxious one, and that felt like a good enough reason.
+
+And sometimes there was no reason at all. A friend needed someone to take the dog, and suddenly you had a dog.
+
+What tipped it for you?
+
+### 17 slug=? title=?
+How has your life changed since they arrived?
+
+Not the big answer. The small one.
+
+You wake up earlier and you don't mind. The walk after supper became the best part of the day. Your camera roll is 90% one face. You plan around a creature who has no idea what a plan is.
+
+What's the small thing that changed for you? We read every reply.
+
+### 18 slug=? title=?
+So what's their breed? And what do they think they are?
+
+Purebred with papers. A rescue special. A mix the vet wrote down as "other" and moved on. Or a small dog who is absolutely certain they're a wolf.
+
+Tell us the breed, and the one thing that gives it away — the nose that never leaves the ground, the herding of children, the bark that arrives before the doorbell.
+
+(And if you're not sure, "very good dog" is a breed.)
+
+### 19 slug=? title=?
+Their name. And the story behind it.
+
+Some are named after a grandparent who would have loved them. Some after a song, a food, a character, the street where they were found. One of us knows a dog called Kitchen, and honestly, it suits him.
+
+And the second question, the important one: do they actually come when you call it, or only when they feel like it?
+
+Tell us in the comments.
+
+### 20 slug=? title=?
+What's the one thing only they do?
+
+The three spins before dinner. The paw on your arm the second you pick up the phone. The specific spot on the couch that has been theirs since day one. The greeting at the gate that could wake the street.
+
+Tell us the thing you'd recognise from a hundred dogs. We want the ones that make no sense to anyone else.
+
+### 21 slug=? title=?
+What did they teach you?
+
+Patience, for a start. That a walk fixes more than it has any right to. That being needed and being wanted are two different things, and you'll take either.
+
+Ours taught us to slow down at the corner, every single time, because that's where the interesting smells are.
+
+What did yours teach you? We're taking notes.
+
+### 22 slug=? title=?
+Show us the goodest one.
+
+The dog who waits by the gate from 4pm. The cat who runs the house and lets you live in it. The one on your lock screen, your wallpaper and your mother's fridge.
+
+Tag them. Post them. Bring them into the comments. We are not above begging for pet photos.
+
+${SITE}
+
+### 23 slug=? title=?
+Did you know? No two dog noses are the same.
+
+The pattern of ridges and creases on a dog's nose is as individual as a human fingerprint — individual enough that a nose print can be used to identify a dog. Researchers have photographed the same dogs months apart and found the pattern unchanged.
+
+So the next time they shove that nose into your face at 6am: that's a one-off. Nobody else has one.
+
+Save this for the group chat.
+
+### 24 slug=? title=?
+Did you know? Dogs have three eyelids.
+
+Two you can see, and a third tucked into the inner corner of each eye — the haw, or nictitating membrane. It sweeps across the surface to clear dust and keep the eye moist.
+
+Watch a sleepy dog and you'll catch it. It's also the thing your vet is gently checking when they look at the inner corner.
+
+Save this one for the group chat.
+
+### 25 slug=? title=?
+Did you know? Dogs sweat through their paws.
+
+Almost all of a dog's cooling happens through panting. The sweat glands they do have sit in their paw pads — which is why you'll sometimes see little damp paw prints on a hot day.
+
+It's also a decent test: if the tar is too hot for the back of your hand, it's too hot for their feet. Walk early, walk late, carry water.
+
+Save this one for the group chat.
+
+### 26 slug=? title=?
+Did you know? Puppies are born deaf and blind.
+
+Their eyes usually open at around two weeks old, and their hearing arrives shortly after. Until then, the whole world is smell, warmth and touch.
+
+It's why the first weeks are all about a calm space and gentle handling — and why a puppy who seems unbothered by noise at eight weeks may still startle at twelve.
+
+Save this one for the group chat.
+
+### 27 slug=? title=?
+Did you know? Dogs have about 1,700 taste buds. We have around 9,000.
+
+They're not under-equipped — they're built differently. Far fewer taste buds, and a nose with hundreds of millions of scent receptors against our few million.
+
+Which explains a lot: the roll in something unmentionable, the obsession with the smelliest thing in the fridge, the complete indifference to the expensive food you researched for a week.
+
+Save this one for the group chat.
+
+### 28 slug=? title=?
+Did you know? Dogs can read your face.
+
+Give a dog a choice between a happy human face and an angry one, and they'll look at the happy one.
+
+Researchers think it isn't just training. Thousands of years of living alongside us seem to have tuned dogs to human expressions in a way they aren't tuned to other dogs.
+
+So the face you make when you come home? They noticed. They've always noticed.
+
+Save this one for the group chat.
+
+### 29 slug=? title=?
+Did you know? Dogs dream, too.
+
+They go through the same stages of sleep we do, including REM — which is when the paws start twitching, the muffled barks happen, and the tail moves while they're flat out.
+
+Puppies and senior dogs tend to dream more often than adult dogs. The usual advice: let them finish. Waking a dreaming dog can leave them disoriented.
+
+Save this one for the group chat.
+
+### 30 slug=? title=?
+Did you know? A dog's whiskers are touch sensors.
+
+They pick up tiny movements of air, which helps a dog judge gaps, corners and what's in front of them in the dark. They sit deeper in the skin than ordinary hairs and are wired to nerves.
+
+Which is the short version of: never trim them. They're equipment, not decoration.
+
+Save this one for the group chat.
+
+### 31 slug=? title=?
+Same route. Same friend.
+
+The corner where they have to stop. The tree that is somehow new every morning. The gate with the cat behind it. You could do this walk with your eyes closed, and some days you do.
+
+The walk is not the chore in this house. It is the part of the day that belongs to both of you, and it is worth keeping: the route, the dates, the photos.
+
+Where is yours? Show us the route in the comments.
+
+### 32 slug=? title=?
+The street turns up.
+
+A lead from every second house, a dog who knows exactly which gate has the friendly one, and the same twenty people you see every evening without ever planning it.
+
+That is the whole idea behind a neighbourhood group: not a feed, just the people a few doors away, already outside.
+
+Find yours at ${SITE}
+
+### 33 slug=? title=?
+Say "walk" and watch.
+
+The head tilt. The ears. The sudden, total recall of every command they have ever ignored. You have not even picked up the lead yet.
+
+Every dog has that one word. For most of them it is "walk". For some it is "car". For one we know, it is "cheese". One word does all that, so it is worth knowing exactly which one.
+
+What is yours? We are collecting them.
+
+### 34 slug=? title=?
+The most important photo on your phone is the one you took by accident.
+
+Not the one with the good light. The one where they are mid-yawn, or staring at you like you owe them money.
+
+That is the face that goes on the ID card — the one someone shows at the gate, the vet or the shelter if the worst happens. It should not be somewhere in the camera roll.
+
+Fill it in once at ${SITE}, and it is there when you need it. Not before.
+
+### 35 slug=? title=?
+A whole personality with ears.
+
+The serious face that has never done anything wrong in its life. The one who looks personally betrayed by a bath. The one who knows exactly what they are doing and is choosing chaos anyway.
+
+That is the face you would want on a poster, and the one the vet asks to see. One good photo covers both.
+
+Tell us about the face you come home to. One photo, one line — we are not asking for much.
+
+### 36 slug=? title=?
+Nobody sits here but her.
+
+The dent in the cushion. The warm patch you find when you get up. The seat that is somehow always already taken, usually by someone upside down with her tongue out.
+
+We design for households that have a spot like this in every room, and a pet who believes it is hers by law.
+
+Who owns the best seat in your house?
+
+### 37 slug=? title=?
+The ten-minute hello.
+
+You are late. The day was long. There is nothing in the fridge. And then the door opens and none of it counts, because someone has been rehearsing this greeting since lunchtime.
+
+The chin scratch. The lean into your leg. The full body wag that knocks the keys out of your hand. It is the same every day, which is exactly why it works.
+
+How long is your hello?
+
+### 38 slug=? title=?
+Belly up means the walk can wait.
+
+The flop. The paws curling over. The grin that says the negotiation is already over and you lost it in the first three seconds.
+
+Some days the plan is a route and a lead. Some days the plan is the grass, the sun, and being a cushion with legs. Both are part of the care.
+
+Is your pet the one who asks, or the one who decides?
+
+### 39 slug=? title=?
+Dogs. Cats. The ones in between.
+
+A household rarely has just the one. There is the dog who runs the place, the cat who disagrees, and a small furry someone in the corner that everybody has agreed not to mention.
+
+Each one needs the same record: name, photo, microchip, the vet's number, the next date due. PetLyfe keeps one for each.
+
+Who else lives with you? Introduce them below.
+
+### 40 slug=? title=?
+Dressed up. Deeply unimpressed.
+
+Antlers on the retriever. A hat on the spaniel. A bow on the cat, who has already worked out that this is temporary and is simply waiting you out.
+
+Every December, the same negotiation, the same photographs, the same face that says “I am doing this for you”. It is the photo you will still have in ten years.
+
+Show us this year's photo. Antlers, hats, tinsel — we will not judge.
+
+### 41 slug=? title=?
+The family photo, plus one.
+
+The dog who was the whole family, and then had to make room. The one who now sits slightly to the side of the pram, taking the job of watching very seriously.
+
+Nothing about the household got smaller. It just got one more person to look after, and one more looking after all of you. PetLyfe keeps a record for each of them.
+
+Tell us how your pet took to a new baby — the good, the jealous, the funny.
+
+### 42 slug=? title=?
+Small dog. Full-sized opinion.
+
+She knows the route. She knows the gate with the cat behind it. She knows exactly where the walk is supposed to end, and she has a view about going any further.
+
+Small pets are not smaller members of the household. They are the whole household, in a smaller coat.
+
+What is the smallest one in your house, and what do they run?
+
+### 43 slug=? title=?
+You came for the dog.
+
+And then, somewhere between the first lead-tangle and the fourth Sunday in a row, they became your people. The ones who know your pet's name before yours. The ones who hold the lead while you get a coffee.
+
+Nobody tells you a dog comes with a social life. It is the best part of the deal.
+
+Who did your pet introduce you to?
+
+### 44 slug=? title=?
+No such thing as personal space.
+
+The nose in your ear while you are on a call. The chin on your shoulder the second you sit down. The stare from four centimetres away, at your plate, with total confidence.
+
+They are not being rude. They are completely sure they belong next to you.
+
+Where do they sit when you are working?
+
+### 45 slug=? title=?
+Nose to nose, then friends.
+
+Dogs do the introduction properly: a curve in, a turn of the head, a sniff, a pause. No reaching over the top, no lead pulled tight, no rush.
+
+The calm hello is the kind one. It also happens to be the one that lasts, so give them the minute.
+
+How did your pet meet their best friend?
+
+### 46 slug=? title=?
+Not a walk. A strut.
+
+Fresh from the groomer, brushed to a cloud, and completely aware of it. The lead is now a formality. This is a parade with one guest.
+
+You booked the appointment for the knots and the nails. You got this face for the rest of the week.
+
+Do they know when they look good? Be honest.
+
+### 47 slug=? title=?
+Your dog has a second human.
+
+The friend who looks after them when you are away, the neighbour who checks the gate, the one your dog hears before you do and loses their mind over.
+
+Care is rarely one person. It is a small circle that knows the food, the vet, the fear of thunder and the spot on the couch, and every one of them should know the same facts.
+
+Who is your pet's second human? Tag them — they have earned it.
+
+### 48 slug=? title=?
+Some days the walk is for you.
+
+Not the route, not the training, not the step count. The air, the field, the twenty minutes where nothing is asking anything of you and someone is very happy to be beside you.
+
+The dog gets the walk. You get the quiet. Nobody has to book it.
+
+What does your walk fix?
+
+### 49 slug=? title=?
+Ten minutes with the brush.
+
+The hair on everything. The pile that grows beside you. The bit where they lean in and forget they were ever unsure about it.
+
+Coat care is not only about the coat. It is ten minutes of being looked at closely and enjoying every second of it.
+
+What is your routine — the brush, the nails, the bath-time negotiation?
+
+### 50 slug=? title=?
+Cold hands. Warm dog.
+
+The coat by the door. The lead you put on with gloves. The first fifty metres where you question every choice, and then the dog finds something worth sniffing and you both forget the temperature.
+
+Winter walks are shorter. They still count, and they still go on the record.
+
+What is the coldest walk you have done for them?
+
+### 51 slug=? title=?
+Small job. Big trust.
+
+Nails are not the glamorous part. They are the part where someone has to be still, and where a dog has to decide you are safe to hold their paw.
+
+Slow, calm, a break if they need one. Two nails today is still two nails, and the next person should know that.
+
+How do you and your dog handle the clippers?
+
+### 52 slug=? title=?
+You know this face.
+
+Half smile, half reminder that they have teeth and opinions, usually delivered from your knee.
+
+It is also the face that would go on the poster, which is why one good photo on the record matters.
+
+Drop yours in the comments. Extra credit for the ones where the eyes disagree with each other.
+
+### 53 slug=? title=?
+The bit they do not love, done gently.
+
+A hand under the chin, one paw at a time, and no hurry. Some dogs need a break halfway; some need the clippers to be the least interesting thing in the room.
+
+Vet visits and the next date due go on one record, so the next person knows what your dog will and will not sit for.
+
+What is the job your dog would vote to skip?
+
+### 54 slug=? title=?
+Nowhere to be.
+
+No walk to finish, no cue to learn, nothing to prove. A puppy, a patch of low winter sun, and the two minutes where the day stops asking for anything.
+
+Rest is part of care too. It just does not show up on a list.
+
+What does your dog do when nobody needs them?
+
+### 55 slug=? title=?
+Worth framing.
+
+A good photo is not vanity. It is the face that goes on the record, on the card, on the poster nobody wants to make, and on the wall ten years from now.
+
+A plain wall, soft light, a treat in your hand and twenty minutes of patience.
+
+Do you have a proper portrait of yours, or only camera-roll chaos? Put the best one on the record at ${SITE}
+
+### 56 slug=? title=?
+Up on two.
+
+Nobody taught them that. They tried it once, the room laughed, and it became a personality.
+
+Every dog invents one thing the household cannot explain, and every one of them is worth a photo.
+
+What is your dog's?
+
+### 57 slug=? title=?
+Face to face.
+
+The greeting that starts before you are through the door: the whole body, the lean, the nose in your ear.
+
+It is the same every day, which is exactly why it works.
+
+Who greets you like this?
+
+### 58 slug=? title=?
+Coming toward you.
+
+A puppy who decides you are the most interesting thing on the street is not luck. It is a hundred small rewards, a name said kindly, and never a telling-off for coming back.
+
+Inside first, then the garden, then the road with a lead on. Slow steps are still progress.
+
+How did you teach yours to come?
+
+### 59 slug=? title=?
+Started out in a bowl.
+
+Same dog, same bowl, a couple of years apart. The bowl stayed the same size. They did not.
+
+Take the photo now: the paws, the ears, the way they fit in your arms. Put the birthday on the record, so the next vet visit does not have to guess their age.
+
+Send us the before and after.
+
+### 60 slug=? title=?
+Half in, half out.
+
+A new place, a new person, a new noise. The kindest thing you can do is not pull.
+
+Crouch, wait, let them come the last step on their own. Confidence is built at the pace of the dog, and a shy one may need more than one visit.
+
+What does your shy one need?
+
+### 61 slug=? title=?
+Dressed for it.
+
+A coat is not a costume when the dog is small and the morning has teeth. Short legs, thin coat, low body: three reasons a jersey earns its place by the door.
+
+Fit matters more than the colour: it should cover the back, leave the tail and the toilet clear, and never rub under the arms.
+
+Does yours wear one? Show us the fit.
+
+### 62 slug=? title=?
+They wait for you.
+
+Ten minutes on a bench. A call that could have been a message. A lead looped round your wrist and a dog who has decided that this, right here, is still the best part of the day.
+
+They are not keeping score. That is the whole point, and it is why the ten minutes are worth more than the call.
+
+What do they do while you are on the phone?
+
+### 63 slug=? title=?
+The look up.
+
+Head tilted, eyes on your face, one question on repeat: is this for me?
+
+Nobody teaches a dog to ask. They ask from the first week. All they need is someone who notices, and who answers the same way every time.
+
+What does yours ask for most?
+
+### 64 slug=? title=?
+Outgrew the box.
+
+It was a bed for a fortnight. Now it is a place to stand with your paws over the edge and complain about the service.
+
+They do that fast, so take the photo while the paws still fit.
+
+What did yours outgrow first, the bed or the basket?
+
+### 65 slug=? title=?
+Good job.
+
+A hand up, a treat, a voice that means it. That is the whole method: something worth doing, and someone glad you did it.
+
+Praise is not a reward you run out of. It is the cheapest thing in the house and the one that works.
+
+What is the trick your dog is proudest of?
+
+### 66 slug=? title=?
+Where did you hear about us?
+
+We are asking properly, because it is the one thing we cannot see from here.
+
+A friend who sent the link. The vet's waiting room, with somebody showing the ID card on their phone. A groomer who will not stop talking about it. The poster at the park gate. A comment under a photo of a dog who looked exactly like yours.
+
+None of those answers are wrong — and the boring ones are the useful ones. "A friend" and "a post" tell us two very different things about where to put the next bit of work.
+
+So: where did you find us? And if you have been here since the first week, say so. We would like to know who you are.
+
+### 67 slug=? title=Start with your pet'
+Start with your pet.
+
+One profile — name, breed, birthday, the microchip — and the rest of the app fills itself in: the ID card, the vaccine dates, the paperwork the vet asks for.
+
+Five screens, five minutes, and it is done.
+
+Start at ${SITE}
+
+### 68 slug=? title=For the day it matters'
+For the day it matters.
+
+Nobody opens an app on a good day. They open it at the vet's desk, at the gate, or the hour a dog gets out.
+
+So it is already saved: the whole history, the microchip, the printable poster that works with no signal, and the walk on the map.
+
+${SITE}
+
+### 69 slug=? title=Your street
+Your street, not a feed.
+
+One group per estate, for the people a few doors away: a vet tip, the groomer who is good with anxious dogs, and twenty people who will walk the block when it matters.
+
+No algorithm. Just neighbours.
+
+${SITE}
+
+### 70 slug=? title=Hand over the phone'
+The vet asks for the file.
+
+Not "do you have the card?" — the whole file. Every vaccination with the date on it, the treatments, the weight they wrote down last time, and the scan of the adoption papers.
+
+It is already on the pet. Three screens, and you hand over the phone.
+
+${SITE}
+
+### 71 slug=? title=Two pets
+Two pets, one account.
+
+The second one takes a minute — name, photo, birthday — and then nothing gets mixed up.
+
+Two vaccine histories. Two sets of files. Two posters, each with the right face on it. The vet asks about one dog and you are not scrolling past the other one's records to find the answer.
+
+${SITE}
+
+### 72 slug=? title=The poster
+The poster, made before you need it.
+
+Nobody builds a lost-pet poster calmly. It gets done at nine at night, on a phone, with a photo that is the wrong shape and a number typed from memory.
+
+So make it on a good day. The profile has the photo and the microchip, the alert fills the rest in, and the poster prints with no signal at all. Then it sits there, finished, until the one day you need it.
+
+${SITE}
+
+### 73 slug=? title=The waitlist
+The tracker, before it goes on sale.
+
+There is no price yet, so there is nothing to buy. The waitlist asks for two things: the collar colour you want, and an email to tell you when it launches in March.
+
+No payment and no card details. Delivery details come when the price is set, live tracking switches on only when you activate the tracker in the app, and the colour and email stay on your device.
+
+Three screens. That is the whole thing.
+
+${SITE}/tracker

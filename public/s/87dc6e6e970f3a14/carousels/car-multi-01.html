@@ -30,6 +30,18 @@
   .blob.a { width: 540px; height: 540px; left: -180px; bottom: -170px; }
   .blob.b { width: 470px; height: 470px; right: -160px; top: -140px; }
   .blob.c { width: 330px; height: 330px; right: -120px; bottom: 90px; }
+  .stamps { display: flex; align-items: center; gap: 12px; }
+  /* Tilted round series stamp, matching the post stamps. */
+  .series {
+    position: relative; flex: none; width: 112px; height: 112px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px;
+    transform: rotate(6deg);
+    font-size: 14px; font-weight: 800; line-height: 1.16; letter-spacing: .12em; text-transform: uppercase;
+    box-shadow: 0 12px 26px -18px rgba(20,30,20,.45);
+  }
+  .series::after { content: ''; position: absolute; inset: 8px; border-radius: 50%; border: 1.5px dashed currentColor; opacity: .42; }
+  .series span { display: block; max-width: 82px; text-wrap: balance; }
+  .slide.slide-cta > .series.cta-stamp { position: absolute; top: 56px; right: 64px; }
   /* Tilted round stamp for the slide number. */
   .counter {
     position: relative; flex: none; width: 112px; height: 112px; border-radius: 50%;
@@ -148,7 +160,7 @@
     margin: 34px 0 0; font-size: 22px; font-weight: 800; letter-spacing: .18em;
     text-transform: uppercase; color: #C8F39A;
   }
-  .slide-cta .foot { position: absolute; left: 96px; right: 96px; bottom: 58px; }
+  .slide.slide-cta > .foot { position: absolute; left: 96px; right: 96px; bottom: 58px; }
 </style>
 </head>
 <body>
@@ -174,7 +186,7 @@
     <ellipse cx="165.02" cy="72.79" rx="9.51" ry="16.29"/>
   </g>
 
-</g></svg><span class="counter"><span>01 / 05</span></span></div><div class="stack"><p class="eyebrow">PetLyfe · walkthrough</p><h1><span class="ln">Two pets.</span><span class="ln">One account.</span></h1><p class="body">The second one takes a minute, and nothing gets mixed up.</p></div><div class="foot"><div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div><span class="site">Start at petlyfe.co.za</span></div>
+</g></svg><div class="stamps"><span class="series" style="background:#F2C84B;color:#292D29"><span>Home</span></span><span class="counter"><span>01 / 05</span></span></div></div><div class="stack"><p class="eyebrow">PetLyfe · walkthrough</p><h1><span class="ln">Two pets.</span><span class="ln">One account.</span></h1><p class="body">The second one takes a minute, and nothing gets mixed up.</p></div><div class="foot"><div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span><span></span></div><span class="site">Start at petlyfe.co.za</span></div>
   </article>
   <script>
     (() => {

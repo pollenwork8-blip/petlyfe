@@ -27,7 +27,7 @@
  *   ADMIN_KEY                 the password the dashboard asks for
  *   VAPID_*                   the push keys, for the broadcast
  */
-import { dropDead, pushReady, sendPush, type PushSub } from './push-shared.js'
+import { dropDead, pushReady, sendPush, type PushSub } from '../lib/push-shared.js'
 
 const PLATFORMS = ['ios', 'android', 'desktop']
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
