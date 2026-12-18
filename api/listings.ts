@@ -95,7 +95,7 @@ export default async function handler(req: any, res: any) {
 
       const rows = await Promise.all(
         listings.map(async (listing) => {
-          const priv = details.get(Number(listing.id)) ?? {}
+          const priv = (details.get(Number(listing.id)) ?? {}) as Private
           const proof = (priv.proof ?? null) as { name?: string; type?: string; path?: string } | null
           return {
             ...listing,

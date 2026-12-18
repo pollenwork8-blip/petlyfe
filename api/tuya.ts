@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Reads a Tuya-linked tracker through the Tuya OpenAPI.
  *
