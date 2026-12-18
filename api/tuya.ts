@@ -135,7 +135,7 @@ async function tuyaGet(e: ReturnType<typeof env>, token: string, path: string, q
   let body: any = {}
   try { body = JSON.parse(raw) } catch { body = {} }
   if (!response.ok || body?.success === false) {
-    throw new Error('tuya request failed: HTTP ' + response.status + (why(raw, e.id, e.secret) ? ' ' + why(raw, e.id, e.secret) : ''))
+    throw new Error('tuya request failed (' + path + '): HTTP ' + response.status + (why(raw, e.id, e.secret) ? ' ' + why(raw, e.id, e.secret) : ''))
   }
   return body
 }
