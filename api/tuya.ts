@@ -87,9 +87,9 @@ function why(raw: string, id: string, secret: string): string {
 async function accessToken(e: ReturnType<typeof env>): Promise<string> {
   if (cached && cached.until > Date.now()) return cached.token
   const path = '/v1.0/token'
+  const query = { grant_type: '1' }
   const t = Date.now().toString()
-  // Simple mode: some Tuya projects use client_id + t only for the token request.
-  const sig = hmacSha256Hex(e.id + t, e.secret)
+  const sig = sign(e.id, e.secret, null, t, 'GET', path, query, null)
   const qs = 'grant_type=1'
   const response = await fetch(`${e.base}${path}?${qs}`, {
     method: 'GET',
