@@ -90,7 +90,8 @@ async function accessToken(e: ReturnType<typeof env>): Promise<string> {
   const path = '/v1.0/token'
   const query = { grant_type: '1' }
   const t = Date.now().toString()
-  const sig = sign(e.id, e.secret, null, t, 'GET', path, query, null)
+  // Simple mode: some Tuya projects use client_id + t only for the token request.
+  const sig = hmacSha256Hex(e.id + t, e.secret)
   const qs = 'grant_type=1'
   const response = await fetch(`${e.base}${path}?${qs}`, {
     method: 'GET',
