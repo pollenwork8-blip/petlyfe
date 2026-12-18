@@ -18,7 +18,7 @@
  *                      initialises API authorisation for a user account.
  */
 
-import crypto from 'node:crypto'
+import crypto from 'crypto'
 
 const NEEDED = ['TUYA_BASE_URL', 'TUYA_CLIENT_ID', 'TUYA_CLIENT_SECRET']
 
