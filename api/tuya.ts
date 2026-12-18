@@ -52,6 +52,14 @@ function hmacSha256Hex(text: string, secret: string): string {
   return crypto.createHmac('sha256', secret).update(text, 'utf8').digest('hex').toUpperCase()
 }
 
+function uuid(): string {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0
+    const v = c === 'x' ? r : (r & 0x3) | 0x8
+    return v.toString(16)
+  })
+}
+
 /** Build the signature string for a request. */
 function stringToSign(method: string, path: string, query: Record<string, string>, body: unknown): string {
   const bodyStr = body === undefined || body === null ? '' : JSON.stringify(body)
@@ -65,9 +73,9 @@ function stringToSign(method: string, path: string, query: Record<string, string
   return `${method.toUpperCase()}\n${contentHash}\n\n${url}`
 }
 
-function sign(clientId: string, secret: string, token: string | null, t: string, method: string, path: string, query: Record<string, string>, body: unknown): string {
+function sign(clientId: string, secret: string, token: string | null, t: string, method: string, path: string, query: Record<string, string>, body: unknown, nonce: string = ''): string {
   const sts = stringToSign(method, path, query, body)
-  const message = token ? `${clientId}${token}${t}${sts}` : `${clientId}${t}${sts}`
+  const message = token ? `${clientId}${token}${t}${nonce}${sts}` : `${clientId}${t}${nonce}${sts}`
   return hmacSha256Hex(message, secret)
 }
 
@@ -89,7 +97,8 @@ async function accessToken(e: ReturnType<typeof env>): Promise<string> {
   const path = '/v1.0/token'
   const query = { grant_type: '1' }
   const t = Date.now().toString()
-  const sig = sign(e.id, e.secret, null, t, 'GET', path, query, null)
+  const n = uuid()
+  const sig = sign(e.id, e.secret, null, t, 'GET', path, query, null, n)
   const qs = 'grant_type=1'
   const response = await fetch(`${e.base}${path}?${qs}`, {
     method: 'GET',
@@ -98,6 +107,7 @@ async function accessToken(e: ReturnType<typeof env>): Promise<string> {
       sign: sig,
       sign_method: 'HMAC-SHA256',
       t,
+      nonce: n,
       lang: 'en',
     },
   })
@@ -116,7 +126,8 @@ async function accessToken(e: ReturnType<typeof env>): Promise<string> {
 
 async function tuyaGet(e: ReturnType<typeof env>, token: string, path: string, query: Record<string, string>): Promise<any> {
   const t = Date.now().toString()
-  const sig = sign(e.id, e.secret, token, t, 'GET', path, query, null)
+  const n = uuid()
+  const sig = sign(e.id, e.secret, token, t, 'GET', path, query, null, n)
   const keys = Object.keys(query).sort()
   const qs = keys.map((k) => `${k}=${encodeURIComponent(query[k])}`).join('&')
   const url = `${e.base}${path}${qs ? '?' + qs : ''}`
@@ -128,6 +139,7 @@ async function tuyaGet(e: ReturnType<typeof env>, token: string, path: string, q
       sign: sig,
       sign_method: 'HMAC-SHA256',
       t,
+      nonce: n,
       lang: 'en',
     },
   })
