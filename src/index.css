@@ -1020,12 +1020,24 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .push-prompt-x{flex:none;border:0;background:none;color:var(--mute);font-size:20px;line-height:1;padding:0 2px;cursor:pointer}
 .push-prompt-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px}
 /* Today card: what is due today, shown on the home screen when a new day starts. */
-.today-card{padding-bottom:14px}
-.today-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.today-greet{min-width:0;font-family:var(--font-head);font-size:19px;font-weight:800;letter-spacing:-.025em;line-height:1.2;overflow-wrap:anywhere}
-.today-date{margin-top:4px}
-.today-x{flex:none;border:0;background:none;color:var(--mute);font-size:20px;line-height:1;padding:0 2px;cursor:pointer;box-shadow:none}
-.today-title{font-family:var(--font-head);font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:5px 0 4px;overflow-wrap:anywhere}
+.today-card{position:relative;overflow:hidden;padding-bottom:14px}
+.today-hero{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-16px -16px 0;padding:18px 16px 16px;background:linear-gradient(135deg,var(--butter) 0%,var(--blush) 100%);border-radius:var(--radius) var(--radius) 0 0}
+.today-hero-copy{flex:1;min-width:0}
+.today-greet{min-width:0;font-family:var(--font-head);font-size:21px;font-weight:800;letter-spacing:-.03em;line-height:1.15;overflow-wrap:anywhere}
+.today-date{margin-top:5px;color:color-mix(in srgb,var(--ink) 72%,transparent)}
+.today-wx{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;margin-top:9px;font-size:12.5px;font-weight:700;color:color-mix(in srgb,var(--ink) 78%,transparent)}
+.today-wx b{font-family:var(--font-head);font-size:17px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.today-art{flex:none;width:88px;height:88px;margin:10px -2px 0 0}
+.wx-svg{display:block;width:100%;height:100%}
+@keyframes wx-spin{to{transform:rotate(360deg)}}
+@keyframes wx-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:no-preference){
+.wx-spin{transform-origin:48px 48px;animation:wx-spin 36s linear infinite}
+.wx-bob{animation:wx-float 5.5s ease-in-out infinite}
+}
+.today-x{position:absolute;top:22px;right:20px;flex:none;border:0;background:none;color:color-mix(in srgb,var(--ink) 55%,transparent);font-size:21px;line-height:1;padding:0 2px;cursor:pointer;box-shadow:none;z-index:1}
+.today-x:hover{filter:none;color:var(--ink)}
+.today-title{font-family:var(--font-head);font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:13px 0 4px;overflow-wrap:anywhere}
 .today-list{display:grid;margin-top:2px}
 .today-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font-weight:600;text-align:left;cursor:pointer;box-shadow:none}
 .today-row:first-child{border-top:0;padding-top:4px}
@@ -1033,7 +1045,12 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .today-row:hover{filter:none}
 .today-row:active{transform:none}
 .today-what{min-width:0;font-size:13.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.today-row .tag{flex:none;white-space:nowrap}
 .today-more{display:block;margin-top:4px}
+@media (max-width:340px){
+.today-art{width:74px;height:74px;margin-top:12px}
+.today-greet{font-size:19px}
+}
 .tap-feed{--tap:var(--tap-feed);--tap-soft:var(--tap-feed-soft);--tap-ink:var(--tap-feed-ink)}
 .tap-meds{--tap:var(--tap-meds);--tap-soft:var(--tap-meds-soft);--tap-ink:var(--tap-meds-ink)}
 .tap-walk{--tap:var(--tap-walk);--tap-soft:var(--tap-walk-soft);--tap-ink:var(--tap-walk-ink)}
