@@ -278,7 +278,6 @@ export function TodayCard({ onOpen }: TodayCardProps) {
     })
 
   const ageText = state.pet.birthday ? age(state.pet.birthday) : ''
-  const kind = due.length > 0 ? 'due' : tasks.length > 0 ? 'plan' : ageText ? 'age' : null
 
   const headDate = now.toLocaleDateString(undefined, {
     weekday: 'short',
@@ -376,7 +375,7 @@ export function TodayCard({ onOpen }: TodayCardProps) {
         ×
       </button>
 
-      {kind === 'due' && (
+      {due.length > 0 && (
         <>
           <div className="today-title">{dueTitle}</div>
           <div className="today-list">
@@ -400,7 +399,7 @@ export function TodayCard({ onOpen }: TodayCardProps) {
         </>
       )}
 
-      {kind === 'plan' && (
+      {tasks.length > 0 && (
         <>
           <div className="today-title">Today’s plan</div>
           <div className="today-list">
@@ -427,8 +426,12 @@ export function TodayCard({ onOpen }: TodayCardProps) {
         </>
       )}
 
-      {kind === 'age' && (
-        <>
+      {ageText && (
+        <div
+          className={
+            'today-age' + (due.length > 0 || tasks.length > 0 ? ' has-top' : '')
+          }
+        >
           <div className="today-title">
             {name} is {ageText} today.
           </div>
@@ -442,10 +445,12 @@ export function TodayCard({ onOpen }: TodayCardProps) {
             <Icon name="share" size={14} />
             {sharing ? 'Making your card…' : 'Share to Friends'}
           </Button>
-        </>
+        </div>
       )}
 
-      {!kind && <div className="today-title">Nothing due today.</div>}
+      {!due.length && !tasks.length && !ageText && (
+        <div className="today-title">Nothing due today.</div>
+      )}
       </Card>
       {moment && (
         <div
