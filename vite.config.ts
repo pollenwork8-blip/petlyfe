@@ -13,7 +13,9 @@ declare const process: { env: Record<string, string | undefined> }
 // Without an origin the entry keeps its `url`, which is all Android needs, and
 // the homepage falls back to its install instructions.
 function manifestOrigin(): Plugin {
-  const buildOrigin = (process.env.APP_ORIGIN ?? '').replace(/\/+$/, '')
+  // Builds default to the live site, so the manifest always carries its full
+  // app id even when APP_ORIGIN is not set in the build environment.
+  const buildOrigin = (process.env.APP_ORIGIN || 'https://www.petlyfe.co.za').replace(/\/+$/, '')
 
   const render = (origin: string) =>
     `${JSON.stringify(

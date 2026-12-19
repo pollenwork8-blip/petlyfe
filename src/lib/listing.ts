@@ -2,10 +2,10 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { supabase } from './supabase'
 
 /**
- * The Market business listing role is hidden until launch. Set this to true
- * when the listing sign-up is ready to open.
+ * The Market business listing role is open. Sign-up, the listing form and the
+ * listing charge are on; Ozow runs with live keys.
  */
-export const LISTINGS_OPEN = false
+export const LISTINGS_OPEN = true
 
 /**
  * The paid month of a Market business listing on this account. This is its own
