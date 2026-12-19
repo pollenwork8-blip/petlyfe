@@ -1,6 +1,6 @@
-:root{--bg:#FBF4E4;--card:#FFFDF8;--ink:#292D29;--mute:#4E554B;--line:#E8DCC4;--line-strong:#CFBE9E;--field:#F8F1DF;--card-edge:rgba(20,30,20,.05);--acc:#145C42;--acc-soft:#E5EDDF;--acc-ink:#FFFFFF;--seg:#F5EBD6;--bar:#7B9C6E;--nav-on:#FBEFC9;--map:#F3EFD9;--park:#CFE6B4;--water:#BEE2F2;--mint:#E5EDDF;--butter:#FBEFC9;--blush:#F9E2D3;--sun:#F2C84B;--brown:#8E4F12;--road:#FFFFFF;--ok:#1E8656;--danger:#B23A26;--star:#8F6410;--tap-feed:#A9621A;--tap-feed-soft:#FBF0DC;--tap-feed-ink:#FFFFFF;--tap-meds:#A93C5F;--tap-meds-soft:#FBE7EC;--tap-meds-ink:#FFFFFF;--tap-walk:#145C42;--tap-walk-soft:#E5EDDF;--tap-walk-ink:#FFFFFF;--font-head:"Bricolage Grotesque","Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--radius:22px;--radius-sm:14px;--shadow:0 1px 2px rgba(20,30,20,.04),0 14px 30px -24px rgba(20,30,20,.38),0 3px 8px -6px rgba(20,30,20,.10);--shadow-pop:0 2px 4px rgba(20,30,20,.05),0 20px 40px -28px rgba(20,30,20,.45);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12140F;--card:#1A1D18;--ink:#F2F5EE;--mute:#B0B7AB;--line:#343A32;--line-strong:#3D4739;--field:#20251D;--card-edge:rgba(242,245,238,.07);--acc:#C8F39A;--acc-soft:#1F2A22;--acc-ink:#16200F;--seg:#22271F;--bar:#667856;--nav-on:#2E2A16;--map:#1B211A;--park:#2A4A31;--water:#1C3947;--road:#39432F;--mint:#1F2A22;--butter:#2E2A16;--blush:#33211B;--sun:#F0C075;--brown:#EFC69B;--ok:#4CC98A;--danger:#FF7A61;--star:#E2BE5F;--tap-feed:#F0C075;--tap-feed-soft:#322819;--tap-feed-ink:#20180B;--tap-meds:#F492B0;--tap-meds-soft:#3A222B;--tap-meds-ink:#2A0F18;--tap-walk:#C8F39A;--tap-walk-soft:#1F2A22;--tap-walk-ink:#16200F;--shadow:0 1px 2px rgba(0,0,0,.35),0 16px 32px -24px rgba(0,0,0,.8);--shadow-pop:0 2px 6px rgba(0,0,0,.4),0 24px 44px -28px rgba(0,0,0,.9);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#12140F;--card:#1A1D18;--ink:#F2F5EE;--mute:#B0B7AB;--line:#343A32;--line-strong:#3D4739;--field:#20251D;--card-edge:rgba(242,245,238,.07);--acc:#C8F39A;--acc-soft:#1F2A22;--acc-ink:#16200F;--seg:#22271F;--bar:#667856;--nav-on:#2E2A16;--map:#1B211A;--park:#2A4A31;--water:#1C3947;--road:#39432F;--mint:#1F2A22;--butter:#2E2A16;--blush:#33211B;--sun:#F0C075;--brown:#EFC69B;--ok:#4CC98A;--danger:#FF7A61;--star:#E2BE5F;--tap-feed:#F0C075;--tap-feed-soft:#322819;--tap-feed-ink:#20180B;--tap-meds:#F492B0;--tap-meds-soft:#3A222B;--tap-meds-ink:#2A0F18;--tap-walk:#C8F39A;--tap-walk-soft:#1F2A22;--tap-walk-ink:#16200F;--shadow:0 1px 2px rgba(0,0,0,.35),0 16px 32px -24px rgba(0,0,0,.8);--shadow-pop:0 2px 6px rgba(0,0,0,.4),0 24px 44px -28px rgba(0,0,0,.9);color-scheme:dark}
+:root{--bg:#FBF4E4;--card:#FFFDF8;--ink:#292D29;--mute:#4E554B;--line:#E8DCC4;--line-strong:#CFBE9E;--field:#F8F1DF;--card-edge:rgba(20,30,20,.05);--acc:#145C42;--acc-soft:#E5EDDF;--acc-ink:#FFFFFF;--seg:#F5EBD6;--bar:#7B9C6E;--nav-on:#FBEFC9;--map:#F3EFD9;--park:#CFE6B4;--water:#BEE2F2;--mint:#E5EDDF;--butter:#FBEFC9;--blush:#F9E2D3;--sun:#F2C84B;--brown:#8E4F12;--road:#FFFFFF;--ok:#1E8656;--danger:#B23A26;--star:#8F6410;--tap-feed:#A9621A;--tap-meds:#A93C5F;--tap-walk:#145C42;--font-head:"Bricolage Grotesque","Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--radius:22px;--radius-sm:14px;--shadow:0 1px 2px rgba(20,30,20,.04),0 14px 30px -24px rgba(20,30,20,.38),0 3px 8px -6px rgba(20,30,20,.10);--shadow-pop:0 2px 4px rgba(20,30,20,.05),0 20px 40px -28px rgba(20,30,20,.45);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12140F;--card:#1A1D18;--ink:#F2F5EE;--mute:#B0B7AB;--line:#343A32;--line-strong:#3D4739;--field:#20251D;--card-edge:rgba(242,245,238,.07);--acc:#C8F39A;--acc-soft:#1F2A22;--acc-ink:#16200F;--seg:#22271F;--bar:#667856;--nav-on:#2E2A16;--map:#1B211A;--park:#2A4A31;--water:#1C3947;--road:#39432F;--mint:#1F2A22;--butter:#2E2A16;--blush:#33211B;--sun:#F0C075;--brown:#EFC69B;--ok:#4CC98A;--danger:#FF7A61;--star:#E2BE5F;--tap-feed:#F0C075;--tap-meds:#F492B0;--tap-walk:#C8F39A;--shadow:0 1px 2px rgba(0,0,0,.35),0 16px 32px -24px rgba(0,0,0,.8);--shadow-pop:0 2px 6px rgba(0,0,0,.4),0 24px 44px -28px rgba(0,0,0,.9);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12140F;--card:#1A1D18;--ink:#F2F5EE;--mute:#B0B7AB;--line:#343A32;--line-strong:#3D4739;--field:#20251D;--card-edge:rgba(242,245,238,.07);--acc:#C8F39A;--acc-soft:#1F2A22;--acc-ink:#16200F;--seg:#22271F;--bar:#667856;--nav-on:#2E2A16;--map:#1B211A;--park:#2A4A31;--water:#1C3947;--road:#39432F;--mint:#1F2A22;--butter:#2E2A16;--blush:#33211B;--sun:#F0C075;--brown:#EFC69B;--ok:#4CC98A;--danger:#FF7A61;--star:#E2BE5F;--tap-feed:#F0C075;--tap-meds:#F492B0;--tap-walk:#C8F39A;--shadow:0 1px 2px rgba(0,0,0,.35),0 16px 32px -24px rgba(0,0,0,.8);--shadow-pop:0 2px 6px rgba(0,0,0,.4),0 24px 44px -28px rgba(0,0,0,.9);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14.5px;line-height:1.45;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 html{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
@@ -901,25 +901,6 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .acct-danger{box-shadow:var(--shadow),inset 0 0 0 1px color-mix(in srgb,var(--danger) 26%,var(--line))}
 .acct-danger .note{display:block;margin-top:5px}
 
-/* Today’s log: the title names the day, with the full date under it, so the
-   owner reads the day before the rows. */
-.log-title h2{margin-bottom:2px}
-.log-date{margin:0;font-size:12.5px;font-weight:600;color:var(--mute);letter-spacing:.005em;font-variant-numeric:tabular-nums}
-/* History: a short title and the calendar link, nothing else. */
-.log-history{display:flex;align-items:center;justify-content:space-between;gap:8px}
-/* Care streak: a gentle daily run with two rest days each week. */
-.streak{padding-bottom:14px}
-.streak-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.streak-rest{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
-.streak-rest-label{margin-left:2px}
-.streak-moon{display:grid;place-items:center;width:19px;height:19px;border-radius:50%;background:var(--field);color:color-mix(in srgb,var(--mute) 45%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
-.streak-moon.is-on{background:var(--acc-soft);color:var(--acc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 32%,transparent)}
-.streak-main{display:flex;align-items:center;gap:11px;margin-top:9px}
-.streak-badge{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--field);color:color-mix(in srgb,var(--mute) 55%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
-.streak-badge.is-on{background:var(--acc);color:var(--acc-ink);box-shadow:0 6px 12px -7px color-mix(in srgb,var(--acc) 75%,transparent)}
-.streak-copy{min-width:0}
-.streak-copy b{display:block;font-family:var(--font-head);font-size:16.5px;font-weight:800;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
-.streak-copy span{display:block;margin-top:3px;font-size:11.5px;font-weight:600;line-height:1.4;color:var(--mute)}
 /* Sunday recap: the week's care in one card, shown only on Sundays. */
 .recap{padding-bottom:15px}
 .recap-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -938,21 +919,6 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .recap-what{min-width:0;font-size:13.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 .recap-count{font-size:11.5px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
 .recap-more{display:block;margin-top:4px;font-size:11px;font-weight:600;color:var(--mute)}
-/* Seven-paw week strip: one paw per day, filled when care was logged. */
-.paw-week{margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
-.paw-week-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.paw-week-count{font-size:11.5px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
-.paw-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:8px 0 0;padding:0;list-style:none}
-.paw-days li{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
-.paw-mark{display:grid;place-items:center;width:100%;max-width:36px;aspect-ratio:1;border-radius:50%;background:var(--field);color:color-mix(in srgb,var(--mute) 44%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
-.paw-days li.is-cared .paw-mark{background:var(--acc);color:var(--acc-ink);box-shadow:0 4px 9px -6px color-mix(in srgb,var(--acc) 70%,transparent);animation:paw-fill .4s cubic-bezier(.22,.9,.28,1)}
-.paw-days li.is-today:not(.is-cared) .paw-mark{box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--acc)}
-.paw-days li.is-future{opacity:.42}
-.paw-day{font-size:10px;font-weight:700;color:var(--mute);line-height:1}
-.paw-days li.is-cared .paw-day{color:var(--ink)}
-.paw-days li.is-today .paw-day{color:var(--acc);font-weight:800}
-@keyframes paw-fill{0%{transform:scale(.82)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
-
 /* The log itself: one card of rows, so recent care reads as a scannable list
    instead of one card per entry. The newest entry sits on top. */
 .log-list{display:grid;margin-top:8px}
@@ -960,8 +926,7 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .log-row:first-child{border-top:0;padding-top:2px}
 .log-row:last-child{padding-bottom:0}
 .log-dot{width:10px;height:10px;border-radius:50%;background:var(--acc)}
-/* Each dot is filled with the same colour as the One Tap tile for that entry,
-   so the row is identified before it is read. */
+/* Each dot takes the colour of its care kind: feed, meds, walk or other. */
 .log-dot-feed{background:var(--tap-feed)}
 .log-dot-meds{background:var(--tap-meds)}
 .log-dot-walk{background:var(--tap-walk)}
@@ -970,16 +935,8 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .log-what b{display:block;font-size:14.5px;font-weight:750;line-height:1.3;letter-spacing:-.012em}
 .log-what span{display:block;margin-top:1px;font-size:12px;font-weight:600;color:var(--mute)}
 .log-when{font-size:12px;font-weight:700;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
-/* The day the history covers: “Today”, the short date, and the done status. */
-.log-day{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:9px 0 2px;font-size:12px;color:var(--mute)}
-.log-day b{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
-.log-day span{font-variant-numeric:tabular-nums}
-.log-day .tag{margin-left:auto;flex:none;background:var(--acc-soft);color:var(--acc)}
-/* Until the day is complete: how many of the tap buttons are logged. */
-.log-progress{margin-left:auto;flex:none;padding:4px 9px;border-radius:999px;background:var(--seg);color:var(--mute);font-size:11px;font-weight:700;letter-spacing:.005em;font-variant-numeric:tabular-nums}
-.log-progress b{color:var(--ink)}
-/* The log block: latest care and one tap on the first slide, and the care
-   calendar one swipe to the right. */
+/* The log block: the care logged today, the calendar and the weekly plan,
+   one swipe apart. */
 .log-tabs{display:flex;flex-wrap:wrap;gap:6px}
 .log-tab{padding:6px 12px;border-radius:999px;background:var(--seg);color:var(--mute);font-size:11.5px;font-weight:700;box-shadow:none}
 .log-tab:hover{filter:none;background:var(--acc-soft)}
@@ -991,7 +948,6 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 /* The slide is sized to the pane's inner height, so the list brings no top
    margin of its own; the slide's own top margin spaces it under the tabs. */
 .log-pane-inner>.log-list{margin-top:0}
-.log-tap{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 /* Inside the log block the month is tighter, so both slides end near the
    same place and the swipe never leaves a stretch of empty card. */
 .cal-embed{padding-top:2px}
@@ -1004,9 +960,9 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .cal-embed .cal-items{margin-top:6px;padding-top:6px}
 .cal-embed .cal-item{font-size:11px}
 
-/* The weekly plan: the owner's own tasks, one day at a time, each one a tap
-   away from the log. The day strip shows a dot per task, the day list uses
-   soft tiles, and the add form sits on one line so it is quick to use. */
+/* The weekly plan: the owner's own tasks, one day at a time. The day strip
+   shows a dot per task, the day list uses soft tiles, and the add form sits
+   on one line so it is quick to use. */
 .week-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .week-top .tag{flex:none;background:var(--acc-soft);color:var(--acc)}
 .week-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
@@ -1025,10 +981,6 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .week-list{display:grid;gap:7px;margin-top:10px}
 .week-row{display:flex;align-items:center;gap:10px;padding:9px 8px 9px 10px;border-radius:14px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
 .week-row.is-done{background:var(--acc-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 24%,transparent)}
-.week-tick{flex:none;width:34px;height:34px;padding:0;border-radius:50%;background:var(--card);color:var(--acc);font-size:16px;font-weight:800;line-height:1;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 40%,var(--line));transition:transform .14s ease,background-color .16s ease,color .16s ease}
-.week-tick:hover{filter:none;background:var(--acc-soft);color:var(--acc)}
-.week-tick:active{transform:scale(.92)}
-.week-tick.on{background:var(--acc);color:var(--acc-ink);box-shadow:none}
 .week-done{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:11px;font-weight:800;line-height:1}
 .week-what{min-width:0;flex:1}
 .week-what b{display:block;font-size:14.5px;font-weight:750;letter-spacing:-.012em;line-height:1.3;overflow-wrap:anywhere}
@@ -1049,28 +1001,6 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .week-embed{padding-top:2px}
 .week-embed .week-top{margin-bottom:8px}
 
-/* One tap: three colour-coded log buttons that look pressable, say what they
-   do, invite the first tap, and confirm it by filling with their highlight. */
-.tap-card{position:relative;overflow:hidden}
-.tap-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
-.tap-title{font-family:var(--font-head);font-size:15.5px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin-top:3px}
-.tap-head .tag{margin-top:1px;flex:none;background:var(--acc-soft);color:var(--acc)}
-.tap-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;margin-top:10px}
-.tap-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:62px;padding:8px 6px 7px;border-radius:13px;background:color-mix(in srgb,var(--tap-soft) 94%,var(--tap) 6%);color:var(--ink);text-align:center;transition:transform .15s ease,background-color .15s ease}
-.tap-btn:hover{filter:none;background:color-mix(in srgb,var(--tap-soft) 84%,var(--tap) 14%)}
-.tap-btn:active:not(:disabled){transform:scale(.96)}
-.tap-btn:focus-visible{outline:2px solid var(--tap);outline-offset:2px}
-.tap-ic{width:26px;height:26px;border-radius:9px;display:grid;place-items:center;background:var(--tap);color:var(--tap-ink);box-shadow:0 3px 7px -5px color-mix(in srgb,var(--tap) 70%,transparent)}
-.tap-btn b{display:block;max-width:100%;font-size:12.5px;font-weight:800;letter-spacing:-.01em;line-height:1.25;overflow-wrap:anywhere}
-.tap-plus{position:absolute;top:6px;right:6px;width:15px;height:15px;border-radius:50%;display:grid;place-items:center;background:var(--tap);color:var(--tap-ink);font-size:10px;font-weight:800;line-height:1;box-shadow:0 2px 4px -2px color-mix(in srgb,var(--tap) 75%,transparent)}
-.tap-hint{margin:10px 0 0;font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.45}
-.tap-card .note{display:block;margin-top:3px;font-size:11.5px}
-.tap-plan-btn{margin-top:10px}
-/* One warm line above the tap buttons until the first care log is made. */
-.first-tap{display:flex;align-items:center;gap:10px;margin:10px 0;padding:10px 12px;border-radius:12px;background:var(--butter);box-shadow:inset 0 0 0 1px var(--card-edge)}
-.first-tap-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--brown)}
-.first-tap b{display:block;font-family:var(--font-head);font-size:14px;font-weight:800;letter-spacing:-.015em;line-height:1.25}
-.first-tap p{margin:2px 0 0;font-size:12px;font-weight:600;color:var(--mute);line-height:1.4}
 /* Reminder prompt on Activity: shown after the first log while push is off. */
 .push-prompt{padding-top:12px}
 .push-prompt-head{display:flex;align-items:flex-start;gap:10px}
@@ -1157,49 +1087,6 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 @media (max-width:340px){
 .today-art{width:74px;height:74px;margin-top:12px}
 .today-greet{font-size:19px}
-}
-.tap-feed{--tap:var(--tap-feed);--tap-soft:var(--tap-feed-soft);--tap-ink:var(--tap-feed-ink)}
-.tap-meds{--tap:var(--tap-meds);--tap-soft:var(--tap-meds-soft);--tap-ink:var(--tap-meds-ink)}
-.tap-walk{--tap:var(--tap-walk);--tap-soft:var(--tap-walk-soft);--tap-ink:var(--tap-walk-ink)}
-.tap-other{--tap:var(--acc);--tap-soft:var(--acc-soft);--tap-ink:var(--acc-ink)}
-/* Done for today: a deeper tint of the tile's own colour plus a solid ring,
-   rather than a full-bleed fill. Three full fills at once turned the card into
-   a wall of colour; the tint keeps the confirmation and the card staying calm. */
-/* Logged is a deeper fill of the tile's own tint: no outline, so the colour
-   alone says which ones are done today. */
-.tap-card .tap-btn.is-logged{background:color-mix(in srgb,var(--tap-soft) 72%,var(--tap) 24%);color:var(--ink)}
-.tap-btn.is-logged:hover{background:color-mix(in srgb,var(--tap-soft) 64%,var(--tap) 30%)}
-.tap-btn.is-logged .tap-plus{box-shadow:0 2px 6px -2px color-mix(in srgb,var(--tap) 60%,transparent)}
-/* The tap is the confirmation: the tile springs, a halo fades out from under
-   it, and the tick pops in. Nothing is drawn as a border. */
-.tap-btn.is-pop{animation:tap-pop .44s cubic-bezier(.22,.9,.28,1),tap-glow .5s ease-out}
-.tap-btn.is-pop .tap-plus{animation:tap-tick .44s cubic-bezier(.22,.9,.28,1)}
-@keyframes tap-pop{0%{transform:scale(.93)}40%{transform:scale(1.045)}72%{transform:scale(.995)}100%{transform:scale(1)}}
-@keyframes tap-glow{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tap) 32%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
-@keyframes tap-tick{0%{transform:scale(.4);opacity:0}55%{transform:scale(1.18);opacity:1}100%{transform:scale(1);opacity:1}}
-@media (prefers-reduced-motion:no-preference){
-  .tap-btn{animation:tap-in .34s cubic-bezier(.2,.8,.2,1) both}
-  .tap-btn:nth-child(2){animation-delay:.05s}
-  .tap-btn:nth-child(3){animation-delay:.1s}
-  /* Until the first entry is logged a slow halo invites the tap, three passes
-     only, so the hint never turns into a nag. */
-  .tap-card.is-ready .tap-btn{animation:tap-in .34s cubic-bezier(.2,.8,.2,1) both,tap-halo 2.4s ease-out 3}
-  .tap-card.is-ready .tap-btn:nth-child(2){animation-delay:.05s,.2s}
-  .tap-card.is-ready .tap-btn:nth-child(3){animation-delay:.1s,.4s}
-  .tap-card.is-ready .tap-plus{animation:tap-bob 2.4s ease-in-out 3}
-}
-@keyframes tap-in{from{opacity:0;transform:translateY(5px) scale(.98)}to{opacity:1;transform:none}}
-@keyframes tap-halo{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tap) 24%,transparent)}60%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
-@keyframes tap-bob{0%,72%,100%{transform:none}82%{transform:scale(1.2)}94%{transform:scale(1)}}
-/* The borderless tiles rely on their own tint to show their edge, which is not
-   enough when the OS asks for more contrast. In that mode only, the outline
-   comes back, logged tiles get a heavier one, and the tap animation drops its
-   halo so it cannot wipe the outline mid-press. */
-@media (prefers-contrast: more) {
-  .tap-card .tap-btn{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ink) 60%,var(--tap))}
-  .tap-card .tap-btn.is-logged{box-shadow:inset 0 0 0 2.5px color-mix(in srgb,var(--ink) 80%,var(--tap))}
-  .tap-btn.is-pop{animation:tap-pop .44s cubic-bezier(.22,.9,.28,1)}
-  .tap-card.is-ready .tap-btn{animation:tap-in .34s cubic-bezier(.2,.8,.2,1) both}
 }
 
 /* Brand warmth: the mint, butter, blush, sun and brown from the public site,
