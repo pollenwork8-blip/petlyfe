@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
+import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Tag } from '../components/ui/Tag'
+import { useToast } from '../components/ui/Toast'
+import { TIMELINE_ID, addForumPost, getCommunity } from '../lib/community'
 import { age, dleft, today, ymd } from '../lib/format'
 import { Icon } from '../lib/icons'
+import type { PetMoment } from '../lib/momentShare'
 import { petName } from '../lib/pet'
 import { allRecords } from '../lib/records'
 import {
@@ -200,10 +204,14 @@ type TodayCardProps = {
  */
 export function TodayCard({ onOpen }: TodayCardProps) {
   const { state, session } = usePet()
+  const { notify } = useToast()
   const who = session || state.acct.email || 'local'
   const current = today()
   const [off, setOff] = useState(() => readOff(who))
   const [wx, setWx] = useState<WeatherNow | null>(() => cachedWeather())
+  const [sharing, setSharing] = useState(false)
+  const [moment, setMoment] = useState<PetMoment | null>(null)
+  const [posting, setPosting] = useState(false)
 
   useEffect(() => {
     setOff(readOff(who))
@@ -218,6 +226,15 @@ export function TodayCard({ onOpen }: TodayCardProps) {
       live = false
     }
   }, [])
+
+  useEffect(() => {
+    if (!moment) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMoment(null)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [moment])
 
   if (off === current) return null
 
@@ -274,8 +291,64 @@ export function TodayCard({ onOpen }: TodayCardProps) {
       ? 'Due today'
       : 'Coming up soon'
 
+  /** Build the milestone card, then let the owner check it before posting. */
+  const shareAge = async () => {
+    if (sharing) return
+    if (!state.acct.username) {
+      notify('Choose your Pet Friends username first')
+      onOpen('neighbourhood')
+      return
+    }
+    setSharing(true)
+    try {
+      const { petMoment } = await import('../lib/momentShare')
+      const next = await petMoment(state.pet, name, ageText)
+      if (!next) {
+        notify('Could not make the share image. Try again.')
+        return
+      }
+      setMoment(next)
+    } catch {
+      notify('Could not make the share image. Try again.')
+    } finally {
+      setSharing(false)
+    }
+  }
+
+  const postMoment = async () => {
+    if (!moment || posting) return
+    const username = state.acct.username
+    if (!username) {
+      notify('Choose your Pet Friends username first')
+      setMoment(null)
+      onOpen('neighbourhood')
+      return
+    }
+    setPosting(true)
+    try {
+      if (!getCommunity().userId) {
+        notify('Connect to the internet to post to Friends.')
+        return
+      }
+      addForumPost(TIMELINE_ID, {
+        author: username,
+        email: session ?? '',
+        text: moment.text,
+        photo: { name: moment.fileName, type: 'image/jpeg', data: moment.dataUrl },
+      })
+      setMoment(null)
+      notify('Shared to Friends', {
+        label: 'View',
+        run: () => onOpen('neighbourhood'),
+      })
+    } finally {
+      setPosting(false)
+    }
+  }
+
   return (
-    <Card className="today-card">
+    <>
+      <Card className="today-card">
       <div className="today-hero">
         <div className="today-hero-copy">
           <div className="today-greet">{greeting}</div>
@@ -355,12 +428,59 @@ export function TodayCard({ onOpen }: TodayCardProps) {
       )}
 
       {kind === 'age' && (
-        <div className="today-title">
-          {name} is {ageText} today.
-        </div>
+        <>
+          <div className="today-title">
+            {name} is {ageText} today.
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            className="today-share"
+            onClick={() => void shareAge()}
+            disabled={sharing}
+          >
+            <Icon name="share" size={14} />
+            {sharing ? 'Making your card…' : 'Share to Friends'}
+          </Button>
+        </>
       )}
 
       {!kind && <div className="today-title">Nothing due today.</div>}
-    </Card>
+      </Card>
+      {moment && (
+        <div
+          className="moment-sheet"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Share to Friends"
+          onClick={() => {
+            if (!posting) setMoment(null)
+          }}
+        >
+          <div className="moment-card" onClick={(event) => event.stopPropagation()}>
+            <img className="moment-art" src={moment.dataUrl} alt={moment.text} />
+            <div className="moment-copy">
+              <b>{moment.text}</b>
+              <span className="note">
+                Posts to the Friends timeline as @{state.acct.username}.
+              </span>
+            </div>
+            <div className="moment-actions">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setMoment(null)}
+                disabled={posting}
+              >
+                Cancel
+              </Button>
+              <Button type="button" onClick={() => void postMoment()} disabled={posting}>
+                {posting ? 'Posting…' : 'Post to Friends'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   )
 }
