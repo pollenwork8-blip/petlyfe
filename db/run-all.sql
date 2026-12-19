@@ -1137,6 +1137,9 @@ alter table public.app_downloads enable row level security;
 -- count or adds a row.
 revoke all on public.app_downloads from anon, authenticated;
 
+-- The server function adds one row per install with the service role.
+grant insert on public.app_downloads to service_role;
+
 -- =====================================================================
 -- FILE: db/sitter.sql
 -- =====================================================================
