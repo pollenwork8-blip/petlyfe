@@ -1,41 +1,30 @@
-import { Fragment, useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { Fragment, useEffect, useState, type FormEvent } from 'react'
 import { PlaceField } from '../components/ui/AddressFields'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Empty } from '../components/ui/Empty'
 import { Field, Input } from '../components/ui/Field'
-import { ImageViewer } from '../components/ui/ImageViewer'
 import { Note } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { UsernameForm } from '../components/ui/UsernameForm'
 import {
   TIMELINE_ID,
-  addForumPost,
-  addForumReply,
   createForum,
   findForumByEstate,
   findForumOf,
-  isBlocked,
   joinForum,
   leaveForum,
-  removeForumPost,
-  removeForumReply,
   renameForumMember,
-  toggleForumLike,
   useCommunity,
   visiblePosts,
 } from '../lib/community'
 import { forumSeenAt, markForumSeen, postsSince, useForumSeen } from '../lib/forumSeen'
 import { formatAddress } from '../lib/address'
-import { readImage } from '../lib/file'
-import { timeAgo } from '../lib/format'
 import { Icon } from '../lib/icons'
 import { usePet } from '../store/PetStore'
-import type { FileData, Forum } from '../types'
-import { PostMenu } from './friends/PostMenu'
-
-const MAX_POST = 500
-const MAX_REPLY = 280
+import type { Forum } from '../types'
+import { PostCard } from './friends/PostCard'
+import { PostComposer } from './friends/PostComposer'
 
 const initial = (name: string): string => name.trim().charAt(0).toUpperCase() || '?'
 const firstName = (name: string): string => name.trim().split(/\s+/)[0] || 'there'
@@ -68,12 +57,9 @@ export function NeighbourhoodScreen() {
   const [candidate, setCandidate] = useState<Candidate | null>(null)
   const [confirmLeave, setConfirmLeave] = useState(false)
 
-  // Composer / comments
+  // Composer
   const [composing, setComposing] = useState(false)
-  const [text, setText] = useState('')
-  const [photo, setPhoto] = useState<FileData>(null)
-  const [preview, setPreview] = useState<string | null>(null)
-  const [drafts, setDrafts] = useState<Record<string, string>>({})
+  const myPhoto = state.pet.photo?.data ?? null
 
   const homeAddress = formatAddress(state.acct.address)
   const addressReady = Boolean(homeAddress)
@@ -168,66 +154,7 @@ export function NeighbourhoodScreen() {
     }
     leaveForum(myForum.id, email)
     setConfirmLeave(false)
-    setDrafts({})
     notify('Left ' + myForum.name)
-  }
-
-  const choosePhoto = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] ?? null
-    event.target.value = ''
-    const image = await readImage(file, 1024)
-    if (!image) return
-    setPhoto(image)
-  }
-
-  const post = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    if (!myForum) return
-    if (!username) {
-      notify('Choose your Pet Friends username first')
-      return
-    }
-    const body = text.trim()
-    if (!body && !photo) return
-    addForumPost(myForum.id, { author: username, email, text: body.slice(0, MAX_POST), photo })
-    setText('')
-    setPhoto(null)
-    setComposing(false)
-    notify('Posted to ' + myForum.name)
-  }
-
-  const cancelPost = () => {
-    setText('')
-    setPhoto(null)
-    setComposing(false)
-  }
-
-  const reply = (event: FormEvent<HTMLFormElement>, postId: string) => {
-    event.preventDefault()
-    if (!myForum) return
-    if (!username) {
-      notify('Choose your Pet Friends username first')
-      return
-    }
-    const body = (drafts[postId] ?? '').trim()
-    if (!body) return
-    addForumReply(myForum.id, postId, {
-      author: username,
-      email,
-      text: body.slice(0, MAX_REPLY),
-    })
-    setDrafts((prev) => ({ ...prev, [postId]: '' }))
-  }
-
-  const removePost = (id: string) => {
-    if (!myForum) return
-    removeForumPost(myForum.id, id)
-    notify('Post deleted')
-  }
-
-  const removeReply = (postId: string, replyId: string) => {
-    if (!myForum) return
-    removeForumReply(myForum.id, postId, replyId)
   }
 
   /** Empty states use this: open the composer when a username is set, else show the form. */
@@ -364,15 +291,15 @@ export function NeighbourhoodScreen() {
             ))
           )}
         </Card>
-
-        <ImageViewer
-          src={preview}
-          alt="Photo from an estate group post"
-          onClose={() => setPreview(null)}
-        />
       </>
     )
   }
+
+  const placeIdeas = Array.from(
+    new Set(
+      [myForum.estate, ...state.places.map((place) => place.name.trim())].filter(Boolean),
+    ),
+  )
 
   return (
     <>
@@ -405,60 +332,20 @@ export function NeighbourhoodScreen() {
       </div>
 
       {username && (
-      <Card className="fb-composer" id="group-composer">
-        <div className="fb-composer-top">
-          <span className="fb-av">{initial(username)}</span>
-          {!composing && (
-            <button type="button" className="fb-write" onClick={() => setComposing(true)}>
-              What’s on your mind, {firstName(username)}?
-            </button>
-          )}
-        </div>
-        {composing && (
-          <form onSubmit={post} className="fb-compose">
-            <textarea
-              autoFocus
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              maxLength={MAX_POST}
-              rows={3}
-              placeholder={'Share with ' + myForum.name + '…'}
-              aria-label="Post to your estate group"
-            />
-            {photo && (
-              <div className="fb-attach">
-                <img src={photo.data} alt="Photo attached to your post" decoding="async" />
-                <button
-                  type="button"
-                  className="fb-attach-x"
-                  aria-label="Remove photo"
-                  onClick={() => setPhoto(null)}
-                >
-                  ×
-                </button>
-              </div>
-            )}
-            <div className="fb-compose-bar">
-              <label className="fb-tool">
-                <Icon name="camera" size={15} /> Photo
-                <input type="file" accept="image/*" hidden onChange={choosePhoto} />
-              </label>
-              <span className="note">
-                {text.length}/{MAX_POST}
-              </span>
-              <span className="note">Everyone in this group can see this.</span>
-              <span style={{ display: 'flex', gap: 6 }}>
-                <Button variant="ghost" type="button" onClick={cancelPost}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={!text.trim() && !photo}>
-                  Post
-                </Button>
-              </span>
-            </div>
-          </form>
-        )}
-      </Card>
+        <PostComposer
+          id="group-composer"
+          forumId={myForum.id}
+          forumName={myForum.name}
+          username={username}
+          petPhoto={myPhoto}
+          prompt={'What’s on your mind, ' + firstName(username) + '?'}
+          placeholder={'Share with ' + myForum.name + '…'}
+          audience="Everyone in this group can see this."
+          ariaLabel="Post to your estate group"
+          places={placeIdeas}
+          composing={composing}
+          onComposingChange={setComposing}
+        />
       )}
 
       {feed.length === 0 && (
@@ -480,148 +367,23 @@ export function NeighbourhoodScreen() {
         </Card>
       )}
 
-      {feed.map((item, index) => {
-        const liked = item.likes.includes(myId)
-        const replies = item.replies.filter((reply) => !isBlocked(community, reply.email))
-        const count = replies.length
-        const postAuthor = nameOf(item.email, item.author)
-        return (
-          <Fragment key={item.id}>
-            <Card className="fb-post">
-              <div className="fb-post-head">
-                <span className="fb-av">{initial(postAuthor)}</span>
-                <span className="fb-post-who">
-                  <b>{postAuthor}</b>
-                  <span>
-                    {timeAgo(item.t)} · <Icon name="users" size={10} /> {myForum.name}
-                  </span>
-                </span>
-                {item.email === myId && (
-                  <button
-                    type="button"
-                    className="fb-icon-btn"
-                    aria-label="Delete post"
-                    onClick={() => removePost(item.id)}
-                  >
-                    <Icon name="trash" size={15} />
-                  </button>
-                )}
-                {item.email && item.email !== myId && (
-                  <PostMenu postId={item.id} authorId={item.email} author={postAuthor} />
-                )}
-              </div>
-
-              {item.text && <p className="fb-post-text">{item.text}</p>}
-
-              {item.photo && (
-                <button
-                  type="button"
-                  className="fb-post-photo"
-                  onClick={() => setPreview(item.photo?.data ?? null)}
-                  aria-label={'Open photo in post by ' + postAuthor}
-                >
-                  <img
-                    src={item.photo.data}
-                    alt={'Photo in post by ' + postAuthor}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </button>
-              )}
-
-              {(item.likes.length > 0 || count > 0) && (
-                <div className="fb-stats">
-                  <span>
-                    {item.likes.length > 0 && (
-                      <>
-                        <Icon name="paw" size={12} /> {item.likes.length}
-                      </>
-                    )}
-                  </span>
-                  <span>
-                    {count > 0 && count + (count === 1 ? ' comment' : ' comments')}
-                  </span>
-                </div>
-              )}
-
-              <div className="fb-actions">
-                <button
-                  type="button"
-                  className={liked ? 'on' : undefined}
-                  aria-pressed={liked}
-                  onClick={() => toggleForumLike(myForum.id, item.id, email)}
-                >
-                  <Icon name="paw" size={16} /> {liked ? 'Liked' : 'Like'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => document.getElementById('comment-' + item.id)?.focus()}
-                >
-                  <Icon name="comment" size={16} /> Comment
-                </button>
-              </div>
-
-              {count > 0 && (
-                <div className="fb-comments">
-                  {replies.map((itemReply) => {
-                    const replyAuthor = nameOf(itemReply.email, itemReply.author)
-                    return (
-                      <div className="fb-comment" key={itemReply.id}>
-                        <span className="fb-av sm">{initial(replyAuthor)}</span>
-                        <div className="fb-bubble">
-                          <div className="row" style={{ justifyContent: 'flex-start', gap: 6 }}>
-                            <b>{replyAuthor}</b>
-                            {itemReply.email === myId && (
-                              <button
-                                type="button"
-                                className="fb-x"
-                                aria-label="Delete comment"
-                                onClick={() => removeReply(item.id, itemReply.id)}
-                              >
-                                ×
-                              </button>
-                            )}
-                          </div>
-                          <p>{itemReply.text}</p>
-                          <span className="fb-bubble-time">{timeAgo(itemReply.t)}</span>
-                        </div>
-                      </div>
-                    )
-                  })}
-                </div>
-              )}
-
-              {username && (
-                <form className="fb-comment-form" onSubmit={(event) => reply(event, item.id)}>
-                  <span className="fb-av sm">{initial(username)}</span>
-                  <input
-                    id={'comment-' + item.id}
-                    value={drafts[item.id] ?? ''}
-                    onChange={(event) =>
-                      setDrafts((prev) => ({ ...prev, [item.id]: event.target.value }))
-                    }
-                    maxLength={MAX_REPLY}
-                    placeholder="Write a comment…"
-                    aria-label={'Comment on ' + postAuthor + '’s post'}
-                  />
-                  {(drafts[item.id] ?? '').trim() && <Button type="submit">Post</Button>}
-                </form>
-              )}
-            </Card>
-            {index === lastFresh && (
-              <div className="fb-caught" role="separator">
-                <span>You’re all caught up</span>
-              </div>
-            )}
-          </Fragment>
-        )
-      })}
-
-      <ImageViewer
-        src={preview}
-        alt="Photo from an estate group post"
-        onClose={() => setPreview(null)}
-      />
+      {feed.map((item, index) => (
+        <Fragment key={item.id}>
+          <PostCard
+            forumId={myForum.id}
+            item={item}
+            myUsername={username}
+            myPhoto={myPhoto}
+            nameOf={nameOf}
+            groupName={myForum.name}
+          />
+          {index === lastFresh && (
+            <div className="fb-caught" role="separator">
+              <span>You’re all caught up</span>
+            </div>
+          )}
+        </Fragment>
+      ))}
     </>
   )
 }

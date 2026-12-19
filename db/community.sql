@@ -36,8 +36,16 @@ create table if not exists public.forum_posts (
   author text not null default '',
   body text not null default '',
   photo text,
+  feeling text,
+  place text,
+  pet_photo text,
   created_at timestamptz not null default now()
 );
+
+-- Existing projects: add the post details columns when the table is already there.
+alter table public.forum_posts add column if not exists feeling text;
+alter table public.forum_posts add column if not exists place text;
+alter table public.forum_posts add column if not exists pet_photo text;
 
 create index if not exists forum_posts_forum
   on public.forum_posts (forum_id, created_at desc);

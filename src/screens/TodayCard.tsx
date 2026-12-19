@@ -313,6 +313,7 @@ export function TodayCard({ onOpen }: TodayCardProps) {
         email: session ?? '',
         text: moment.text,
         photo: { name: moment.fileName, type: 'image/jpeg', data: moment.dataUrl },
+        petPhoto: state.pet.photo?.data ?? null,
       })
       setMoment(null)
       notify('Shared to Friends', {

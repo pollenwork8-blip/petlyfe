@@ -60,6 +60,9 @@ type PostRow = {
   author: string
   body: string
   photo: string | null
+  feeling?: string | null
+  place?: string | null
+  pet_photo?: string | null
   created_at: string
 }
 
@@ -209,6 +212,9 @@ function build(
         photo: post.photo
           ? ({ name: 'photo', type: 'image/jpeg', data: post.photo } as FileData)
           : null,
+        feeling: post.feeling ?? undefined,
+        place: post.place ?? undefined,
+        petPhoto: post.pet_photo ?? null,
         t: post.created_at,
         likes: likes.filter((like) => like.post_id === post.id).map((like) => like.user_id),
         replies: replies
@@ -500,7 +506,15 @@ export function leaveForum(forumId: string, _email: string): void {
 
 export function addForumPost(
   forumId: string,
-  input: { author: string; email: string; text: string; photo?: FileData },
+  input: {
+    author: string
+    email: string
+    text: string
+    photo?: FileData
+    feeling?: string
+    place?: string
+    petPhoto?: string | null
+  },
 ): void {
   const me = state.userId
   if (!me) return
@@ -510,6 +524,9 @@ export function addForumPost(
     email: me,
     text: input.text,
     photo: input.photo ?? null,
+    feeling: input.feeling,
+    place: input.place,
+    petPhoto: input.petPhoto ?? null,
     t: new Date().toISOString(),
     replies: [],
     likes: [],
@@ -520,14 +537,28 @@ export function addForumPost(
     ),
   )
   void (async () => {
-    const { error } = await supabase.from('forum_posts').insert({
+    const base = {
       id: post.id,
       forum_id: forumId,
       user_id: me,
       author: input.author,
       body: input.text,
       photo: input.photo?.data ?? null,
+    }
+    let { error } = await supabase.from('forum_posts').insert({
+      ...base,
+      feeling: input.feeling ?? null,
+      place: input.place ?? null,
+      pet_photo: input.petPhoto ?? null,
     })
+    // Before the post-details SQL has run, the post still saves without them.
+    if (
+      error &&
+      (error.code === 'PGRST204' || /column .* does not exist/i.test(error.message))
+    ) {
+      const retry = await supabase.from('forum_posts').insert(base)
+      error = retry.error
+    }
     if (error) await loadCommunity()
   })()
 }

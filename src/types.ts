@@ -333,6 +333,12 @@ export type ForumPost = {
   email: string
   text: string
   photo?: FileData
+  /** How the poster feels, e.g. Loved. */
+  feeling?: string
+  /** Where the poster is, e.g. Delta Park. */
+  place?: string
+  /** The poster's pet profile photo, carried with the post. */
+  petPhoto?: string | null
   t: string
   replies: ForumReply[]
   /** Emails of the members who liked the post. */
