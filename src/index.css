@@ -1716,3 +1716,38 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .shop-sent b{font-size:13.5px;font-weight:800;line-height:1.35}
 .shop-sent .note{margin:0}
 .shop-sent .btn{margin-top:4px}
+/* Seller shop mockup on the Shop tab: how a seller's own page will look. */
+.shop-mock-card{padding-bottom:18px}
+.shop-mock{margin-top:14px;border-radius:18px;overflow:hidden;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
+.shop-mock-cover{position:relative;aspect-ratio:16/8;overflow:hidden;background:var(--seg)}
+.shop-mock-cover img{display:block;width:100%;height:100%;object-fit:cover}
+.shop-mock-flag{position:absolute;top:10px;right:10px;padding:4px 9px;border-radius:999px;background:rgba(18,20,15,.72);color:#FFFDF8;font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;line-height:1.3}
+.shop-mock-body{padding:14px 12px 12px}
+.shop-mock-id{display:flex;align-items:flex-end;gap:10px;margin-top:-30px}
+.shop-mock-logo{flex:none;display:block;width:56px;height:56px;border-radius:16px;background:#145C42;box-shadow:0 6px 14px -8px rgba(20,30,20,.55),0 0 0 3px var(--field)}
+.shop-mock-name{min-width:0;padding-bottom:2px}
+.shop-mock-name b{display:block;font-family:var(--font-head);font-size:18px;font-weight:800;letter-spacing:-.025em;line-height:1.15;overflow-wrap:anywhere}
+.shop-mock-name span{display:block;margin-top:2px;font-size:11px;font-weight:600;line-height:1.35;color:var(--mute)}
+.shop-mock-bio{margin:9px 0 0;font-size:12.5px;font-weight:600;line-height:1.45;color:var(--ink)}
+.shop-mock-tabs{display:flex;gap:4px;margin-top:11px;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.shop-mock-tabs span{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;color:var(--mute)}
+.shop-mock-tabs span.on{background:var(--acc);color:var(--acc-ink)}
+.shop-mock-kinds-label{margin-top:10px}
+.shop-mock-kinds{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.shop-kind{display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 6px;border-radius:999px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:10.5px;font-weight:700;line-height:1.3;color:var(--ink)}
+.shop-kind .ic{color:var(--acc)}
+.shop-mock-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:11px}
+.shop-mock-item{min-width:0;display:flex;flex-direction:column}
+.shop-mock-thumb{display:grid;place-items:center;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--butter);box-shadow:inset 0 0 0 1px var(--line)}
+.shop-mock-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.shop-mock-thumb-ic{display:grid;place-items:center;color:var(--acc)}
+.shop-mock-item b{display:block;margin-top:5px;font-size:10.5px;font-weight:800;line-height:1.25;overflow-wrap:anywhere;color:var(--ink)}
+.shop-mock-item>span{display:block;margin-top:1px;font-size:9.5px;font-weight:600;line-height:1.3;color:var(--mute)}
+.shop-mock .note{display:block;margin-top:9px}
+.shop-expect{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.shop-expect li{display:flex;align-items:flex-start;gap:7px;font-size:12px;font-weight:600;line-height:1.4;color:var(--ink)}
+.shop-expect li .ic{flex:none;margin-top:1px;color:var(--acc)}
+/* Vaccine card header: name on the left, due or done tag and the Done button on the right. */
+.vax-head b{min-width:0;overflow-wrap:anywhere}
+.vax-head-right{display:flex;align-items:center;gap:8px;flex:none}
+.vax-done-btn{padding:6px 11px;font-size:12px;min-height:34px}

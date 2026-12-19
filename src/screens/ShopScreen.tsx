@@ -9,27 +9,33 @@ import { Icon, type IconName } from '../lib/icons'
 import { sendSellerSignup } from '../lib/sellers'
 import { usePet } from '../store/PetStore'
 
-const SHOP_PREVIEW: { icon: IconName; label: string; text: string }[] = [
-  {
-    icon: 'shop',
-    label: 'Food and treats',
-    text: 'Everyday food, treats and chews for dogs and cats.',
-  },
-  {
-    icon: 'paw',
-    label: 'Toys and accessories',
-    text: 'Collars, leads, beds, bowls and more.',
-  },
-  {
-    icon: 'shield',
-    label: 'Care and grooming',
-    text: 'Grooming, health and home care from local sellers.',
-  },
+/** The product kinds the example shop sells, so sellers see what fits. */
+const SAMPLE_KINDS: { icon: IconName; label: string }[] = [
+  { icon: 'paw', label: 'Food & treats' },
+  { icon: 'sparkle', label: 'Toys & chews' },
+  { icon: 'moon', label: 'Beds & bowls' },
+  { icon: 'shield', label: 'Grooming & care' },
+]
+
+/** Three sample product tiles in the mockup. No prices: the Shop is not open. */
+const SAMPLE_PRODUCTS: { name: string; kind: string; img?: string; icon?: IconName }[] = [
+  { name: 'Everyday kibble & treats', kind: 'Food & treats', img: '/shop/food.jpg' },
+  { name: 'Rope toys & play balls', kind: 'Toys & chews', img: '/shop/toys.jpg' },
+  { name: 'Cosy beds & bowls', kind: 'Beds & bowls', icon: 'moon' },
+]
+
+/** What every seller shop page will show when the Shop opens. */
+const SHOP_CHECKS = [
+  'Your logo and shop name at the top of your page.',
+  'A wide feature image that shows your shop.',
+  'The kinds of products you sell, with a photo for each.',
+  'Your town or city, so owners nearby can find you.',
 ]
 
 /**
- * The Shop opens soon. Pet owners see what is coming; sellers can sign up now
- * to get listed. Signups go to the enquiry list the admin console already reads.
+ * The Shop opens soon. Pet owners see what is coming; sellers see a mockup of
+ * their future shop page (logo, feature image, product kinds) and can sign up
+ * now to get listed. Signups go to the enquiry list the admin console reads.
  */
 export function ShopScreen() {
   const { state } = usePet()
@@ -95,20 +101,97 @@ export function ShopScreen() {
           Pet food, toys, treats and everyday care from sellers across South Africa — right here
           in PetLyfe.
         </p>
-        <div className="shop-soon-list">
-          {SHOP_PREVIEW.map((item) => (
-            <div className="shop-soon-row" key={item.label}>
-              <span className="shop-soon-ic" aria-hidden="true">
-                <Icon name={item.icon} size={14} />
-              </span>
-              <span className="shop-soon-copy">
-                <b>{item.label}</b>
-                <span>{item.text}</span>
-              </span>
-            </div>
-          ))}
-        </div>
         <Note>Shopping is not open yet. Check back soon.</Note>
+      </Card>
+
+      <Card className="shop-mock-card">
+        <div className="row">
+          <div className="k with-ic">
+            <Icon name="store" size={12} />
+            Seller shop preview
+          </div>
+          <Tag>Mockup</Tag>
+        </div>
+        <h3 className="shop-soon-title">This is how your shop will look.</h3>
+        <p className="note shop-soon-lede">
+          A logo, a feature image and the kinds of products you sell — all on one page in the
+          Shop.
+        </p>
+
+        <div className="shop-mock" role="group" aria-label="Example seller shop preview">
+          <div className="shop-mock-cover">
+            <img
+              src="/shop/feature.jpg"
+              alt="Example feature image: shelves of pet food, toys and beds in a pet shop"
+              loading="lazy"
+            />
+            <span className="shop-mock-flag">Example shop</span>
+          </div>
+          <div className="shop-mock-body">
+            <div className="shop-mock-id">
+              <img
+                className="shop-mock-logo"
+                src="/shop/logo.svg"
+                alt="Paws & Claws example shop logo"
+              />
+              <div className="shop-mock-name">
+                <b>Paws &amp; Claws</b>
+                <span>Pet shop · Bryanston, Johannesburg</span>
+              </div>
+            </div>
+            <p className="shop-mock-bio">
+              Food, treats, toys and cosy gear for dogs and cats.
+            </p>
+
+            <div className="shop-mock-tabs" aria-hidden="true">
+              <span className="on">Shop</span>
+              <span>Products</span>
+              <span>About</span>
+            </div>
+
+            <div className="k shop-mock-kinds-label">Product kinds</div>
+            <div className="shop-mock-kinds">
+              {SAMPLE_KINDS.map((kind) => (
+                <span className="shop-kind" key={kind.label}>
+                  <Icon name={kind.icon} size={11} />
+                  <span>{kind.label}</span>
+                </span>
+              ))}
+            </div>
+
+            <div className="shop-mock-grid">
+              {SAMPLE_PRODUCTS.map((item) => (
+                <div className="shop-mock-item" key={item.name}>
+                  <div className="shop-mock-thumb">
+                    {item.img ? (
+                      <img src={item.img} alt="" loading="lazy" />
+                    ) : (
+                      <span className="shop-mock-thumb-ic" aria-hidden="true">
+                        <Icon name={item.icon ?? 'paw'} size={24} />
+                      </span>
+                    )}
+                  </div>
+                  <b>{item.name}</b>
+                  <span>{item.kind}</span>
+                </div>
+              ))}
+            </div>
+
+            <Note>
+              Sample items only. Each seller adds their own logo, feature image and product photos
+              when the Shop opens.
+            </Note>
+          </div>
+        </div>
+
+        <ul className="shop-expect" aria-label="What your shop page will show">
+          {SHOP_CHECKS.map((line) => (
+            <li key={line}>
+              <Icon name="check" size={13} />
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
       </Card>
 
       <Card className="shop-seller">
@@ -121,8 +204,8 @@ export function ShopScreen() {
         </div>
         <h3 className="shop-soon-title">Sell in the PetLyfe Shop</h3>
         <p className="note shop-soon-lede">
-          Are you a pet seller? Sign up to get listed when the Shop opens. PetLyfe will contact
-          you with the next steps.
+          Are you a pet seller? Your shop page can look like the preview above. Sign up to get
+          listed when the Shop opens. PetLyfe will contact you with the next steps.
         </p>
 
         {sent ? (
