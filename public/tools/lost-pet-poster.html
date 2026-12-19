@@ -97,6 +97,13 @@
     .field textarea { resize: vertical; min-height: 66px }
     .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px }
     .field input[type="file"] { padding: 8px; font-size: 13px }
+    /* iOS Safari zooms the page when a field under 16px takes focus. */
+    @media (hover: none) and (pointer: coarse) {
+      input, select, textarea { font-size: 16px !important }
+    }
+    @supports (-webkit-touch-callout: none) {
+      input, select, textarea { font-size: 16px !important }
+    }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
     @media (max-width: 420px) { .form-row { grid-template-columns: 1fr } }
     .tool-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px }

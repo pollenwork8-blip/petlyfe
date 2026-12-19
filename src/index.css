@@ -800,12 +800,14 @@ a.btn:hover{filter:brightness(.97)}
    compact field size above, so none of those can win and zoom the page. Pinch
    zoom is untouched, and double-tap zoom is off so taps stay instant. */
 @media (hover: none) and (pointer: coarse) {
-  input, select, textarea,
-  .place-search input, .fb-comment-form input, .fb-handle input { font-size: 16px; }
+  input, select, textarea {
+    font-size: 16px !important;
+  }
 }
 @supports (-webkit-touch-callout: none) {
-  input, select, textarea,
-  .place-search input, .fb-comment-form input, .fb-handle input { font-size: 16px; }
+  input, select, textarea {
+    font-size: 16px !important;
+  }
 }
 a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-action: manipulation; }
 
