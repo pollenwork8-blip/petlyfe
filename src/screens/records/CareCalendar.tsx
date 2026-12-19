@@ -5,7 +5,7 @@ import { Note, Tag } from '../../components/ui/Tag'
 import { dleft, fmt, today, ymd } from '../../lib/format'
 import { CARE_KINDS, careKindsFor } from '../../lib/careLog'
 import { petDaysInMonth } from '../../lib/petDays'
-import { recDoneKey, vaxDoneKey } from '../../lib/records'
+import { apptDoneKey, apptLabel, recDoneKey, vaxDoneKey } from '../../lib/records'
 import { usePet } from '../../store/PetStore'
 
 type CareEvent = {
@@ -63,6 +63,14 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
         markedDone: Boolean(state.done[recDoneKey(record)]),
       })
     }
+  }
+  for (const appt of state.appts ?? []) {
+    events.push({
+      date: appt.date,
+      label: apptLabel(appt),
+      kind: 'due',
+      markedDone: Boolean(state.done[apptDoneKey(appt)]),
+    })
   }
   // The household log belongs on the same calendar: each entry sits on the day
   // it happened, with the time it was logged.

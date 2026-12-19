@@ -52,7 +52,8 @@ export function careIcs(state: AppState): string {
 
   for (const record of due) {
     const date = record.next as string
-    const title = pet + ': ' + record.type + ' due'
+    const title =
+      record.kind === 'appt' ? pet + ': ' + record.type : pet + ': ' + record.type + ' due'
     lines.push(
       'BEGIN:VEVENT',
       'UID:care-' + record.index + '-' + day(date) + '@petlyfe',

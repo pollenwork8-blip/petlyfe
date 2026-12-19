@@ -7,9 +7,11 @@ import { FormActions } from '../components/ui/FormCard'
 import { ImageViewer } from '../components/ui/ImageViewer'
 import { Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
+import { ShareWhatsApp } from '../components/ui/ShareWhatsApp'
 import { formText, readFile, readImage } from '../lib/file'
 import { dleft, fmt, today } from '../lib/format'
 import { Icon } from '../lib/icons'
+import { petName } from '../lib/pet'
 import { vaxDoneKey } from '../lib/records'
 import { usePet } from '../store/PetStore'
 import type { FileData, Vax } from '../types'
@@ -95,6 +97,18 @@ export function VaccinesScreen() {
     notify('Vaccination added')
   }
 
+  const name = petName(state.pet)
+
+  /** One vaccine reminder as plain text, ready to send on WhatsApp. */
+  const shareVax = (vax: Vax, done: boolean) => {
+    if (vax.next) {
+      return done
+        ? name + ': ' + vax.name + ' is done (next due ' + fmt(vax.next) + ')'
+        : name + ': ' + vax.name + ' due ' + fmt(vax.next)
+    }
+    return name + ': ' + vax.name + ' given ' + fmt(vax.date)
+  }
+
   /** Mark a due vaccine done, so it stops counting as due or overdue. */
   const markDone = (vax: Vax) => {
     const key = vaxDoneKey(vax)
@@ -171,6 +185,10 @@ export function VaccinesScreen() {
               ) : (
                 dueTag(vax.next)
               )}
+              <ShareWhatsApp
+                share={shareVax(vax, done)}
+                label={'Share ' + vax.name + ' reminder on WhatsApp'}
+              />
               {vax.next &&
                 (done ? (
                   <Button

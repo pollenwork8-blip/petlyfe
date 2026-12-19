@@ -1,6 +1,7 @@
 import type {
   Account,
   Address,
+  Appointment,
   AppState,
   CartLine,
   Claim,
@@ -45,6 +46,7 @@ export function emptyPetSlot(id: string): PetData {
     vax: [],
     rec: [],
     visits: [],
+    appts: [],
     claims: [],
     files: [],
     log: [],
@@ -68,6 +70,7 @@ export const DEFAULT_USER_DATA: UserData = {
   active: starter.id,
   vax: starter.vax,
   visits: starter.visits,
+  appts: starter.appts,
   claims: starter.claims,
   files: starter.files,
   acct: {
@@ -108,6 +111,7 @@ const petFieldsOf = (data: UserData | PetData) => ({
   vax: data.vax,
   rec: data.rec,
   visits: data.visits,
+  appts: data.appts,
   claims: data.claims,
   files: data.files,
   log: data.log,
@@ -339,6 +343,28 @@ function withClaims(value: unknown): Claim[] {
   })
 }
 
+/** Appointments are rebuilt field by field so a half-written save cannot break the list. */
+function withAppts(value: unknown): Appointment[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item): Appointment[] => {
+    if (!item || typeof item !== 'object') return []
+    const appt = item as Partial<Appointment>
+    const id = Number(appt.id)
+    const date = text(appt.date)
+    if (!Number.isFinite(id) || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return []
+    const time = text(appt.time)
+    return [
+      {
+        id,
+        date,
+        time: /^\d{2}:\d{2}$/.test(time) ? time : '',
+        vet: text(appt.vet).trim(),
+        reason: text(appt.reason).trim(),
+      },
+    ]
+  })
+}
+
 /** A plan task is kept only while it names a weekday and a task. */
 function withWeek(value: unknown): WeekTask[] {
   if (!Array.isArray(value)) return []
@@ -367,6 +393,7 @@ function withPetSlot(value: unknown, index: number): PetData {
     vax: arr(slot.vax),
     rec: arr(slot.rec),
     visits: arr(slot.visits),
+    appts: withAppts(slot.appts),
     claims: withClaims(slot.claims),
     files: arr(slot.files),
     log: arr(slot.log),
@@ -403,6 +430,7 @@ export function normalizeUserData(raw: unknown): UserData {
     active,
     vax: current.vax,
     visits: current.visits,
+    appts: current.appts,
     files: current.files,
     acct: withUsername({
       ...DEFAULT_USER_DATA.acct,

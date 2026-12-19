@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
+import { ShareWhatsApp } from '../components/ui/ShareWhatsApp'
 import { Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { latestTaskToday, loggedTaskToday, tasksForDay, useCareTick } from '../lib/careTick'
@@ -9,7 +10,7 @@ import { age, dleft } from '../lib/format'
 import { Icon } from '../lib/icons'
 import type { PetMoment } from '../lib/momentShare'
 import { petName } from '../lib/pet'
-import { allRecords } from '../lib/records'
+import { allRecords, reminderShareText } from '../lib/records'
 import { careStreak } from '../lib/streak'
 import {
   cachedWeather,
@@ -372,15 +373,20 @@ export function TodayCard({ onOpen }: TodayCardProps) {
           <div className="today-title">{dueTitle}</div>
           <div className="today-list">
             {due.slice(0, MAX_ROWS).map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                className="today-row"
-                onClick={() => onOpen('wallet')}
-              >
-                <span className="today-what">{item.type}</span>
-                <Tag warn={item.left < 0}>{dueLabel(item.left)}</Tag>
-              </button>
+              <div key={item.key} className="today-row today-row-share">
+                <button
+                  type="button"
+                  className="today-row-main"
+                  onClick={() => onOpen('wallet')}
+                >
+                  <span className="today-what">{item.type}</span>
+                  <Tag warn={item.left < 0}>{dueLabel(item.left)}</Tag>
+                </button>
+                <ShareWhatsApp
+                  share={reminderShareText(name, item)}
+                  label={'Share ' + item.type + ' reminder on WhatsApp'}
+                />
+              </div>
             ))}
           </div>
           {due.length > MAX_ROWS && (

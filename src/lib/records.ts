@@ -8,10 +8,16 @@ import { age, fmt } from './format'
  */
 export type FlatRecord = {
   key: string
+  /** Where the reminder comes from: a vaccine, a health record or an appointment. */
+  kind: 'vax' | 'rec' | 'appt'
   type: string
   date: string
   next?: string
   batch?: string
+  /** Vet appointment time (HH:mm), clinic name and reason. */
+  time?: string
+  vet?: string
+  reason?: string
 }
 
 /** The done-map key for one vaccination and its due date. */
@@ -22,19 +28,68 @@ export const vaxDoneKey = (v: { id: number; next?: string }): string =>
 export const recDoneKey = (r: { id: number; next?: string }): string =>
   'r' + r.id + '|' + (r.next || '')
 
+/** The done-map key for one vet appointment and its date. */
+export const apptDoneKey = (a: { id: number; date: string }): string =>
+  'a' + a.id + '|' + a.date
+
+/** Name of an appointment with its clinic and time, as shown on screen. */
+export const apptLabel = (a: { vet?: string; time?: string }): string =>
+  'Vet appointment' +
+  (a.vet ? ' · ' + a.vet : '') +
+  (a.time ? ' at ' + a.time : '')
+
+/** Appointment details as plain text, ready to send on WhatsApp. */
+export function apptText(
+  pet: string,
+  a: { date: string; time?: string; vet?: string; reason?: string },
+): string {
+  const lines = [
+    'Vet appointment for ' + pet + ':',
+    fmt(a.date) + (a.time ? ' at ' + a.time : ''),
+  ]
+  if (a.vet) lines.push('At: ' + a.vet)
+  if (a.reason) lines.push('For: ' + a.reason)
+  return lines.join('\n')
+}
+
+/** One reminder as plain text, ready to send on WhatsApp. */
+export function reminderShareText(pet: string, record: FlatRecord): string {
+  if (record.kind === 'appt') {
+    return apptText(pet, {
+      date: record.date,
+      time: record.time,
+      vet: record.vet,
+      reason: record.reason,
+    })
+  }
+  return pet + ': ' + record.type + ' due ' + fmt(record.next)
+}
+
 export const allRecords = (state: AppState): FlatRecord[] => [
   ...state.vax.map((v) => ({
     key: vaxDoneKey(v),
+    kind: 'vax' as const,
     type: v.name,
     date: v.date,
     next: v.next,
   })),
   ...state.rec.map((r) => ({
     key: recDoneKey(r),
+    kind: 'rec' as const,
     type: r.type,
     date: r.date,
     next: r.next,
     batch: r.batch,
+  })),
+  ...(state.appts ?? []).map((a) => ({
+    key: apptDoneKey(a),
+    kind: 'appt' as const,
+    type: apptLabel(a),
+    date: a.date,
+    next: a.date,
+    vet: a.vet,
+    time: a.time,
+    reason: a.reason,
   })),
 ]
 
@@ -49,7 +104,7 @@ export function passportText(state: AppState): string {
         r.type +
         ' – ' +
         fmt(r.date) +
-        (r.next ? ' (next ' + fmt(r.next) + ')' : '') +
+        (r.next && r.next !== r.date ? ' (next ' + fmt(r.next) + ')' : '') +
         (r.batch ? ' batch ' + r.batch : ''),
     )
     .join('\n')

@@ -15,6 +15,9 @@ import { DoctorVisits, VisitReceipt } from './profile/DoctorVisits'
 import { CareReminders } from './records/CareReminders'
 import { Passport } from './records/Passport'
 import { TimelineForm } from './records/TimelineForm'
+import { VetAppointments } from './records/VetAppointments'
+import { ShareWhatsApp } from '../components/ui/ShareWhatsApp'
+import { petName } from '../lib/pet'
 
 type RecordsScreenProps = {
   onOpenProfile: () => void
@@ -114,6 +117,7 @@ export function RecordsScreen({ onOpenProfile }: RecordsScreenProps) {
 
         const record = entry.record
         const done = Boolean(state.done[recDoneKey(record)])
+        const name = petName(state.pet)
         const meta = [
           record.batch && 'Batch ' + record.batch,
           record.wt && record.wt + ' kg',
@@ -134,17 +138,27 @@ export function RecordsScreen({ onOpenProfile }: RecordsScreenProps) {
             </div>
             {meta && <Note>{meta}</Note>}
             <div className="row" style={{ marginTop: 8 }}>
-              {record.file ? (
-                <Button
-                  variant="ghost"
-                  type="button"
-                  onClick={() => setPreview(record.file?.data ?? null)}
-                >
-                  View photo
-                </Button>
-              ) : (
-                <span />
-              )}
+              <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                {record.next && (
+                  <ShareWhatsApp
+                    share={
+                      done
+                        ? name + ': ' + record.type + ' is done'
+                        : name + ': ' + record.type + ' due ' + fmt(record.next)
+                    }
+                    label={'Share ' + record.type + ' reminder on WhatsApp'}
+                  />
+                )}
+                {record.file && (
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => setPreview(record.file?.data ?? null)}
+                  >
+                    View photo
+                  </Button>
+                )}
+              </span>
               <Button
                 variant="ghost"
                 type="button"
@@ -158,6 +172,7 @@ export function RecordsScreen({ onOpenProfile }: RecordsScreenProps) {
         )
       })}
 
+      <VetAppointments />
       <CareReminders onAdd={openRecord} />
       <Passport onOpenProfile={onOpenProfile} />
 

@@ -66,6 +66,20 @@ export function dueFor(data: any, today: string, until: string): Due[] {
       if (!next || next < today || next > until || done[key]) continue
       items.push({ key, pet: name, label: String(rec?.type || 'Care date'), date: next })
     }
+    for (const appt of Array.isArray(pet?.appts) ? pet.appts : []) {
+      const date = String(appt?.date || '')
+      const key = 'a' + String(appt?.id ?? '') + '|' + date
+      if (!date || date < today || date > until || done[key]) continue
+      const vet = String(appt?.vet || '').trim()
+      const time = String(appt?.time || '').trim()
+      items.push({
+        key,
+        pet: name,
+        label:
+          'Vet appointment' + (vet ? ' · ' + vet : '') + (time ? ' at ' + time : ''),
+        date,
+      })
+    }
   }
   return items.slice(0, 12)
 }

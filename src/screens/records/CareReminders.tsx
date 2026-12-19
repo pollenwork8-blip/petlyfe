@@ -2,13 +2,14 @@ import { Button, LinkButton } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Empty } from '../../components/ui/Empty'
 import { SectionTitle } from '../../components/ui/SectionTitle'
+import { ShareWhatsApp } from '../../components/ui/ShareWhatsApp'
 import { Note, Tag } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import { careIcs } from '../../lib/calendar'
 import { downloadText, fileSlug } from '../../lib/download'
 import { dleft, fmt, today, wa } from '../../lib/format'
 import { petName } from '../../lib/pet'
-import { allRecords, type FlatRecord } from '../../lib/records'
+import { allRecords, reminderShareText, type FlatRecord } from '../../lib/records'
 import { usePet } from '../../store/PetStore'
 
 export function CareReminders({ onAdd }: { onAdd: () => void }) {
@@ -18,11 +19,12 @@ export function CareReminders({ onAdd }: { onAdd: () => void }) {
     .filter((record) => record.next && !state.done[record.key])
     .sort((a, b) => (a.next ?? '').localeCompare(b.next ?? ''))
 
-  const text =
-    'Reminders for ' +
-    petName(state.pet) +
-    ':\n' +
-    due.map((record) => record.type + ' due ' + fmt(record.next)).join('\n')
+  const name = petName(state.pet)
+  const listLine = (record: FlatRecord) =>
+    record.kind === 'appt'
+      ? reminderShareText(name, record).split('\n').join(' · ')
+      : record.type + ' due ' + fmt(record.next)
+  const text = 'Reminders for ' + name + ':\n' + due.map(listLine).join('\n')
 
   const download = () => {
     downloadText(
@@ -67,11 +69,15 @@ export function CareReminders({ onAdd }: { onAdd: () => void }) {
           const days = dleft(record.next ?? '')
           return (
             <div className="row" style={{ padding: '4px 0' }} key={record.key}>
-              <span>{record.type}</span>
-              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span className="rem-name">{record.type}</span>
+              <span className="rem-actions">
                 <Tag warn={days < 0}>
                   {days < 0 ? Math.abs(days) + ' days overdue' : days + ' days'}
                 </Tag>
+                <ShareWhatsApp
+                  share={reminderShareText(name, record)}
+                  label={'Share ' + record.type + ' reminder on WhatsApp'}
+                />
                 <Button
                   variant="ghost"
                   type="button"

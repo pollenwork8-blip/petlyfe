@@ -170,6 +170,18 @@ export type Visit = {
   file: FileData
 }
 
+/** A planned vet visit, shown as a reminder and shared on WhatsApp. */
+export type Appointment = {
+  id: number
+  /** yyyy-mm-dd */
+  date: string
+  /** HH:mm, or blank when the owner has not set a time. */
+  time: string
+  /** Vet or clinic name. */
+  vet: string
+  reason: string
+}
+
 export type HealthRecord = {
   id: number
   type: string
@@ -272,6 +284,8 @@ export type PetData = {
   rec: HealthRecord[]
   /** Doctor visits, each with the reason and the receipt. */
   visits: Visit[]
+  /** Planned vet appointments, each a reminder until marked done. */
+  appts: Appointment[]
   /** Insurance claims: drafts and ready packets, each with its documents. */
   claims: Claim[]
   files: PetFile[]
@@ -298,6 +312,7 @@ export type UserData = {
   active: string
   vax: Vax[]
   visits: Visit[]
+  appts: Appointment[]
   claims: Claim[]
   files: PetFile[]
   acct: Account
