@@ -1,5 +1,6 @@
 import { supabase } from './supabase'
 import type { StoredUserData } from './storage'
+import { normalizeUsername, USERNAME_PATTERN } from './username'
 
 const STATE_TABLE = 'app_state'
 const WAITLIST_TABLE = 'waitlist'
@@ -135,6 +136,22 @@ export async function claimHandle(username: string): Promise<HandleResult | 'fai
     return data as HandleResult
   } catch {
     return 'failed'
+  }
+}
+
+/**
+ * The handle this account already owns, read from the account. A handle stays
+ * on the account after it is claimed, so a new device without Care can get it
+ * back here. Returns null when no handle is set or the read fails.
+ */
+export async function fetchHandle(): Promise<string | null> {
+  try {
+    const { data, error } = await supabase.rpc('my_handle')
+    if (error || typeof data !== 'string') return null
+    const username = normalizeUsername(data)
+    return USERNAME_PATTERN.test(username) ? username : null
+  } catch {
+    return null
   }
 }
 

@@ -20,6 +20,7 @@ import {
 import {
   cancelQueuedPush,
   claimHandle,
+  fetchHandle,
   flushPush,
   forgetOwner,
   pullData,
@@ -50,7 +51,7 @@ import {
 } from '../lib/storage'
 
 type ClaimResult =
-  | { ok: true; username: string }
+  | { ok: true; username: string; restored?: boolean }
   | { ok: false; reason: 'invalid' | 'taken' | 'locked' | 'offline' }
 
 /**
@@ -632,6 +633,17 @@ export function PetProvider({ children }: { children: ReactNode }) {
       // at once. A handle is only worth reserving if the account is reachable.
       const claimed = await claimHandle(username)
       if (claimed === 'failed' || claimed === 'signed-out') return { ok: false, reason: 'offline' }
+      if (claimed === 'locked') {
+        // This account already owns a handle, but this device has no copy of
+        // it (for example a new phone without Care). Read it from the account
+        // and keep it here instead of leaving the person stuck.
+        const existing = await fetchHandle()
+        if (!existing) return { ok: false, reason: 'locked' }
+        update((draft) => {
+          draft.acct.username = existing
+        })
+        return { ok: true, username: existing, restored: true }
+      }
       if (claimed !== 'claimed') return { ok: false, reason: claimed }
 
       update((draft) => {
@@ -641,6 +653,23 @@ export function PetProvider({ children }: { children: ReactNode }) {
     },
     [session, update],
   )
+
+  // A handle stays on the account. Without Care there is no cloud copy to bring
+  // it back, so a new device reads its handle from the account and keeps it on
+  // this phone. With Care, cloud sync already brings the handle back.
+  useEffect(() => {
+    if (!session || !plan.ready || plan.active || state.acct.username) return
+    let live = true
+    void fetchHandle().then((existing) => {
+      if (!live || !existing) return
+      update((draft) => {
+        if (!draft.acct.username) draft.acct.username = existing
+      })
+    })
+    return () => {
+      live = false
+    }
+  }, [session, plan.ready, plan.active, state.acct.username, update])
 
   const switchPet = useCallback(
     (id: string) => {

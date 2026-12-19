@@ -1,6 +1,6 @@
 -- PetLyfe: all database changes, in run order.
 -- Paste this whole file into the Supabase SQL editor and run it once.
--- Every part is safe to run again. Base tables (app_state, launch_waitlist, waitlist) must already exist.
+-- Every part is safe to run again. Base tables (app_state, launch_waitlist, waitlist, handles) must already exist.
 
 
 -- =====================================================================
@@ -968,6 +968,32 @@ do $$ begin
 exception when duplicate_object then null; end $$;
 
 -- =====================================================================
+-- FILE: db/handles.sql
+-- =====================================================================
+-- Pet Friends handles: read the handle that belongs to the signed-in account.
+--
+-- The public.handles table and claim_handle() already exist in the live
+-- project. claim_handle() keeps the handle on the account; this function lets
+-- a device with no local copy of the handle (a new phone without Care) read it
+-- back. Run this file after public.handles exists.
+
+create or replace function public.my_handle()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select username
+  from public.handles
+  where user_id = auth.uid()
+  limit 1;
+$$;
+
+revoke all on function public.my_handle() from public;
+grant execute on function public.my_handle() to authenticated, service_role;
+
+-- =====================================================================
 -- FILE: db/events.sql
 -- =====================================================================
 -- Events: published by the PetLyfe admin, read by every user.
@@ -1240,3 +1266,4 @@ grant execute on function public.grant_plus(uuid, int, text, text) to service_ro
 
 -- To end a plan from the dashboard, the delete must be allowed.
 grant delete on public.plus_subs to service_role;
+

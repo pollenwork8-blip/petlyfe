@@ -39,7 +39,11 @@ export function UsernameForm({ intro, onClaimed }: UsernameFormProps) {
       return
     }
     onClaimed?.(result.username)
-    notify('Username saved — it can’t be changed')
+    notify(
+      result.restored
+        ? 'Username restored — it can’t be changed'
+        : 'Username saved — it can’t be changed',
+    )
   }
 
   return (
