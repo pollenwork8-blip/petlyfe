@@ -8,6 +8,7 @@ import { Note, Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { fmt } from '../lib/format'
 import { Icon } from '../lib/icons'
+import { recDoneKey } from '../lib/records'
 import { usePet } from '../store/PetStore'
 import type { HealthRecord, Visit } from '../types'
 import { DoctorVisits, VisitReceipt } from './profile/DoctorVisits'
@@ -112,11 +113,12 @@ export function RecordsScreen({ onOpenProfile }: RecordsScreenProps) {
         }
 
         const record = entry.record
+        const done = Boolean(state.done[recDoneKey(record)])
         const meta = [
           record.batch && 'Batch ' + record.batch,
           record.wt && record.wt + ' kg',
           record.notes,
-          record.next && 'Next ' + fmt(record.next),
+          !done && record.next && 'Next ' + fmt(record.next),
         ]
           .filter(Boolean)
           .join(' · ')
@@ -125,7 +127,10 @@ export function RecordsScreen({ onOpenProfile }: RecordsScreenProps) {
           <Card key={'record-' + record.id}>
             <div className="row">
               <b>{record.type}</b>
-              <Tag>{fmt(record.date)}</Tag>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 6, flex: 'none' }}>
+                {done && <Tag ok>Done</Tag>}
+                <Tag>{fmt(record.date)}</Tag>
+              </span>
             </div>
             {meta && <Note>{meta}</Note>}
             <div className="row" style={{ marginTop: 8 }}>
