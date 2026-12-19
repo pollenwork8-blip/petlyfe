@@ -319,15 +319,14 @@ export function MapScreen({ onOpenProfile, onOpenTab, onOpenRecord }: MapScreenP
   return (
     <>
       {ready && <TodayCard onOpen={onOpenTab} onOpenRecord={onOpenRecord} />}
-      <div className="activity-head page-head">
-        <SectionTitle>Activity</SectionTitle>
-        {ready && TRACKER_ENABLED && (
+      {ready && TRACKER_ENABLED && (
+        <div className="activity-head page-head">
           <Tag>
             <span className={live ? 'live-dot' : 'idle-dot'} aria-hidden="true" />
             {tagText}
           </Tag>
-        )}
-      </div>
+        </div>
+      )}
       {/* One log, above or below the tracker: without a tracker (or before any
           entry) it leads, because care logging is what works on day one. */}
       {logAbove && <HouseholdLog />}

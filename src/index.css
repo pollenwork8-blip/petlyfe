@@ -988,6 +988,9 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .log-slide::-webkit-scrollbar{display:none}
 .log-pane{flex:0 0 100%;min-width:0;scroll-snap-align:start}
 .log-pane-inner{width:100%}
+/* The slide is sized to the pane's inner height, so the list brings no top
+   margin of its own; the slide's own top margin spaces it under the tabs. */
+.log-pane-inner>.log-list{margin-top:0}
 .log-tap{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 /* Inside the log block the month is tighter, so both slides end near the
    same place and the swipe never leaves a stretch of empty card. */
@@ -1026,6 +1029,7 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .week-tick:hover{filter:none;background:var(--acc-soft);color:var(--acc)}
 .week-tick:active{transform:scale(.92)}
 .week-tick.on{background:var(--acc);color:var(--acc-ink);box-shadow:none}
+.week-done{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-size:11px;font-weight:800;line-height:1}
 .week-what{min-width:0;flex:1}
 .week-what b{display:block;font-size:14.5px;font-weight:750;letter-spacing:-.012em;line-height:1.3;overflow-wrap:anywhere}
 .week-what span{display:block;margin-top:1px;font-size:11.5px;font-weight:600;color:var(--mute)}

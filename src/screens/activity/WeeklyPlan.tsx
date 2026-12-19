@@ -5,7 +5,7 @@ import { Field, Input } from '../../components/ui/Field'
 import { SectionTitle } from '../../components/ui/SectionTitle'
 import { Note } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
-import { dayIndex, latestTaskToday, useCareTick } from '../../lib/careTick'
+import { dayIndex, latestTaskToday } from '../../lib/careTick'
 import { usePet } from '../../store/PetStore'
 
 /** Monday first, so the plan reads the way a week is worked. */
@@ -31,7 +31,6 @@ const clock = (iso: string): string =>
 export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
   const { state, update } = usePet()
   const { notify } = useToast()
-  const tickTask = useCareTick()
   const todayIndex = dayIndex(new Date())
   const [day, setDay] = useState(todayIndex)
   const [name, setName] = useState('')
@@ -144,19 +143,6 @@ export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
               const entry = latestTaskToday(state.log, task.id)
               return (
                 <div className={entry ? 'week-row is-done' : 'week-row'} key={task.id}>
-                  <button
-                    type="button"
-                    className={entry ? 'week-tick on' : 'week-tick'}
-                    aria-pressed={Boolean(entry)}
-                    aria-label={
-                      entry
-                        ? task.what + ' logged today. Tap to log it again'
-                        : 'Log ' + task.what + ' now'
-                    }
-                    onClick={() => tickTask(task)}
-                  >
-                    {entry ? '✓' : '+'}
-                  </button>
                   <span className="week-what">
                     <b>{task.what}</b>
                     {entry && (
@@ -165,6 +151,11 @@ export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
                       </span>
                     )}
                   </span>
+                  {entry && (
+                    <span className="week-done" role="img" aria-label="Done today">
+                      ✓
+                    </span>
+                  )}
                   <button
                     type="button"
                     className="week-del"
@@ -200,8 +191,8 @@ export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
         </form>
 
         <Note>
-          Tap a task to log it. Today’s tasks are the tap buttons in Today’s log. A push message
-          comes every Sunday at 16:00 to set up the next week.
+          Tick today’s tasks on the Today card above. A push message comes every Sunday at 16:00
+          to set up the next week.
         </Note>
     </>
   )
