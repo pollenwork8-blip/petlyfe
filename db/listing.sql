@@ -3,6 +3,9 @@
 -- A row is active while `until` is in the future. The app reads its own row to
 -- show or hide the listing form. Only the server writes, so a browser cannot
 -- give itself a month. Run this file in the Supabase SQL editor.
+--
+-- listing_active() is defined here. The database rules in db/market.sql,
+-- db/care.sql and db/launch.sql use it, so run this file before them.
 
 create table if not exists public.listing_subs (
   user_id uuid primary key references auth.users (id) on delete cascade,
@@ -29,6 +32,28 @@ grant select, insert on public.listing_grants to service_role;
 drop policy if exists "read own listing month" on public.listing_subs;
 create policy "read own listing month" on public.listing_subs
   for select to authenticated using (user_id = auth.uid());
+
+-- Whether an account has a paid listing month right now. With no argument it
+-- checks the signed-in account. The public Market rules pass the listing owner,
+-- so an expired listing stops showing without being deleted.
+create or replace function public.listing_active(p_user uuid default auth.uid())
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select p_user is not null
+    and exists (
+      select 1
+      from public.listing_subs month
+      where month.user_id = p_user
+        and month.until > now()
+    );
+$$;
+
+revoke all on function public.listing_active(uuid) from public;
+grant execute on function public.listing_active(uuid) to anon, authenticated, service_role;
 
 -- Add months to a listing. It starts from today, or from the day the current
 -- month ends when that is later, so two payments never lose time.

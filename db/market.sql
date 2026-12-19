@@ -10,6 +10,10 @@
 -- table that no anonymous visitor can read. Only the owner and the service role
 -- can see them.
 --
+-- The paid listing month gates who may send or change a listing and which
+-- approved listings stay public. That helper comes from db/listing.sql, so run
+-- db/listing.sql first.
+--
 -- Safe to run again on a fresh project.
 
 create table if not exists public.market_listings (
@@ -65,7 +69,8 @@ drop policy if exists "owners remove their own details" on public.market_listing
 -- to read one, because a shared Market link should open for anyone.
 drop policy if exists "approved listings are public" on public.market_listings;
 create policy "approved listings are public" on public.market_listings
-  for select to anon, authenticated using (status = 'approved');
+  for select to anon, authenticated
+  using (status = 'approved' and public.listing_active(submitted_by));
 
 -- An owner sees the application whatever its status, so a pending or declined
 -- one still shows on their Market screen.
@@ -76,15 +81,28 @@ create policy "owners read their own listing" on public.market_listings
 drop policy if exists "owners send a listing" on public.market_listings;
 create policy "owners send a listing" on public.market_listings
   for insert to authenticated
-  with check (submitted_by = auth.uid() and status = 'pending');
+  with check (
+    submitted_by = auth.uid()
+    and status = 'pending'
+    and public.listing_active(auth.uid())
+  );
 
 -- A declined application can be sent again. It always goes back to pending, so
--- an owner can never approve themselves.
+-- an owner can never approve themselves. Both the old and the new row need an
+-- active listing month.
 drop policy if exists "owners change a pending listing" on public.market_listings;
 create policy "owners change a pending listing" on public.market_listings
   for update to authenticated
-  using (submitted_by = auth.uid() and status in ('pending','rejected'))
-  with check (submitted_by = auth.uid() and status = 'pending');
+  using (
+    submitted_by = auth.uid()
+    and status in ('pending','rejected')
+    and public.listing_active(auth.uid())
+  )
+  with check (
+    submitted_by = auth.uid()
+    and status = 'pending'
+    and public.listing_active(auth.uid())
+  );
 
 drop policy if exists "owners withdraw a pending listing" on public.market_listings;
 create policy "owners withdraw a pending listing" on public.market_listings
@@ -103,22 +121,31 @@ create policy "owners read their own details" on public.market_listing_private
 drop policy if exists "owners add their own details" on public.market_listing_private;
 create policy "owners add their own details" on public.market_listing_private
   for insert to authenticated
-  with check (exists (
-    select 1 from public.market_listings l
-    where l.id = listing_id and l.submitted_by = auth.uid()
-  ));
+  with check (
+    public.listing_active(auth.uid())
+    and exists (
+      select 1 from public.market_listings l
+      where l.id = listing_id and l.submitted_by = auth.uid()
+    )
+  );
 
 drop policy if exists "owners change their own details" on public.market_listing_private;
 create policy "owners change their own details" on public.market_listing_private
   for update to authenticated
-  using (exists (
-    select 1 from public.market_listings l
-    where l.id = listing_id and l.submitted_by = auth.uid()
-  ))
-  with check (exists (
-    select 1 from public.market_listings l
-    where l.id = listing_id and l.submitted_by = auth.uid()
-  ));
+  using (
+    public.listing_active(auth.uid())
+    and exists (
+      select 1 from public.market_listings l
+      where l.id = listing_id and l.submitted_by = auth.uid()
+    )
+  )
+  with check (
+    public.listing_active(auth.uid())
+    and exists (
+      select 1 from public.market_listings l
+      where l.id = listing_id and l.submitted_by = auth.uid()
+    )
+  );
 
 drop policy if exists "owners remove their own details" on public.market_listing_private;
 create policy "owners remove their own details" on public.market_listing_private

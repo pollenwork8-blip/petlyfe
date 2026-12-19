@@ -86,12 +86,119 @@ grant execute on function public.grant_plus(uuid, int, text, text) to service_ro
 --   select public.grant_plus('<user uuid here>', 1, 'manual', null);
 
 -- =====================================================================
+-- FILE: db/listing.sql
+-- =====================================================================
+-- Market listing: a business pays for its own listing, separate from PetLyfe Plus.
+--
+-- A row is active while `until` is in the future. The app reads its own row to
+-- show or hide the listing form. Only the server writes, so a browser cannot
+-- give itself a month. Run this file in the Supabase SQL editor.
+--
+-- listing_active() is defined here. The database rules in db/market.sql,
+-- db/care.sql and db/launch.sql use it, so run this file before them.
+
+create table if not exists public.listing_subs (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  since timestamptz not null default now(),
+  until timestamptz not null,
+  source text not null default 'ozow',
+  updated timestamptz not null default now()
+);
+
+-- One row per payment that added time, so a repeated notification from Ozow
+-- cannot add the same month twice.
+create table if not exists public.listing_grants (
+  reference text primary key,
+  user_id uuid not null,
+  created timestamptz not null default now()
+);
+
+alter table public.listing_subs enable row level security;
+
+grant select on public.listing_subs to authenticated;
+grant select, insert, update, delete on public.listing_subs to service_role;
+grant select, insert on public.listing_grants to service_role;
+
+drop policy if exists "read own listing month" on public.listing_subs;
+create policy "read own listing month" on public.listing_subs
+  for select to authenticated using (user_id = auth.uid());
+
+-- Whether an account has a paid listing month right now. With no argument it
+-- checks the signed-in account. The public Market rules pass the listing owner,
+-- so an expired listing stops showing without being deleted.
+create or replace function public.listing_active(p_user uuid default auth.uid())
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select p_user is not null
+    and exists (
+      select 1
+      from public.listing_subs month
+      where month.user_id = p_user
+        and month.until > now()
+    );
+$$;
+
+revoke all on function public.listing_active(uuid) from public;
+grant execute on function public.listing_active(uuid) to anon, authenticated, service_role;
+
+-- Add months to a listing. It starts from today, or from the day the current
+-- month ends when that is later, so two payments never lose time.
+--
+-- A payment reference is recorded first. If the same reference arrives again,
+-- the function returns the current end date and adds nothing.
+create or replace function public.grant_listing(
+  p_user uuid,
+  p_months int default 1,
+  p_source text default 'ozow',
+  p_reference text default null
+) returns timestamptz
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_until timestamptz;
+  v_months int := greatest(coalesce(p_months, 1), 1);
+begin
+  if p_reference is not null then
+    insert into public.listing_grants (reference, user_id)
+    values (p_reference, p_user)
+    on conflict (reference) do nothing;
+    if not found then
+      select until into v_until from public.listing_subs where user_id = p_user;
+      return v_until;
+    end if;
+  end if;
+
+  insert into public.listing_subs as month (user_id, until, source)
+  values (p_user, now() + (v_months || ' months')::interval, p_source)
+  on conflict (user_id) do update
+    set until = greatest(month.until, now()) + (v_months || ' months')::interval,
+        source = excluded.source,
+        updated = now()
+  returning until into v_until;
+
+  return v_until;
+end;
+$$;
+
+revoke all on function public.grant_listing(uuid, int, text, text) from public, anon, authenticated;
+grant execute on function public.grant_listing(uuid, int, text, text) to service_role;
+
+-- To open one listing month by hand for a business:
+--   select public.grant_listing('<user uuid here>', 1, 'manual', null);
+
+-- =====================================================================
 -- FILE: db/care.sql
 -- =====================================================================
 -- PetLyfe Care gate: refuse cloud saves and file uploads when Care is off.
 --
--- Run this file in the Supabase SQL editor, after db/plus.sql. Safe to run
--- again.
+-- Run this file in the Supabase SQL editor, after db/plus.sql and
+-- db/listing.sql. Safe to run again.
 --
 -- Care is on while the account has a plus_subs row whose `until` is in the
 -- future. These rules run in the database, so an old app or a direct call
@@ -183,9 +290,11 @@ create policy "care updates own state" on public.app_state
 
 -- 2. File uploads ------------------------------------------------------------
 --
--- Uploads to the two file buckets need Care as well. Old upload rules that
--- mention these buckets are removed, so a direct call cannot use them to
--- bypass the new rules. Reading and deleting your own files stays open.
+-- Uploads to the two file buckets need a paid plan: PetLyfe Care for cloud
+-- files, or an active Market listing month for listing photos and proof. Old
+-- upload rules that mention these buckets are removed, so a direct call cannot
+-- use them to bypass the new rules. Reading and deleting your own files stays
+-- open after a plan ends.
 
 do $$
 declare pol record;
@@ -211,7 +320,7 @@ create policy "care media upload" on storage.objects
   with check (
     bucket_id = 'pet-media'
     and (storage.foldername(name))[1] = auth.uid()::text
-    and public.care_active()
+    and (public.care_active() or public.listing_active())
   );
 
 drop policy if exists "care media change" on storage.objects;
@@ -220,12 +329,12 @@ create policy "care media change" on storage.objects
   using (
     bucket_id = 'pet-media'
     and (storage.foldername(name))[1] = auth.uid()::text
-    and public.care_active()
+    and (public.care_active() or public.listing_active())
   )
   with check (
     bucket_id = 'pet-media'
     and (storage.foldername(name))[1] = auth.uid()::text
-    and public.care_active()
+    and (public.care_active() or public.listing_active())
   );
 
 drop policy if exists "care doc upload" on storage.objects;
@@ -234,7 +343,7 @@ create policy "care doc upload" on storage.objects
   with check (
     bucket_id = 'pet-docs'
     and (storage.foldername(name))[1] = auth.uid()::text
-    and public.care_active()
+    and (public.care_active() or public.listing_active())
   );
 
 drop policy if exists "care doc change" on storage.objects;
@@ -243,12 +352,12 @@ create policy "care doc change" on storage.objects
   using (
     bucket_id = 'pet-docs'
     and (storage.foldername(name))[1] = auth.uid()::text
-    and public.care_active()
+    and (public.care_active() or public.listing_active())
   )
   with check (
     bucket_id = 'pet-docs'
     and (storage.foldername(name))[1] = auth.uid()::text
-    and public.care_active()
+    and (public.care_active() or public.listing_active())
   );
 
 -- =====================================================================
@@ -311,6 +420,10 @@ create policy "remove own push phone" on public.push_subs
 -- table that no anonymous visitor can read. Only the owner and the service role
 -- can see them.
 --
+-- The paid listing month gates who may send or change a listing and which
+-- approved listings stay public. That helper comes from db/listing.sql, so run
+-- db/listing.sql first.
+--
 -- Safe to run again on a fresh project.
 
 create table if not exists public.market_listings (
@@ -366,7 +479,8 @@ drop policy if exists "owners remove their own details" on public.market_listing
 -- to read one, because a shared Market link should open for anyone.
 drop policy if exists "approved listings are public" on public.market_listings;
 create policy "approved listings are public" on public.market_listings
-  for select to anon, authenticated using (status = 'approved');
+  for select to anon, authenticated
+  using (status = 'approved' and public.listing_active(submitted_by));
 
 -- An owner sees the application whatever its status, so a pending or declined
 -- one still shows on their Market screen.
@@ -377,15 +491,28 @@ create policy "owners read their own listing" on public.market_listings
 drop policy if exists "owners send a listing" on public.market_listings;
 create policy "owners send a listing" on public.market_listings
   for insert to authenticated
-  with check (submitted_by = auth.uid() and status = 'pending');
+  with check (
+    submitted_by = auth.uid()
+    and status = 'pending'
+    and public.listing_active(auth.uid())
+  );
 
 -- A declined application can be sent again. It always goes back to pending, so
--- an owner can never approve themselves.
+-- an owner can never approve themselves. Both the old and the new row need an
+-- active listing month.
 drop policy if exists "owners change a pending listing" on public.market_listings;
 create policy "owners change a pending listing" on public.market_listings
   for update to authenticated
-  using (submitted_by = auth.uid() and status in ('pending','rejected'))
-  with check (submitted_by = auth.uid() and status = 'pending');
+  using (
+    submitted_by = auth.uid()
+    and status in ('pending','rejected')
+    and public.listing_active(auth.uid())
+  )
+  with check (
+    submitted_by = auth.uid()
+    and status = 'pending'
+    and public.listing_active(auth.uid())
+  );
 
 drop policy if exists "owners withdraw a pending listing" on public.market_listings;
 create policy "owners withdraw a pending listing" on public.market_listings
@@ -404,22 +531,31 @@ create policy "owners read their own details" on public.market_listing_private
 drop policy if exists "owners add their own details" on public.market_listing_private;
 create policy "owners add their own details" on public.market_listing_private
   for insert to authenticated
-  with check (exists (
-    select 1 from public.market_listings l
-    where l.id = listing_id and l.submitted_by = auth.uid()
-  ));
+  with check (
+    public.listing_active(auth.uid())
+    and exists (
+      select 1 from public.market_listings l
+      where l.id = listing_id and l.submitted_by = auth.uid()
+    )
+  );
 
 drop policy if exists "owners change their own details" on public.market_listing_private;
 create policy "owners change their own details" on public.market_listing_private
   for update to authenticated
-  using (exists (
-    select 1 from public.market_listings l
-    where l.id = listing_id and l.submitted_by = auth.uid()
-  ))
-  with check (exists (
-    select 1 from public.market_listings l
-    where l.id = listing_id and l.submitted_by = auth.uid()
-  ));
+  using (
+    public.listing_active(auth.uid())
+    and exists (
+      select 1 from public.market_listings l
+      where l.id = listing_id and l.submitted_by = auth.uid()
+    )
+  )
+  with check (
+    public.listing_active(auth.uid())
+    and exists (
+      select 1 from public.market_listings l
+      where l.id = listing_id and l.submitted_by = auth.uid()
+    )
+  );
 
 drop policy if exists "owners remove their own details" on public.market_listing_private;
 create policy "owners remove their own details" on public.market_listing_private
@@ -437,88 +573,6 @@ grant select, insert, update, delete on public.market_listings to service_role;
 grant select, insert, update, delete on public.market_listing_private to service_role;
 
 -- =====================================================================
--- FILE: db/listing.sql
--- =====================================================================
--- Market listing: a business pays for its own listing, separate from PetLyfe Plus.
---
--- A row is active while `until` is in the future. The app reads its own row to
--- show or hide the listing form. Only the server writes, so a browser cannot
--- give itself a month. Run this file in the Supabase SQL editor.
-
-create table if not exists public.listing_subs (
-  user_id uuid primary key references auth.users (id) on delete cascade,
-  since timestamptz not null default now(),
-  until timestamptz not null,
-  source text not null default 'ozow',
-  updated timestamptz not null default now()
-);
-
--- One row per payment that added time, so a repeated notification from Ozow
--- cannot add the same month twice.
-create table if not exists public.listing_grants (
-  reference text primary key,
-  user_id uuid not null,
-  created timestamptz not null default now()
-);
-
-alter table public.listing_subs enable row level security;
-
-grant select on public.listing_subs to authenticated;
-grant select, insert, update, delete on public.listing_subs to service_role;
-grant select, insert on public.listing_grants to service_role;
-
-drop policy if exists "read own listing month" on public.listing_subs;
-create policy "read own listing month" on public.listing_subs
-  for select to authenticated using (user_id = auth.uid());
-
--- Add months to a listing. It starts from today, or from the day the current
--- month ends when that is later, so two payments never lose time.
---
--- A payment reference is recorded first. If the same reference arrives again,
--- the function returns the current end date and adds nothing.
-create or replace function public.grant_listing(
-  p_user uuid,
-  p_months int default 1,
-  p_source text default 'ozow',
-  p_reference text default null
-) returns timestamptz
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_until timestamptz;
-  v_months int := greatest(coalesce(p_months, 1), 1);
-begin
-  if p_reference is not null then
-    insert into public.listing_grants (reference, user_id)
-    values (p_reference, p_user)
-    on conflict (reference) do nothing;
-    if not found then
-      select until into v_until from public.listing_subs where user_id = p_user;
-      return v_until;
-    end if;
-  end if;
-
-  insert into public.listing_subs as month (user_id, until, source)
-  values (p_user, now() + (v_months || ' months')::interval, p_source)
-  on conflict (user_id) do update
-    set until = greatest(month.until, now()) + (v_months || ' months')::interval,
-        source = excluded.source,
-        updated = now()
-  returning until into v_until;
-
-  return v_until;
-end;
-$$;
-
-revoke all on function public.grant_listing(uuid, int, text, text) from public, anon, authenticated;
-grant execute on function public.grant_listing(uuid, int, text, text) to service_role;
-
--- To open one listing month by hand for a business:
---   select public.grant_listing('<user uuid here>', 1, 'manual', null);
-
--- =====================================================================
 -- FILE: db/ozow.sql
 -- =====================================================================
 /**
@@ -526,6 +580,7 @@ grant execute on function public.grant_listing(uuid, int, text, text) to service
  *
  * The server writes every row. A signed-in person may read only their own rows,
  * so Billing can show their payments; nobody can mark their own payment paid.
+ * Run this file in the Supabase SQL editor.
  */
 create table if not exists public.ozow_payments (
   reference text primary key,
@@ -563,6 +618,7 @@ create policy "read own payments" on public.ozow_payments
 -- =====================================================================
 -- Launch work: reports, blocks, email reminders and the file store.
 -- Applied to the PetLyfe project (zlcmtkxebwpalrybwrik) on 11 December 2026.
+-- Needs db/care.sql and db/listing.sql for the paid upload rules.
 -- Safe to run again on a fresh project.
 
 create table if not exists public.forum_reports (
@@ -637,6 +693,9 @@ create policy "change own reminder prefs" on public.reminder_prefs
   for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 -- Storage: public media for photos that are shared, private documents for the rest.
+-- Uploads need a paid plan: PetLyfe Care for cloud files, or an active Market
+-- listing month for listing photos and proof. Reading and deleting your own
+-- files stays open after a plan ends.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('pet-media', 'pet-media', true, 8388608, array['image/jpeg','image/png','image/webp','image/gif'])
 on conflict (id) do update set public = true, file_size_limit = 8388608;
@@ -648,11 +707,24 @@ on conflict (id) do update set public = false, file_size_limit = 10485760;
 drop policy if exists "own media upload" on storage.objects;
 create policy "own media upload" on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'pet-media' and (storage.foldername(name))[1] = auth.uid()::text);
+  with check (
+    bucket_id = 'pet-media'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and (public.care_active() or public.listing_active())
+  );
 drop policy if exists "own media change" on storage.objects;
 create policy "own media change" on storage.objects
   for update to authenticated
-  using (bucket_id = 'pet-media' and (storage.foldername(name))[1] = auth.uid()::text);
+  using (
+    bucket_id = 'pet-media'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and (public.care_active() or public.listing_active())
+  )
+  with check (
+    bucket_id = 'pet-media'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and (public.care_active() or public.listing_active())
+  );
 drop policy if exists "own media delete" on storage.objects;
 create policy "own media delete" on storage.objects
   for delete to authenticated
@@ -663,7 +735,11 @@ create policy "media is public" on storage.objects
 drop policy if exists "own doc upload" on storage.objects;
 create policy "own doc upload" on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'pet-docs' and (storage.foldername(name))[1] = auth.uid()::text);
+  with check (
+    bucket_id = 'pet-docs'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and (public.care_active() or public.listing_active())
+  );
 drop policy if exists "own doc read" on storage.objects;
 create policy "own doc read" on storage.objects
   for select to authenticated

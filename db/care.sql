@@ -1,7 +1,7 @@
 -- PetLyfe Care gate: refuse cloud saves and file uploads when Care is off.
 --
--- Run this file in the Supabase SQL editor, after db/plus.sql. Safe to run
--- again.
+-- Run this file in the Supabase SQL editor, after db/plus.sql and
+-- db/listing.sql. Safe to run again.
 --
 -- Care is on while the account has a plus_subs row whose `until` is in the
 -- future. These rules run in the database, so an old app or a direct call
@@ -93,9 +93,11 @@ create policy "care updates own state" on public.app_state
 
 -- 2. File uploads ------------------------------------------------------------
 --
--- Uploads to the two file buckets need Care as well. Old upload rules that
--- mention these buckets are removed, so a direct call cannot use them to
--- bypass the new rules. Reading and deleting your own files stays open.
+-- Uploads to the two file buckets need a paid plan: PetLyfe Care for cloud
+-- files, or an active Market listing month for listing photos and proof. Old
+-- upload rules that mention these buckets are removed, so a direct call cannot
+-- use them to bypass the new rules. Reading and deleting your own files stays
+-- open after a plan ends.
 
 do $$
 declare pol record;
@@ -121,7 +123,7 @@ create policy "care media upload" on storage.objects
   with check (
     bucket_id = 'pet-media'
     and (storage.foldername(name))[1] = auth.uid()::text
-    and public.care_active()
+    and (public.care_active() or public.listing_active())
   );
 
 drop policy if exists "care media change" on storage.objects;
@@ -130,12 +132,12 @@ create policy "care media change" on storage.objects
   using (
     bucket_id = 'pet-media'
     and (storage.foldername(name))[1] = auth.uid()::text
-    and public.care_active()
+    and (public.care_active() or public.listing_active())
   )
   with check (
     bucket_id = 'pet-media'
     and (storage.foldername(name))[1] = auth.uid()::text
-    and public.care_active()
+    and (public.care_active() or public.listing_active())
   );
 
 drop policy if exists "care doc upload" on storage.objects;
@@ -144,7 +146,7 @@ create policy "care doc upload" on storage.objects
   with check (
     bucket_id = 'pet-docs'
     and (storage.foldername(name))[1] = auth.uid()::text
-    and public.care_active()
+    and (public.care_active() or public.listing_active())
   );
 
 drop policy if exists "care doc change" on storage.objects;
@@ -153,10 +155,10 @@ create policy "care doc change" on storage.objects
   using (
     bucket_id = 'pet-docs'
     and (storage.foldername(name))[1] = auth.uid()::text
-    and public.care_active()
+    and (public.care_active() or public.listing_active())
   )
   with check (
     bucket_id = 'pet-docs'
     and (storage.foldername(name))[1] = auth.uid()::text
-    and public.care_active()
+    and (public.care_active() or public.listing_active())
   );

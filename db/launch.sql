@@ -1,5 +1,6 @@
 -- Launch work: reports, blocks, email reminders and the file store.
 -- Applied to the PetLyfe project (zlcmtkxebwpalrybwrik) on 11 December 2026.
+-- Needs db/care.sql and db/listing.sql for the paid upload rules.
 -- Safe to run again on a fresh project.
 
 create table if not exists public.forum_reports (
@@ -74,6 +75,9 @@ create policy "change own reminder prefs" on public.reminder_prefs
   for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 
 -- Storage: public media for photos that are shared, private documents for the rest.
+-- Uploads need a paid plan: PetLyfe Care for cloud files, or an active Market
+-- listing month for listing photos and proof. Reading and deleting your own
+-- files stays open after a plan ends.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('pet-media', 'pet-media', true, 8388608, array['image/jpeg','image/png','image/webp','image/gif'])
 on conflict (id) do update set public = true, file_size_limit = 8388608;
@@ -85,11 +89,24 @@ on conflict (id) do update set public = false, file_size_limit = 10485760;
 drop policy if exists "own media upload" on storage.objects;
 create policy "own media upload" on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'pet-media' and (storage.foldername(name))[1] = auth.uid()::text);
+  with check (
+    bucket_id = 'pet-media'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and (public.care_active() or public.listing_active())
+  );
 drop policy if exists "own media change" on storage.objects;
 create policy "own media change" on storage.objects
   for update to authenticated
-  using (bucket_id = 'pet-media' and (storage.foldername(name))[1] = auth.uid()::text);
+  using (
+    bucket_id = 'pet-media'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and (public.care_active() or public.listing_active())
+  )
+  with check (
+    bucket_id = 'pet-media'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and (public.care_active() or public.listing_active())
+  );
 drop policy if exists "own media delete" on storage.objects;
 create policy "own media delete" on storage.objects
   for delete to authenticated
@@ -100,7 +117,11 @@ create policy "media is public" on storage.objects
 drop policy if exists "own doc upload" on storage.objects;
 create policy "own doc upload" on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'pet-docs' and (storage.foldername(name))[1] = auth.uid()::text);
+  with check (
+    bucket_id = 'pet-docs'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and (public.care_active() or public.listing_active())
+  );
 drop policy if exists "own doc read" on storage.objects;
 create policy "own doc read" on storage.objects
   for select to authenticated
