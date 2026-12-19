@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { Segmented } from '../components/ui/Segmented'
-import { SectionTitle } from '../components/ui/SectionTitle'
 import { FriendsTimeline } from './friends/Timeline'
 import { Places } from './friends/Places'
 import { NeighbourhoodScreen } from './NeighbourhoodScreen'
@@ -16,8 +15,7 @@ export function FriendsScreen() {
   const [view, setView] = useState<View>('timeline')
 
   return (
-    <>
-      <SectionTitle>Friends</SectionTitle>
+    <div className="friends-page">
       <Segmented
         options={[
           { value: 'timeline', label: 'Timeline' },
@@ -30,6 +28,6 @@ export function FriendsScreen() {
       {view === 'timeline' && <FriendsTimeline />}
       {view === 'groups' && <NeighbourhoodScreen />}
       {view === 'places' && <Places />}
-    </>
+    </div>
   )
 }

@@ -158,8 +158,6 @@ export function FriendsTimeline() {
         </Card>
       )}
 
-      <UpcomingEvents onStart={startPost} />
-
       <div className="fb-feed-head">
         <b>Latest</b>
         <span className="note">
@@ -313,6 +311,8 @@ export function FriendsTimeline() {
           </Card>
         )
       })}
+
+      <UpcomingEvents onStart={startPost} />
 
       <ImageViewer
         src={preview}

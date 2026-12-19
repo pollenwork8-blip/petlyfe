@@ -12,9 +12,14 @@ const ITEMS: { group: Group; icon: IconName; label: string }[] = [
   { group: 'neighbourhood', icon: 'users', label: 'Friends' },
 ]
 
-type NavProps = { active: Group | null; onSelect: (group: Group) => void }
+type NavProps = {
+  active: Group | null
+  onSelect: (group: Group) => void
+  /** Hidden on Friends while scrolling down so the timeline gets the screen. */
+  minimised?: boolean
+}
 
-export function Nav({ active, onSelect }: NavProps) {
+export function Nav({ active, onSelect, minimised = false }: NavProps) {
   const { session } = usePet()
   const { forums, userId } = useCommunity()
   const seen = useForumSeen()
@@ -27,7 +32,11 @@ export function Nav({ active, onSelect }: NavProps) {
       : 0
 
   return (
-    <nav aria-label="Main">
+    <nav
+      aria-label="Main"
+      className={minimised ? 'min' : undefined}
+      aria-hidden={minimised || undefined}
+    >
       <div>
         {ITEMS.map((item) => {
           const on = item.group === active

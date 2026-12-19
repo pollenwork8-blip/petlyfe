@@ -9,8 +9,9 @@ html{scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
 .app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 16px calc(112px + env(safe-area-inset-bottom,0px))}
 /* The app bar is solid and reaches the app's side padding, so nothing scrolls
    through it or past its edges. The top padding holds the notch inset. */
-header{position:sticky;top:0;z-index:5;padding:calc(16px + env(safe-area-inset-top,0px)) 0 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg)}
+header{position:sticky;top:0;z-index:5;padding:calc(16px + env(safe-area-inset-top,0px)) 0 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--bg);transition:transform .22s ease,opacity .22s ease}
 header::before{content:"";position:absolute;inset:0 -16px;background:var(--bg);z-index:-1}
+.app.chrome-min header{transform:translateY(-120%);opacity:0;pointer-events:none}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .av{width:42px;height:42px;border-radius:50%;background:var(--acc-soft);color:var(--ink);display:grid;place-items:center;font-size:21px;flex:none;box-shadow:inset 0 0 0 1px rgba(20,92,66,.18);overflow:hidden}
 .av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
@@ -79,7 +80,8 @@ label{display:block;font-size:12px;font-weight:700;color:var(--mute);letter-spac
 .breed-empty{margin:0;padding:10px 8px;color:var(--mute);font-size:12.5px;line-height:1.5}
 
 textarea{min-height:92px;resize:vertical;line-height:1.55;font-size:12.5px}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(452px,calc(100% - 24px));z-index:6;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border-radius:26px;box-shadow:var(--shadow-pop),inset 0 0 0 1px var(--card-edge);padding:6px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(452px,calc(100% - 24px));z-index:6;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border-radius:26px;box-shadow:var(--shadow-pop),inset 0 0 0 1px var(--card-edge);padding:6px;transition:transform .22s ease,opacity .22s ease}
+nav.min{transform:translate(-50%,calc(100% + 24px));opacity:0;pointer-events:none}
 nav div{display:flex;gap:2px}
 nav button{flex:1;min-height:48px;background:none;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;font-weight:700;padding:6px 2px 5px;border-radius:12px;letter-spacing:.01em;touch-action:manipulation;transition:color .15s ease,background-color .15s ease}
 nav .nav-ic{position:relative;display:grid;place-items:center;width:28px;height:28px;border-radius:10px}
@@ -364,6 +366,10 @@ a.btn:hover{filter:brightness(.97)}
 .fb-groupbar-meta svg{flex:none}
 .fb-leave{flex:none;padding:7px 10px;background:var(--bg);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line);font-size:11.5px;font-weight:700;border-radius:9px}
 .fb-feed-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 2px 8px}
+.friends-page .seg{margin:2px 0 0;padding:3px;border-radius:14px}
+.friends-page .seg button{min-height:34px;padding:5px 6px;font-size:12px}
+.friends-page .fb-composer{margin-top:8px}
+.friends-page .fb-feed-head{margin:10px 2px 6px}
 .fb-feed-head b{font-family:var(--font-head);font-size:15px;letter-spacing:-.01em}
 .fb-av{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;flex:none;background:var(--acc-soft);color:var(--ink);font-size:13px;font-weight:700}
 .fb-av.sm{width:27px;height:27px;font-size:11px}

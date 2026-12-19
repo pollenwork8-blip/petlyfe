@@ -165,6 +165,8 @@ export function App() {
   const [recent, setRecent] = useState<Partial<Record<Group, Tab>>>({})
   // Set when another screen opens Safety at a particular section.
   const [safetyTarget, setSafetyTarget] = useState<string | null>(null)
+  // On Friends, the top bar and bottom nav step aside while reading the feed.
+  const [chromeMin, setChromeMin] = useState(false)
   const group = groupOf(tab)
   const sections = group ? SECTIONS[group] : []
 
@@ -182,6 +184,33 @@ export function App() {
     }
     if (group) setRecent((prev) => (prev[group] === tab ? prev : { ...prev, [group]: tab }))
   }, [tab, group])
+
+  // The Friends timeline gets the full screen: scrolling down minimises the top
+  // bar and bottom nav, and scrolling up or reaching the top brings them back.
+  useEffect(() => {
+    if (tab !== 'neighbourhood') {
+      setChromeMin(false)
+      return
+    }
+    let last = window.scrollY
+    let frame = 0
+    const onScroll = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(() => {
+        frame = 0
+        const now = window.scrollY
+        if (now < 72) setChromeMin(false)
+        else if (now > last + 8) setChromeMin(true)
+        else if (now < last - 8) setChromeMin(false)
+        last = now
+      })
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      if (frame) window.cancelAnimationFrame(frame)
+    }
+  }, [tab])
 
   // A sitter has no account and no install, so the care page opens before
   // both checks. Only the token in the link decides what it shows.
@@ -327,7 +356,7 @@ export function App() {
 
   return (
     <>
-      <div className="app">
+      <div className={chromeMin ? 'app chrome-min' : 'app'}>
         <Header
           active={tab}
           onOpenProfile={() => setTab('profile')}
@@ -389,7 +418,7 @@ export function App() {
           </Suspense>
         </main>
       </div>
-      <Nav active={group} onSelect={goToGroup} />
+      <Nav active={group} onSelect={goToGroup} minimised={chromeMin} />
       {tour && (
         <Walkthrough
           mode={tour}
