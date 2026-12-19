@@ -114,7 +114,7 @@ export default async function handler(req: any, res: any) {
   try {
     // A Complete payment is final: a later Error or Abandoned must not undo it.
     const current = await fetch(
-      `${url}/rest/v1/ozow_payments?select=reference,status,user_id&reference=eq.${encodeURIComponent(reference)}`,
+      `${url}/rest/v1/ozow_payments?select=reference,status,user_id,amount&reference=eq.${encodeURIComponent(reference)}`,
       { headers },
     )
     if (!current.ok) {
@@ -126,12 +126,40 @@ export default async function handler(req: any, res: any) {
     const rows = (await current.json().catch(() => [])) as {
       status?: string
       user_id?: string | null
+      amount?: number | string | null
     }[]
     const before = Array.isArray(rows) ? rows[0] : undefined
     const paid = Array.isArray(rows) && rows.some((row) => row.status === 'Complete')
     if (paid && status !== 'Complete') {
       res.status(200).json({ ok: true })
       return
+    }
+
+    // The paid amount and currency must match what the server asked for before
+    // any time is added. Every PetLyfe payment starts in rand. A mismatch is
+    // refused before the row is marked Complete, so a later valid message can
+    // still be handled and a wrong amount never shows as paid.
+    if (status === 'Complete' && before) {
+      const paidAmount = Number(body.Amount)
+      const storedAmount = Number(before.amount)
+      const matches =
+        Number.isFinite(paidAmount) &&
+        Number.isFinite(storedAmount) &&
+        Math.round(paidAmount * 100) === Math.round(storedAmount * 100) &&
+        (body.CurrencyCode ?? '').trim().toUpperCase() === 'ZAR'
+      if (!matches) {
+        console.error(
+          'ozow notify mismatch',
+          reference,
+          'paid',
+          body.Amount,
+          body.CurrencyCode || '-',
+          'stored',
+          before.amount,
+        )
+        res.status(400).json({ error: 'paid amount or currency does not match the payment' })
+        return
+      }
     }
 
     const response = await fetch(
