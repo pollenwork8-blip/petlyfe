@@ -165,6 +165,8 @@ export function App() {
   const [recent, setRecent] = useState<Partial<Record<Group, Tab>>>({})
   // Set when another screen opens Safety at a particular section.
   const [safetyTarget, setSafetyTarget] = useState<string | null>(null)
+  // Set when the profile opens Account straight at Billing.
+  const [accountTarget, setAccountTarget] = useState<string | null>(null)
   // On Friends, the top bar and bottom nav step aside while reading the feed.
   const [chromeMin, setChromeMin] = useState(false)
   const group = groupOf(tab)
@@ -176,7 +178,7 @@ export function App() {
   }, [state.acct.haptics])
 
   useEffect(() => {
-    if (!safetyTarget) window.scrollTo(0, 0)
+    if (!safetyTarget && !accountTarget) window.scrollTo(0, 0)
     try {
       localStorage.setItem(TAB_KEY, tab)
     } catch {
@@ -384,6 +386,10 @@ export function App() {
                     setTab('safety')
                   }}
                   onOpenTab={setTab}
+                  onOpenBilling={() => {
+                    setAccountTarget('account-payments')
+                    setTab('settings')
+                  }}
                 />
               )}
               {tab === 'vax' && <VaccinesScreen />}
@@ -404,6 +410,8 @@ export function App() {
               {tab === 'settings' && (
             <AccountScreen
               email={signedIn}
+              target={accountTarget}
+              onTargetDone={() => setAccountTarget(null)}
               onStartTour={(mode) => {
                 setTab(mode === 'business' ? 'market' : 'activity')
                 setTour(mode)

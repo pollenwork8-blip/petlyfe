@@ -40,7 +40,7 @@ const JUMP = [
   { id: 'care', label: 'Care' },
   { id: 'account-alerts', label: 'Alerts' },
   { id: 'account-app', label: 'App' },
-  { id: 'account-payments', label: 'Payments' },
+  { id: 'account-payments', label: 'Billing' },
   { id: 'account-data', label: 'Data' },
 ]
 
@@ -56,9 +56,18 @@ type AccountScreenProps = {
   onSignOut: () => void
   /** Open the short walkthrough again from the App section. */
   onStartTour?: (mode: 'pet' | 'business') => void
+  /** A section to open on arrival, e.g. Billing from the profile. */
+  target?: string | null
+  onTargetDone?: () => void
 }
 
-export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenProps) {
+export function AccountScreen({
+  email,
+  onSignOut,
+  onStartTour,
+  target,
+  onTargetDone,
+}: AccountScreenProps) {
   const { state, session, update, signOut, resetAccountOnline } = usePet()
   const { notify } = useToast()
   const plan = usePlan()
@@ -79,6 +88,23 @@ export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenPr
       live = false
     }
   }, [])
+
+  // A link from another screen can open one section directly, such as Billing.
+  // Repeat the scroll while the cards above settle, then clear the target.
+  useEffect(() => {
+    if (!target) return
+    const timers = [
+      window.setTimeout(() => jumpTo(target), 0),
+      window.setTimeout(() => jumpTo(target), 450),
+      window.setTimeout(() => {
+        jumpTo(target)
+        onTargetDone?.()
+      }, 1000),
+    ]
+    return () => timers.forEach((timer) => window.clearTimeout(timer))
+    // The target is set once when the screen opens; the callback is not a trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target])
   const account = state.acct
   const initial = (account.owner || email).trim().charAt(0).toUpperCase()
 
@@ -284,7 +310,7 @@ export function AccountScreen({ email, onSignOut, onStartTour }: AccountScreenPr
       </div>
 
       <div id="account-payments" className="jump-target">
-        <SectionTitle>Purchases</SectionTitle>
+        <SectionTitle>Billing</SectionTitle>
         <BillingCard />
       </div>
 

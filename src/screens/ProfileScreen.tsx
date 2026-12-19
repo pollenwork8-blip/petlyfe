@@ -18,6 +18,7 @@ import { hasPetProfile, petName } from '../lib/pet'
 import { loadPet } from '../lib/storage'
 import { usePet } from '../store/PetStore'
 import type { FileData, Tab } from '../types'
+import { BillingCard } from './account/BillingCard'
 import { SitterLinkPanel } from './SitterLinkPanel'
 import { TodayCard } from './TodayCard'
 import { PassportBadges } from './profile/PassportBadges'
@@ -27,9 +28,11 @@ const GENDERS = ['Female', 'Male']
 type ProfileScreenProps = {
   onOpenLostAlert: () => void
   onOpenTab: (tab: Tab) => void
+  /** Open the full Billing section in Account. */
+  onOpenBilling: () => void
 }
 
-export function ProfileScreen({ onOpenLostAlert, onOpenTab }: ProfileScreenProps) {
+export function ProfileScreen({ onOpenLostAlert, onOpenTab, onOpenBilling }: ProfileScreenProps) {
   const { state, update, addPet } = usePet()
   const { notify } = useToast()
   const pet = state.pet
@@ -408,6 +411,7 @@ export function ProfileScreen({ onOpenLostAlert, onOpenTab }: ProfileScreenProps
       {sitterOpen && (
         <SitterLinkPanel petId={state.active} onClose={() => setSitterOpen(false)} />
       )}
+      <BillingCard compact onManage={onOpenBilling} />
       <IdCard />
       {deletePet && (
         <Card>

@@ -575,7 +575,7 @@ a.btn:hover{filter:brightness(.97)}
 .jump::-webkit-scrollbar{display:none}
 .jump-chip{flex:none;font-size:11.5px;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--card);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
 .jump-chip:not(:disabled):hover{filter:none;background:var(--acc-soft);color:var(--ink)}
-.jump-target{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 106px)}
+.jump-target{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 124px)}
 
 /* Market */
 .market-cover{margin:0 -14px;overflow:hidden;border-radius:0 0 20px 20px;background:var(--bg)}
@@ -648,6 +648,11 @@ a.btn:hover{filter:brightness(.97)}
 .bill-what .note{display:block;margin-top:2px;overflow-wrap:anywhere}
 .bill-money{display:grid;justify-items:end;gap:3px;flex:none}
 .bill-money b{font-size:13.5px}
+.bill-plan{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 10px;border-bottom:1px solid var(--line)}
+.bill-plan b{display:block;margin-top:2px;font-size:13.5px;font-weight:700;line-height:1.3}
+.bill-pending{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--acc-soft);font-size:12px;font-weight:600;line-height:1.45}
+.bill-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+.bill-actions button{flex:none}
 .market-filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:11px 0 2px}
 .market-filter-pick{display:flex;align-items:center;gap:8px;flex:1 1 210px;min-width:0}
 .market-filter-pick>.k{flex:none;margin:0}
@@ -1039,12 +1044,28 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .wx-svg{display:block;width:100%;height:100%}
 @keyframes wx-spin{to{transform:rotate(360deg)}}
 @keyframes wx-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes wx-sun-pulse{0%,100%{opacity:.88;transform:scale(.97)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes wx-twinkle{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes wx-rainfall{0%{opacity:0;transform:translateY(-7px)}20%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+@keyframes wx-snowfall{0%{opacity:0;transform:translateY(-6px)}25%{opacity:1}100%{opacity:0;transform:translateY(10px)}}
+@keyframes wx-fog-drift{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+@keyframes wx-bolt{0%,84%,100%{opacity:.85}87%{opacity:1}90%{opacity:.35}93%{opacity:1}}
 @media (prefers-reduced-motion:no-preference){
 .wx-spin{transform-origin:48px 48px;animation:wx-spin 36s linear infinite}
 .wx-bob{animation:wx-float 5.5s ease-in-out infinite}
+.wx-sun{transform-box:fill-box;transform-origin:center;animation:wx-sun-pulse 4.2s ease-in-out infinite}
+.wx-twinkle{animation:wx-twinkle 3.6s ease-in-out infinite}
+.wx-rain path{animation:wx-rainfall 1.15s linear infinite}
+.wx-rain path:nth-child(2){animation-delay:-.38s}
+.wx-rain path:nth-child(3){animation-delay:-.76s}
+.wx-fog path{animation:wx-fog-drift 3.8s ease-in-out infinite}
+.wx-fog path:nth-child(2){animation-delay:-1.2s;animation-duration:4.6s}
+.wx-fog path:nth-child(3){animation-delay:-2.4s;animation-duration:5.4s}
+.wx-flake{animation:wx-snowfall 2.8s ease-in-out infinite}
+.wx-flake:nth-child(2){animation-delay:-.9s}
+.wx-flake:nth-child(3){animation-delay:-1.8s}
+.wx-bolt{animation:wx-bolt 5.2s ease-in-out infinite}
 }
-.today-x{position:absolute;top:22px;right:20px;flex:none;border:0;background:none;color:color-mix(in srgb,var(--ink) 55%,transparent);font-size:21px;line-height:1;padding:0 2px;cursor:pointer;box-shadow:none;z-index:1}
-.today-x:hover{filter:none;color:var(--ink)}
 .today-title{font-family:var(--font-head);font-size:17px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:13px 0 4px;overflow-wrap:anywhere}
 .today-list{display:grid;margin-top:2px}
 .today-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:none;color:var(--ink);font-weight:600;text-align:left;cursor:pointer;box-shadow:none}

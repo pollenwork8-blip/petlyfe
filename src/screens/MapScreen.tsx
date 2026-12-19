@@ -300,7 +300,7 @@ export function MapScreen({ onOpenProfile, onOpenTab }: MapScreenProps) {
           <div className="metric-top">
             <div className="k with-ic">
               <Icon name="pin" size={12} />
-              <span>Tuya tracker (test)</span>
+              <span>Tracker</span>
             </div>
             <Tag>{tuyaReady ? 'Ready' : 'Not set up'}</Tag>
           </div>

@@ -28,17 +28,6 @@ const MAX_ROWS = 3
 /** Monday first, the same weekday rule the weekly plan uses. */
 const dayIndex = (date: Date): number => (date.getDay() + 6) % 7
 
-/** The day this account closed the card, kept on the phone so it works offline. */
-const offKey = (who: string): string => 'petlyfe.today.off.' + who
-
-function readOff(who: string): string {
-  try {
-    return localStorage.getItem(offKey(who)) ?? ''
-  } catch {
-    return ''
-  }
-}
-
 function dueLabel(left: number): string {
   if (left < 0) {
     const days = Math.abs(left)
@@ -93,7 +82,7 @@ function Moon() {
 
 function Stars() {
   return (
-    <g fill={MOON}>
+    <g className="wx-twinkle" fill={MOON}>
       <path d="M23 22l1.7 4.4 4.4 1.7-4.4 1.7L23 34.2l-1.7-4.4-4.4-1.7 4.4-1.7L23 22Z" />
       <circle cx="78" cy="22" r="1.9" />
       <circle cx="84" cy="36" r="1.3" />
@@ -106,10 +95,10 @@ function WeatherArt({ kind }: { kind: WeatherKind }) {
   return (
     <svg className="wx-svg" viewBox="0 0 96 96" width="88" height="88" aria-hidden="true">
       {kind === 'sun' && (
-        <>
+        <g className="wx-sun">
           <SunRays />
           <circle cx="48" cy="48" r="18" fill={SUN} />
-        </>
+        </g>
       )}
       {kind === 'moon' && (
         <>
@@ -121,9 +110,11 @@ function WeatherArt({ kind }: { kind: WeatherKind }) {
       )}
       {kind === 'partly' && (
         <>
-          <circle cx="36" cy="34" r="12" fill={SUN} />
-          <g stroke={SUN} strokeWidth="3.6" strokeLinecap="round">
-            <path d="M36 12v5M14 34h5M21.5 19.5l3.2 3.2M50.5 19.5l-3.2 3.2" />
+          <g className="wx-sun">
+            <circle cx="36" cy="34" r="12" fill={SUN} />
+            <g stroke={SUN} strokeWidth="3.6" strokeLinecap="round">
+              <path d="M36 12v5M14 34h5M21.5 19.5l3.2 3.2M50.5 19.5l-3.2 3.2" />
+            </g>
           </g>
           <g className="wx-bob">
             <Cloud x={2} y={10} scale={0.84} />
@@ -151,8 +142,10 @@ function WeatherArt({ kind }: { kind: WeatherKind }) {
           <g className="wx-bob">
             <Cloud y={-13} scale={0.78} />
           </g>
-          <g stroke={CLOUD} strokeWidth="4.6" strokeLinecap="round">
-            <path d="M26 72h44M33 81h36M40 90h24" />
+          <g className="wx-fog" stroke={CLOUD} strokeWidth="4.6" strokeLinecap="round">
+            <path d="M26 72h44" />
+            <path d="M33 81h36" />
+            <path d="M40 90h24" />
           </g>
         </>
       )}
@@ -161,8 +154,10 @@ function WeatherArt({ kind }: { kind: WeatherKind }) {
           <g className="wx-bob">
             <Cloud y={-13} scale={0.78} />
           </g>
-          <g stroke={RAIN} strokeWidth="4" strokeLinecap="round">
-            <path d="M36 70l-3 10M50 70l-3 10M64 70l-3 10" />
+          <g className="wx-rain" stroke={RAIN} strokeWidth="4" strokeLinecap="round">
+            <path d="M36 70l-3 10" />
+            <path d="M50 70l-3 10" />
+            <path d="M64 70l-3 10" />
           </g>
         </>
       )}
@@ -172,9 +167,9 @@ function WeatherArt({ kind }: { kind: WeatherKind }) {
             <Cloud y={-13} scale={0.78} />
           </g>
           <g fill={CLOUD} stroke={CLOUD_EDGE} strokeWidth="1.4">
-            <circle cx="36" cy="73" r="4" />
-            <circle cx="50" cy="84" r="4" />
-            <circle cx="64" cy="73" r="4" />
+            <circle className="wx-flake" cx="36" cy="73" r="4" />
+            <circle className="wx-flake" cx="50" cy="84" r="4" />
+            <circle className="wx-flake" cx="64" cy="73" r="4" />
           </g>
         </>
       )}
@@ -183,7 +178,9 @@ function WeatherArt({ kind }: { kind: WeatherKind }) {
           <g className="wx-bob">
             <Cloud y={-15} scale={0.78} />
           </g>
-          <path d="M52 60 42 76h7l-3 12 12-16h-7l4-12Z" fill={SUN} />
+          <g className="wx-bolt">
+            <path d="M52 60 42 76h7l-3 12 12-16h-7l4-12Z" fill={SUN} />
+          </g>
         </>
       )}
     </svg>
@@ -199,23 +196,16 @@ type TodayCardProps = {
  * Today card on the home screen. On a new day it greets the owner by name
  * beside a small weather drawing, then shows due dates and reminders first,
  * then today's plan, then the pet's age. It reads only what is already on the
- * phone, plus saved weather, so it works offline. The close button hides it
- * until the next day.
+ * phone, plus saved weather, so it works offline.
  */
 export function TodayCard({ onOpen }: TodayCardProps) {
   const { state, session } = usePet()
   const { notify } = useToast()
-  const who = session || state.acct.email || 'local'
   const current = today()
-  const [off, setOff] = useState(() => readOff(who))
   const [wx, setWx] = useState<WeatherNow | null>(() => cachedWeather())
   const [sharing, setSharing] = useState(false)
   const [moment, setMoment] = useState<PetMoment | null>(null)
   const [posting, setPosting] = useState(false)
-
-  useEffect(() => {
-    setOff(readOff(who))
-  }, [who])
 
   useEffect(() => {
     let live = true
@@ -236,8 +226,6 @@ export function TodayCard({ onOpen }: TodayCardProps) {
     return () => document.removeEventListener('keydown', onKey)
   }, [moment])
 
-  if (off === current) return null
-
   const now = new Date()
   const name = petName(state.pet)
   const owner = String(state.acct.owner ?? '').trim()
@@ -249,15 +237,6 @@ export function TodayCard({ onOpen }: TodayCardProps) {
     : hour >= 6 && hour < 18
       ? 'sun'
       : 'moon'
-
-  const dismiss = () => {
-    setOff(current)
-    try {
-      localStorage.setItem(offKey(who), current)
-    } catch {
-      /* storage unavailable: the card stays hidden for this visit */
-    }
-  }
 
   // Overdue dates, dates due today, and dates in the next few days. Dates
   // marked done on the reminders list stay hidden until their date changes.
@@ -366,14 +345,6 @@ export function TodayCard({ onOpen }: TodayCardProps) {
           <WeatherArt kind={art} />
         </div>
       </div>
-      <button
-        type="button"
-        className="today-x"
-        aria-label="Close for today"
-        onClick={dismiss}
-      >
-        ×
-      </button>
 
       {due.length > 0 && (
         <>
