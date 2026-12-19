@@ -3,12 +3,14 @@ import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
+import { latestTaskToday, loggedTaskToday, tasksForDay, useCareTick } from '../lib/careTick'
 import { TIMELINE_ID, addForumPost, getCommunity } from '../lib/community'
-import { age, dleft, today, ymd } from '../lib/format'
+import { age, dleft } from '../lib/format'
 import { Icon } from '../lib/icons'
 import type { PetMoment } from '../lib/momentShare'
 import { petName } from '../lib/pet'
 import { allRecords } from '../lib/records'
+import { careStreak } from '../lib/streak'
 import {
   cachedWeather,
   refreshWeather,
@@ -18,15 +20,15 @@ import {
   type WeatherNow,
 } from '../lib/weather'
 import { usePet } from '../store/PetStore'
-import type { Tab } from '../types'
+import type { Tab, WeekTask } from '../types'
 
 /** Days ahead that still count as coming up on the Today card. */
 const SOON_DAYS = 7
 /** Most rows the card lists before it points to the full list. */
 const MAX_ROWS = 3
 
-/** Monday first, the same weekday rule the weekly plan uses. */
-const dayIndex = (date: Date): number => (date.getDay() + 6) % 7
+const clock = (iso: string): string =>
+  new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
 
 function dueLabel(left: number): string {
   if (left < 0) {
@@ -201,8 +203,9 @@ type TodayCardProps = {
 export function TodayCard({ onOpen }: TodayCardProps) {
   const { state, session } = usePet()
   const { notify } = useToast()
-  const current = today()
+  const tickTask = useCareTick()
   const [wx, setWx] = useState<WeatherNow | null>(() => cachedWeather())
+  const [popped, setPopped] = useState<number | null>(null)
   const [sharing, setSharing] = useState(false)
   const [moment, setMoment] = useState<PetMoment | null>(null)
   const [posting, setPosting] = useState(false)
@@ -248,13 +251,17 @@ export function TodayCard({ onOpen }: TodayCardProps) {
     })
     .sort((a, b) => a.next.localeCompare(b.next))
 
-  const tasks = (state.week ?? []).filter((task) => task.day === dayIndex(now))
-  const isDone = (id: number): boolean =>
-    (state.log ?? []).some((entry) => {
-      if (entry.task !== id) return false
-      const when = new Date(entry.t)
-      return !Number.isNaN(when.getTime()) && ymd(when) === current
-    })
+  const tasks = tasksForDay(state.week ?? [], now)
+  const doneTasks = tasks.filter((task) => loggedTaskToday(state.log, task.id, now)).length
+  const streak = careStreak(state.log, now)
+  const streakTitle = streak.active
+    ? streak.careDays + (streak.careDays === 1 ? ' care day in a row' : ' care days in a row')
+    : 'Start a gentle streak'
+  const streakNote = !streak.active
+    ? 'Tick a task to begin'
+    : streak.todayLogged
+      ? 'Today is in'
+      : 'Tick a task to keep it going'
 
   const ageText = state.pet.birthday ? age(state.pet.birthday) : ''
 
@@ -268,6 +275,12 @@ export function TodayCard({ onOpen }: TodayCardProps) {
     : due[0]?.left === 0
       ? 'Due today'
       : 'Coming up soon'
+
+  const tick = (task: WeekTask) => {
+    setPopped(task.id)
+    window.setTimeout(() => setPopped((current) => (current === task.id ? null : current)), 500)
+    tickTask(task)
+  }
 
   /** Build the milestone card, then let the owner check it before posting. */
   const shareAge = async () => {
@@ -331,6 +344,13 @@ export function TodayCard({ onOpen }: TodayCardProps) {
       <div className="today-hero">
         <div className="today-hero-copy">
           <div className="today-greet">{greeting}</div>
+          <div className={'today-streak' + (streak.active ? ' is-on' : '')} role="status">
+            <span className="today-streak-ic" aria-hidden="true">
+              <Icon name={streak.active ? 'paw' : 'sparkle'} size={12} />
+            </span>
+            <b>{streakTitle}</b>
+            <span className="today-streak-sub">{streakNote}</span>
+          </div>
           <div className="k with-ic today-date">
             <Icon name="clock" size={12} />
             <span>Today · {headDate}</span>
@@ -373,19 +393,45 @@ export function TodayCard({ onOpen }: TodayCardProps) {
 
       {tasks.length > 0 && (
         <>
-          <div className="today-title">Today’s plan</div>
+          <div className="today-title-row">
+            <div className="today-title">Today’s plan</div>
+            <span className="today-count">
+              {doneTasks} of {tasks.length} done
+            </span>
+          </div>
           <div className="today-list">
             {tasks.slice(0, MAX_ROWS).map((task) => {
-              const done = isDone(task.id)
+              const entry = latestTaskToday(state.log, task.id, now)
+              const done = Boolean(entry)
               return (
                 <button
                   key={task.id}
                   type="button"
-                  className="today-row"
-                  onClick={() => onOpen('activity')}
+                  className={
+                    'today-row today-tick' +
+                    (done ? ' is-done' : '') +
+                    (popped === task.id ? ' is-pop' : '')
+                  }
+                  aria-pressed={done}
+                  aria-label={
+                    done
+                      ? task.what + ' logged today. Tap to log it again'
+                      : 'Log ' + task.what + ' now'
+                  }
+                  onClick={() => tick(task)}
                 >
-                  <span className="today-what">{task.what}</span>
-                  {done && <Tag>Done</Tag>}
+                  <span className="today-tick-ic" aria-hidden="true">
+                    <Icon name="paw" size={14} />
+                  </span>
+                  <span className="today-tick-copy">
+                    <span className="today-what">{task.what}</span>
+                    <span className="today-tick-when">
+                      {entry ? clock(entry.t) + ' · logged' : 'Tap to log'}
+                    </span>
+                  </span>
+                  <span className="today-tick-check" aria-hidden="true">
+                    {done ? '✓' : '+'}
+                  </span>
                 </button>
               )
             })}

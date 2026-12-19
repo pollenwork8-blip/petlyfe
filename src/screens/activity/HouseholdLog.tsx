@@ -3,37 +3,20 @@ import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { SectionTitle } from '../../components/ui/SectionTitle'
 import { Note, Tag } from '../../components/ui/Tag'
-import { useToast } from '../../components/ui/Toast'
-import { careReaction, labelForEntry, logTone, taskLook } from '../../lib/careLog'
+import { dayIndex, latestTaskToday, loggedTaskToday, sameDay, useCareTick } from '../../lib/careTick'
+import { labelForEntry, logTone, taskLook } from '../../lib/careLog'
 import { Icon } from '../../lib/icons'
 import { petName } from '../../lib/pet'
 import { pullSitterTicks } from '../../lib/sitter'
 import { usePet } from '../../store/PetStore'
-import type { LogEntry, WeekTask } from '../../types'
+import type { WeekTask } from '../../types'
 import { CareCalendar } from '../records/CareCalendar'
 import { CareStreak } from './CareStreak'
 import { WeeklyPlan } from './WeeklyPlan'
 import { WeeklyRecap } from './WeeklyRecap'
 
-/** The weekday the weekly plan uses: 0 is Monday and 6 is Sunday. */
-const dayIndex = (date: Date): number => (date.getDay() + 6) % 7
-
 const WEEK_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 const WEEK_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-
-/** The most recent entry of one plan task, whatever order the stored log has. */
-const latestForTask = (entries: LogEntry[], id: number): LogEntry | null =>
-  entries.reduce<LogEntry | null>(
-    (newest, entry) => (entry.task === id && (!newest || entry.t > newest.t) ? entry : newest),
-    null,
-  )
-
-/** A tick belongs to the day it was earned: yesterday's tap is not today's. */
-const sameDay = (iso: string): boolean =>
-  new Date(iso).toDateString() === new Date().toDateString()
-
-const loggedTaskToday = (entries: LogEntry[], id: number): boolean =>
-  entries.some((entry) => entry.task === id && sameDay(entry.t))
 
 /** A short, clear date for the log: “12 Dec 2026”. */
 const shortDate = (date: Date): string =>
@@ -41,9 +24,6 @@ const shortDate = (date: Date): string =>
 
 const clock = (iso: string): string =>
   new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
-
-/** The log holds enough days to look back through, not only this morning. */
-const LOG_LIMIT = 200
 
 type SlideProps = {
   id: string
@@ -89,8 +69,8 @@ function Slide({ id, label, active, onEnter, contentRef, children }: SlideProps)
  * swipe to the right, and the weekly plan one swipe more.
  */
 export function HouseholdLog() {
-  const { state, update, session, applySitterTicks } = usePet()
-  const { notify } = useToast()
+  const { state, session, applySitterTicks } = usePet()
+  const tickTask = useCareTick()
   const who = state.acct.owner.trim() || 'You'
   const todayTasks = state.week.filter((task) => task.day === dayIndex(new Date()))
   // The tile that was just tapped, so every tap replays the press animation
@@ -166,23 +146,9 @@ export function HouseholdLog() {
   }
 
   const logTask = (task: WeekTask) => {
-    const entry: LogEntry = { t: new Date().toISOString(), who, what: task.what, task: task.id }
     setPopped(task.id)
     window.setTimeout(() => setPopped((current) => (current === task.id ? null : current)), 500)
-    update((draft) => {
-      draft.log.unshift(entry)
-      draft.log = draft.log.slice(0, LOG_LIMIT)
-    })
-    notify(task.what + ' logged. ' + careReaction(petName(state.pet), task.what, state.log.length), {
-      label: 'Undo',
-      run: () =>
-        update((draft) => {
-          const index = draft.log.findIndex(
-            (item) => item.t === entry.t && item.what === entry.what && item.task === task.id,
-          )
-          if (index >= 0) draft.log.splice(index, 1)
-        }),
-    })
+    tickTask(task)
   }
 
   // History keeps today only: older days sit on the calendar, one swipe away.
@@ -280,7 +246,7 @@ export function HouseholdLog() {
                 style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))', gap: 10 }}
               >
                 {todayTasks.map((task) => {
-                  const entry = latestForTask(state.log, task.id)
+                  const entry = latestTaskToday(state.log, task.id)
                   const look = taskLook(task.what)
                   return (
                     <div key={task.id}>

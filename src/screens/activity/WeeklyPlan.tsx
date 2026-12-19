@@ -5,10 +5,8 @@ import { Field, Input } from '../../components/ui/Field'
 import { SectionTitle } from '../../components/ui/SectionTitle'
 import { Note } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
-import { careReaction } from '../../lib/careLog'
-import { petName } from '../../lib/pet'
+import { dayIndex, latestTaskToday, useCareTick } from '../../lib/careTick'
 import { usePet } from '../../store/PetStore'
-import type { LogEntry } from '../../types'
 
 /** Monday first, so the plan reads the way a week is worked. */
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -22,17 +20,8 @@ const DAY_NAMES = [
   'Sunday',
 ]
 
-/** The weekday the plan uses: 0 is Monday and 6 is Sunday. */
-const dayIndex = (date: Date): number => (date.getDay() + 6) % 7
-
-const sameDay = (iso: string): boolean =>
-  new Date(iso).toDateString() === new Date().toDateString()
-
 const clock = (iso: string): string =>
   new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
-
-/** The log holds enough days to look back through, not only this morning. */
-const LOG_LIMIT = 200
 
 /**
  * The owner's own weekly plan. Each day holds the tasks that owner set, and a
@@ -42,7 +31,7 @@ const LOG_LIMIT = 200
 export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
   const { state, update } = usePet()
   const { notify } = useToast()
-  const who = state.acct.owner.trim() || 'You'
+  const tickTask = useCareTick()
   const todayIndex = dayIndex(new Date())
   const [day, setDay] = useState(todayIndex)
   const [name, setName] = useState('')
@@ -51,39 +40,7 @@ export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
   const tasks = state.week ?? []
   const shown = tasks.filter((task) => task.day === day)
 
-  /**
-   * The newest entry of one task today, so the row shows when it was logged.
-   * The entry carries the task id, so a task with the same name on another day
-   * does not light this tick.
-   */
-  const loggedToday = (id: number): LogEntry | null =>
-    state.log.reduce<LogEntry | null>(
-      (newest, entry) =>
-        entry.task === id && sameDay(entry.t) && (!newest || entry.t > newest.t)
-          ? entry
-          : newest,
-      null,
-    )
-
-  const doneCount = shown.filter((task) => loggedToday(task.id)).length
-
-  const logTask = (id: number, what: string) => {
-    const entry: LogEntry = { t: new Date().toISOString(), who, what, task: id }
-    update((draft) => {
-      draft.log.unshift(entry)
-      draft.log = draft.log.slice(0, LOG_LIMIT)
-    })
-    notify(what + ' logged. ' + careReaction(petName(state.pet), what, state.log.length), {
-      label: 'Undo',
-      run: () =>
-        update((draft) => {
-          const index = draft.log.findIndex(
-            (item) => item.t === entry.t && item.what === entry.what && item.task === id,
-          )
-          if (index >= 0) draft.log.splice(index, 1)
-        }),
-    })
-  }
+  const doneCount = shown.filter((task) => latestTaskToday(state.log, task.id)).length
 
   const add = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -184,7 +141,7 @@ export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
         ) : (
           <div className="week-list">
             {shown.map((task) => {
-              const entry = loggedToday(task.id)
+              const entry = latestTaskToday(state.log, task.id)
               return (
                 <div className={entry ? 'week-row is-done' : 'week-row'} key={task.id}>
                   <button
@@ -196,7 +153,7 @@ export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
                         ? task.what + ' logged today. Tap to log it again'
                         : 'Log ' + task.what + ' now'
                     }
-                    onClick={() => logTask(task.id, task.what)}
+                    onClick={() => tickTask(task)}
                   >
                     {entry ? '✓' : '+'}
                   </button>
