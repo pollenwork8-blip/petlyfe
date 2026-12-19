@@ -1,5 +1,11 @@
 import type { Order, Tracker } from '../types'
 
+/**
+ * Tracker sales and live tracking are hidden for now. Set this to true to show
+ * the Shop tab, the tracking panel on Activity and the tracker tour step again.
+ */
+export const TRACKER_ENABLED = false
+
 /** The catalogue id of the only device that produces tracking readings. */
 export const TRACKER_PRODUCT = 'tracker'
 

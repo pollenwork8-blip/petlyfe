@@ -15,7 +15,7 @@ grant select on public.launch_waitlist to service_role;
 -- The shop's tracker waitlist: the admin reads it, no browser can.
 grant select on public.waitlist to service_role;
 grant select, insert, delete on public.events to service_role;
-grant select on public.market_enquiries to service_role;
+grant select, insert on public.market_enquiries to service_role;
 
 -- A manual plan month uses the same function the payment notification uses.
 grant execute on function public.grant_plus(uuid, int, text, text) to service_role;

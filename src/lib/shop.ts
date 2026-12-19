@@ -28,6 +28,9 @@ export const TRACKER: ShopProduct = {
   ],
 }
 
+/** The Shop tab is open while the shop itself gets ready. */
+export const SHOP_ENABLED = true
+
 /** The tracker stays on the waitlist until Ozow raises the site's payment limit. */
 export const TRACKER_WAITLIST_ONLY = true
 

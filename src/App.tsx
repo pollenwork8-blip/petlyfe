@@ -16,9 +16,10 @@ import { emailLink, isRecoveryLink, linkError } from './lib/auth'
 import { hasPetProfile } from './lib/pet'
 import { isInstalled } from './lib/install'
 import { LISTINGS_OPEN } from './lib/listing'
+import { SHOP_ENABLED } from './lib/shop'
 import { setHapticsEnabled } from './lib/haptics'
 import { loadPet, TAB_KEY } from './lib/storage'
-import { isTrackerActive } from './lib/tracker'
+import { TRACKER_ENABLED, isTrackerActive } from './lib/tracker'
 import { usePet } from './store/PetStore'
 import type { AppState, Group, Tab } from './types'
 
@@ -69,7 +70,10 @@ const AccountScreen = lazy(() =>
   MODULES.settings().then((m) => ({ default: m.AccountScreen })),
 )
 
-const TABS: Tab[] = ['activity', ...(Object.keys(MODULES) as Tab[])]
+const TABS: Tab[] = [
+  'activity',
+  ...(Object.keys(MODULES) as Tab[]).filter((tab) => SHOP_ENABLED || tab !== 'shop'),
+]
 
 function ScreenSkeleton() {
   return (
@@ -95,7 +99,7 @@ const SECTIONS: Record<Group, Section[]> = {
     { tab: 'files', label: 'Files' },
     { tab: 'claims', label: 'Claims' },
   ],
-  shop: [{ tab: 'shop', label: 'Shop' }],
+  shop: SHOP_ENABLED ? [{ tab: 'shop', label: 'Shop' }] : [],
   market: [{ tab: 'market', label: 'Market' }],
   neighbourhood: [{ tab: 'neighbourhood', label: 'Friends' }],
 }
@@ -120,7 +124,7 @@ function shareToken(): string | null {
 function loadTab(state: AppState): Tab {
   // Activity opens by default once a tracker is active. Other accounts start on
   // the profile, but may return to Activity when they have a pet profile.
-  const tracked = isTrackerActive(state.tracker)
+  const tracked = TRACKER_ENABLED && isTrackerActive(state.tracker)
   const canActivity = tracked || hasPetProfile(state.pet)
   // A business account has no pet to show, so its home is the Market listing card.
   const home: Tab = tracked ? 'activity' : state.acct.kind === 'business' ? 'market' : 'profile'

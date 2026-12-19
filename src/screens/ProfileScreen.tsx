@@ -416,7 +416,7 @@ export function ProfileScreen({ onOpenLostAlert, onOpenTab, onOpenBilling }: Pro
       {deletePet && (
         <Card>
           <div className="k">Delete this pet</div>
-          <Note>Deletes this pet’s records, files and tracker from this device.</Note>
+          <Note>Deletes this pet’s records and files from this device.</Note>
           <div style={{ marginTop: 8 }}>{deletePet}</div>
         </Card>
       )}

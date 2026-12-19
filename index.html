@@ -17,16 +17,8 @@
                   "name": "Is PetLyfe free?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. Records, files, the printable ID card and the lost-pet poster are free. PetLyfe Care is an optional paid plan for cloud saving and email reminders, and the PetLyfe 4G tracker is a separate paid product."
+            "text": "Yes. Records, files, the printable ID card and the lost-pet poster are free. PetLyfe Care is an optional paid plan for cloud saving and email reminders."
           }
-      },
-      {
-        "@type": "Question",
-        "name": "Do I need the tracker to use the app?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No. The app works fully on its own. The tracker adds live location, safe-zone alerts, location history and battery status."
-        }
       },
       {
         "@type": "Question",
@@ -49,15 +41,7 @@
         "name": "Does it work without a connection?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Records, cards and posters work offline. Sending a message on WhatsApp or checking the tracker needs a connection."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "When does the tracker launch, and what does it cost?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "March is the plan, and there is no price yet. The app's Shop takes a collar colour and an email for the waitlist — nothing is charged. We save the email on this device and on our launch list, so we can tell you when the tracker opens. Full details are on the tracker page."
+          "text": "Yes. Records, cards and posters work offline. Sending a message on WhatsApp needs a connection."
         }
       }
     ]
@@ -399,8 +383,8 @@
     .hero-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
       object-position:64% center;filter:contrast(1.12) saturate(1.12) brightness(1.04)}
     /* Real app screens under a tab bar that taps its way through Activity, Pet,
-       Shop, Market and Friends: the tab dips as it is pressed, the highlight
-       moves to it, and the next screen slides in smoothly, four seconds a tab. */
+       Market and Friends: the tab dips as it is pressed, the highlight
+       moves to it, and the next screen slides in smoothly, five seconds a tab. */
     .hero-phone{--tabbar:#FEFDF7;--tabbar-edge:rgba(20,30,20,.07);--tab-page:#FBF4E4;
       --tab-on:#FFECC8;--tab-on-ink:#8A541B;--tab-off:#55534B;
       --shop-bg:#0E5B41;--shop-ink:#FFFDF8;
@@ -417,25 +401,22 @@
         background:#333B2E;box-shadow:0 34px 60px -26px rgba(0,0,0,.85),inset 0 0 0 1px rgba(242,245,238,.2)}
     }
     .hero-screen{width:100%;aspect-ratio:760/1406;overflow:hidden;background:var(--tab-page)}
-    .hero-track{display:flex;width:600%;height:100%;
+    .hero-track{display:flex;width:500%;height:100%;
       animation:hero-track 20s infinite;animation-delay:-1s}
-    .hero-page{display:block;flex:0 0 16.6667%}
+    .hero-page{display:block;flex:0 0 20%}
     .hero-page img{display:block;width:100%;height:auto}
-    .hero-tabbar{position:relative;display:grid;grid-template-columns:repeat(5,1fr);place-items:center;
+    .hero-tabbar{position:relative;display:grid;grid-template-columns:repeat(4,1fr);place-items:center;
       width:100%;aspect-ratio:760/149;padding:0 3.16cqw 2.76cqw;background:var(--tab-page)}
     .hero-tabbar::before{content:"";position:absolute;left:3.16cqw;right:3.16cqw;top:0;height:16.84cqw;
       border-radius:5.26cqw;background:var(--tabbar);
       box-shadow:inset 0 0 0 1px var(--tabbar-edge),0 .4cqw 2cqw rgba(10,20,12,.16)}
     .hero-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
       gap:.7cqw;width:17.1cqw;height:13.16cqw;border-radius:3.16cqw;color:var(--tab-off);
-      animation:hero-tab 20s infinite;animation-delay:calc(var(--i) * 4s - 1.6s)}
+      animation:hero-tab 20s infinite;animation-delay:calc(var(--i) * 5s - 1s)}
     .hero-tab svg{display:block;width:5.79cqw;height:5.79cqw;fill:none;stroke:currentColor;stroke-width:2.1;
       stroke-linecap:round;stroke-linejoin:round}
     .hero-tab svg.fill{fill:currentColor;stroke:none}
     .hero-tab b{font-family:var(--font-head);font-size:3.03cqw;font-weight:700;line-height:1;letter-spacing:-.01em}
-    .hero-shop{display:grid;place-items:center;width:5.79cqw;height:5.79cqw;border-radius:50%;
-      background:var(--shop-bg);color:var(--shop-ink)}
-    .hero-shop svg{width:3.3cqw;height:3.3cqw;stroke-width:2.3}
     @media (prefers-reduced-motion:no-preference){
       .hero-phone{animation:hero-phone-float 7s ease-in-out infinite}
     }
@@ -444,22 +425,21 @@
       50%{transform:translateX(-50%) rotate(-3deg) translateY(-6px)}
     }
     /* The strip holds each screen, then slides to the next as its tab is tapped.
-       The sixth page repeats the first so the wrap-around slide stays seamless. */
+       The fifth page repeats the first so the wrap-around slide stays seamless. */
     @keyframes hero-track{
-      0%,17%{transform:translateX(0);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
-      20%,37%{transform:translateX(-16.6667%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
-      40%,57%{transform:translateX(-33.3333%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
-      60%,77%{transform:translateX(-50%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
-      80%,97%{transform:translateX(-66.6667%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
-      100%{transform:translateX(-83.3333%)}
+      0%,22%{transform:translateX(0);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      25%,47%{transform:translateX(-25%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      50%,72%{transform:translateX(-50%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      75%,97%{transform:translateX(-75%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      100%{transform:translateX(-100%)}
     }
     /* Each tab dips as if pressed, lights up, holds, then hands over as the
        next tab presses at the same moment. */
     @keyframes hero-tab{
       0%{transform:scale(.84);background-color:var(--tab-on);color:var(--tab-on-ink);
         animation-timing-function:cubic-bezier(.3,1.5,.5,1)}
-      2.2%,20%{transform:scale(1);background-color:var(--tab-on);color:var(--tab-on-ink)}
-      20.1%{transform:scale(1);background-color:transparent;color:var(--tab-off)}
+      2.2%,25%{transform:scale(1);background-color:var(--tab-on);color:var(--tab-on-ink)}
+      25.1%{transform:scale(1);background-color:transparent;color:var(--tab-off)}
     }
     @media (prefers-reduced-motion:reduce){
       .hero-track,.hero-tab{animation:none}
@@ -561,6 +541,27 @@
 
     /* ---------- the app promise, a quiet band before the tracker ---------- */
     .product-intro .section-head{margin:0 auto;text-align:center}
+
+    /* ---------- shop opening soon + seller signup ---------- */
+    .shop-soon-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:clamp(22px,4vw,48px);align-items:start}
+    .shop-soon-copy .lede{margin-top:16px;max-width:46ch}
+    .shop-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:26px}
+    .shop-card{background:var(--surface);border-radius:24px;padding:22px;box-shadow:var(--shadow-sm),inset 0 0 0 1px var(--card-edge)}
+    .shop-card h3{font-size:20px}
+    .shop-card p{margin:10px 0 18px;font-size:14px;line-height:1.6;color:var(--muted)}
+    .shop-signup{background:var(--surface);border-radius:26px;padding:clamp(22px,2.6vw,32px);box-shadow:var(--shadow),inset 0 0 0 1px var(--card-edge)}
+    .shop-signup h3{font-size:24px;margin:10px 0 6px}
+    .shop-signup label{display:block;margin-top:13px;font-size:12px;font-weight:700;color:var(--muted)}
+    .shop-signup input,.shop-signup textarea{display:block;width:100%;margin-top:6px;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+    .shop-signup textarea{min-height:86px;resize:vertical}
+    .shop-signup input:focus,.shop-signup textarea:focus{outline:2px solid var(--brand);outline-offset:1px}
+    .shop-signup button{width:100%;margin-top:16px}
+    .shop-form-note{margin:10px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+    .shop-form-note.ok{color:var(--brand);font-weight:700}
+    .shop-form-note.error{color:#B23A26;font-weight:700}
+    @media (prefers-color-scheme:dark){ .shop-form-note.error{color:#FF7A61} }
+    @media (max-width:880px){ .shop-soon-wrap{grid-template-columns:1fr} }
+    @media (max-width:560px){ .shop-cards{grid-template-columns:1fr} }
 
     /* ---------- faq ---------- */
     .faq-sec .section-head{margin:0 auto clamp(22px,3vw,38px);text-align:center}
@@ -774,7 +775,7 @@
         <img class="dk" src="/brand/petlyfe-dark.svg" alt="" aria-hidden="true" width="148" height="27">
       </a>
       <nav class="nav-links">
-        <a class="opt" href="/tracker">Tracker</a>
+        <a class="opt" href="#shop">Shop</a>
         <a class="opt" href="#product">The app</a>
         <a class="opt" href="#how">How it works</a>
         <a class="opt" href="/blog">Blog</a>
@@ -802,9 +803,8 @@
           </div>
           <div class="mega-col">
             <h4>Coming to PetLyfe</h4>
-            <a href="/tracker">4G GPS tracker</a>
+            <a href="#shop">Shop · opening soon</a>
             <span>QR &amp; NFC tags</span>
-            <span>Pet shop</span>
             <span>Sitters &amp; walkers</span>
           </div>
           <div class="mega-col">
@@ -841,7 +841,7 @@
       <button type="button" class="menu-close" id="menuClose" aria-label="Close menu">×</button>
     </div>
     <nav class="menu-links" aria-label="Site">
-      <a href="/tracker">Tracker</a>
+      <a href="#shop">Shop</a>
       <a href="#product">The app</a>
       <a href="#how">How it works</a>
       <a href="/blog">Blog</a>
@@ -890,7 +890,7 @@
               </video>
             </div>
             <div class="hero-phone" role="img"
-              aria-label="The PetLyfe app: the Activity, Pet, Shop, Market and Friends tabs, pressed one after another">
+              aria-label="The PetLyfe app: the Activity, Pet, Market and Friends tabs, pressed one after another">
               <div class="hero-screen" aria-hidden="true">
                 <div class="hero-track">
                   <picture class="hero-page">
@@ -900,10 +900,6 @@
                   <picture class="hero-page">
                     <source media="(prefers-color-scheme: dark)" srcset="/home/app-profile-dark.webp">
                     <img src="/home/app-profile.webp" width="760" height="1555" alt="">
-                  </picture>
-                  <picture class="hero-page">
-                    <source media="(prefers-color-scheme: dark)" srcset="/home/app-shop-dark.webp">
-                    <img src="/home/app-shop.webp" width="760" height="1555" alt="">
                   </picture>
                   <picture class="hero-page">
                     <source media="(prefers-color-scheme: dark)" srcset="/home/app-market-dark.webp">
@@ -929,14 +925,10 @@
                   <b>Pet</b>
                 </span>
                 <span class="hero-tab" style="--i:2">
-                  <span class="hero-shop"><svg viewBox="0 0 24 24"><rect x="5" y="8" width="14" height="12" rx="2.6"/><path d="M9 8V6.4a3 3 0 0 1 6 0V8"/></svg></span>
-                  <b>Shop</b>
-                </span>
-                <span class="hero-tab" style="--i:3">
                   <svg viewBox="0 0 24 24"><path d="M4 9.8 5.5 5h13L20 9.8"/><path d="M5.6 9.8v9.2h12.8V9.8"/><path d="M9.6 19v-4.4h4.8V19"/></svg>
                   <b>Market</b>
                 </span>
-                <span class="hero-tab" style="--i:4">
+                <span class="hero-tab" style="--i:3">
                   <svg viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3"/><path d="M3.6 19.2a5.4 5.4 0 0 1 10.8 0"/><circle cx="16.8" cy="9.4" r="2.3"/><path d="M16.3 14.7a4.4 4.4 0 0 1 4.3 4.5"/></svg>
                   <b>Friends</b>
                 </span>
@@ -970,27 +962,49 @@
       </div>
     </section>
 
-    <!-- tracker -->
-    <section class="section" id="tracker">
+    <!-- shop -->
+    <section class="section" id="shop">
       <div class="wrap">
-        <div class="tracker" data-reveal>
-          <div>
-            <span class="kicker">The PetLyfe 4G Tracker · Launching March</span>
-            <h2>Built for the collar. Connected to the app.</h2>
-            <p class="lede">The PetLyfe tracker attaches to the collar and reports to this app — so a pet that slips out is something you can find, not just worry about.</p>
-            <ul class="tracker-features">
-              <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Location in the PetLyfe app</li>
-              <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Safe-zone alerts</li>
-              <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Location history</li>
-              <li><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg>Battery status</li>
-            </ul>
-            <div class="hero-actions">
-              <a class="btn btn-primary" href="/app?tab=shop">Join the waitlist</a>
+        <div class="shop-soon-wrap" data-reveal>
+          <div class="shop-soon-copy">
+            <span class="kicker">PetLyfe Shop · Opening soon</span>
+            <h2>A new home for pet shopping.</h2>
+            <p class="lede">The PetLyfe Shop opens soon with pet food, toys, treats and everyday care from sellers across South Africa.</p>
+            <div class="shop-cards">
+              <div class="shop-card">
+                <h3>For pet owners</h3>
+                <p>Shopping opens here soon. Keep your pet’s records and your pet’s favourites in one app.</p>
+                <a class="btn btn-primary" href="/app" data-install>Download the app</a>
+              </div>
+              <div class="shop-card">
+                <h3>Are you a pet seller?</h3>
+                <p>Sign up to get listed when the Shop opens. PetLyfe will contact you with the next steps.</p>
+                <a class="btn btn-ghost" href="#seller-signup">Sign up to get listed</a>
+              </div>
             </div>
           </div>
-          <div class="tracker-stage">
-            <img class="tracker-shot" src="/home/tracker.webp" width="976" height="682" loading="lazy" decoding="async"
-              alt="PetLyfe 4G GPS tracker in its lime collar mount, with the charging cable plugged in">
+          <div class="shop-signup" id="seller-signup">
+            <span class="kicker">Sellers · Sign up</span>
+            <h3>Get your shop listed</h3>
+            <form id="sellerForm">
+              <label>Shop or business name
+                <input name="business" required autocomplete="organization" placeholder="e.g. Paws &amp; Claws Pet Shop">
+              </label>
+              <label>Your name
+                <input name="name" required autocomplete="name">
+              </label>
+              <label>Email or phone
+                <input name="contact" required placeholder="you@example.com or 082 123 4567">
+              </label>
+              <label>Town or city (optional)
+                <input name="area" autocomplete="address-level2" placeholder="e.g. Johannesburg">
+              </label>
+              <label>What do you sell?
+                <textarea name="sells" required rows="3" placeholder="Pet food, toys, beds, grooming products…"></textarea>
+              </label>
+              <button class="btn btn-primary" type="submit">Sign up to get listed</button>
+              <p class="shop-form-note" id="sellerNote" role="status"></p>
+            </form>
           </div>
         </div>
       </div>
@@ -1061,11 +1075,7 @@
         <div class="faq" data-reveal>
           <details>
             <summary>Is PetLyfe free?</summary>
-            <p>Yes. Records, files, the printable ID card and the lost-pet poster are free. PetLyfe Care is an optional paid plan for cloud saving and email reminders, and the PetLyfe 4G tracker is a separate paid product.</p>
-          </details>
-          <details>
-            <summary>Do I need the tracker to use the app?</summary>
-            <p>No. The app works fully on its own. The tracker adds live location, safe-zone alerts, location history and battery status.</p>
+            <p>Yes. Records, files, the printable ID card and the lost-pet poster are free. PetLyfe Care is an optional paid plan for cloud saving and email reminders.</p>
           </details>
           <details>
             <summary>Where do my pet’s records live?</summary>
@@ -1077,11 +1087,7 @@
           </details>
           <details>
             <summary>Does it work without a connection?</summary>
-            <p>Yes. Records, cards and posters work offline. Sending a message on WhatsApp or checking the tracker needs a connection.</p>
-          </details>
-          <details>
-            <summary>When does the tracker launch, and what does it cost?</summary>
-            <p>March is the plan, and there is no price yet. The app&#39;s Shop takes a collar colour and an email for the waitlist — nothing is charged. We save the email on this device and on our launch list, so we can tell you when the tracker opens. Full details are on the <a href="/tracker">tracker page</a>.</p>
+            <p>Yes. Records, cards and posters work offline. Sending a message on WhatsApp needs a connection.</p>
           </details>
         </div>
         <p class="faq-more">Want the full guides? Read the <a href="/blog">PetLyfe blog</a> on vaccinations, microchips and lost pets, or make a free <a href="/tools/lost-pet-poster">lost-pet poster</a> in your browser.</p>
@@ -1136,7 +1142,7 @@
           </span>
           <div>
             <h2>Every record your pet needs, in one place.</h2>
-            <p>The app, the collar tracker, your community and PetLyfe Cares — one account for all of it.</p>
+            <p>The app, your community and PetLyfe Cares — one account for all of it.</p>
           </div>
         </div>
         <div class="foot-cta-actions">
@@ -1148,7 +1154,7 @@
           <img class="lt" src="/brand/petlyfe-light.svg" alt="PetLyfe" width="121" height="22">
           <img class="dk" src="/brand/petlyfe-dark.svg" alt="" aria-hidden="true" width="121" height="22">
           <p class="foot-tag">Feel connected with your Pet. Get on PetLyfe</p>
-          <p class="foot-blurb">PetLyfe is a South African pet-tracking and pet-care brand, built and run by PetLyfe Group (Pty) Ltd.</p>
+          <p class="foot-blurb">PetLyfe is a South African pet-care brand, built and run by PetLyfe Group (Pty) Ltd.</p>
         </div>
         <nav class="foot-cols" aria-label="Footer">
           <div>
@@ -1162,9 +1168,8 @@
           </div>
           <div>
             <h4>Coming to PetLyfe</h4>
-            <a href="/tracker">4G GPS tracker</a>
+            <a href="#shop">Shop · opening soon</a>
             <span>QR &amp; NFC tags</span>
-            <span>Pet shop</span>
             <span>Sitters &amp; walkers</span>
           </div>
           <div>
@@ -1182,10 +1187,6 @@
             <a href="/cookies">Cookies &amp; storage</a>
           </div>
         </nav>
-      </div>
-      <div class="foot-note">
-        <p><b>The 4G GPS tracker launches in March.</b> <span>Collar-mounted, 4G LTE and built into the app.</span></p>
-        <a href="/tracker">See the tracker <span aria-hidden="true">→</span></a>
       </div>
       <div class="foot-bottom">
         <p>© 2026 PetLyfe Group (Pty) Ltd (Reg. No. 2026/966363/07). All rights reserved.</p>
@@ -1283,8 +1284,7 @@
     }
 
     // Download buttons: store routing, the install prompt, installed detection
-    // and the install sheet all live in /store-links.js, shared with the
-    // tracker page.
+    // and the install sheet all live in /store-links.js.
   </script>
 
   <script>
@@ -1328,6 +1328,59 @@
           /* storage blocked: the notice simply asks again next visit */
         }
         panel.hidden = true
+      })
+    })()
+  </script>
+
+  <script>
+    // Seller signup on the homepage. The small server route saves the row, so
+    // this page holds no database URL, key or insert logic.
+    ;(() => {
+      const form = document.getElementById('sellerForm')
+      const note = document.getElementById('sellerNote')
+      if (!form || !note) return
+      const button = form.querySelector('button[type="submit"]')
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault()
+        const data = new FormData(form)
+        const payload = {
+          business: String(data.get('business') || '').trim(),
+          name: String(data.get('name') || '').trim(),
+          contact: String(data.get('contact') || '').trim(),
+          area: String(data.get('area') || '').trim(),
+          sells: String(data.get('sells') || '').trim(),
+        }
+        if (!payload.business || !payload.name || !payload.contact || !payload.sells) {
+          note.textContent = 'Please fill in all the required fields.'
+          note.className = 'shop-form-note error'
+          return
+        }
+        button.disabled = true
+        const label = button.textContent
+        button.textContent = 'Sending…'
+        note.textContent = ''
+        note.className = 'shop-form-note'
+        try {
+          const response = await fetch('/api/seller-signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          })
+          if (!response.ok) {
+            const body = await response.json().catch(() => null)
+            throw new Error(body?.error || 'Could not send your signup.')
+          }
+          form.reset()
+          note.textContent = 'Thank you. You are on the seller list. PetLyfe will contact you when seller places open.'
+          note.className = 'shop-form-note ok'
+        } catch (error) {
+          note.textContent =
+            (error && error.message) || 'Could not send your signup. Check your connection and try again.'
+          note.className = 'shop-form-note error'
+        } finally {
+          button.disabled = false
+          button.textContent = label
+        }
       })
     })()
   </script>

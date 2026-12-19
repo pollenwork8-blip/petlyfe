@@ -9,6 +9,7 @@
  *
  * Public routes (no admin key):
  *   launch, launch-alerts, launch-open  the waitlist and launch mail
+ *   seller  one PetLyfe Shop seller signup, saved to the enquiry list
  *   sitter  one active sitter link's care sheet (GET) and a Done tap on
  *           today's task (POST), both by the link's random token
  *
@@ -44,7 +45,7 @@ const env = () => ({
   from: process.env.LAUNCH_FROM ?? process.env.REMINDER_FROM ?? '',
 })
 
-const SELECT = 'id,created_at,business,kind,name,contact,suburb,message,status'
+const SELECT = 'id,created_at,business,groomer_id,kind,name,contact,suburb,message,status'
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 // A country code, then 9 to 15 digits. Spaces, dashes and brackets are allowed
@@ -399,6 +400,59 @@ async function openLaunch(
   }
 }
 
+/**
+ * A PetLyfe Shop seller signup. Both the homepage and the app send the same
+ * form here, so the table insert and validation live in one place. The row is
+ * saved as an enquiry, which the admin console already reads.
+ */
+async function joinSellerSignup(req: any, res: any, url: string, service: string) {
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'method not allowed' })
+    return
+  }
+
+  const body = req.body ?? {}
+  const text = (value: unknown, max: number): string =>
+    String(value ?? '').trim().slice(0, max)
+  const business = text(body.business, 160)
+  const name = text(body.name, 160)
+  const contact = text(body.contact, 200)
+  const area = text(body.area, 160)
+  const sells = text(body.sells, 1000)
+
+  if (!business || !name || !contact || !sells) {
+    res.status(400).json({ error: 'Please fill in all the required fields.' })
+    return
+  }
+
+  try {
+    const response = await fetch(`${url}/rest/v1/market_enquiries`, {
+      method: 'POST',
+      headers: { ...serviceHeaders(service), Prefer: 'return=minimal' },
+      body: JSON.stringify([
+        {
+          business,
+          groomer_id: 'shop-seller',
+          kind: 'enquiry',
+          name,
+          contact,
+          suburb: area,
+          message: sells,
+          user_email: '',
+        },
+      ]),
+    })
+    if (!response.ok) {
+      console.error('seller signup failed', response.status, await response.text())
+      res.status(502).json({ error: 'We could not save your signup. Try again.' })
+      return
+    }
+    res.status(200).json({ ok: true })
+  } catch {
+    res.status(502).json({ error: 'We could not reach the list. Try again.' })
+  }
+}
+
 const SITTER_TOKEN = /^[a-f0-9]{48}$/
 
 type SitterLinkRow = {
@@ -582,6 +636,15 @@ export default async function handler(req: any, res: any) {
       return
     }
     await openLaunch(req, res, url, service, { key: resend, from }, admin)
+    return
+  }
+
+  if (req.query?.route === 'seller') {
+    if (!url || !service) {
+      res.status(500).json({ error: 'the seller list is not set up yet' })
+      return
+    }
+    await joinSellerSignup(req, res, url, service)
     return
   }
 

@@ -4,10 +4,14 @@ import { forumSeenAt, postsSince, useForumSeen } from '../../lib/forumSeen'
 import { usePet } from '../../store/PetStore'
 import type { Group } from '../../types'
 
+import { SHOP_ENABLED } from '../../lib/shop'
+
 const ITEMS: { group: Group; icon: IconName; label: string }[] = [
   { group: 'activity', icon: 'track', label: 'Activity' },
   { group: 'pet', icon: 'paw', label: 'Pet' },
-  { group: 'shop', icon: 'shop', label: 'Shop' },
+  ...(SHOP_ENABLED
+    ? ([{ group: 'shop', icon: 'shop', label: 'Shop' }] as const)
+    : []),
   { group: 'market', icon: 'store', label: 'Market' },
   { group: 'neighbourhood', icon: 'users', label: 'Friends' },
 ]

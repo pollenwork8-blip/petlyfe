@@ -13,7 +13,7 @@ export type MarketEnquiry = {
   /** Business the enquiry is about, as the seed card shows it. */
   business: string
   /** Older rows may still say 'enquiry'; the app only sends claims now. */
-  kind: 'enquiry' | 'claim'
+  kind: 'enquiry' | 'claim' | 'seller'
   /** The person's name and how to reach them. */
   name: string
   contact: string
@@ -35,6 +35,7 @@ export type EnquiryDraft = {
 type EnquiryRow = {
   id: string
   business: string
+  groomer_id?: string
   kind: 'enquiry' | 'claim'
   name: string
   contact: string
@@ -47,7 +48,7 @@ type EnquiryRow = {
 const toEnquiry = (row: EnquiryRow): MarketEnquiry => ({
   id: row.id,
   business: row.business,
-  kind: row.kind,
+  kind: row.groomer_id === 'shop-seller' ? 'seller' : row.kind,
   name: row.name,
   contact: row.contact,
   suburb: row.suburb,

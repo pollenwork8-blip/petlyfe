@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon, type IconName } from '../../lib/icons'
+import { SHOP_ENABLED } from '../../lib/shop'
 import { Button } from './Button'
 import { useToast } from './Toast'
 
@@ -74,7 +75,7 @@ function stepsFor(mode: WalkthroughMode, petName: string): Step[] {
       },
     ]
   }
-  return [
+  const steps: Step[] = [
     {
       icon: 'sparkle',
       kicker: 'Welcome',
@@ -133,10 +134,10 @@ function stepsFor(mode: WalkthroughMode, petName: string): Step[] {
     {
       icon: 'shop',
       kicker: 'Shop',
-      title: 'Meet the PetLyfe tracker',
-      body: 'The 4G GPS tracker is in development. Pick a colour and join the waitlist. Nothing is charged today.',
+      title: 'The PetLyfe Shop opens soon',
+      body: 'Pet food, toys and everyday care from local sellers are coming to the Shop. Sellers can sign up now to get listed.',
       target: '[data-tour="shop"]',
-      highlights: ['Planned: live location and safe-zone alerts', 'Planned: location history and battery status'],
+      highlights: ['Pet owners: shop here when we open', 'Sellers: sign up to get listed'],
     },
     {
       icon: 'store',
@@ -163,6 +164,7 @@ function stepsFor(mode: WalkthroughMode, petName: string): Step[] {
       action: { label: 'Open Friends', tab: 'neighbourhood' },
     },
   ]
+  return SHOP_ENABLED ? steps : steps.filter((step) => step.kicker !== 'Shop')
 }
 
 type WalkthroughProps = {

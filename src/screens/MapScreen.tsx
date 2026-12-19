@@ -9,7 +9,7 @@ import { PetIcon } from '../components/ui/PetIcon'
 import { petTypeOf } from '../lib/petTypes'
 import { Icon } from '../lib/icons'
 import { hasPetProfile, petName } from '../lib/pet'
-import { isTrackerActive } from '../lib/tracker'
+import { TRACKER_ENABLED, isTrackerActive } from '../lib/tracker'
 import { tuyaLocation, type TuyaReading } from '../lib/tuya'
 import { usePet } from '../store/PetStore'
 import type { Tab } from '../types'
@@ -241,7 +241,7 @@ export function MapScreen({ onOpenProfile, onOpenTab }: MapScreenProps) {
   const ready = hasPetProfile(state.pet)
   // Tracking is the tracker's part of the app: activating the device switches
   // the readings on.
-  const activated = isTrackerActive(state.tracker)
+  const activated = TRACKER_ENABLED && isTrackerActive(state.tracker)
   const [metric, setMetric] = useState<Metric>('location')
   const [reading, setReading] = useState<TuyaReading | null>(null)
   const [problem, setProblem] = useState<{ code?: string; detail?: string } | null>(null)
@@ -318,7 +318,7 @@ export function MapScreen({ onOpenProfile, onOpenTab }: MapScreenProps) {
       {ready && <TodayCard onOpen={onOpenTab} />}
       <div className="activity-head page-head">
         <SectionTitle>Activity</SectionTitle>
-        {ready && (
+        {ready && TRACKER_ENABLED && (
           <Tag>
             <span className={live ? 'live-dot' : 'idle-dot'} aria-hidden="true" />
             {tagText}

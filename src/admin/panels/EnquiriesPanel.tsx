@@ -77,7 +77,9 @@ export function EnquiriesPanel({ adminKey }: { adminKey: string }) {
               {list.map((entry) => (
                 <tr key={entry.id} className={entry.status === 'done' ? 'done' : undefined}>
                   <td>{entry.business}</td>
-                  <td>{entry.kind === 'claim' ? 'Claim' : 'Enquiry'}</td>
+                  <td>
+                    {entry.kind === 'claim' ? 'Claim' : entry.kind === 'seller' ? 'Shop seller' : 'Enquiry'}
+                  </td>
                   <td>{entry.name}</td>
                   <td>{entry.contact}</td>
                   <td>{entry.suburb || '—'}</td>
