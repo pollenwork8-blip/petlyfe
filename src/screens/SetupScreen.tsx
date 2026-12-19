@@ -215,7 +215,7 @@ export function SetupScreen({ onDone, onCancel }: SetupScreenProps) {
       ? 'Start with the name you call your pet.'
       : step === 1
         ? 'Add what you know now. You can change it later.'
-        : 'Choose what you do for ' + label + ' today. These become one-tap buttons in Today’s log.'
+        : 'Choose what you do for ' + label + ' today. These become tasks in today’s plan on the Today card.'
   const stepClass = 'setup-step' + (dir === 'back' ? ' back' : '')
   const breedOptions = breedGroups(type)
   const savedBreed = breed.trim()

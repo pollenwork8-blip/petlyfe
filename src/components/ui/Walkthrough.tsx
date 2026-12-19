@@ -93,8 +93,8 @@ function stepsFor(mode: WalkthroughMode, petName: string): Step[] {
       kicker: 'Activity',
       title: 'Today’s care lives on Activity',
       body: 'Tick off meals, meds and walks as you go. Ticks stay filled until midnight.',
-      target: '.activity-head',
-      highlights: ['Today’s log and weekly plan', 'Care streak with weekly rest days'],
+      target: '.today-card',
+      highlights: ['Today’s log, calendar and weekly plan', 'Care streak on the Today card'],
     },
     {
       icon: 'users',
