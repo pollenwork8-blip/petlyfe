@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 
-export function Tag({ warn, children }: { warn?: boolean; children: ReactNode }) {
-  return <span className={warn ? 'tag warn' : 'tag'}>{children}</span>
+export function Tag({ warn, ok, children }: { warn?: boolean; ok?: boolean; children: ReactNode }) {
+  return <span className={warn ? 'tag warn' : ok ? 'tag ok' : 'tag'}>{children}</span>
 }
 
 export function Note({ children }: { children: ReactNode }) {

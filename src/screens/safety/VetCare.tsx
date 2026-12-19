@@ -133,10 +133,17 @@ export function InsuranceReadiness({ onOpenProfile }: { onOpenProfile: () => voi
       records.some(
         (record) =>
           /rabies/i.test(record.type) &&
-          ((record.next && record.next >= current) || (record.date && record.date >= yearAgo)),
+          (Boolean(state.done?.[record.key]) ||
+            (record.next && record.next >= current) ||
+            (record.date && record.date >= yearAgo)),
       ),
     ],
-    ['No overdue vaccinations', !records.some((record) => record.next && record.next < current)],
+    [
+      'No overdue vaccinations',
+      !records.some(
+        (record) => record.next && record.next < current && !state.done?.[record.key],
+      ),
+    ],
     // A saved doctor visit is a vet record too, so the score matches the profile.
     [
       'Vet record in the last year',

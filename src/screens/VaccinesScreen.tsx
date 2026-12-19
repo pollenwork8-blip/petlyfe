@@ -8,8 +8,9 @@ import { ImageViewer } from '../components/ui/ImageViewer'
 import { Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { formText, readFile, readImage } from '../lib/file'
-import { dleft, fmt } from '../lib/format'
+import { dleft, fmt, today } from '../lib/format'
 import { Icon } from '../lib/icons'
+import { vaxDoneKey } from '../lib/records'
 import { usePet } from '../store/PetStore'
 import type { FileData, Vax } from '../types'
 
@@ -94,6 +95,36 @@ export function VaccinesScreen() {
     notify('Vaccination added')
   }
 
+  /** Mark a due vaccine done, so it stops counting as due or overdue. */
+  const markDone = (vax: Vax) => {
+    const key = vaxDoneKey(vax)
+    update((draft) => {
+      draft.done[key] = today()
+    })
+    notify(vax.name + ' marked done', {
+      label: 'Undo',
+      run: () =>
+        update((draft) => {
+          delete draft.done[key]
+        }),
+    })
+  }
+
+  /** Put a done vaccine back on the due list. */
+  const undoDone = (vax: Vax) => {
+    const key = vaxDoneKey(vax)
+    update((draft) => {
+      delete draft.done[key]
+    })
+    notify(vax.name + ' is active again', {
+      label: 'Undo',
+      run: () =>
+        update((draft) => {
+          draft.done[key] = today()
+        }),
+    })
+  }
+
   const remove = (vax: Vax) => {
     update((draft) => {
       draft.vax = draft.vax.filter((item) => item.id !== vax.id)
@@ -126,11 +157,43 @@ export function VaccinesScreen() {
         </Card>
       )}
 
-      {sortedVax.map((vax) => (
+      {sortedVax.map((vax) => {
+        const done = Boolean(state.done[vaxDoneKey(vax)])
+        return (
         <Card key={vax.id}>
-          <div className="row">
+          <div className="row vax-head">
             <b>{vax.name}</b>
-            {vax.next ? dueTag(vax.next) : <Tag>No due date</Tag>}
+            <span className="vax-head-right">
+              {!vax.next ? (
+                <Tag>No due date</Tag>
+              ) : done ? (
+                <Tag ok>Done</Tag>
+              ) : (
+                dueTag(vax.next)
+              )}
+              {vax.next &&
+                (done ? (
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    className="vax-done-btn"
+                    aria-label={'Mark ' + vax.name + ' not done'}
+                    onClick={() => undoDone(vax)}
+                  >
+                    Undo
+                  </Button>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    className="vax-done-btn"
+                    aria-label={'Mark ' + vax.name + ' done'}
+                    onClick={() => markDone(vax)}
+                  >
+                    Done
+                  </Button>
+                ))}
+            </span>
           </div>
           <div className="grid" style={{ marginTop: 8 }}>
             <div>
@@ -207,7 +270,8 @@ export function VaccinesScreen() {
             </span>
           </div>
         </Card>
-      ))}
+        )
+      })}
 
       {adding ? (
         <Card>

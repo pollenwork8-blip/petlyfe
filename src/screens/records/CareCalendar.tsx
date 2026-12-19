@@ -5,9 +5,16 @@ import { Note, Tag } from '../../components/ui/Tag'
 import { dleft, fmt, today, ymd } from '../../lib/format'
 import { CARE_KINDS, careKindsFor } from '../../lib/careLog'
 import { petDaysInMonth } from '../../lib/petDays'
+import { recDoneKey, vaxDoneKey } from '../../lib/records'
 import { usePet } from '../../store/PetStore'
 
-type CareEvent = { date: string; label: string; kind: 'due' | 'done' | 'logged' | 'day' }
+type CareEvent = {
+  date: string
+  label: string
+  kind: 'due' | 'done' | 'logged' | 'day'
+  /** True when this due date was marked done on the reminders or vaccines list. */
+  markedDone?: boolean
+}
 
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
@@ -37,11 +44,25 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
   const events: CareEvent[] = []
   for (const vax of state.vax) {
     if (vax.date) events.push({ date: vax.date, label: vax.name + ' given', kind: 'done' })
-    if (vax.next) events.push({ date: vax.next, label: vax.name + ' due', kind: 'due' })
+    if (vax.next) {
+      events.push({
+        date: vax.next,
+        label: vax.name + ' due',
+        kind: 'due',
+        markedDone: Boolean(state.done[vaxDoneKey(vax)]),
+      })
+    }
   }
   for (const record of state.rec) {
     if (record.date) events.push({ date: record.date, label: record.type, kind: 'done' })
-    if (record.next) events.push({ date: record.next, label: record.type + ' due', kind: 'due' })
+    if (record.next) {
+      events.push({
+        date: record.next,
+        label: record.type + ' due',
+        kind: 'due',
+        markedDone: Boolean(state.done[recDoneKey(record)]),
+      })
+    }
   }
   // The household log belongs on the same calendar: each entry sits on the day
   // it happened, with the time it was logged.
@@ -177,11 +198,14 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
                     <i className={'cal-dot ' + event.kind} />
                     <span>{event.label}</span>
                     {event.kind === 'day' && <Tag>Pet day</Tag>}
-                    {event.kind === 'due' && (
-                      <Tag warn={left < 0}>
-                        {left === 0 ? 'Today' : left > 0 ? 'in ' + left + ' days' : 'overdue'}
-                      </Tag>
-                    )}
+                    {event.kind === 'due' &&
+                      (event.markedDone ? (
+                        <Tag ok>Done</Tag>
+                      ) : (
+                        <Tag warn={left < 0}>
+                          {left === 0 ? 'Today' : left > 0 ? 'in ' + left + ' days' : 'overdue'}
+                        </Tag>
+                      ))}
                   </div>
                 )
               })}

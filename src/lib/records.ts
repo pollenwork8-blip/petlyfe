@@ -14,15 +14,23 @@ export type FlatRecord = {
   batch?: string
 }
 
+/** The done-map key for one vaccination and its due date. */
+export const vaxDoneKey = (v: { id: number; next?: string }): string =>
+  'v' + v.id + '|' + (v.next || '')
+
+/** The done-map key for one health record and its due date. */
+export const recDoneKey = (r: { id: number; next?: string }): string =>
+  'r' + r.id + '|' + (r.next || '')
+
 export const allRecords = (state: AppState): FlatRecord[] => [
   ...state.vax.map((v) => ({
-    key: 'v' + v.id + '|' + (v.next || ''),
+    key: vaxDoneKey(v),
     type: v.name,
     date: v.date,
     next: v.next,
   })),
   ...state.rec.map((r) => ({
-    key: 'r' + r.id + '|' + (r.next || ''),
+    key: recDoneKey(r),
     type: r.type,
     date: r.date,
     next: r.next,
