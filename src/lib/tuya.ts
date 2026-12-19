@@ -1,10 +1,10 @@
 import { supabase } from './supabase'
 
-/** One reading from a Tuya-linked tracker. */
+/** One reading from the Tuya-linked tracker. */
 export type TuyaReading = {
   device_id: string
   name: string
-  online: boolean
+  online: boolean | null
   lat: number
   lon: number
   speed: number | null
@@ -13,9 +13,23 @@ export type TuyaReading = {
   battery: number | null
 }
 
-export type TuyaInfo = { ready: boolean; missing: string[] }
+export type TuyaInfo = { ready: boolean; missing: string[]; device_set?: boolean }
 
-/** Whether the Tuya test integration is configured on the server. */
+export type TuyaResult =
+  | { state: 'ok'; reading: TuyaReading }
+  | { state: 'closed' }
+  | { state: 'failed'; code?: string; detail?: string }
+
+const numeric = (value: unknown): number | null => {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value.trim())
+    return Number.isFinite(parsed) ? parsed : null
+  }
+  return null
+}
+
+/** Whether the tracker integration is configured on the server. */
 export async function tuyaInfo(): Promise<TuyaInfo | null> {
   try {
     const response = await fetch('/api/tuya')
@@ -24,84 +38,75 @@ export async function tuyaInfo(): Promise<TuyaInfo | null> {
     return {
       ready: body?.ready === true,
       missing: Array.isArray(body?.missing) ? body.missing : [],
+      device_set: body?.device_set === true,
     }
   } catch {
     return null
   }
 }
 
-/** Read one tracker's location and status. */
-export async function tuyaLocation(deviceId?: string): Promise<
-  | { state: 'ok'; reading: TuyaReading }
-  | { state: 'closed' }
-  | { state: 'failed'; detail?: string }
-> {
-  const post = (token: string) =>
+/** Read the linked tracker's location and status. */
+export async function tuyaLocation(): Promise<TuyaResult> {
+  const post = (token?: string) =>
     fetch('/api/tuya', {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify(deviceId ? { device_id: deviceId } : {}),
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      },
+      body: '{}',
     })
 
   try {
     const { data } = await supabase.auth.getSession()
     let token = data.session?.access_token
-    // The Tuya route does not require a signed-in user, but send the token
-    // when we have one so the request matches the rest of the app.
-    const response = token
-      ? await post(token)
-      : await fetch('/api/tuya', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(deviceId ? { device_id: deviceId } : {}),
-        })
+    let response = await post(token)
 
-    // An old session can be refused. Retry once without the token.
+    // An old session can be refused. Refresh once and retry.
     if (response.status === 401 && token) {
       const again = await supabase.auth.refreshSession()
       token = again.data.session?.access_token
-      if (token) {
-        const retry = await post(token)
-        return parseResponse(retry)
-      }
+      if (token) response = await post(token)
     }
 
-    if (response.status === 503) return { state: 'closed' }
     return parseResponse(response)
   } catch {
-    return { state: 'failed' }
+    return { state: 'failed', code: 'unavailable' }
   }
 }
 
-async function parseResponse(response: Response): Promise<
-  | { state: 'ok'; reading: TuyaReading }
-  | { state: 'closed' }
-  | { state: 'failed'; detail?: string }
-> {
+async function parseResponse(response: Response): Promise<TuyaResult> {
   if (response.status === 503) return { state: 'closed' }
   if (!response.ok) {
     const body = await response.json().catch(() => null)
-    const detail = [body?.error, body?.detail]
-      .filter((part: unknown): part is string => typeof part === 'string' && part.length > 0)
-      .join(': ')
-    return { state: 'failed', detail: detail || undefined }
+    const code = typeof body?.error === 'string' ? body.error : undefined
+    const detail = typeof body?.detail === 'string' ? body.detail : undefined
+    return { state: 'failed', code, detail }
   }
+
   const body = await response.json().catch(() => null)
-  if (!body || typeof body.lat !== 'number' || typeof body.lon !== 'number') {
-    return { state: 'failed', detail: 'no location in the answer' }
+  const lat = numeric(body?.lat)
+  const lon = numeric(body?.lon)
+  if (lat === null || lon === null || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
+    return { state: 'failed', code: 'no_location', detail: 'Tuya returned no usable location.' }
   }
+
+  const report = numeric(body?.report_time)
+  const battery = numeric(body?.battery)
+  const speed = numeric(body?.speed)
+
   return {
     state: 'ok',
     reading: {
-      device_id: String(body.device_id ?? ''),
-      name: String(body.name ?? ''),
-      online: Boolean(body.online),
-      lat: body.lat,
-      lon: body.lon,
-      speed: typeof body.speed === 'number' ? body.speed : null,
-      protocol: typeof body.protocol === 'string' ? body.protocol : null,
-      report_time: typeof body.report_time === 'number' ? body.report_time : null,
-      battery: typeof body.battery === 'number' ? body.battery : null,
+      device_id: String(body?.device_id ?? ''),
+      name: String(body?.name ?? ''),
+      online: typeof body?.online === 'boolean' ? body.online : null,
+      lat,
+      lon,
+      speed,
+      protocol: typeof body?.protocol === 'string' && body.protocol.trim() ? body.protocol : null,
+      report_time: report && report > 0 ? (report < 1e12 ? report * 1000 : report) : null,
+      battery: battery !== null && battery >= 0 && battery <= 100 ? Math.round(battery) : null,
     },
   }
 }

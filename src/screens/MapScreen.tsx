@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card, Grid, Stat } from '../components/ui/Card'
 import { Empty } from '../components/ui/Empty'
@@ -8,30 +8,14 @@ import { Tag } from '../components/ui/Tag'
 import { PetIcon } from '../components/ui/PetIcon'
 import { petTypeOf } from '../lib/petTypes'
 import { Icon } from '../lib/icons'
-import { HOME } from '../lib/petPlaces'
 import { hasPetProfile, petName } from '../lib/pet'
 import { isTrackerActive } from '../lib/tracker'
-import { tuyaInfo, tuyaLocation, type TuyaReading } from '../lib/tuya'
+import { tuyaLocation, type TuyaReading } from '../lib/tuya'
 import { usePet } from '../store/PetStore'
 import type { Tab } from '../types'
 import { TodayCard } from './TodayCard'
 import { HouseholdLog } from './activity/HouseholdLog'
 import { PushPrompt } from './activity/PushPrompt'
-
-const WAYPOINTS = [
-  { x: 120, y: 150, n: 'Home' },
-  { x: 235, y: 85, n: 'Maple Park' },
-  { x: 285, y: 205, n: 'Café Corner' },
-  { x: 170, y: 245, n: 'Elm Street' },
-]
-
-/** Coordinates of the moving pin, anchored so the Home waypoint sits exactly on HOME. */
-function pinCoords(x: number, y: number) {
-  return {
-    lat: HOME.lat - (y - 150) * 0.00012,
-    lon: HOME.lon + (x - 120) * 0.00015,
-  }
-}
 
 type Metric = 'location' | 'heart' | 'steps' | 'sleep'
 
@@ -42,7 +26,9 @@ const METRICS: { value: Metric; label: string }[] = [
   { value: 'sleep', label: 'Sleep' },
 ]
 
-// Sample collar readings for the day; the real stream arrives with a paired tracker.
+// Sample collar readings for the day; Tuya currently supplies location and
+// battery only, so these panels stay marked as samples until the collar
+// reports them.
 const HEART_SERIES = [66, 64, 62, 61, 60, 61, 66, 72, 83, 96, 118, 104, 88, 79, 84, 91, 106, 112, 97, 85, 77, 71, 68, 65]
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const STEPS_WEEK = [5200, 7100, 6100, 8400, 6900, 9300, 6420]
@@ -67,6 +53,47 @@ function chartPoints(values: number[], height = 58): string {
 const barHeight = (values: number[], value: number): string =>
   Math.max(6, Math.round((value / Math.max(...values)) * 100)) + '%'
 
+/** A plain message for each Tuya failure the app can recover from. */
+function problemText(code?: string): string {
+  switch (code) {
+    case 'location_not_enabled':
+      return 'Live location is not switched on for this tracker yet. In Tuya, check that the project has location permission and Device Location Service access.'
+    case 'device_not_linked':
+      return 'This tracker is not linked to the PetLyfe cloud project. Link its Tuya app account, then try again.'
+    case 'no_location':
+      return 'No live location yet. The tracker may be switched off or out of signal.'
+    case 'no_device':
+      return 'No tracker is linked yet. Add the tracker device ID on the server.'
+    case 'closed':
+      return 'Tracker readings are not set up yet.'
+    default:
+      return 'Could not read the tracker. Check your connection and try again.'
+  }
+}
+
+/** Map tiles with a pin on the tracker's real coordinates. */
+function mapEmbedUrl(lat: number, lon: number): string {
+  const dLat = 0.004
+  const dLon = 0.006
+  const bbox = [lon - dLon, lat - dLat, lon + dLon, lat + dLat].map((value) => value.toFixed(6)).join(',')
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(6)},${lon.toFixed(6)}`
+}
+
+function mapsLink(lat: number, lon: number): string {
+  return `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lon.toFixed(6)}`
+}
+
+function updatedText(ms: number | null): string {
+  if (!ms) return 'Updated time unknown'
+  const date = new Date(ms)
+  if (Number.isNaN(date.getTime())) return 'Updated time unknown'
+  const now = new Date()
+  const time = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  if (date.toDateString() === now.toDateString()) return 'Updated ' + time
+  const day = date.toLocaleDateString([], { day: 'numeric', month: 'short' })
+  return 'Updated ' + day + ', ' + time
+}
+
 function HeartPanel({ bpm }: { bpm: number }) {
   return (
     <div className="metric-panel">
@@ -78,7 +105,7 @@ function HeartPanel({ bpm }: { bpm: number }) {
             </span>
             <span>Heart rate</span>
           </div>
-          <Tag>Live</Tag>
+          <Tag>Sample</Tag>
         </div>
         <div className="metric-figure">
           <b>{bpm}</b>
@@ -122,7 +149,7 @@ function StepsPanel() {
             <Icon name="paw" size={12} />
             <span>Steps today</span>
           </div>
-          <Tag>{Math.round((steps / goal) * 100)}% of goal</Tag>
+          <Tag>Sample · {Math.round((steps / goal) * 100)}% of goal</Tag>
         </div>
         <div className="metric-figure">
           <b>{steps.toLocaleString()}</b>
@@ -170,7 +197,7 @@ function SleepPanel() {
             <Icon name="moon" size={12} />
             <span>Sleep &amp; rest</span>
           </div>
-          <Tag>Last night</Tag>
+          <Tag>Sample · last night</Tag>
         </div>
         <div className="metric-figure">
           <b>7 h 40</b>
@@ -215,139 +242,86 @@ export function MapScreen({ onOpenProfile, onOpenTab }: MapScreenProps) {
   // Tracking is the tracker's part of the app: activating the device switches
   // the readings on.
   const activated = isTrackerActive(state.tracker)
-  const [at, setAt] = useState(0)
-  const [updated, setUpdated] = useState(() => new Date())
   const [metric, setMetric] = useState<Metric>('location')
-  const [tuyaReady, setTuyaReady] = useState(false)
-  const [tuyaMissing, setTuyaMissing] = useState<string[]>([])
-  const [tuyaReading, setTuyaReading] = useState<TuyaReading | null>(null)
-  const [tuyaError, setTuyaError] = useState<string | null>(null)
-  const [tuyaBusy, setTuyaBusy] = useState(false)
+  const [reading, setReading] = useState<TuyaReading | null>(null)
+  const [problem, setProblem] = useState<{ code?: string; detail?: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [checked, setChecked] = useState(false)
+  const requestSeq = useRef(0)
   // An empty log means Activity hasn't been used yet, so the log leads above the
   // tracker. Captured on open, so logging the first entry doesn't move the card
   // out from under the tap. A pet with no profile keeps its log below instead.
   const [emptyOnOpen] = useState(() => state.log.length === 0)
   const logAbove = ready && (!activated || emptyOnOpen)
-  const [bpm, setBpm] = useState(88)
 
-  useEffect(() => {
-    const id = window.setInterval(() => {
-      setAt((prev) => {
-        let next = prev
-        while (next === prev) next = Math.floor(Math.random() * WAYPOINTS.length)
-        return next
-      })
-      setUpdated(new Date())
-    }, 6000)
-    return () => window.clearInterval(id)
-  }, [])
-
-  useEffect(() => {
-    const id = window.setInterval(() => setBpm(78 + Math.round(Math.random() * 24)), 4000)
-    return () => window.clearInterval(id)
-  }, [])
-
-  // Simple Tuya test: check readiness, then read the linked tracker once.
-  useEffect(() => {
-    let cancelled = false
-    void (async () => {
-      const info = await tuyaInfo()
-      if (cancelled || !info) return
-      setTuyaReady(info.ready)
-      setTuyaMissing(info.missing)
-      if (!info.ready) return
-      setTuyaBusy(true)
-      const result = await tuyaLocation()
-      if (cancelled) return
-      setTuyaBusy(false)
-      if (result.state === 'ok') {
-        setTuyaReading(result.reading)
-        setTuyaError(null)
-      } else if (result.state === 'failed') {
-        setTuyaError(result.detail ?? 'could not read the tracker')
-      }
-    })()
-    return () => {
-      cancelled = true
-    }
-  }, [])
-
-  const refreshTuya = async () => {
-    setTuyaBusy(true)
+  const refresh = useCallback(async () => {
+    const seq = ++requestSeq.current
+    setBusy(true)
     const result = await tuyaLocation()
-    setTuyaBusy(false)
+    if (seq !== requestSeq.current) return
+    setBusy(false)
+    setChecked(true)
     if (result.state === 'ok') {
-      setTuyaReading(result.reading)
-      setTuyaError(null)
-    } else if (result.state === 'failed') {
-      setTuyaError(result.detail ?? 'could not read the tracker')
+      setReading(result.reading)
+      setProblem(null)
+    } else if (result.state === 'closed') {
+      setProblem({ code: 'closed' })
+    } else {
+      setProblem({ code: result.code, detail: result.detail })
     }
-  }
+  }, [])
 
-  const waypoint = WAYPOINTS[at]
-  const location = waypoint.n === 'Home' ? 'At home' : 'Near ' + waypoint.n
-  const pin = pinCoords(waypoint.x, waypoint.y)
-  const coords = pin.lat.toFixed(4) + ', ' + pin.lon.toFixed(4)
-  const battery = 82
-  const updatedAt = updated.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  // Read once when Activity opens, then keep the location fresh while the app
+  // is visible. The interval pauses itself when the tab is in the background.
+  useEffect(() => {
+    if (!activated) return
+    void refresh()
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refresh()
+    }, 30000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void refresh()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      window.clearInterval(id)
+      document.removeEventListener('visibilitychange', onVisible)
+      requestSeq.current += 1
+    }
+  }, [activated, refresh])
 
+  const live = activated && Boolean(reading) && reading?.online !== false && !problem
+  const tagText = !activated
+    ? 'Tracker off'
+    : reading?.online === false
+      ? 'Tracker offline'
+      : live
+        ? 'Live tracking'
+        : 'Tracker on'
+  const positionLabel =
+    reading?.online === true
+      ? 'Live position'
+      : reading?.online === false
+        ? 'Last known position'
+        : 'Latest position'
+  const whereLabel =
+    reading?.online === true
+      ? 'Live location'
+      : reading?.online === false
+        ? 'Last known location'
+        : 'Latest location'
+  const battery = reading?.battery ?? null
+  const coords = reading ? reading.lat.toFixed(5) + ', ' + reading.lon.toFixed(5) : ''
 
   return (
     <>
       {ready && <TodayCard onOpen={onOpenTab} />}
-      {ready && (
-        <Card className="tuya-test">
-          <div className="metric-top">
-            <div className="k with-ic">
-              <Icon name="pin" size={12} />
-              <span>Tracker</span>
-            </div>
-            <Tag>{tuyaReady ? 'Ready' : 'Not set up'}</Tag>
-          </div>
-          {!tuyaReady ? (
-            <p className="tuya-missing">
-              {tuyaMissing.length
-                ? 'Missing: ' + tuyaMissing.join(', ')
-                : 'Checking setup...'}
-            </p>
-          ) : tuyaReading ? (
-            <>
-              <div className="now-meta">
-                <span>{tuyaReading.name || tuyaReading.device_id}</span>
-                <span>{tuyaReading.online ? 'Online' : 'Offline'}</span>
-                <span>Battery {tuyaReading.battery ?? '—'}%</span>
-              </div>
-              <div className="now-meta">
-                <span>
-                  {tuyaReading.lat.toFixed(5)}, {tuyaReading.lon.toFixed(5)}
-                </span>
-                <span>{tuyaReading.protocol ?? ''}</span>
-                <span>
-                  Updated{' '}
-                  {tuyaReading.report_time
-                    ? new Date(tuyaReading.report_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-                    : '—'}
-                </span>
-              </div>
-            </>
-          ) : tuyaError ? (
-            <p className="tuya-missing">{tuyaError}</p>
-          ) : (
-            <p className="tuya-missing">Reading tracker...</p>
-          )}
-          {tuyaReady && (
-            <Button type="button" onClick={refreshTuya} disabled={tuyaBusy}>
-              {tuyaBusy ? 'Reading...' : 'Refresh location'}
-            </Button>
-          )}
-        </Card>
-      )}
       <div className="activity-head page-head">
         <SectionTitle>Activity</SectionTitle>
         {ready && (
           <Tag>
-            <span className={activated ? 'live-dot' : 'idle-dot'} aria-hidden="true" />
-            {activated ? 'Live tracking' : 'Tracker off'}
+            <span className={live ? 'live-dot' : 'idle-dot'} aria-hidden="true" />
+            {tagText}
           </Tag>
         )}
       </div>
@@ -377,125 +351,128 @@ export function MapScreen({ onOpenProfile, onOpenTab }: MapScreenProps) {
           <Segmented options={METRICS} value={metric} onChange={setMetric} />
           {metric === 'location' && (
             <>
-          <Card className="map">
-        <svg viewBox="0 0 360 300" role="img" aria-label="Map of pet location">
-          <rect x="200" y="40" width="110" height="90" rx="14" fill="var(--park)" />
-          <path d="M0 270 Q120 210 230 250 T360 215 L360 300 L0 300Z" fill="var(--water)" />
-          <g stroke="var(--road)" strokeWidth="12" fill="none" strokeLinecap="round">
-            <path d="M0 150H360" />
-            <path d="M120 0V230" />
-            <path d="M285 0V215" />
-            <path d="M60 40L330 270" strokeWidth="7" />
-          </g>
-          <circle
-            cx="120"
-            cy="150"
-            r="52"
-            fill="var(--acc)"
-            fillOpacity=".12"
-            stroke="var(--acc)"
-            strokeDasharray="5 4"
-          />
-          <g
-            transform="translate(108,138)"
-            fill="none"
-            stroke="var(--mute)"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M4 11l8-7 8 7" />
-            <path d="M6.5 10v10h11V10" />
-          </g>
-          <text x="255" y="70" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink)" fillOpacity=".78">
-            Maple Park
-          </text>
-          <text x="285" y="232" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink)" fillOpacity=".78">
-            Café Corner
-          </text>
-          <text x="170" y="268" textAnchor="middle" fontSize="11" fontWeight="600" fill="var(--ink)" fillOpacity=".78">
-            Elm Street
-          </text>
-          <g
-            style={{
-              transition: 'transform 2.5s ease',
-              transform: `translate(${waypoint.x}px,${waypoint.y}px)`,
-            }}
-          >
-            <circle r="20" fill="var(--acc)" fillOpacity=".22" />
-            {state.pet.photo ? (
-              <>
-                <defs>
-                  <clipPath id="pet-pin">
-                    <circle r="15" />
-                  </clipPath>
-                </defs>
-                <image
-                  href={state.pet.photo.data}
-                  x="-15"
-                  y="-15"
-                  width="30"
-                  height="30"
-                  clipPath="url(#pet-pin)"
-                  preserveAspectRatio="xMidYMid slice"
-                />
-              </>
-            ) : (
-              <>
-                <circle r="15" fill="var(--acc)" />
-                <g transform="translate(-10,-10)" color="var(--acc-ink)">
-                  <PetIcon type={petTypeOf(state.pet.emoji)} size={20} />
-                </g>
-              </>
-            )}
-          </g>
-        </svg>
-      </Card>
+              {reading ? (
+                <>
+                  <Card className="map tracker-map">
+                    <iframe
+                      key={coords}
+                      src={mapEmbedUrl(reading.lat, reading.lon)}
+                      title={'Map showing ' + petName(state.pet) + '’s location'}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                    />
+                    <div className="tracker-map-foot">
+                      <span>
+                        <Icon name="pin" size={11} />
+                        {positionLabel}
+                        {reading.protocol ? ' · ' + reading.protocol : ''}
+                      </span>
+                      <a
+                        href={mapsLink(reading.lat, reading.lon)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Open in Maps
+                      </a>
+                    </div>
+                  </Card>
 
-      <Card className="now">
-        {state.pet.photo?.data ? (
-          <img
-            className="now-avatar"
-            src={state.pet.photo.data}
-            alt={petName(state.pet)}
-          />
-        ) : (
-          <span className="now-avatar fallback" aria-hidden="true">
-            <PetIcon type={petTypeOf(state.pet.emoji)} size={18} />
-          </span>
-        )}
-        <div className="now-body">
-          <div className="now-head">
-            <div className="now-id">
-              <b>{petName(state.pet)}</b>
-              <span className="now-where">
-                <Icon name="pin" size={11} />
-                {location}
-              </span>
-            </div>
-            <span className="now-battery-label" title={'Collar battery ' + battery + '%'}>
-              <Icon name="battery" size={13} />
-              {battery}%
-            </span>
-          </div>
-          <span className="now-battery" aria-hidden="true">
-            <i style={{ width: battery + '%' }} />
-          </span>
-          <div className="now-meta">
-            <span>
-              <Icon name="clock" size={11} />
-              Updated {updatedAt}
-            </span>
-            <span>
-              <Icon name="map" size={11} />
-              {coords}
-            </span>
-          </div>
-        </div>
-      </Card>
+                  <Card className="now">
+                    {state.pet.photo?.data ? (
+                      <img
+                        className="now-avatar"
+                        src={state.pet.photo.data}
+                        alt={petName(state.pet)}
+                      />
+                    ) : (
+                      <span className="now-avatar fallback" aria-hidden="true">
+                        <PetIcon type={petTypeOf(state.pet.emoji)} size={18} />
+                      </span>
+                    )}
+                    <div className="now-body">
+                      <div className="now-head">
+                        <div className="now-id">
+                          <b>{petName(state.pet)}</b>
+                          <span className="now-where">
+                            <Icon name="pin" size={11} />
+                            {whereLabel}
+                          </span>
+                        </div>
+                        {battery !== null && (
+                          <span className="now-battery-label" title={'Tracker battery ' + battery + '%'}>
+                            <Icon name="battery" size={13} />
+                            {battery}%
+                          </span>
+                        )}
+                      </div>
+                      {battery !== null && (
+                        <span className="now-battery" aria-hidden="true">
+                          <i style={{ width: battery + '%' }} />
+                        </span>
+                      )}
+                      <div className="now-meta">
+                        <span>
+                          <Icon name="clock" size={11} />
+                          {updatedText(reading.report_time)}
+                        </span>
+                        <span title={coords}>
+                          <Icon name="map" size={11} />
+                          {coords}
+                        </span>
+                      </div>
+                    </div>
+                  </Card>
+
+                  {problem && (
+                    <div className="tracker-warning" role="status">
+                      <span>
+                        <Icon name="pin" size={12} />
+                        Could not refresh. Showing the last known location.
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="tracker-tools">
+                    <span className="note">Updates every 30 seconds.</span>
+                    <Button
+                      variant="ghost"
+                      type="button"
+                      onClick={() => void refresh()}
+                      disabled={busy}
+                    >
+                      {busy ? 'Refreshing…' : 'Refresh'}
+                    </Button>
+                  </div>
+                </>
+              ) : busy || !checked ? (
+                <Card className="tracker-state">
+                  <div className="tracker-state-ic">
+                    <Icon name="pin" size={18} />
+                  </div>
+                  <b>Finding your tracker…</b>
+                  <p>Reading the latest location from Tuya.</p>
+                </Card>
+              ) : (
+                <Card className="tracker-state">
+                  <div className="tracker-state-ic">
+                    <Icon name="pin" size={18} />
+                  </div>
+                  <b>Live location isn’t available yet</b>
+                  <p>{problemText(problem?.code)}</p>
+                  <Button type="button" onClick={() => void refresh()} disabled={busy}>
+                    {busy ? 'Trying…' : 'Try again'}
+                  </Button>
+                  {problem?.detail && (
+                    <details className="tracker-detail">
+                      <summary>Technical details</summary>
+                      <span>{problem.detail}</span>
+                    </details>
+                  )}
+                </Card>
+              )}
             </>
           )}
-          {metric === 'heart' && <HeartPanel bpm={bpm} />}
+          {metric === 'heart' && <HeartPanel bpm={88} />}
           {metric === 'steps' && <StepsPanel />}
           {metric === 'sleep' && <SleepPanel />}
         </>

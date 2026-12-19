@@ -113,7 +113,7 @@ nav button.promo em{font-weight:700}
 .seg button[aria-current="page"]{background:var(--card);color:var(--ink);font-weight:800;box-shadow:0 1px 2px rgba(20,30,20,.06),0 8px 16px -12px rgba(20,30,20,.5)}
 .seg button.ghost:hover{background:color-mix(in srgb,var(--card) 55%,transparent);color:var(--ink)}
 .map{padding:5px;overflow:hidden;position:relative}
-.map svg{display:block;width:100%;height:auto;background:var(--map);border-radius:11px}
+.map > svg{display:block;width:100%;height:auto;background:var(--map);border-radius:11px}
 .bar{height:5px;border-radius:999px;background:var(--acc);margin-top:4px}
 .ok{color:var(--ok);display:inline-flex}
 .ic{flex:none}
@@ -555,7 +555,7 @@ a.btn:hover{filter:brightness(.97)}
 .now-battery-label{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:12px;font-weight:700;color:var(--ink)}
 .now-battery{display:block;height:5px;margin-top:9px;border-radius:999px;background:color-mix(in srgb,var(--ink) 14%,var(--card));overflow:hidden}
 .now-battery i{display:block;height:100%;border-radius:999px;background:var(--ok)}
-.now-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;font-size:11px;color:var(--mute)}
+.now-meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;margin-top:8px;font-size:11px;color:var(--mute)}
 .now-meta span{display:inline-flex;align-items:center;gap:4px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tracker-points{display:grid;gap:9px;margin:14px 0 0;padding:0;list-style:none;text-align:left}
 .tracker-points li{display:flex;align-items:flex-start;gap:8px;font-size:11.5px;line-height:1.45;color:var(--mute)}
@@ -1660,5 +1660,22 @@ nav button.on{color:var(--brown);background:var(--butter)}
   .tour-confetti{display:none}
 }
 
-.tuya-test{margin-bottom:12px}
-.tuya-missing{margin:8px 0 0;font-size:13px;color:var(--mute)}
+/* Activity tracker: real map tiles and live Tuya reading states */
+.tracker-map{padding:0}
+.tracker-map iframe{display:block;width:100%;height:300px;border:0;background:var(--map)}
+.tracker-map-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px 10px;font-size:11.5px;font-weight:600;color:var(--mute)}
+.tracker-map-foot span{display:inline-flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tracker-map-foot a{flex:none;font-weight:800;color:var(--acc);text-decoration:none;padding:5px 8px;border-radius:9px;background:var(--acc-soft)}
+.tracker-map-foot a:hover{text-decoration:underline}
+.tracker-state{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-height:190px}
+.tracker-state-ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc);margin-bottom:3px}
+.tracker-state b{font-family:var(--font-head);font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.tracker-state p{margin:0;font-size:13px;line-height:1.55;color:var(--mute);max-width:44ch}
+.tracker-state button{margin-top:8px}
+.tracker-detail{margin-top:6px;font-size:11px;color:var(--mute);max-width:100%}
+.tracker-detail summary{cursor:pointer;font-weight:700}
+.tracker-detail span{display:block;margin-top:5px;line-height:1.5;overflow-wrap:anywhere}
+.tracker-warning{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:9px 12px;border-radius:12px;background:var(--butter);font-size:12px;font-weight:600;line-height:1.4}
+.tracker-warning span{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.tracker-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.tracker-tools .note{margin:0}
