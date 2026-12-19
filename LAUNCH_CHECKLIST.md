@@ -2,66 +2,64 @@
 
 Who does what: **[You - Supabase]**, **[You - Vercel]**, **[You - Ozow]**, **[Me - code]**, **[Check]**.
 
-Status: Vercel, Resend and the Supabase SQL are done. Only Ozow is left.
+Status (19 December 2026): the site and app are live at petlyfe.co.za. The database SQL, Vercel settings, email templates, Ozow live keys and the listings switch are done. What is left for you: send the launch mail from the admin console, then do one real payment and one check on a phone.
 
 ## 1. Database - you, in Supabase
 
 - [x] **[You - Supabase]** Open the Supabase project, then SQL Editor.
-- [x] **[You - Supabase]** Paste the whole of `db/run-all.sql` and run it once. It runs all 13 SQL files in order.
+- [x] **[You - Supabase]** Paste the whole of `db/run-all.sql` and run it once. It runs every SQL file in order.
 - [x] **[You - Supabase]** Wait for "Success". If an error shows, stop and send me the message.
-- [ ] **[Check]** The script creates the tables, policies, functions, storage buckets `pet-media` and `pet-docs`, and adds the owner account to `event_admins`.
+- [ ] **[Check]** The script creates the tables, policies, functions, storage buckets `pet-media` and `pet-docs`, and adds the owner account to `event_admins`. I cannot read Supabase from here. The first real sign-in on a phone checks the cloud save (step 6).
 
 This also applies `db/care.sql` (the Care gate), which was never run before.
 
-## 2. Server settings - done, except Ozow
+## 2. Server settings - done
 
-These are done in Vercel (Production):
+These are set in Vercel (Production):
 - [x] **[You - Vercel]** Supabase: `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_ANON_KEY`
 - [x] **[You - Vercel]** Email (Resend): `RESEND_API_KEY`, `REMINDER_FROM`, `LAUNCH_FROM`
 - [x] **[You - Vercel]** Links: `APP_URL` = `https://www.petlyfe.co.za`
 - [x] **[You - Vercel]** Push: `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
 - [x] **[You - Vercel]** Admin and jobs: `ADMIN_KEY`, `CRON_SECRET`
 
-## 3. Ozow - the last open item
+Live checks (19 December 2026):
+- [x] `https://www.petlyfe.co.za/api/push-key` returns the public push key.
+- [x] `https://www.petlyfe.co.za/api/tuya` shows `ready: true` and `device_set: true`.
+- [x] `GET /api/admin` and `GET /api/enquiries` return `401` without the admin key.
+- [ ] `CRON_SECRET` looks not set: a call with a wrong bearer token gets "not the scheduled time", not "unauthorized". The jobs still run at their scheduled times. Add `CRON_SECRET` in Vercel if you want to lock out manual calls at the scheduled hour.
 
-Settings to add in Vercel (Production):
-- [ ] **[You - Vercel]** `OZOW_SITE_CODE`, `OZOW_CLIENT_ID`, `OZOW_CLIENT_SECRET`, `OZOW_PRIVATE_KEY`
-- [ ] **[You - Vercel]** `OZOW_PRICE_ZAR` (tracker price, in rand)
-- [ ] **[You - Vercel]** `PLUS_PRICE_ZAR` (Care price per month, in rand; uses 49.99 when empty)
-- [ ] **[You - Vercel]** `LISTING_PRICE_ZAR` (price of one listing month, in rand; has no fallback)
-- [ ] **[You - Vercel]** `OZOW_ENV` = `staging` for tests. Set `production` for live, or leave it out (live is the default).
-- [ ] **[You - Vercel]** Redeploy after the variables are saved.
+## 3. Ozow - done
 
-Where the values come from:
-- [ ] **[You - Ozow]** Get the Site Code, One API Client ID, One API Client Secret and Private Key from the Ozow dashboard (`dash.ozow.com`). One API has a test (staging) set and a live set. Use the test set first.
-- The app sends the return link and the notify link with each payment. The notify link is `https://www.petlyfe.co.za/api/ozow-notify`. You do not need to paste it in the Ozow dashboard.
+- [x] **[You - Vercel]** The Ozow settings and prices are set in Production. `OZOW_ENV` is live, not staging.
+- [x] **[Check]** `https://www.petlyfe.co.za/api/ozow`, `/api/plus` and `/api/listing` all show `ready: true` with `test: false`. The prices they report are 1799 (tracker), 59 (Care) and 149 (one listing month).
+- [ ] **[Check]** One small live payment. I cannot make payments. PetLyfe Care (R59) is the smallest check that opens a paid plan.
 
-Checks:
-- [ ] **[Check]** Open `https://www.petlyfe.co.za/api/ozow`, `/api/plus` and `/api/listing` in the browser. Each must show `ready: true`. If not, it lists the missing setting names.
-- [ ] **[Check]** One test payment in staging. The plan or month must open after the payment.
-- [ ] **[Check]** Switch to the live Ozow keys and `OZOW_ENV=production`, redeploy, and do one small live payment.
+## 4. Open the listings switch - done
 
-## 4. Open the listings switch - code, I can do it
-
-- [ ] **[Me - code]** Set `LISTINGS_OPEN = true` in `src/lib/listing.ts`. This opens the business role, the listing form and the listing payment.
+- [x] **[Me - code]** `LISTINGS_OPEN = true` in `src/lib/listing.ts` (commit `3e6f44d3`). This opens the business role, the listing form, the claim button and the listing charge.
 - [x] **[Check]** Step 1 is done (`db/listing.sql` creates `listing_subs` and `listing_grants`).
-- [ ] **[Check]** Step 3 is done (`OZOW_*` settings and `LISTING_PRICE_ZAR` are set).
-- [ ] **[Me - code]** Run `npm run build`, commit only the app files, and push to `main`. This makes the switch live.
+- [x] **[Check]** Step 3 is done (`OZOW_*` settings and `LISTING_PRICE_ZAR` are set).
+- [x] **[Me - code]** `npm run build` passed, then I committed and pushed to `main`. Live `/app` serves `app-CFetVUw-.js`, and the Market chunk `MarketScreen-DEjpoGgb.js` matches the local build.
 
 ## 5. Home page and waitlist - check before you announce
 
-- [ ] **[Check]** Right now `/` redirects to `/launch` (the waitlist page), and the app opens at `/app`.
-- [ ] **[Check]** If launch day opens the main site, the redirect in `vercel.json` and the one in `index.html` must be removed. This is a code change.
+- [x] **[Check]** `/` serves the main site (no redirect to `/launch`) and `/app` serves the app. `/launch` still loads the waitlist page.
+- [x] **[Check]** `/manifest.webmanifest` returns 200 and has the full app id `https://www.petlyfe.co.za/` (commit `3e6f44d3`). The app id was missing on the live manifest before this.
 - [ ] **[You - Vercel]** Admin console: send the launch mail to the waitlist only when you are ready. It cannot be undone.
 
 ## 6. After the deploy - quick checks
 
-- [ ] **[Check]** `npm run build` passes (type check, Vite build, deploy check).
-- [ ] **[Check]** Live site: `/launch` loads, `/app` loads, `/manifest.webmanifest` returns 200.
-- [ ] **[Check]** Sign up on an installed phone, add one pet, and check that the cloud save works.
+- [x] **[Check]** `npm run build` passes (type check, Vite build, deploy check).
+- [x] **[Check]** Live pages `/`, `/app`, `/launch`, `/blog`, `/about`, `/privacy`, `/terms`, `/cookies`, `/tools/lost-pet-poster` and `/admin` return 200. The 57 links, images and files on those pages return no 404.
+- [x] **[Check]** `/api/seller-signup` and `/api/launch-waitlist` are live. A request with missing details returns the expected 400 message.
+- [x] **[Check]** The email templates match the generator (`node scripts/build-emails.mjs` changes no files).
+- [ ] **[Check]** Sign up on an installed phone, add one pet, and check that cloud save works.
+- [ ] **[Check]** Do one real seller signup and check that both emails arrive and the row shows in the admin Enquiries list.
+- [ ] **[Check]** Open a new account, pick the business role, and check the listing form and one live listing payment.
 
 ## Things I cannot do for you
 
-- Run SQL in Supabase.
+- Run SQL in Supabase or read its tables.
 - Set or view Vercel environment variables.
-- Get keys from Ozow, make a test payment, or send the launch mail.
+- Make a payment or send the launch mail.
+- Test on a real phone.
