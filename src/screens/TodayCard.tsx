@@ -10,7 +10,7 @@ import { age, dleft } from '../lib/format'
 import { Icon } from '../lib/icons'
 import type { PetMoment } from '../lib/momentShare'
 import { petName } from '../lib/pet'
-import { allRecords, reminderShareText } from '../lib/records'
+import { allRecords, reminderShareText, type FlatRecord } from '../lib/records'
 import { careStreak } from '../lib/streak'
 import {
   cachedWeather,
@@ -191,8 +191,10 @@ function WeatherArt({ kind }: { kind: WeatherKind }) {
 }
 
 type TodayCardProps = {
-  /** Open the screen that holds the item the user tapped. */
+  /** Open a tab from the card, such as Friends from the share prompt. */
   onOpen: (tab: Tab) => void
+  /** Open the screen for one due row: a vaccine, a health record or an appointment. */
+  onOpenRecord: (record: FlatRecord) => void
 }
 
 /**
@@ -201,7 +203,7 @@ type TodayCardProps = {
  * then today's plan, then the pet's age. It reads only what is already on the
  * phone, plus saved weather, so it works offline.
  */
-export function TodayCard({ onOpen }: TodayCardProps) {
+export function TodayCard({ onOpen, onOpenRecord }: TodayCardProps) {
   const { state, session } = usePet()
   const { notify } = useToast()
   const tickTask = useCareTick()
@@ -372,22 +374,38 @@ export function TodayCard({ onOpen }: TodayCardProps) {
         <>
           <div className="today-title">{dueTitle}</div>
           <div className="today-list">
-            {due.slice(0, MAX_ROWS).map((item) => (
-              <div key={item.key} className="today-row today-row-share">
-                <button
-                  type="button"
-                  className="today-row-main"
-                  onClick={() => onOpen('wallet')}
-                >
-                  <span className="today-what">{item.type}</span>
-                  <Tag warn={item.left < 0}>{dueLabel(item.left)}</Tag>
-                </button>
-                <ShareWhatsApp
-                  share={reminderShareText(name, item)}
-                  label={'Share ' + item.type + ' reminder on WhatsApp'}
-                />
-              </div>
-            ))}
+            {due.slice(0, MAX_ROWS).map((item) => {
+              // An appointment keeps its time on its own line, so the row is
+              // easy to read on the day. The full label is still used for sharing.
+              const title =
+                item.kind === 'appt'
+                  ? 'Vet appointment' + (item.vet ? ' · ' + item.vet : '')
+                  : item.type
+              return (
+                <div key={item.key} className="today-row today-row-share">
+                  <button
+                    type="button"
+                    className="today-row-main"
+                    onClick={() => onOpenRecord(item)}
+                  >
+                    <span className="today-due-copy">
+                      <span className="today-what">{title}</span>
+                      {item.kind === 'appt' && item.time ? (
+                        <span className="today-when">
+                          <Icon name="clock" size={11} />
+                          {item.time}
+                        </span>
+                      ) : null}
+                    </span>
+                    <Tag warn={item.left < 0}>{dueLabel(item.left)}</Tag>
+                  </button>
+                  <ShareWhatsApp
+                    share={reminderShareText(name, item)}
+                    label={'Share ' + item.type + ' reminder on WhatsApp'}
+                  />
+                </div>
+              )
+            })}
           </div>
           {due.length > MAX_ROWS && (
             <small className="note today-more">

@@ -1370,8 +1370,12 @@
             const body = await response.json().catch(() => null)
             throw new Error(body?.error || 'Could not send your signup.')
           }
+          const result = await response.json().catch(() => null)
           form.reset()
-          note.textContent = 'Thank you. You are on the seller list. PetLyfe will contact you when seller places open.'
+          note.textContent =
+            'Thank you. You are on the seller list. ' +
+            (result && result.mailed ? 'We sent a confirmation to your email. ' : '') +
+            'PetLyfe will contact you when seller places open.'
           note.className = 'shop-form-note ok'
         } catch (error) {
           note.textContent =

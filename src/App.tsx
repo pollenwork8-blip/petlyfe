@@ -16,6 +16,7 @@ import { emailLink, isRecoveryLink, linkError } from './lib/auth'
 import { hasPetProfile } from './lib/pet'
 import { isInstalled } from './lib/install'
 import { LISTINGS_OPEN } from './lib/listing'
+import type { FlatRecord } from './lib/records'
 import { SHOP_ENABLED } from './lib/shop'
 import { setHapticsEnabled } from './lib/haptics'
 import { loadPet, TAB_KEY } from './lib/storage'
@@ -171,6 +172,8 @@ export function App() {
   const [safetyTarget, setSafetyTarget] = useState<string | null>(null)
   // Set when the profile opens Account straight at Billing.
   const [accountTarget, setAccountTarget] = useState<string | null>(null)
+  // Set when a due row on the Today card opens Records at a section.
+  const [recordsTarget, setRecordsTarget] = useState<string | null>(null)
   // On Friends, the top bar and bottom nav step aside while reading the feed.
   const [chromeMin, setChromeMin] = useState(false)
   const group = groupOf(tab)
@@ -182,7 +185,7 @@ export function App() {
   }, [state.acct.haptics])
 
   useEffect(() => {
-    if (!safetyTarget && !accountTarget) window.scrollTo(0, 0)
+    if (!safetyTarget && !accountTarget && !recordsTarget) window.scrollTo(0, 0)
     try {
       localStorage.setItem(TAB_KEY, tab)
     } catch {
@@ -243,6 +246,18 @@ export function App() {
         </main>
       </div>
     )
+  }
+
+  /** A due row on the Today card opens its own screen: Vaccines for a shot,
+      Records for a health record, and Records at Vet appointments for a visit. */
+  function openRecord(record: FlatRecord) {
+    if (record.kind === 'vax') {
+      setRecordsTarget(null)
+      setTab('vax')
+      return
+    }
+    setRecordsTarget(record.kind === 'appt' ? 'vet-appointments' : null)
+    setTab('wallet')
   }
 
   function goToGroup(next: Group) {
@@ -381,6 +396,7 @@ export function App() {
                   onOpenProfile={() => setTab('profile')}
                   onOpenShop={() => setTab('shop')}
                   onOpenTab={setTab}
+                  onOpenRecord={openRecord}
                 />
               )}
               {tab === 'profile' && (
@@ -394,10 +410,17 @@ export function App() {
                     setAccountTarget('account-payments')
                     setTab('settings')
                   }}
+                  onOpenRecord={openRecord}
                 />
               )}
               {tab === 'vax' && <VaccinesScreen />}
-              {tab === 'wallet' && <RecordsScreen onOpenProfile={() => setTab('profile')} />}
+              {tab === 'wallet' && (
+                <RecordsScreen
+                  onOpenProfile={() => setTab('profile')}
+                  target={recordsTarget}
+                  onTargetDone={() => setRecordsTarget(null)}
+                />
+              )}
               {tab === 'files' && <PetFilesScreen onOpenCare={() => setTab('settings')} />}
               {tab === 'claims' && <ClaimsScreen />}
               {tab === 'safety' && (

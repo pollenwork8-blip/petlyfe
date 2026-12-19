@@ -17,9 +17,11 @@
  *   SUPABASE_URL              project URL
  *   SUPABASE_SERVICE_ROLE_KEY service key, kept on the server only
  *   ADMIN_KEY                 the password the admin console asks for
- *   RESEND_API_KEY            Resend key, for the launch list confirmation
- *   LAUNCH_FROM               the launch mail sender, e.g. "PetLyfe <care@petlyfe.co.za>"
+ *   RESEND_API_KEY            Resend key, for the confirmation mails
+ *   LAUNCH_FROM               the mail sender, e.g. "PetLyfe <care@petlyfe.co.za>"
  *                             (falls back to REMINDER_FROM)
+ *   SELLER_NOTIFY             where new Shop seller signups are mailed
+ *                             (defaults to care@petlyfe.co.za)
  *   VAPID_PUBLIC_KEY          the push key pair, for the launch alert
  *   VAPID_PRIVATE_KEY
  *   VAPID_SUBJECT             contact for the push service
@@ -36,6 +38,7 @@ import {
   LAUNCH_OPEN_MAIL_SUBJECT,
   LAUNCH_OPEN_MAIL_TEXT,
 } from '../src/lib/launchOpenMail.js'
+import { SELLER_MAIL_HTML, SELLER_MAIL_SUBJECT, SELLER_MAIL_TEXT } from '../src/lib/sellerMail.js'
 
 const env = () => ({
   url: process.env.SUPABASE_URL ?? '',
@@ -43,6 +46,7 @@ const env = () => ({
   admin: process.env.ADMIN_KEY ?? '',
   resend: process.env.RESEND_API_KEY ?? '',
   from: process.env.LAUNCH_FROM ?? process.env.REMINDER_FROM ?? '',
+  sellerTo: process.env.SELLER_NOTIFY ?? 'care@petlyfe.co.za',
 })
 
 const SELECT = 'id,created_at,business,groomer_id,kind,name,contact,suburb,message,status'
@@ -66,20 +70,28 @@ async function sendMail(
   subject: string,
   html: string,
   text: string,
+  replyTo = '',
 ): Promise<boolean> {
   try {
     const sent = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + mail.key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: mail.from, to, subject, html, text }),
+      body: JSON.stringify({
+        from: mail.from,
+        to,
+        subject,
+        html,
+        text,
+        ...(replyTo ? { reply_to: replyTo } : {}),
+      }),
     })
     if (!sent.ok) {
-      console.error('launch mail failed', sent.status, await sent.text())
+      console.error('mail failed', sent.status, await sent.text())
       return false
     }
     return true
   } catch (error) {
-    console.error('launch mail failed', error)
+    console.error('mail failed', error)
     return false
   }
 }
@@ -400,12 +412,37 @@ async function openLaunch(
   }
 }
 
+/** Escapes a value for the short signup notice PetLyfe receives. */
+const escapeHtml = (value: string): string =>
+  value.replace(/[&<>"']/g, (ch) =>
+    ch === '&'
+      ? '&amp;'
+      : ch === '<'
+        ? '&lt;'
+        : ch === '>'
+          ? '&gt;'
+          : ch === '"'
+            ? '&quot;'
+            : '&#39;',
+  )
+
 /**
  * A PetLyfe Shop seller signup. Both the homepage and the app send the same
  * form here, so the table insert and validation live in one place. The row is
  * saved as an enquiry, which the admin console already reads.
+ *
+ * A seller who gave an email address gets a short confirmation, and the
+ * PetLyfe care desk gets a notice with the details. A mail that fails never
+ * loses the signup: the row is already saved.
  */
-async function joinSellerSignup(req: any, res: any, url: string, service: string) {
+async function joinSellerSignup(
+  req: any,
+  res: any,
+  url: string,
+  service: string,
+  mail: { key: string; from: string },
+  notifyTo: string,
+) {
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'method not allowed' })
     return
@@ -447,7 +484,47 @@ async function joinSellerSignup(req: any, res: any, url: string, service: string
       res.status(502).json({ error: 'We could not save your signup. Try again.' })
       return
     }
-    res.status(200).json({ ok: true })
+
+    // The row is safe now. The mails are a courtesy and must not change that.
+    const wantsMail = EMAIL.test(contact)
+    let mailed = false
+    if (mail.key && mail.from) {
+      const noticeHtml =
+        '<h2>New PetLyfe Shop seller signup</h2>' +
+        '<p><b>Shop:</b> ' + escapeHtml(business) + '</p>' +
+        '<p><b>Contact:</b> ' + escapeHtml(name) + ' (' + escapeHtml(contact) + ')</p>' +
+        '<p><b>Town or city:</b> ' + escapeHtml(area || 'Not given') + '</p>' +
+        '<p><b>What they sell:</b><br>' + escapeHtml(sells).replace(/\n/g, '<br>') + '</p>' +
+        '<p>Saved on the Enquiries list in the admin console.</p>'
+      const noticeText = [
+        'New PetLyfe Shop seller signup',
+        '',
+        'Shop: ' + business,
+        'Contact: ' + name + ' (' + contact + ')',
+        'Town or city: ' + (area || 'Not given'),
+        'What they sell: ' + sells,
+        '',
+        'Saved on the Enquiries list in the admin console.',
+      ].join('\n')
+      const [sellerOk] = await Promise.all([
+        wantsMail
+          ? sendMail(mail, contact, SELLER_MAIL_SUBJECT, SELLER_MAIL_HTML, SELLER_MAIL_TEXT)
+          : Promise.resolve(false),
+        notifyTo
+          ? sendMail(
+              mail,
+              notifyTo,
+              'New Shop seller signup: ' + business,
+              noticeHtml,
+              noticeText,
+              wantsMail ? contact : undefined,
+            )
+          : Promise.resolve(false),
+      ])
+      mailed = sellerOk
+    }
+
+    res.status(200).json({ ok: true, mailed })
   } catch {
     res.status(502).json({ error: 'We could not reach the list. Try again.' })
   }
@@ -605,7 +682,7 @@ export default async function handler(req: any, res: any) {
   // read as done on the next refresh.
   res.setHeader('Cache-Control', 'no-store, max-age=0')
 
-  const { url, service, admin, resend, from } = env()
+  const { url, service, admin, resend, from, sellerTo } = env()
 
   if (req.query?.route === 'sitter') {
     await sitterRoute(req, res, url, service)
@@ -644,7 +721,7 @@ export default async function handler(req: any, res: any) {
       res.status(500).json({ error: 'the seller list is not set up yet' })
       return
     }
-    await joinSellerSignup(req, res, url, service)
+    await joinSellerSignup(req, res, url, service, { key: resend, from }, sellerTo)
     return
   }
 

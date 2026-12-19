@@ -12,6 +12,7 @@ import { hasPetProfile, petName } from '../lib/pet'
 import { TRACKER_ENABLED, isTrackerActive } from '../lib/tracker'
 import { tuyaLocation, type TuyaReading } from '../lib/tuya'
 import { usePet } from '../store/PetStore'
+import type { FlatRecord } from '../lib/records'
 import type { Tab } from '../types'
 import { TodayCard } from './TodayCard'
 import { HouseholdLog } from './activity/HouseholdLog'
@@ -234,9 +235,11 @@ type MapScreenProps = {
   onOpenProfile: () => void
   onOpenShop: () => void
   onOpenTab: (tab: Tab) => void
+  /** Open the screen for a due row on the Today card. */
+  onOpenRecord: (record: FlatRecord) => void
 }
 
-export function MapScreen({ onOpenProfile, onOpenTab }: MapScreenProps) {
+export function MapScreen({ onOpenProfile, onOpenTab, onOpenRecord }: MapScreenProps) {
   const { state } = usePet()
   const ready = hasPetProfile(state.pet)
   // Tracking is the tracker's part of the app: activating the device switches
@@ -315,7 +318,7 @@ export function MapScreen({ onOpenProfile, onOpenTab }: MapScreenProps) {
 
   return (
     <>
-      {ready && <TodayCard onOpen={onOpenTab} />}
+      {ready && <TodayCard onOpen={onOpenTab} onOpenRecord={onOpenRecord} />}
       <div className="activity-head page-head">
         <SectionTitle>Activity</SectionTitle>
         {ready && TRACKER_ENABLED && (

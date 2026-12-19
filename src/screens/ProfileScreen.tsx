@@ -15,6 +15,7 @@ import { age, bdayIn, fmt, today } from '../lib/format'
 import { formText, readImage } from '../lib/file'
 import { formatAddress } from '../lib/address'
 import { hasPetProfile, petName } from '../lib/pet'
+import type { FlatRecord } from '../lib/records'
 import { loadPet } from '../lib/storage'
 import { usePet } from '../store/PetStore'
 import type { FileData, Tab } from '../types'
@@ -30,9 +31,16 @@ type ProfileScreenProps = {
   onOpenTab: (tab: Tab) => void
   /** Open the full Billing section in Account. */
   onOpenBilling: () => void
+  /** Open the screen for a due row on the Today card. */
+  onOpenRecord: (record: FlatRecord) => void
 }
 
-export function ProfileScreen({ onOpenLostAlert, onOpenTab, onOpenBilling }: ProfileScreenProps) {
+export function ProfileScreen({
+  onOpenLostAlert,
+  onOpenTab,
+  onOpenBilling,
+  onOpenRecord,
+}: ProfileScreenProps) {
   const { state, update, addPet } = usePet()
   const { notify } = useToast()
   const pet = state.pet
@@ -296,7 +304,7 @@ export function ProfileScreen({ onOpenLostAlert, onOpenTab, onOpenBilling }: Pro
 
   return (
     <>
-      <TodayCard onOpen={onOpenTab} />
+      <TodayCard onOpen={onOpenTab} onOpenRecord={onOpenRecord} />
       <Card className="big profile-hero">
         <button
           type="button"

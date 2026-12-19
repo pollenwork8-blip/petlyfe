@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Empty } from '../components/ui/Empty'
@@ -21,14 +21,40 @@ import { petName } from '../lib/pet'
 
 type RecordsScreenProps = {
   onOpenProfile: () => void
+  /** A section to open on arrival, e.g. Vet appointments from the Today card. */
+  target?: string | null
+  onTargetDone?: () => void
 }
 
-export function RecordsScreen({ onOpenProfile }: RecordsScreenProps) {
+export function RecordsScreen({ onOpenProfile, target, onTargetDone }: RecordsScreenProps) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const [preview, setPreview] = useState<string | null>(null)
   // Bumped by the empty states below, so "Add a record" opens the form above.
   const [recordAsk, setRecordAsk] = useState(0)
+
+  // A due appointment on the Today card lands here, on its own section. Repeat
+  // the scroll while the cards above settle, then clear the target.
+  useEffect(() => {
+    if (!target) return
+    const jump = () => {
+      const section = document.getElementById(target)
+      if (!section) return
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      section.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })
+    }
+    const timers = [
+      window.setTimeout(jump, 0),
+      window.setTimeout(jump, 450),
+      window.setTimeout(() => {
+        jump()
+        onTargetDone?.()
+      }, 1000),
+    ]
+    return () => timers.forEach((timer) => window.clearTimeout(timer))
+    // The target is set once when the screen opens; the callback is not a trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target])
 
   const openRecord = () => {
     setRecordAsk((count) => count + 1)

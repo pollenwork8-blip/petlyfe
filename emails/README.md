@@ -49,11 +49,12 @@ The six slots are all filled, so no Supabase email can go out in the default unb
 | `resend/waitlist-joined.html` | Confirmation after joining the tracker waitlist | You’re on the PetLyfe tracker waitlist | none |
 | `resend/launch-waitlist.html` | Confirmation after joining the launch waitlist | You are on the PetLyfe launch waitlist | none |
 | `resend/launch-open.html` | Sent to the whole launch list at launch | PetLyfe is open | none |
+| `resend/seller-signup.html` | Confirmation after a Shop seller signup | We got your PetLyfe Shop seller signup | none |
 | `resend/tracker-launch.html` | Broadcast to the waitlist at launch | The PetLyfe tracker is ready | `{{{RESEND_UNSUBSCRIBE_URL}}}` |
 
 Each template opens with a comment naming its slot and subject, and the accent tone it uses. To change a tone, edit its `tone:` line in the generator (`lime`, `sage`, `sand`, `orange` or `rose`) and rerun.
 
-The two launch mails are not sent by hand. The site sends them from `api/enquiries.ts`: `launch-waitlist` when someone joins the list, and `launch-open` when the launch is opened. The generator therefore writes both templates, with their plain-text versions, into `src/lib/launchMail.ts` and `src/lib/launchOpenMail.ts`. Change the copy in the generator and rerun; never edit those files.
+The two launch mails and the Shop seller confirmation are not sent by hand. The site sends them from `api/enquiries.ts`: `launch-waitlist` when someone joins the list, `launch-open` when the launch is opened, and `seller-signup` when a seller signs up for the Shop. The generator therefore writes those three templates, with their plain-text versions, into `src/lib/launchMail.ts`, `src/lib/launchOpenMail.ts` and `src/lib/sellerMail.ts`. Change the copy in the generator and rerun; never edit those files.
 
 ## Brand rules these templates follow
 

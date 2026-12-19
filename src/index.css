@@ -1724,11 +1724,26 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .shop-mock-name span{display:block;margin-top:2px;font-size:11.5px;font-weight:600;line-height:1.35;color:var(--mute)}
 .shop-mock-bio{margin:10px 0 0;font-size:12.5px;font-weight:600;line-height:1.45;color:var(--ink)}
 .shop-mock-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.shop-mock-item{min-width:0;display:flex;flex-direction:column}
-.shop-mock-thumb{aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.shop-mock-item{min-width:0;display:flex;flex-direction:column;align-items:stretch;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font:inherit;font-weight:500;text-align:left;box-shadow:none}
+button.shop-mock-item{cursor:pointer}
+button.shop-mock-item .shop-mock-thumb{transition:box-shadow .16s ease,transform .16s ease}
+@media (hover:hover){button.shop-mock-item:hover{filter:none}button.shop-mock-item:hover .shop-mock-thumb{box-shadow:inset 0 0 0 1.5px var(--acc),0 6px 14px -10px rgba(20,30,20,.5);transform:translateY(-1px)}}
+button.shop-mock-item:active{transform:translateY(1px)}
+.shop-mock-thumb{display:block;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .shop-mock-thumb img{display:block;width:100%;height:100%;object-fit:cover}
 .shop-mock-item b{display:block;margin-top:6px;font-size:11.5px;font-weight:750;line-height:1.25;overflow-wrap:anywhere;color:var(--ink)}
 .shop-mock-note{margin:10px 2px 0;font-size:12px}
+.shop-mock-open{margin-top:10px}
+.shop-mock-open .btn{width:100%;min-height:44px}
+/* Seller page: one seller's products, area and contact button. */
+.shop-crumb{margin-top:10px}
+.shop-back{padding:8px 12px;gap:6px}
+.shop-page{padding-bottom:16px}
+.shop-page .shop-mock{margin-top:0}
+.shop-page-contact{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.shop-page-actions{display:flex;flex-direction:column;gap:8px;margin-top:9px}
+.shop-page-actions .btn{width:100%;min-height:44px}
+.shop-page-note{margin:10px 2px 0;font-size:12px}
 /* Vaccine card header: name on the left, due or done tag and the Done button on the right. */
 .vax-head b{min-width:0;overflow-wrap:anywhere}
 .vax-head-right{display:flex;align-items:center;gap:8px;flex:none}
@@ -1741,6 +1756,8 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .today-row-share{gap:8px}
 .today-row-main{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font-weight:600;text-align:left;cursor:pointer;box-shadow:none}
 .today-row-share .rem-share{width:32px;height:32px;min-height:32px}
+.today-due-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
+.today-when{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:750;line-height:1.3;color:var(--acc);font-variant-numeric:tabular-nums}
 .vax-head-right .rem-share{width:34px;height:34px;min-height:34px}
 .appt-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
 .appt-btns{display:flex;align-items:center;gap:6px;flex:none}

@@ -107,7 +107,7 @@ export function VetAppointments() {
   }
 
   return (
-    <>
+    <div id="vet-appointments" className="jump-target">
       <SectionTitle>Vet appointments</SectionTitle>
       <FormCard
         title="Add a vet appointment"
@@ -199,6 +199,6 @@ export function VetAppointments() {
           </Card>
         )
       })}
-    </>
+    </div>
   )
 }

@@ -2,11 +2,28 @@ import { useEffect, useState } from 'react'
 import { timeAgo } from '../../lib/format'
 import { closeEnquiry, loadEnquiries, type MarketEnquiry } from '../../lib/marketEnquiries'
 
-/** Claims sent from the Market's PetLyfe pick cards. */
+type Filter = 'all' | 'seller' | 'claim'
+
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'seller', label: 'Shop sellers' },
+  { id: 'claim', label: 'Claims' },
+]
+
+/** Turns an email or phone contact into a link, so a signup can be answered in one tap. */
+function contactLink(contact: string): string {
+  const value = contact.trim()
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) return 'mailto:' + value
+  const digits = value.replace(/[^0-9+]/g, '')
+  return digits.replace(/\D/g, '').length >= 9 ? 'tel:' + digits : ''
+}
+
+/** Claims from the Market's PetLyfe pick cards, and Shop seller signups. */
 export function EnquiriesPanel({ adminKey }: { adminKey: string }) {
   const [list, setList] = useState<MarketEnquiry[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [filter, setFilter] = useState<Filter>('all')
 
   const load = async () => {
     setLoading(true)
@@ -34,6 +51,8 @@ export function EnquiriesPanel({ adminKey }: { adminKey: string }) {
   }
 
   const open = list?.filter((row) => row.status === 'new').length ?? 0
+  const sellers = list?.filter((row) => row.kind === 'seller').length ?? 0
+  const visible = (list ?? []).filter((row) => filter === 'all' || row.kind === filter)
 
   return (
     <>
@@ -46,7 +65,10 @@ export function EnquiriesPanel({ adminKey }: { adminKey: string }) {
         </button>
       </div>
 
-      <p className="empty">{open} still new. A done enquiry stays on the list.</p>
+      <p className="empty">
+        {open} still new. {sellers} shop seller signup{sellers === 1 ? '' : 's'} on the list. A done
+        enquiry stays on the list.
+      </p>
       {error && (
         <p className="declined-reason">
           <b>Enquiries</b>
@@ -54,10 +76,26 @@ export function EnquiriesPanel({ adminKey }: { adminKey: string }) {
         </p>
       )}
 
+      <div className="filters" role="group" aria-label="Filter enquiries">
+        {FILTERS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={filter === item.id ? 'on' : 'ghost'}
+            aria-pressed={filter === item.id}
+            onClick={() => setFilter(item.id)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
       {list === null ? (
         <p className="empty">{loading ? 'Reading enquiries…' : 'No answer from the database.'}</p>
       ) : list.length === 0 ? (
         <p className="empty">No enquiries yet.</p>
+      ) : visible.length === 0 ? (
+        <p className="empty">Nothing in this filter.</p>
       ) : (
         <div className="table-wrap">
           <table className="enquiries-table">
@@ -74,28 +112,35 @@ export function EnquiriesPanel({ adminKey }: { adminKey: string }) {
               </tr>
             </thead>
             <tbody>
-              {list.map((entry) => (
-                <tr key={entry.id} className={entry.status === 'done' ? 'done' : undefined}>
-                  <td>{entry.business}</td>
-                  <td>
-                    {entry.kind === 'claim' ? 'Claim' : entry.kind === 'seller' ? 'Shop seller' : 'Enquiry'}
-                  </td>
-                  <td>{entry.name}</td>
-                  <td>{entry.contact}</td>
-                  <td>{entry.suburb || '—'}</td>
-                  <td>{entry.message || '—'}</td>
-                  <td>{timeAgo(entry.created)}</td>
-                  <td>
-                    {entry.status === 'new' ? (
-                      <button type="button" onClick={() => void finish(entry.id)}>
-                        Mark done
-                      </button>
-                    ) : (
-                      <span className="muted">Done</span>
-                    )}
-                  </td>
-                </tr>
-              ))}
+              {visible.map((entry) => {
+                const href = contactLink(entry.contact)
+                return (
+                  <tr key={entry.id} className={entry.status === 'done' ? 'done' : undefined}>
+                    <td>{entry.business}</td>
+                    <td>
+                      {entry.kind === 'claim'
+                        ? 'Claim'
+                        : entry.kind === 'seller'
+                          ? 'Shop seller'
+                          : 'Enquiry'}
+                    </td>
+                    <td>{entry.name}</td>
+                    <td>{href ? <a href={href}>{entry.contact}</a> : entry.contact}</td>
+                    <td>{entry.suburb || '—'}</td>
+                    <td>{entry.message || '—'}</td>
+                    <td>{timeAgo(entry.created)}</td>
+                    <td>
+                      {entry.status === 'new' ? (
+                        <button type="button" onClick={() => void finish(entry.id)}>
+                          Mark done
+                        </button>
+                      ) : (
+                        <span className="muted">Done</span>
+                      )}
+                    </td>
+                  </tr>
+                )
+              })}
             </tbody>
           </table>
         </div>
