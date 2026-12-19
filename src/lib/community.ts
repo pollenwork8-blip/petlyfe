@@ -266,7 +266,10 @@ export async function loadCommunity(): Promise<void> {
       supabase.from('forum_posts').select('*').order('created_at', { ascending: false }),
       supabase.from('forum_likes').select('post_id, user_id'),
       supabase.from('forum_replies').select('*').order('created_at'),
-      supabase.from('forum_blocks').select('blocked_id, blocked_name').order('created_at'),
+      // Only signed-in people have a block list; a visitor read returns 401.
+      userId
+        ? supabase.from('forum_blocks').select('blocked_id, blocked_name').order('created_at')
+        : Promise.resolve({ data: [] as BlockRow[], error: null }),
     ])
     if (forums.error || members.error || posts.error || likes.error || replies.error) {
       // Offline: the cached feed stays on screen, and the next visit retries.
