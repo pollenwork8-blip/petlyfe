@@ -109,6 +109,7 @@ const SERIES = {
   care: { title: 'Care', bg: FOREST, ink: CREAM },
   portrait: { title: 'Portrait', bg: '#BEE2F2', ink: INK },
   claims: { title: 'Claims', bg: INK, ink: LIME },
+  friends: { title: 'Friends', bg: '#BEE2F2', ink: INK },
 }
 
 /* The tracks give the default series; photo posts are split by what they are about. */
@@ -144,6 +145,7 @@ const CAR_SERIES = {
   'car-setup': 'start',
   'car-track': 'start',
   'car-street': 'walk',
+  'car-friends': 'friends',
   'car-multi': 'home',
   'car-day': 'care',
   'car-vet': 'care',
@@ -1898,6 +1900,63 @@ Join the waitlist at ${SITE} and bring your street with you.`,
     ],
   },
   {
+    id: 'car-friends',
+    title: 'The app and Friends',
+    note: 'One slide on the app, then the three Friends tabs: the timeline, the estate groups and the pet friendly places. Six slides on real screens.',
+    cta: 'Start at ' + SITE,
+    caption: `Come for the app. Stay for the pack.\n\nPetLyfe keeps your pet’s whole care in one place. The jabs, the microchip, the files and the photo are saved once, then the ID card, the vaccine dates and the lost-pet poster are ready when someone asks. The Today card shows the care streak, the appointments coming up and the birthday reminder.\n\nFriends is the second half: the people who understand why you planned the day around a walk.\n\nThe timeline is open to everyone with an account. Choose a Pet Friends username, then post a photo, a feeling or a place. Like with a paw, leave a comment, and see the pet events coming up.\n\nEstate groups are where the street talks. Find your group or start it, ask for a vet or a groomer, and see what is new since your last visit.\n\nPlaces finds pet friendly parks and restaurants nearby, nearest first. Read reviews and votes from other owners, then tap through to Maps.\n\nOne account for both. Free to start at ${SITE}.`,
+    tags: ['PetLyfe', 'PetCommunity', 'PetParents', 'SouthAfricanPets', 'DogsofSouthAfrica', 'CatsOfInstagram'],
+    slides: [
+      {
+        kind: 'cover',
+        eyebrow: 'PetLyfe · the app and Friends',
+        lines: ['One app.', 'Their care.', 'Your people.'],
+        body: 'Their whole care in one place, and the pet parents a few doors away.',
+        alt: 'PetLyfe carousel, slide 1 of 6. Cream background, the PetLyfe logo and the headline “One app. Their care. Your people.”',
+      },
+      {
+        kind: 'side',
+        eyebrow: 'The app',
+        screen: 'profile',
+        lines: ['One profile.', 'Everything', 'follows.'],
+        body: 'The jabs, the microchip, the files and the photo, saved once. The ID card, the lost-pet poster and the dates come from it.',
+        alt: 'PetLyfe carousel, slide 2 of 6. The pet profile screen: Biscuit the golden retriever, breed, age, birthday, home address and microchip number, with a profile card marked 100% ready. Headline: “One profile. Everything follows.”',
+      },
+      {
+        kind: 'screen',
+        eyebrow: 'Friends · Timeline',
+        screen: 'friends-timeline',
+        lines: ['The whole pack,', 'one feed.'],
+        body: 'Post a photo, a feeling or a place. Like with a paw and leave a comment.',
+        alt: 'PetLyfe carousel, slide 3 of 6. The Friends timeline: a post box asking “What’s new, sam?”, then a post by beansdad with a “Bean Radebe is 10 mo today” card, a paw like and a comment field. Headline: “The whole pack, one feed.”',
+      },
+      {
+        kind: 'screen',
+        tone: 'forest',
+        eyebrow: 'Friends · Groups',
+        screen: 'friends-groups',
+        lines: ['One group', 'per estate.'],
+        body: 'Find your estate or start it. Neighbours share tips, questions and photos.',
+        alt: 'PetLyfe carousel, slide 4 of 6, on forest green. The Groups screen: a cover photo with “Find your neighbourhood group”, an estate field, and one group, Riverbend Estate, with 3 members and a Join button. Headline: “One group per estate.”',
+      },
+      {
+        kind: 'side',
+        flip: true,
+        eyebrow: 'Friends · Places',
+        screen: 'friends-places',
+        lines: ['Good spots,', 'near home.'],
+        body: 'Pet friendly parks and restaurants, nearest first. Fees, best times and PetLyfe picks, then tap Maps.',
+        alt: 'PetLyfe carousel, slide 5 of 6. The Places screen: The Wilds Nature Reserve opened at 3.4 km from home, with photos, a Maps button, free entry, a best time, a PetLyfe pick and “Would you go back?” votes. Headline: “Good spots, near home.”',
+      },
+      {
+        kind: 'cta',
+        lines: ['Come for', 'the app.', 'Stay for', 'the pack.'],
+        body: 'Set up your pet’s record, then say hello in Friends. Free to start.',
+        alt: 'PetLyfe carousel, slide 6 of 6, on forest green: the logo, “Come for the app. Stay for the pack.”, a line inviting owners to start free, and petlyfe.co.za.',
+      },
+    ],
+  },
+  {
     id: 'car-vet',
     title: 'Hand over the phone',
     kind: 'Walkthrough',
@@ -3023,7 +3082,7 @@ ${section('photo')}
 
 ## Carousels — ${carousels.length} sets, ${carousels.reduce((n, car) => n + car.slides.length, 0)} slides
 
-_Each carousel is a swipe, not a single image. The three product tours and four numbered walkthroughs open with a cover, show the app itself on three screens and close with an invitation. The six-slide story and the seven-slide claims set use real photos instead. Post the slides in order as one carousel, and let the last one carry the link._
+_Each carousel is a swipe, not a single image. The three five-slide product tours and the four numbered walkthroughs open with a cover, show the app itself on three screens and close with an invitation. The six-slide app-and-Friends tour shows the record, the timeline, the estate groups and the places before its invitation. The six-slide story and the seven-slide claims set use real photos instead. Post the slides in order as one carousel, and let the last one carry the link._
 
 ${carouselsMd()}`
 }
@@ -3430,14 +3489,14 @@ One type system, shared with the app and the email templates:
 
 - **Type:** Bricolage Grotesque 800 for the headline, Manrope for everything else. Both are loaded from Google Fonts, the same request the site makes.
 - **Colour:** cream \`#F7F7F2\` canvas, forest \`#145C42\`, ink \`#292D29\`, muted \`#4E554B\`, and the three brand colours taking whole cards in turn: lime \`#C8F39A\`, orange \`#F28A3C\`, rose \`#E8A9B0\`. The brand colours take whole cards in turn, with the type in forest or ink on top. Every tone is a gradient, not a flat fill: a tint of a second brand colour bleeding in from one corner over a deeper end of the first, which is what makes the colour read crisp.
-- **Elements:** the real logo lockup from the site's own file, set large enough to lead the card (58px tall on text cards, 52 on framed photo cards, 46 on full-bleed photo cards), the three-segment stripe from the email masthead on cream cards (lime / orange / rose — a colour card runs clean to the top edge instead), one underlined word, a tilted round series stamp in the top-right corner with its own text and colour (Start here, Tell us, Walk, Nose, Home, Care, Portrait, Claims), a matching series stamp beside the slide number on carousels, and a footer with the action: join the waitlist, answer in the comments, or start at petlyfe.co.za. Photographs and colour panels sit on the app's soft shape — 28px corners and the same layered shadow as its cards. No card carries a kicker: the headline and one short line do the work.
+- **Elements:** the real logo lockup from the site's own file, set large enough to lead the card (58px tall on text cards, 52 on framed photo cards, 46 on full-bleed photo cards), the three-segment stripe from the email masthead on cream cards (lime / orange / rose — a colour card runs clean to the top edge instead), one underlined word, a tilted round series stamp in the top-right corner with its own text and colour (Start here, Tell us, Walk, Nose, Home, Care, Portrait, Claims, Friends), a matching series stamp beside the slide number on carousels, and a footer with the action: join the waitlist, answer in the comments, or start at petlyfe.co.za. Photographs and colour panels sit on the app's soft shape — 28px corners and the same layered shadow as its cards. No card carries a kicker: the headline and one short line do the work.
 - **Layout:** a 96px margin on every side, the headline set in the lower half, and nothing else. The space above the type is the design.
 
 ## Carousels
 
-Nine swipe sets: seven are five slides (three product tours — the setup, the day it matters and the street — and four numbered walkthroughs with a three-stage rail above the phone: the vet's desk, a second pet, the lost-pet poster and the tracker waitlist). One is a six-slide story set on real photos: what PetLyfe is, why it exists, who it is for, what it does, the goal and the waitlist. One is the seven-slide save-this set on why insurance claims get rejected: the four things insurers ask for and a closing checklist. The screens are real captures of the app (390 × 844) inside a phone frame, not drawings of it.
+Ten swipe sets: seven are five slides (three product tours — the setup, the day it matters and the street — and four numbered walkthroughs with a three-stage rail above the phone: the vet's desk, a second pet, the lost-pet poster and the tracker waitlist). One is a six-slide story set on real photos: what PetLyfe is, why it exists, who it is for, what it does, the goal and the waitlist. One is a six-slide guide to the app and Friends: the record, then the timeline, the estate groups and the pet friendly places. One is the seven-slide save-this set on why insurance claims get rejected: the four things insurers ask for and a closing checklist. The screens are real captures of the app (390 × 844) inside a phone frame, not drawings of it.
 
-The screens are in [\`screens/\`](screens/), captured from the built app: run it on a phone-sized viewport, open each tab (\`/?tab=profile\`, \`/?tab=vax\`, \`/?tab=wallet\`, \`/?tab=files\`, \`/?tab=market\`, \`/?tab=neighbourhood\`, \`/?tab=budget\`, \`/?tab=shop\`, \`/?tab=activity\`), plus the lost-pet alert from the profile's button, and save each as a 390 × 844 PNG. They are captured against a demo account, so no real account's details appear in the pictures. Slides are built to \`carousels/\` and exported to \`exports/\` at 1080 × 1350, same as the single posts.
+The screens are in [\`screens/\`](screens/), captured from the built app: run it on a phone-sized viewport, open each tab (\`/?tab=profile\`, \`/?tab=vax\`, \`/?tab=wallet\`, \`/?tab=files\`, \`/?tab=market\`, \`/?tab=neighbourhood\`, \`/?tab=budget\`, \`/?tab=shop\`, \`/?tab=activity\`), plus the lost-pet alert from the profile's button and the three Friends tabs (Timeline, Groups with a group listed, Places with a place open), and save each as a 390 × 844 PNG. They are captured against a demo account, so no real account's details appear in the pictures. Slides are built to \`carousels/\` and exported to \`exports/\` at 1080 × 1350, same as the single posts.
 - **The one accent:** every post underlines one word — forest on cream, ink on lime and rose, forest on orange — with \`text-decoration-skip-ink: none\` so descenders don't break the stroke.
 
 ## Exporting

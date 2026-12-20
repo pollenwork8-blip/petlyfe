@@ -1,6 +1,6 @@
 # PetLyfe social — captions
 
-55 posts and 9 carousels, including the three-card introduction to the waitlist, written for the Instagram and Facebook feed. The designs are in [`posts/`](posts/) and [`carousels/`](carousels/) (one 1080×1350 page per card), the exported images in [`exports/`](exports/), and the ten-month plan in [`calendar.md`](calendar.md). Read everything at once in [`index.html`](index.html).
+55 posts and 10 carousels, including the three-card introduction to the waitlist, written for the Instagram and Facebook feed. The designs are in [`posts/`](posts/) and [`carousels/`](carousels/) (one 1080×1350 page per card), the exported images in [`exports/`](exports/), and the ten-month plan in [`calendar.md`](calendar.md). Read everything at once in [`index.html`](index.html).
 
 ## Before you post
 
@@ -1589,9 +1589,9 @@ PetLyfe photo post. A woman crouching on a cobbled street giving a labrador a hi
 
 ---
 
-## Carousels — 9 sets, 48 slides
+## Carousels — 10 sets, 54 slides
 
-_Each carousel is a swipe, not a single image. The three product tours and four numbered walkthroughs open with a cover, show the app itself on three screens and close with an invitation. The six-slide story and the seven-slide claims set use real photos instead. Post the slides in order as one carousel, and let the last one carry the link._
+_Each carousel is a swipe, not a single image. The three five-slide product tours and the four numbered walkthroughs open with a cover, show the app itself on three screens and close with an invitation. The six-slide app-and-Friends tour shows the record, the timeline, the estate groups and the places before its invitation. The six-slide story and the seven-slide claims set use real photos instead. Post the slides in order as one carousel, and let the last one carry the link._
 
 ### Carousel · What PetLyfe is · car-what · 6 slides
 
@@ -1767,6 +1767,58 @@ Join the waitlist at petlyfe.co.za and bring your street with you.
 
 ```
 #PetLyfe #Neighbourhood #PetCommunity #PetCare #SouthAfricanPets #DogsofSouthAfrica
+```
+
+### Carousel · The app and Friends · car-friends · 6 slides
+
+_One slide on the app, then the three Friends tabs: the timeline, the estate groups and the pet friendly places. Six slides on real screens._
+
+![Slide 1](exports/car-friends-01.png)
+
+_PetLyfe carousel, slide 1 of 6. Cream background, the PetLyfe logo and the headline “One app. Their care. Your people.” Body copy: “Their whole care in one place, and the pet parents a few doors away.”_
+
+![Slide 2](exports/car-friends-02.png)
+
+_PetLyfe carousel, slide 2 of 6. The pet profile screen: Biscuit the golden retriever, breed, age, birthday, home address and microchip number, with a profile card marked 100% ready. Headline: “One profile. Everything follows.” Body copy: “The jabs, the microchip, the files and the photo, saved once. The ID card, the lost-pet poster and the dates come from it.”_
+
+![Slide 3](exports/car-friends-03.png)
+
+_PetLyfe carousel, slide 3 of 6. The Friends timeline: a post box asking “What’s new, sam?”, then a post by beansdad with a “Bean Radebe is 10 mo today” card, a paw like and a comment field. Headline: “The whole pack, one feed.” Body copy: “Post a photo, a feeling or a place. Like with a paw and leave a comment.”_
+
+![Slide 4](exports/car-friends-04.png)
+
+_PetLyfe carousel, slide 4 of 6, on forest green. The Groups screen: a cover photo with “Find your neighbourhood group”, an estate field, and one group, Riverbend Estate, with 3 members and a Join button. Headline: “One group per estate.” Body copy: “Find your estate or start it. Neighbours share tips, questions and photos.”_
+
+![Slide 5](exports/car-friends-05.png)
+
+_PetLyfe carousel, slide 5 of 6. The Places screen: The Wilds Nature Reserve opened at 3.4 km from home, with photos, a Maps button, free entry, a best time, a PetLyfe pick and “Would you go back?” votes. Headline: “Good spots, near home.” Body copy: “Pet friendly parks and restaurants, nearest first. Fees, best times and PetLyfe picks, then tap Maps.”_
+
+![Slide 6](exports/car-friends-06.png)
+
+_PetLyfe carousel, slide 6 of 6, on forest green: the logo, “Come for the app. Stay for the pack.”, a line inviting owners to start free, and petlyfe.co.za. Body copy: “Set up your pet’s record, then say hello in Friends. Free to start.”_
+
+**Caption**
+
+```
+Come for the app. Stay for the pack.
+
+PetLyfe keeps your pet’s whole care in one place. The jabs, the microchip, the files and the photo are saved once, then the ID card, the vaccine dates and the lost-pet poster are ready when someone asks. The Today card shows the care streak, the appointments coming up and the birthday reminder.
+
+Friends is the second half: the people who understand why you planned the day around a walk.
+
+The timeline is open to everyone with an account. Choose a Pet Friends username, then post a photo, a feeling or a place. Like with a paw, leave a comment, and see the pet events coming up.
+
+Estate groups are where the street talks. Find your group or start it, ask for a vet or a groomer, and see what is new since your last visit.
+
+Places finds pet friendly parks and restaurants nearby, nearest first. Read reviews and votes from other owners, then tap through to Maps.
+
+One account for both. Free to start at petlyfe.co.za.
+```
+
+**Hashtags**
+
+```
+#PetLyfe #PetCommunity #PetParents #SouthAfricanPets #DogsofSouthAfrica #CatsOfInstagram
 ```
 
 ### Walkthrough · Hand over the phone · car-vet · 5 slides
