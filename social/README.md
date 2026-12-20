@@ -1,6 +1,6 @@
 # PetLyfe social
 
-55 posts and 10 carousels across four tracks, plus a ten-month content calendar. Each post is a 1080 × 1350 design — the 4:5 the feed and the grid use.
+55 posts and 11 carousels across four tracks, plus a ten-month content calendar. Each post is a 1080 × 1350 design — the 4:5 the feed and the grid use.
 
 - [`index.html`](index.html) — the ten-month calendar at the top, where each post opens its caption, hashtags and alt text in place, with a link to the same post in the gallery below, then every image, caption, hashtags and alt text in one page, with a Copy button per caption. Double-click it; no server needed.
 - [`exports/`](exports/) — the finished PNGs (1080 × 1350) for every post and every carousel slide.
@@ -47,7 +47,7 @@ One type system, shared with the app and the email templates:
 
 ## Carousels
 
-Ten swipe sets: seven are five slides (three product tours — the setup, the day it matters and the street — and four numbered walkthroughs with a three-stage rail above the phone: the vet's desk, a second pet, the lost-pet poster and the tracker waitlist). One is a six-slide story set on real photos: what PetLyfe is, why it exists, who it is for, what it does, the goal and the waitlist. One is a six-slide guide to the app and Friends: the record, then the timeline, the estate groups and the pet friendly places. One is the seven-slide save-this set on why insurance claims get rejected: the four things insurers ask for and a closing checklist. The screens are real captures of the app (390 × 844) inside a phone frame, not drawings of it.
+Eleven swipe sets: seven are five slides (three product tours — the setup, the day it matters and the street — and four numbered walkthroughs with a three-stage rail above the phone: the vet's desk, a second pet, the lost-pet poster and the tracker waitlist). One is a six-slide story set on real photos: what PetLyfe is, why it exists, who it is for, what it does, the goal and the waitlist. One is a six-slide guide to the app and Friends: the record, then the timeline, the estate groups and the pet friendly places. One is a six-slide invitation to join Friends, Calling All Pet Owners: two photos, the timeline and an estate group, and the goal of no owner on their own. One is the seven-slide save-this set on why insurance claims get rejected: the four things insurers ask for and a closing checklist. The screens are real captures of the app (390 × 844) inside a phone frame, not drawings of it.
 
 The screens are in [`screens/`](screens/), captured from the built app: run it on a phone-sized viewport, open each tab (`/?tab=profile`, `/?tab=vax`, `/?tab=wallet`, `/?tab=files`, `/?tab=market`, `/?tab=neighbourhood`, `/?tab=budget`, `/?tab=shop`, `/?tab=activity`), plus the lost-pet alert from the profile's button and the three Friends tabs (Timeline, Groups with a group listed, Places with a place open), and save each as a 390 × 844 PNG. They are captured against a demo account, so no real account's details appear in the pictures. Slides are built to `carousels/` and exported to `exports/` at 1080 × 1350, same as the single posts.
 - **The one accent:** every post underlines one word — forest on cream, ink on lime and rose, forest on orange — with `text-decoration-skip-ink: none` so descenders don't break the stroke.

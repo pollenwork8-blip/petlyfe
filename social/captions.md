@@ -1,6 +1,6 @@
 # PetLyfe social — captions
 
-55 posts and 10 carousels, including the three-card introduction to the waitlist, written for the Instagram and Facebook feed. The designs are in [`posts/`](posts/) and [`carousels/`](carousels/) (one 1080×1350 page per card), the exported images in [`exports/`](exports/), and the ten-month plan in [`calendar.md`](calendar.md). Read everything at once in [`index.html`](index.html).
+55 posts and 11 carousels, including the three-card introduction to the waitlist, written for the Instagram and Facebook feed. The designs are in [`posts/`](posts/) and [`carousels/`](carousels/) (one 1080×1350 page per card), the exported images in [`exports/`](exports/), and the ten-month plan in [`calendar.md`](calendar.md). Read everything at once in [`index.html`](index.html).
 
 ## Before you post
 
@@ -1589,9 +1589,9 @@ PetLyfe photo post. A woman crouching on a cobbled street giving a labrador a hi
 
 ---
 
-## Carousels — 10 sets, 54 slides
+## Carousels — 11 sets, 60 slides
 
-_Each carousel is a swipe, not a single image. The three five-slide product tours and the four numbered walkthroughs open with a cover, show the app itself on three screens and close with an invitation. The six-slide app-and-Friends tour shows the record, the timeline, the estate groups and the places before its invitation. The six-slide story and the seven-slide claims set use real photos instead. Post the slides in order as one carousel, and let the last one carry the link._
+_Each carousel is a swipe, not a single image. The three five-slide product tours and the four numbered walkthroughs open with a cover, show the app itself on three screens and close with an invitation. The six-slide app-and-Friends tour shows the record, the timeline, the estate groups and the places before its invitation. The six-slide invitation, Calling All Pet Owners, pairs two photos with the timeline and an estate group, then names the goal. The six-slide story and the seven-slide claims set use real photos instead. Post the slides in order as one carousel, and let the last one carry the link._
 
 ### Carousel · What PetLyfe is · car-what · 6 slides
 
@@ -1813,6 +1813,56 @@ Estate groups are where the street talks. Find your group or start it, ask for a
 Places finds pet friendly parks and restaurants nearby, nearest first. Read reviews and votes from other owners, then tap through to Maps.
 
 One account for both. Free to start at petlyfe.co.za.
+```
+
+**Hashtags**
+
+```
+#PetLyfe #PetCommunity #PetParents #SouthAfricanPets #DogsofSouthAfrica #CatsOfInstagram
+```
+
+### Carousel · Calling All Pet Owners · car-calling · 6 slides
+
+_A sincere invitation to Friends: why to join, the timeline and the estate groups, the goal, and a closing call to action. Two real photos and two Friends screens._
+
+![Slide 1](exports/car-calling-01.png)
+
+_PetLyfe carousel, slide 1 of 6. Cream background, the PetLyfe logo and the headline “Calling all pet owners.” Body copy: “Join Friends, the pet community on PetLyfe. We saved you a place.”_
+
+![Slide 2](exports/car-calling-02.png)
+
+_PetLyfe carousel, slide 2 of 6. A group of people sitting on the grass in a sunny park with their dogs. Headline: “You are not the only one.” Body copy: “Every pet owner has questions and hard days. Friends is where you say them out loud, and someone answers.”_
+
+![Slide 3](exports/car-calling-03.png)
+
+_PetLyfe carousel, slide 3 of 6. The Friends timeline: a post box asking “What’s new, sam?”, then a post by beansdad with a “Bean Radebe is 10 mo today” card, a paw like and a comment field. Headline: “Share the good stuff.” Body copy: “Post a photo, a feeling or a place. Like with a paw and leave a kind word.”_
+
+![Slide 4](exports/car-calling-04.png)
+
+_PetLyfe carousel, slide 4 of 6, on forest green. The Groups screen: a cover photo with “Find your neighbourhood group”, an estate field, and one group, Riverbend Estate, with 3 members and a Join button. Headline: “Neighbours who get it.” Body copy: “Join your estate group. Ask for a vet or a groomer. Share what helped your pet.”_
+
+![Slide 5](exports/car-calling-05.png)
+
+_PetLyfe carousel, slide 5 of 6, on forest green. A person’s hand reaching out to a happy white dog on a couch. Headline: “No owner on their own.” Body copy: “That is what Friends is for. A local, kind place to ask anything about your pet, and to help the next owner too.”_
+
+![Slide 6](exports/car-calling-06.png)
+
+_PetLyfe carousel, slide 6 of 6, on forest green: the logo, “Come join the pack.”, a line inviting owners to start free in Friends, and petlyfe.co.za. Body copy: “Set up your pet’s profile, then say hello in Friends. Free to start.”_
+
+**Caption**
+
+```
+Calling all pet owners.
+
+If you have a pet, you already know the feeling. You want to do right by them. Some days you are not sure what that looks like.
+
+Friends is the pet community on PetLyfe. It is a place to ask the question you feel silly asking. To share the photo that made you laugh. To hear from owners a few doors away who have been there too.
+
+Why join? Because you should not have to work it out alone. On the timeline you can post a photo, a feeling or a place, and give a paw like or leave a kind word. In your estate group you can ask for a vet or a groomer, and share what helped your pet.
+
+Our goal is simple: no owner on their own. We want a local, kind community where every pet owner can get help, and give it back. One street and one kind word at a time.
+
+It is free to start. Set up your pet’s profile, then say hello in Friends at petlyfe.co.za.
 ```
 
 **Hashtags**
