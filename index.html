@@ -383,8 +383,8 @@
     .hero-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
       object-position:64% center;filter:contrast(1.12) saturate(1.12) brightness(1.04)}
     /* Real app screens under a tab bar that taps its way through Activity, Pet,
-       Market and Friends: the tab dips as it is pressed, the highlight
-       moves to it, and the next screen slides in smoothly, five seconds a tab. */
+       Shop, Market and Friends: the tab dips as it is pressed, the highlight
+       moves to it, and the next screen slides in smoothly, four seconds a tab. */
     .hero-phone{--tabbar:#FEFDF7;--tabbar-edge:rgba(20,30,20,.07);--tab-page:#FBF4E4;
       --tab-on:#FFECC8;--tab-on-ink:#8A541B;--tab-off:#55534B;
       --shop-bg:#0E5B41;--shop-ink:#FFFDF8;
@@ -401,21 +401,25 @@
         background:#333B2E;box-shadow:0 34px 60px -26px rgba(0,0,0,.85),inset 0 0 0 1px rgba(242,245,238,.2)}
     }
     .hero-screen{width:100%;aspect-ratio:760/1406;overflow:hidden;background:var(--tab-page)}
-    .hero-track{display:flex;width:500%;height:100%;
+    .hero-track{display:flex;width:600%;height:100%;
       animation:hero-track 20s infinite;animation-delay:-1s}
-    .hero-page{display:block;flex:0 0 20%}
+    .hero-page{display:block;flex:0 0 16.6667%}
     .hero-page img{display:block;width:100%;height:auto}
-    .hero-tabbar{position:relative;display:grid;grid-template-columns:repeat(4,1fr);place-items:center;
+    .hero-tabbar{position:relative;display:grid;grid-template-columns:repeat(5,1fr);place-items:center;
       width:100%;aspect-ratio:760/149;padding:0 3.16cqw 2.76cqw;background:var(--tab-page)}
     .hero-tabbar::before{content:"";position:absolute;left:3.16cqw;right:3.16cqw;top:0;height:16.84cqw;
       border-radius:5.26cqw;background:var(--tabbar);
       box-shadow:inset 0 0 0 1px var(--tabbar-edge),0 .4cqw 2cqw rgba(10,20,12,.16)}
     .hero-tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;
       gap:.7cqw;width:17.1cqw;height:13.16cqw;border-radius:3.16cqw;color:var(--tab-off);
-      animation:hero-tab 20s infinite;animation-delay:calc(var(--i) * 5s - 1s)}
+      animation:hero-tab 20s infinite;animation-delay:calc(var(--i) * 4s - 1s)}
     .hero-tab svg{display:block;width:5.79cqw;height:5.79cqw;fill:none;stroke:currentColor;stroke-width:2.1;
       stroke-linecap:round;stroke-linejoin:round}
     .hero-tab svg.fill{fill:currentColor;stroke:none}
+    /* Shop is the one commercial tab, so its icon sits in a filled circle. */
+    .hero-tab.promo{gap:.35cqw}
+    .hero-tab.promo svg{width:9cqw;height:9cqw;padding:1.6cqw;box-sizing:border-box;margin-top:-2.2cqw;
+      border-radius:50%;background:var(--shop-bg);color:var(--shop-ink)}
     .hero-tab b{font-family:var(--font-head);font-size:3.03cqw;font-weight:700;line-height:1;letter-spacing:-.01em}
     @media (prefers-reduced-motion:no-preference){
       .hero-phone{animation:hero-phone-float 7s ease-in-out infinite}
@@ -425,21 +429,22 @@
       50%{transform:translateX(-50%) rotate(-3deg) translateY(-6px)}
     }
     /* The strip holds each screen, then slides to the next as its tab is tapped.
-       The fifth page repeats the first so the wrap-around slide stays seamless. */
+       The sixth page repeats the first so the wrap-around slide stays seamless. */
     @keyframes hero-track{
-      0%,22%{transform:translateX(0);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
-      25%,47%{transform:translateX(-25%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
-      50%,72%{transform:translateX(-50%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
-      75%,97%{transform:translateX(-75%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
-      100%{transform:translateX(-100%)}
+      0%,17%{transform:translateX(0);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      20%,37%{transform:translateX(-16.6667%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      40%,57%{transform:translateX(-33.3333%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      60%,77%{transform:translateX(-50%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      80%,97%{transform:translateX(-66.6667%);animation-timing-function:cubic-bezier(.3,.7,.25,1)}
+      100%{transform:translateX(-83.3333%)}
     }
     /* Each tab dips as if pressed, lights up, holds, then hands over as the
        next tab presses at the same moment. */
     @keyframes hero-tab{
       0%{transform:scale(.84);background-color:var(--tab-on);color:var(--tab-on-ink);
         animation-timing-function:cubic-bezier(.3,1.5,.5,1)}
-      2.2%,25%{transform:scale(1);background-color:var(--tab-on);color:var(--tab-on-ink)}
-      25.1%{transform:scale(1);background-color:transparent;color:var(--tab-off)}
+      2.2%,20%{transform:scale(1);background-color:var(--tab-on);color:var(--tab-on-ink)}
+      20.1%{transform:scale(1);background-color:transparent;color:var(--tab-off)}
     }
     @media (prefers-reduced-motion:reduce){
       .hero-track,.hero-tab{animation:none}
@@ -877,7 +882,6 @@
             <p class="lede">Vaccinations, vet files, ID card and <span class="nowrap">lost-pet poster</span> — all on one record.</p>
             <div class="hero-actions">
               <a class="btn btn-primary" href="/app" data-install>Download the app</a>
-              <a class="btn btn-ghost" href="#product">See the app</a>
             </div>
             <p class="hero-note">Free to start · Works offline · iPhone &amp; Android</p>
           </div>
@@ -890,7 +894,7 @@
               </video>
             </div>
             <div class="hero-phone" role="img"
-              aria-label="The PetLyfe app: the Activity, Pet, Market and Friends tabs, pressed one after another">
+              aria-label="The PetLyfe app: the Activity, Pet, Shop, Market and Friends tabs, pressed one after another">
               <div class="hero-screen" aria-hidden="true">
                 <div class="hero-track">
                   <picture class="hero-page">
@@ -900,6 +904,10 @@
                   <picture class="hero-page">
                     <source media="(prefers-color-scheme: dark)" srcset="/home/app-profile-dark.webp">
                     <img src="/home/app-profile.webp" width="760" height="1555" alt="">
+                  </picture>
+                  <picture class="hero-page">
+                    <source media="(prefers-color-scheme: dark)" srcset="/home/app-shop-dark.webp">
+                    <img src="/home/app-shop.webp" width="760" height="1555" alt="">
                   </picture>
                   <picture class="hero-page">
                     <source media="(prefers-color-scheme: dark)" srcset="/home/app-market-dark.webp">
@@ -924,11 +932,15 @@
                   <svg class="fill" viewBox="0 0 24 24"><ellipse cx="6.6" cy="8" rx="2" ry="2.5"/><ellipse cx="11.4" cy="6.1" rx="2" ry="2.6"/><ellipse cx="16.2" cy="7.4" rx="2" ry="2.5"/><ellipse cx="19.4" cy="11" rx="1.8" ry="2.2"/><path d="M11.6 11.1c3.2 0 5.8 2.4 5.8 5.1 0 2.1-1.6 3.3-3.5 3.3-.9 0-1.6-.4-2.3-.4s-1.4.4-2.3.4c-1.9 0-3.5-1.2-3.5-3.3 0-2.7 2.6-5.1 5.8-5.1Z"/></svg>
                   <b>Pet</b>
                 </span>
-                <span class="hero-tab" style="--i:2">
+                <span class="hero-tab promo" style="--i:2">
+                  <svg viewBox="0 0 24 24"><path d="M6 8.2h12l.9 10.7a1.8 1.8 0 0 1-1.8 1.9H6.9a1.8 1.8 0 0 1-1.8-1.9L6 8.2Z"/><path d="M9.2 8.2V6.6a2.8 2.8 0 0 1 5.6 0v1.6"/></svg>
+                  <b>Shop</b>
+                </span>
+                <span class="hero-tab" style="--i:3">
                   <svg viewBox="0 0 24 24"><path d="M4 9.8 5.5 5h13L20 9.8"/><path d="M5.6 9.8v9.2h12.8V9.8"/><path d="M9.6 19v-4.4h4.8V19"/></svg>
                   <b>Market</b>
                 </span>
-                <span class="hero-tab" style="--i:3">
+                <span class="hero-tab" style="--i:4">
                   <svg viewBox="0 0 24 24"><circle cx="9" cy="8.2" r="3"/><path d="M3.6 19.2a5.4 5.4 0 0 1 10.8 0"/><circle cx="16.8" cy="9.4" r="2.3"/><path d="M16.3 14.7a4.4 4.4 0 0 1 4.3 4.5"/></svg>
                   <b>Friends</b>
                 </span>
