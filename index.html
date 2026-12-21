@@ -464,18 +464,28 @@
     /* A still frame instead of the film when motion is unwelcome. */
     @media (prefers-reduced-motion:reduce){ .hero-media{display:none} }
     @media (max-width:960px){
-      .hero-grid{grid-template-columns:1fr;gap:clamp(28px,5vw,40px)}
+      .hero-grid{grid-template-columns:1fr;gap:clamp(22px,4vw,36px)}
       .hero-stage{max-width:560px;margin:0 auto;width:100%}
     }
     /* The two-column stage is narrow just above the breakpoint, so one float
        card steps aside until there is room for both. */
     @media (min-width:961px) and (max-width:1040px){ .hero-float-b{display:none} }
     @media (max-width:860px){
-      .hero{padding:calc(76px + clamp(24px,5vw,38px)) 0 calc(clamp(36px,5vw,52px) + var(--seam))}
+      .hero{padding:calc(76px + clamp(12px,3vw,28px)) 0 calc(clamp(28px,4vw,42px) + var(--seam))}
       .hero-copy h1{font-size:clamp(36px,9vw,52px)}
       .hero-media-card{border-radius:24px}
-      .hero-phone{width:min(40%,170px)}
-      .hero-stage{padding-bottom:clamp(110px,28vw,165px)}
+      /* A phone screen gets the mockup large enough that the tab labels read at
+         about 10px, near the app's own 11.5px bar. The bar keeps its five
+         columns and trims its side padding so every label fits on one line. */
+      .hero-phone{width:min(70%,215px)}
+      .hero-tabbar{padding:0 1.5cqw 2.76cqw}
+      .hero-tabbar::before{left:1.5cqw;right:1.5cqw}
+      .hero-tab{width:18.6cqw}
+      .hero-tab b{font-size:4.8cqw;letter-spacing:-.02em;white-space:nowrap}
+      /* Room below the card for the larger phone to hang: the phone's height
+         (about 2.05x its width) less the card's height, plus a start inside
+         the card. Above 560px the stage is capped, so a flat floor takes over. */
+      .hero-stage{padding-bottom:clamp(68px,calc(469px - 64.5vw),260px)}
       .hero-float{padding:8px 11px 8px 8px;border-radius:13px;gap:8px}
       .hero-float-icon{width:28px;height:28px;border-radius:9px}
       .hero-float-icon svg{width:15px;height:15px}
@@ -546,6 +556,12 @@
 
     /* ---------- the app promise, a quiet band before the tracker ---------- */
     .product-intro .section-head{margin:0 auto;text-align:center}
+    /* On a phone the promise band holds only a heading and a lede, so it hugs
+       them instead of leaving a screen of empty space between the hero and
+       the words. */
+    @media (max-width:860px){
+      .product-intro{min-height:0;align-content:start;padding:clamp(46px,11vw,64px) 0 clamp(34px,8vw,52px)}
+    }
 
     /* ---------- shop opening soon + seller signup ---------- */
     .shop-soon-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:clamp(22px,4vw,48px);align-items:start}
