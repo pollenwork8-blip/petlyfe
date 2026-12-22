@@ -11,11 +11,9 @@ import { MapScreen } from './screens/MapScreen'
 import { ResetPasswordScreen } from './screens/ResetPasswordScreen'
 import { SetupScreen } from './screens/SetupScreen'
 import { SitterScreen } from './screens/SitterScreen'
-import { StartChoice } from './screens/StartChoice'
 import { emailLink, isRecoveryLink, linkError } from './lib/auth'
 import { hasPetProfile } from './lib/pet'
 import { isInstalled } from './lib/install'
-import { LISTINGS_OPEN } from './lib/listing'
 import type { FlatRecord } from './lib/records'
 import { SHOP_ENABLED } from './lib/shop'
 import { sitterWeek, syncSitterWeek } from './lib/sitter'
@@ -350,30 +348,9 @@ export function App() {
     )
   }
 
-  // A new account starts with pet setup. The business listing role is hidden
-  // until launch; when it opens, a new account first picks pet or business.
+  // The pet role is the only active role. A new account goes straight to pet
+  // setup; the business listing role stays hidden until it opens.
   const isBusiness = state.acct.kind === 'business'
-  const hasAnyPet = state.pets.some((slot) => hasPetProfile(slot.pet))
-  if (LISTINGS_OPEN && !hasPetProfile(state.pet) && !isBusiness && !state.acct.kind && !hasAnyPet) {
-    return (
-      <div className="app auth-shell">
-        <main>
-          <StartChoice
-            onPick={(kind) => {
-              update((draft) => {
-                draft.acct.kind = kind
-              })
-              if (kind === 'business') {
-                setTab('market')
-                notify('Business account ready — add your listing in the Market.')
-                setTour('business')
-              }
-            }}
-          />
-        </main>
-      </div>
-    )
-  }
 
   // A first pet or a newly added pet starts blank. Finish setup before the main
   // app opens, so Activity has a name and tasks from the first visit. A second

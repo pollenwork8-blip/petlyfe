@@ -415,7 +415,9 @@ function withPetSlot(value: unknown, index: number): PetData {
 export function normalizeUserData(raw: unknown): UserData {
   const saved = (raw && typeof raw === 'object' ? raw : {}) as Partial<UserData>
   const savedAcct = saved.acct as (Partial<Account> & { address?: unknown }) | undefined
-  const kind = savedAcct?.kind === 'pet' || savedAcct?.kind === 'business' ? savedAcct.kind : undefined
+  // Pet is the only active role. Business accounts keep their role; every other
+  // account, including new ones, is a pet account.
+  const kind = savedAcct?.kind === 'business' ? 'business' : 'pet'
   // Before the address moved to Account it was saved on the pet.
   const legacyHome = (saved.pet as { home?: string } | undefined)?.home
   const savedSlots = Array.isArray(saved.pets) ? saved.pets : []
