@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import { Header } from './components/layout/Header'
 import { Nav } from './components/layout/Nav'
 import { PetSwitcher } from './components/layout/PetSwitcher'
@@ -18,6 +18,7 @@ import { isInstalled } from './lib/install'
 import { LISTINGS_OPEN } from './lib/listing'
 import type { FlatRecord } from './lib/records'
 import { SHOP_ENABLED } from './lib/shop'
+import { sitterWeek, syncSitterWeek } from './lib/sitter'
 import { setHapticsEnabled } from './lib/haptics'
 import { loadPet, TAB_KEY } from './lib/storage'
 import { TRACKER_ENABLED, isTrackerActive } from './lib/tracker'
@@ -112,6 +113,18 @@ const PET_TABS: Tab[] = ['activity', 'profile', 'vax', 'wallet', 'files', 'claim
 // "vet" and the retired "safety" tab now land on the Market.
 const LEGACY_TABS: Record<string, Tab> = { map: 'activity', vet: 'market', safety: 'market' }
 
+/** One Friends post named by a notification link, or null for a normal visit. */
+function postTarget(): { forumId: string; postId: string } | null {
+  try {
+    const params = new URLSearchParams(window.location.search)
+    const postId = (params.get('post') ?? '').trim()
+    if (!postId) return null
+    return { forumId: (params.get('forum') ?? '').trim(), postId }
+  } catch {
+    return null
+  }
+}
+
 /** The sitter link token in the address bar, or null for a normal visit. */
 function shareToken(): string | null {
   try {
@@ -176,6 +189,12 @@ export function App() {
   const [recordsTarget, setRecordsTarget] = useState<string | null>(null)
   // On Friends, the top bar and bottom nav step aside while reading the feed.
   const [chromeMin, setChromeMin] = useState(false)
+  // The last weekly plan sent to the sitter link, so one plan is not sent twice.
+  const weekSync = useRef('')
+  // A post opened from the notification bell or a push link.
+  const [friendsTarget, setFriendsTarget] = useState<{ forumId: string; postId: string } | null>(() =>
+    postTarget(),
+  )
   const group = groupOf(tab)
   const sections = group ? SECTIONS[group] : []
 
@@ -183,6 +202,23 @@ export function App() {
   useEffect(() => {
     setHapticsEnabled(state.acct.haptics !== false)
   }, [state.acct.haptics])
+
+  // Every task the owner adds or removes in the weekly plan updates the active
+  // sitter link, so the sitter page follows the plan without a new link.
+  useEffect(() => {
+    if (!session) return
+    const push = () => {
+      if (document.visibilityState === 'hidden') return
+      void syncSitterWeek(state.active, state.week ?? [])
+    }
+    const signature = state.active + '|' + JSON.stringify(sitterWeek(state.week ?? []))
+    if (weekSync.current !== signature) {
+      weekSync.current = signature
+      push()
+    }
+    window.addEventListener('online', push)
+    return () => window.removeEventListener('online', push)
+  }, [session, state.active, state.week])
 
   useEffect(() => {
     if (!safetyTarget && !accountTarget && !recordsTarget) window.scrollTo(0, 0)
@@ -383,6 +419,10 @@ export function App() {
           onOpenProfile={() => setTab('profile')}
           onOpenBudget={() => setTab('budget')}
           onOpenAccount={() => setTab('settings')}
+          onOpenNotification={(target) => {
+            setFriendsTarget({ ...target })
+            setTab('neighbourhood')
+          }}
         />
         <main>
           {PET_TABS.includes(tab) && <PetSwitcher />}
@@ -431,9 +471,16 @@ export function App() {
                 />
               )}
               {tab === 'market' && <MarketScreen />}
-              {tab === 'neighbourhood' && <FriendsScreen />}
+              {tab === 'neighbourhood' && <FriendsScreen target={friendsTarget} />}
               {tab === 'shop' && <ShopScreen />}
-              {tab === 'budget' && <BudgetScreen />}
+              {tab === 'budget' && (
+                <BudgetScreen
+                  onOpenVisit={(visitId) => {
+                    setRecordsTarget('visit-' + visitId)
+                    setTab('wallet')
+                  }}
+                />
+              )}
               {tab === 'settings' && (
             <AccountScreen
               email={signedIn}

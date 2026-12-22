@@ -217,6 +217,21 @@ nav button.promo em{font-weight:700}
 .notif-empty{margin:9px 0 1px;font-size:12px;color:var(--mute);line-height:1.45}
 .notif-more{margin:9px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mute);line-height:1.4}
 .notif .log-when{font-size:10.5px;font-weight:700}
+.notif-panel{max-height:min(72vh,560px);overflow:auto}
+.notif-switch{margin:8px 0 4px;padding:0 10px;border-radius:12px;background:var(--bg)}
+.notif-switch .tog{border-top:0}
+.notif-list{display:grid;gap:2px;margin-top:6px}
+.notif-item{display:flex;align-items:flex-start;gap:9px;width:100%;padding:9px 8px;border-radius:12px;background:none;color:var(--ink);text-align:left;box-shadow:none}
+.notif-item:hover{background:var(--bg);filter:none}
+.notif-item.unread{background:color-mix(in srgb,var(--acc) 8%,transparent)}
+.notif-item-ic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc)}
+.notif-item-copy{flex:1;min-width:0;display:block}
+.notif-item-copy b{display:block;font-size:12.5px;font-weight:800;line-height:1.3}
+.notif-item-copy span{display:block;margin-top:1px;font-size:12px;font-weight:500;color:var(--ink);line-height:1.4;overflow-wrap:anywhere}
+.notif-item-copy em{display:block;margin-top:2px;font-style:normal;font-size:10.5px;font-weight:700;color:var(--mute)}
+.notif-dot{flex:none;width:8px;height:8px;margin-top:9px;border-radius:50%;background:var(--acc)}
+.notif-foot{margin-top:6px;padding-top:6px;border-top:1px solid var(--line);text-align:right}
+.fb-post.post-jump{outline:2px solid var(--acc);outline-offset:2px}
 .avatar-btn{position:relative;display:inline-flex;padding:0;background:none;border:0;border-radius:50%;cursor:pointer;margin-bottom:8px;line-height:0}
 .avatar-btn .av{margin:0}
 .avatar-badge{position:absolute;right:-2px;bottom:-2px;width:19px;height:19px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;box-shadow:0 0 0 2px var(--card)}
@@ -243,21 +258,24 @@ nav button.promo em{font-weight:700}
 .next-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:11px}
 .next-foot>span{font-size:11.5px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
 .next-foot .btn{flex:none;min-height:44px}
-/* Pet Care Passport: simple badges for real care milestones. */
+/* Pet Care Passport: flat tiles for real care milestones. Earned badges get
+   a solid green tile on a soft green-tinted card; locked badges stay as
+   quiet dashed slots waiting to be filled. */
 .passport{padding-bottom:15px}
 .passport-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.passport-count{font-size:11.5px;font-weight:800;color:var(--acc);font-variant-numeric:tabular-nums}
-.passport-title{font-family:var(--font-head);font-size:20px;font-weight:800;letter-spacing:-.025em;line-height:1.15;margin:5px 0 4px;overflow-wrap:anywhere}
+.passport-count{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--acc);font-size:11px;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.passport-title{font-family:var(--font-head);font-size:20px;font-weight:800;letter-spacing:-.025em;line-height:1.15;margin:7px 0 4px;overflow-wrap:anywhere}
 .passport-lead{margin:0;font-size:12px;font-weight:600;line-height:1.4;color:var(--mute)}
-.passport-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:11px 0 0;padding:0;list-style:none}
-.passport-badge{display:flex;align-items:center;gap:9px;min-width:0;padding:10px;border-radius:14px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
-.passport-badge.is-earned{background:var(--acc-soft);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 28%,transparent)}
-.passport-mark{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--card);color:color-mix(in srgb,var(--mute) 65%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
-.passport-badge.is-earned .passport-mark{background:var(--acc);color:var(--acc-ink);box-shadow:0 4px 10px -6px color-mix(in srgb,var(--acc) 75%,transparent)}
+.passport-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 0;padding:0;list-style:none}
+.passport-badge{display:flex;align-items:center;gap:10px;min-width:0;padding:11px;border-radius:18px;background:color-mix(in srgb,var(--field) 72%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 85%,transparent)}
+.passport-badge.is-earned{background:color-mix(in srgb,var(--acc-soft) 46%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 24%,var(--line))}
+.passport-mark{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:color-mix(in srgb,var(--field) 65%,transparent);color:color-mix(in srgb,var(--mute) 55%,transparent);border:1.5px dashed color-mix(in srgb,var(--line-strong) 70%,transparent)}
+.passport-badge.is-earned .passport-mark{border-color:transparent;background:var(--acc);color:var(--acc-ink)}
 .passport-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
 .passport-copy b{font-size:12.5px;font-weight:800;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}
+.passport-badge.is-earned .passport-copy b{color:color-mix(in srgb,var(--acc) 34%,var(--ink))}
 .passport-copy span{font-size:10.5px;font-weight:600;line-height:1.35;color:var(--mute);overflow-wrap:anywhere}
-.passport-badge.is-earned .passport-copy span{color:color-mix(in srgb,var(--acc) 72%,var(--ink))}
+.passport-badge.is-earned .passport-copy span{display:inline-flex;align-items:center;gap:3px;width:fit-content;color:var(--acc);font-size:10.5px;font-weight:800}
 .file-btn{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--seg);box-shadow:none;border-radius:11px;padding:8px 12px;margin:0;cursor:pointer}
 .link-btn{background:none;box-shadow:none;color:var(--acc);padding:3px 0;font-size:12px;font-weight:600;margin-top:4px}
 .id-preview{display:block;width:100%;margin-top:10px;padding:0;border:0;background:none;border-radius:16px;cursor:zoom-in;box-shadow:0 2px 4px rgba(20,30,20,.08),0 18px 34px -20px rgba(8,35,25,.55);transition:transform .18s ease,box-shadow .18s ease}
@@ -852,7 +870,20 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .exp-amt{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .exp-row button{padding:6px;border-radius:9px;background:transparent;color:var(--mute);box-shadow:none}
 .exp-row button:hover{background:var(--seg);color:var(--danger)}
+/* A vet visit cost: the whole row opens the visit in Records. */
+.exp-row-link{background:none;color:var(--ink);font:inherit;font-size:inherit;font-weight:inherit;letter-spacing:normal;text-align:left;box-shadow:none}
+.exp-row-link:hover{filter:none;color:var(--acc)}
+.exp-go{display:grid;place-items:center;padding:6px;color:var(--mute)}
+.exp-row-link:hover .exp-go{color:var(--acc)}
 .exp-empty{padding:4px 0}
+/* Doctor visit card: amount paid and the edit/delete actions. The scroll margin
+   keeps the card clear of the sticky header when Budget opens it. */
+.visit-card{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 150px)}
+.visit-info{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-top:5px}
+.visit-amt{display:flex;align-items:baseline;justify-content:space-between;gap:8px;width:100%;padding:8px 10px;border-radius:11px;background:var(--field)}
+.visit-amt span{font-size:11px;font-weight:700;color:var(--mute)}
+.visit-amt b{font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.visit-actions{display:flex;align-items:center;gap:6px;margin-left:auto}
 .restock{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:9px 11px;border-radius:11px;background:var(--seg)}
 .restock b{display:block;font-size:12.5px;font-weight:700}
 .restock small{display:block;margin-top:1px;font-size:10.5px;color:var(--mute)}
@@ -1326,6 +1357,10 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .sheet-list{margin:8px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--ink)}
 .sheet-list li::marker{color:var(--danger)}
 .claim-label{display:block;margin-top:10px;font-size:12px;font-weight:700;color:var(--mute);letter-spacing:.005em;line-height:1.35}
+/* Linked vet visit line in a claim: the visit facts and the amount button. */
+.claim-visit{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:7px;padding:8px 10px;border-radius:12px;background:var(--field)}
+.claim-visit .note{flex:1;min-width:160px}
+.claim-visit .btn{flex:none;padding:7px 11px;font-size:12px;min-height:34px}
 .claim-cloud{display:block;margin:0 2px;font-size:11.5px}
 .claim-cloud.miss{color:var(--danger);font-weight:600}
 .claim-intro{display:block;min-width:0}
@@ -1470,6 +1505,8 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .sitter-done:disabled{opacity:.75}
 .sitter-tick-hint{margin:10px 0 0;font-size:11.5px;font-weight:600;line-height:1.45;color:var(--mute)}
 .sitter-tick-error{margin:8px 0 0}
+.sitter-push-actions{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.sitter-push-actions .btn{min-height:44px}
 .sitter-food{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;margin:0;font-size:13.5px;line-height:1.45}
 .sitter-food span{color:var(--mute);font-weight:600}
 .sitter-contact{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;padding:10px 0;border-top:1px solid var(--line)}
@@ -1604,7 +1641,8 @@ nav button.on{color:var(--brown);background:var(--butter)}
 /* Seller shop mockup on the Shop tab: how a seller's own page will look. */
 .shop-mock-card{padding-bottom:16px}
 .shop-mock{margin-top:12px;border-radius:20px;overflow:hidden;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
-.shop-mock-cover{position:relative;aspect-ratio:16/9;overflow:hidden;background:var(--seg)}
+.shop-mock-cover{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;background:var(--acc-soft)}
+.shop-mock-cover-art{display:grid;place-items:center;color:var(--acc);opacity:.5}
 .shop-mock-cover img{display:block;width:100%;height:100%;object-fit:cover}
 .shop-mock-flag{position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:999px;background:rgba(18,20,15,.66);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#FFFDF8;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;line-height:1.3}
 .shop-mock-body{padding:0 14px 14px}
@@ -1620,7 +1658,7 @@ button.shop-mock-item{cursor:pointer}
 button.shop-mock-item .shop-mock-thumb{transition:box-shadow .16s ease,transform .16s ease}
 @media (hover:hover){button.shop-mock-item:hover{filter:none}button.shop-mock-item:hover .shop-mock-thumb{box-shadow:inset 0 0 0 1.5px var(--acc),0 6px 14px -10px rgba(20,30,20,.5);transform:translateY(-1px)}}
 button.shop-mock-item:active{transform:translateY(1px)}
-.shop-mock-thumb{display:block;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.shop-mock-thumb{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--field);color:var(--acc);box-shadow:inset 0 0 0 1px var(--line)}
 .shop-mock-thumb img{display:block;width:100%;height:100%;object-fit:cover}
 .shop-mock-item b{display:block;margin-top:6px;font-size:11.5px;font-weight:750;line-height:1.25;overflow-wrap:anywhere;color:var(--ink)}
 .shop-mock-note{margin:10px 2px 0;font-size:12px}

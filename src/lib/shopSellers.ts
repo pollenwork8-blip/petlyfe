@@ -1,19 +1,23 @@
 import { waNum } from './format'
+import type { IconName } from './icons'
 
 /**
  * Seller pages for the PetLyfe Shop.
  *
  * The Shop is opening soon, so no real sellers are listed yet. One example
- * shop shows how a page looks. When a seller signs up and PetLyfe is ready to
- * list them, add one entry here with their own logo, photos, area and public
- * WhatsApp number or email. The Shop tab builds its tiles and pages from this
- * list, so a new seller needs no other change.
+ * shop stays in this list for previews, but the app hides it. When a seller
+ * signs up and PetLyfe is ready to list them, add one entry here with their
+ * own logo, photos, area and public WhatsApp number or email. The Shop tab
+ * builds its tiles and pages from the listed sellers, so a new seller needs
+ * no other change.
  */
 export type ShopProduct = {
-  /** Short product name, shown under the photo. */
+  /** Short product name, shown under the tile or photo. */
   name: string
-  /** Photo in public/shop. */
-  img: string
+  /** Photo in public/shop. Real sellers add their own product photos. */
+  img?: string
+  /** Icon on the flat tile while the product has no photo. */
+  icon?: IconName
 }
 
 export type ShopSeller = {
@@ -25,7 +29,8 @@ export type ShopSeller = {
   area: string
   bio: string
   logo: string
-  cover: string
+  /** Feature photo in public/shop. Real sellers add their own cover photo. */
+  cover?: string
   /** WhatsApp number for questions and orders. The app opens a chat on it. */
   whatsapp?: string
   /** Public email for questions. */
@@ -43,21 +48,24 @@ export const SHOP_SELLERS: ShopSeller[] = [
     area: 'Bryanston, Johannesburg',
     bio: 'Food, treats, toys and cosy gear for dogs and cats.',
     logo: '/shop/logo.svg',
-    cover: '/shop/feature.jpg',
     // The example shop has no number of its own. Questions go to the PetLyfe
     // care desk until a real seller is listed.
     email: 'care@petlyfe.co.za',
     example: true,
     products: [
-      { name: 'Kibble & treats', img: '/shop/food.jpg' },
-      { name: 'Rope toys', img: '/shop/toys.jpg' },
-      { name: 'Beds & bowls', img: '/shop/beds.jpg' },
+      { name: 'Kibble & treats', icon: 'shop' },
+      { name: 'Rope toys', icon: 'star' },
+      { name: 'Beds & bowls', icon: 'home' },
     ],
   },
 ]
 
+/** Sellers the app shows. Example shops stay hidden until they go live. */
+export const LISTED_SELLERS: ShopSeller[] = SHOP_SELLERS.filter((seller) => !seller.example)
+
+/** Finds a listed seller only, so an example shop never opens from a link. */
 export const findSeller = (id: string): ShopSeller | undefined =>
-  SHOP_SELLERS.find((seller) => seller.id === id)
+  LISTED_SELLERS.find((seller) => seller.id === id)
 
 /** WhatsApp chat link with the first message already written. */
 export function sellerWhatsApp(seller: ShopSeller): string {

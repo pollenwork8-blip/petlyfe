@@ -19,7 +19,7 @@ export type PushSub = {
   auth: string
 }
 
-export type PushMessage = { title: string; body: string; tag?: string }
+export type PushMessage = { title: string; body: string; tag?: string; /** Page the push opens; defaults to the app. */ url?: string }
 
 /** One care date that is due in the window. */
 export type Due = { key: string; pet: string; label: string; date: string }
@@ -125,7 +125,7 @@ export async function sendPush(
   let sent = 0
   let failed = 0
   let lastStatus = 0
-  const body = JSON.stringify({ ...message, url: './app' })
+  const body = JSON.stringify({ ...message, url: message.url || './app' })
 
   for (const sub of subs) {
     try {

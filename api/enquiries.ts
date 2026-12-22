@@ -12,6 +12,11 @@
  *   seller  one PetLyfe Shop seller signup, saved to the enquiry list
  *   sitter  one active sitter link's care sheet (GET) and a Done tap on
  *           today's task (POST), both by the link's random token
+ *   sitter-watch  a sitter phone asks for plan-update pushes, by link token
+ *   sitter-sync   the signed-in owner's weekly tasks update the active link
+ *                 and send a push to the sitter phones that asked for one
+ *   notify  a signed-in member's new post, comment or like saves in-app
+ *           notifications for the people it concerns and pushes to their phones
  *
  * Environment:
  *   SUPABASE_URL              project URL
@@ -31,7 +36,7 @@
  * the same place as every other PetLyfe mail.
  */
 
-import { dropDead, pushReady, saToday, sendPush } from '../lib/push-shared.js'
+import { dropDead, pushReady, saToday, sendPush, type PushSub } from '../lib/push-shared.js'
 import { LAUNCH_MAIL_HTML, LAUNCH_MAIL_SUBJECT, LAUNCH_MAIL_TEXT } from '../src/lib/launchMail.js'
 import {
   LAUNCH_OPEN_MAIL_HTML,
@@ -47,6 +52,7 @@ const env = () => ({
   resend: process.env.RESEND_API_KEY ?? '',
   from: process.env.LAUNCH_FROM ?? process.env.REMINDER_FROM ?? '',
   sellerTo: process.env.SELLER_NOTIFY ?? 'care@petlyfe.co.za',
+  anon: process.env.SUPABASE_ANON_KEY ?? '',
 })
 
 const SELECT = 'id,created_at,business,groomer_id,kind,name,contact,suburb,message,status'
@@ -677,15 +683,716 @@ async function sitterRoute(req: any, res: any, url: string, service: string) {
   }
 }
 
+const SITTER_MAX_TASKS = 60
+
+type SitterTask = { id?: number; day: number; what: string }
+
+/** Keep only the weekly tasks a sitter sheet may hold, in the app's own shape. */
+function cleanSitterWeek(value: unknown): SitterTask[] {
+  if (!Array.isArray(value)) return []
+  return value
+    .flatMap((item): SitterTask[] => {
+      if (!item || typeof item !== 'object') return []
+      const task = item as { id?: unknown; day?: unknown; what?: unknown }
+      const day = Number(task.day)
+      const what = typeof task.what === 'string' ? task.what.trim().slice(0, 60) : ''
+      if (!Number.isFinite(day) || day < 0 || day > 6 || !what) return []
+      const id = Number(task.id)
+      return [
+        {
+          ...(Number.isFinite(id) ? { id } : {}),
+          day: Math.round(day),
+          what,
+        },
+      ]
+    })
+    .slice(0, SITTER_MAX_TASKS)
+}
+
+/** Plain words for the plan-update push: what was added or removed. */
+function sitterUpdateMessage(
+  before: SitterTask[],
+  after: SitterTask[],
+  petName: string,
+): { title: string; body: string; tag: string } {
+  const key = (task: SitterTask) => String(task.id ?? '') + '|' + task.day + '|' + task.what.toLowerCase()
+  const oldKeys = new Set(before.map(key))
+  const newKeys = new Set(after.map(key))
+  const added = after.filter((task) => !oldKeys.has(key(task)))
+  const removed = before.filter((task) => !newKeys.has(key(task)))
+  const pet = petName.trim().slice(0, 40) || 'Your pet'
+  let body = pet + '’s care plan was updated. Tap to see the new list.'
+  if (added.length > 0 && removed.length === 0) {
+    body =
+      added.length === 1
+        ? pet + '’s plan: ' + added[0].what + ' was added.'
+        : pet + '’s plan: ' + added.length + ' tasks were added.'
+  } else if (removed.length > 0 && added.length === 0) {
+    body =
+      removed.length === 1
+        ? pet + '’s plan: ' + removed[0].what + ' was removed.'
+        : pet + '’s plan: ' + removed.length + ' tasks were removed.'
+  }
+  return { title: 'Care plan update', body, tag: 'sitter-plan' }
+}
+
+/**
+ * Owner sync: the signed-in owner's latest weekly tasks replace sheet.week on
+ * the active sitter link for one pet. When the tasks changed, sitter phones
+ * that asked for updates get a push. The caller proves who they are with the
+ * app's access token. No active link, or no change, sends nothing.
+ */
+async function sitterSyncRoute(
+  req: any,
+  res: any,
+  url: string,
+  service: string,
+  anon: string,
+) {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'method not allowed' })
+    return
+  }
+  if (!url || !service || !anon) {
+    res.status(500).json({ error: 'unavailable' })
+    return
+  }
+  const header = String(req.headers?.authorization ?? '')
+  const access = header.startsWith('Bearer ') ? header.slice(7).trim() : ''
+  if (!access) {
+    res.status(401).json({ error: 'sign in first' })
+    return
+  }
+  const petId = String(req.body?.petId ?? '').trim().slice(0, 80)
+  if (!petId) {
+    res.status(400).json({ error: 'a pet id is required' })
+    return
+  }
+  const week = cleanSitterWeek(req.body?.week)
+
+  const headers = {
+    apikey: service,
+    Authorization: 'Bearer ' + service,
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  }
+
+  try {
+    const who = await fetch(url + '/auth/v1/user', {
+      headers: { apikey: anon, Authorization: 'Bearer ' + access },
+    })
+    if (!who.ok) {
+      res.status(401).json({ error: 'sign in first' })
+      return
+    }
+    const user = (await who.json()) as { id?: string }
+    if (!user?.id) {
+      res.status(401).json({ error: 'sign in first' })
+      return
+    }
+
+    const now = encodeURIComponent(new Date().toISOString())
+    const found = await fetch(
+      `${url}/rest/v1/sitter_links?user_id=eq.${encodeURIComponent(user.id)}&pet_id=eq.${encodeURIComponent(petId)}&expires_at=gt.${now}&select=token,sheet&order=created_at.desc&limit=1`,
+      { headers },
+    )
+    if (!found.ok) {
+      res.status(502).json({ error: 'could not read the link' })
+      return
+    }
+    const rows = (await found.json().catch(() => [])) as { token?: unknown; sheet?: unknown }[]
+    const row = Array.isArray(rows) ? rows[0] : null
+    const token = typeof row?.token === 'string' ? row.token : ''
+    if (!row || !token) {
+      // No active link for this pet: nothing to update and nothing to send.
+      res.status(200).json({ ok: true, synced: false, changed: false, pushed: 0 })
+      return
+    }
+    const sheet =
+      row.sheet && typeof row.sheet === 'object' && !Array.isArray(row.sheet)
+        ? (row.sheet as Record<string, unknown>)
+        : {}
+    const before = cleanSitterWeek(sheet.week)
+    const changed = JSON.stringify(before) !== JSON.stringify(week)
+    if (!changed) {
+      res.status(200).json({ ok: true, synced: true, changed: false, pushed: 0 })
+      return
+    }
+
+    const save = await fetch(`${url}/rest/v1/sitter_links?token=eq.${encodeURIComponent(token)}`, {
+      method: 'PATCH',
+      headers: { ...headers, Prefer: 'return=minimal' },
+      body: JSON.stringify({ sheet: { ...sheet, week } }),
+    })
+    if (!save.ok) {
+      console.error('sitter sync save failed', save.status, await save.text())
+      res.status(502).json({ error: 'could not save the plan' })
+      return
+    }
+
+    // Tell the sitter phones that asked for updates. A push failure must not
+    // undo the saved plan: the page still shows the new tasks on its next check.
+    let pushed = 0
+    try {
+      if (pushReady()) {
+        const phones = await fetch(
+          `${url}/rest/v1/sitter_push_subs?token=eq.${encodeURIComponent(token)}&select=id,endpoint,p256dh,auth`,
+          { headers },
+        )
+        if (phones.ok) {
+          const saved = (await phones.json().catch(() => [])) as unknown
+          const subs = (Array.isArray(saved) ? saved : []).map((item: any) => ({
+            id: Number(item?.id ?? 0),
+            user_id: '',
+            endpoint: String(item?.endpoint ?? ''),
+            p256dh: String(item?.p256dh ?? ''),
+            auth: String(item?.auth ?? ''),
+          }))
+          if (subs.length > 0) {
+            const petName = String((sheet.pet as { name?: unknown } | undefined)?.name ?? '')
+            const result = await sendPush(subs, {
+              ...sitterUpdateMessage(before, week, petName),
+              url: './app?share=' + encodeURIComponent(token),
+            })
+            pushed = result.sent
+            if (result.dead.length > 0) {
+              await fetch(`${url}/rest/v1/sitter_push_subs?id=in.(${result.dead.join(',')})`, {
+                method: 'DELETE',
+                headers,
+              }).catch(() => undefined)
+            }
+          }
+        }
+      }
+    } catch (error) {
+      console.error('sitter sync push failed', String((error as Error)?.message ?? error))
+    }
+
+    res.status(200).json({ ok: true, synced: true, changed: true, pushed })
+  } catch (error) {
+    console.error('sitter sync failed', String((error as Error)?.message ?? error))
+    res.status(500).json({ error: 'unavailable' })
+  }
+}
+
+/**
+ * A sitter phone asks for plan-update pushes. It sends the link token and its
+ * push address; the token must belong to an active link. A row is keyed by
+ * endpoint, so asking again on the same phone updates the link it follows.
+ */
+async function sitterWatchRoute(req: any, res: any, url: string, service: string) {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'method not allowed' })
+    return
+  }
+  if (!url || !service) {
+    res.status(500).json({ error: 'unavailable' })
+    return
+  }
+  const body = req.body ?? {}
+  const token = typeof body.token === 'string' ? body.token.trim() : ''
+  const subscription =
+    body.subscription && typeof body.subscription === 'object' ? body.subscription : {}
+  const endpoint = String(subscription.endpoint ?? '').slice(0, 2048)
+  const p256dh = String(subscription.keys?.p256dh ?? '').slice(0, 512)
+  const authKey = String(subscription.keys?.auth ?? '').slice(0, 512)
+  if (!SITTER_TOKEN.test(token)) {
+    res.status(404).json({ error: 'inactive' })
+    return
+  }
+  if (!endpoint || !p256dh || !authKey) {
+    res.status(400).json({ error: 'this phone did not give a push address' })
+    return
+  }
+
+  const headers = {
+    apikey: service,
+    Authorization: 'Bearer ' + service,
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  }
+  try {
+    const found = await fetch(
+      `${url}/rest/v1/sitter_links?token=eq.${encodeURIComponent(token)}&select=token,expires_at`,
+      { headers },
+    )
+    if (!found.ok) {
+      res.status(500).json({ error: 'unavailable' })
+      return
+    }
+    const rows = (await found.json().catch(() => [])) as { expires_at?: unknown }[]
+    const row = Array.isArray(rows) ? rows[0] : null
+    const expires = typeof row?.expires_at === 'string' ? new Date(row.expires_at).getTime() : NaN
+    if (!row || !Number.isFinite(expires) || expires <= Date.now()) {
+      if (row) {
+        await fetch(`${url}/rest/v1/sitter_links?token=eq.${encodeURIComponent(token)}`, {
+          method: 'DELETE',
+          headers,
+        }).catch(() => undefined)
+      }
+      res.status(404).json({ error: 'inactive' })
+      return
+    }
+    const saved = await fetch(`${url}/rest/v1/sitter_push_subs?on_conflict=endpoint`, {
+      method: 'POST',
+      headers: { ...headers, Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify([{ token, endpoint, p256dh, auth: authKey }]),
+    })
+    if (!saved.ok) {
+      console.error('sitter watch failed', saved.status, await saved.text())
+      res.status(502).json({ error: 'could not save this phone' })
+      return
+    }
+    res.status(200).json({ ok: true })
+  } catch {
+    res.status(500).json({ error: 'unavailable' })
+  }
+}
+
+const NOTIFY_GROUP_MAX = 200
+const LIKE_PUSH_GAP_MS = 30 * 60 * 1000
+const LIKE_BATCH_MS = 24 * 60 * 60 * 1000
+
+/** One short line of user text: spaces collapsed, trimmed and capped. */
+function notifyText(value: unknown, max = 90): string {
+  return String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, max)
+}
+
+/** The app address that opens one post in the right Friends feed. */
+function notifyLink(forumId: string, postId: string): string {
+  return (
+    './app?tab=neighbourhood&forum=' +
+    encodeURIComponent(forumId) +
+    '&post=' +
+    encodeURIComponent(postId)
+  )
+}
+
+/** The words of a like notification, batched by how many people liked the post. */
+function likeWords(name: string, count: number): string {
+  if (count <= 1) return name + ' liked your post'
+  return (
+    name + ' and ' + (count - 1) + (count - 1 === 1 ? ' other' : ' others') + ' liked your post'
+  )
+}
+
+/** The signed-in account behind a bearer access token, or an empty string. */
+async function accessUserId(req: any, url: string, anon: string): Promise<string> {
+  const header = String(req.headers?.authorization ?? '')
+  const access = header.startsWith('Bearer ') ? header.slice(7).trim() : ''
+  if (!access) return ''
+  try {
+    const who = await fetch(url + '/auth/v1/user', {
+      headers: { apikey: anon, Authorization: 'Bearer ' + access },
+    })
+    if (!who.ok) return ''
+    const user = (await who.json()) as { id?: unknown }
+    return typeof user?.id === 'string' ? user.id : ''
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * Friends notifications for one signed-in member. The app calls this after a
+ * post, comment or like reaches the database. The server decides who should
+ * hear about it, saves one in-app row per person, and sends a push to their
+ * saved phones:
+ *   post   every other member of that estate group (not the open timeline)
+ *   reply  the author of the post, when someone else comments
+ *   like   the author of the post, batched on one unread row and pushed at most
+ *          once every 30 minutes per post
+ * People who switched Friends updates off, and people on either side of a block,
+ * get nothing. A push failure never loses the in-app row.
+ */
+async function notifyRoute(req: any, res: any, url: string, service: string, anon: string) {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'method not allowed' })
+    return
+  }
+  if (!url || !service || !anon) {
+    res.status(500).json({ error: 'unavailable' })
+    return
+  }
+  let body: any = req.body
+  if (typeof body === 'string') {
+    try {
+      body = JSON.parse(body)
+    } catch {
+      body = null
+    }
+  }
+  const event = String(body?.event ?? '')
+  if (event !== 'post' && event !== 'reply' && event !== 'like') {
+    res.status(400).json({ error: 'unknown event' })
+    return
+  }
+  const postId = notifyText(body?.postId, 80)
+  const replyId = notifyText(body?.replyId, 80)
+  if (!postId) {
+    res.status(400).json({ error: 'a post id is required' })
+    return
+  }
+  if (event === 'reply' && !replyId) {
+    res.status(400).json({ error: 'a reply id is required' })
+    return
+  }
+  const actor = await accessUserId(req, url, anon)
+  if (!actor) {
+    res.status(401).json({ error: 'sign in first' })
+    return
+  }
+
+  const headers = {
+    apikey: service,
+    Authorization: 'Bearer ' + service,
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  }
+  const rest = (path: string, init?: { method?: string; headers?: Record<string, string>; body?: string }) =>
+    fetch(url + '/rest/v1/' + path, {
+      method: init?.method,
+      headers: { ...headers, ...(init?.headers ?? {}) },
+      body: init?.body,
+    })
+  const read = async (path: string): Promise<any> => {
+    try {
+      const response = await rest(path)
+      if (!response.ok) return null
+      return await response.json()
+    } catch {
+      return null
+    }
+  }
+  let canPush = false
+  try {
+    canPush = pushReady()
+  } catch {
+    canPush = false
+  }
+  /** Send one message to every saved phone of the named accounts. */
+  const pushTo = async (
+    userIds: string[],
+    message: { title: string; body: string; tag: string; url: string },
+  ): Promise<number> => {
+    if (!canPush || userIds.length === 0) return 0
+    try {
+      const subs = await read(
+        `push_subs?user_id=in.(${userIds.join(',')})&select=id,user_id,endpoint,p256dh,auth&limit=500`,
+      )
+      if (!Array.isArray(subs) || subs.length === 0) return 0
+      const result = await sendPush(subs as PushSub[], message)
+      if (result.dead.length > 0) await dropDead(url, headers, result.dead)
+      return result.sent
+    } catch (error) {
+      console.error('notify push failed', String((error as Error)?.message ?? error))
+      return 0
+    }
+  }
+  /** True unless the account switched Friends updates off. */
+  const friendsOn = async (userId: string): Promise<boolean> => {
+    const rows = await read(
+      `app_state?user_id=eq.${encodeURIComponent(userId)}&select=data&limit=1`,
+    )
+    if (!Array.isArray(rows)) return false
+    if (rows.length === 0) return true
+    return rows[0]?.data?.acct?.friendsPush !== false
+  }
+  /** True when either account blocked the other. */
+  const blockedBetween = async (a: string, b: string): Promise<boolean> => {
+    const rows = await read(`forum_blocks?or=(user_id.eq.${a},user_id.eq.${b})&select=user_id,blocked_id&limit=100`)
+    if (!Array.isArray(rows)) return false
+    return rows.some(
+      (row: any) =>
+        (row?.user_id === a && row?.blocked_id === b) ||
+        (row?.user_id === b && row?.blocked_id === a),
+    )
+  }
+
+  try {
+    const posts = await read(
+      `forum_posts?id=eq.${encodeURIComponent(postId)}&select=id,forum_id,user_id,author,body&limit=1`,
+    )
+    const postRow = Array.isArray(posts) ? posts[0] : null
+    if (!postRow) {
+      res.status(404).json({ error: 'post not found' })
+      return
+    }
+    const forumId = String(postRow.forum_id ?? '')
+    const postAuthor = typeof postRow.user_id === 'string' ? postRow.user_id : ''
+    const postAuthorName = notifyText(postRow.author, 40) || 'A neighbour'
+
+    if (event === 'post') {
+      // Only estate groups notify their members. The open Friends timeline has
+      // no membership list, so it sends nothing here.
+      if (!forumId || forumId === 'petlyfe-timeline') {
+        res.status(200).json({ ok: true, skipped: 'timeline' })
+        return
+      }
+      const forums = await read(
+        `forums?id=eq.${encodeURIComponent(forumId)}&select=name,is_timeline&limit=1`,
+      )
+      const forumRow = Array.isArray(forums) ? forums[0] : null
+      if (!forumRow || forumRow.is_timeline) {
+        res.status(200).json({ ok: true, skipped: 'timeline' })
+        return
+      }
+      const forumName = notifyText(forumRow.name, 60) || 'your group'
+      const members = await read(
+        `forum_members?forum_id=eq.${encodeURIComponent(forumId)}&select=user_id&limit=${NOTIFY_GROUP_MAX}`,
+      )
+      if (!Array.isArray(members)) {
+        res.status(502).json({ error: 'could not read the group' })
+        return
+      }
+      let recipients: string[] = [
+        ...new Set<string>(
+          members
+            .map((row: any) => String(row?.user_id ?? ''))
+            .filter((id: string) => Boolean(id) && id !== actor),
+        ),
+      ].slice(0, NOTIFY_GROUP_MAX)
+      if (recipients.length === 0) {
+        res.status(200).json({ ok: true, notified: 0, pushed: 0 })
+        return
+      }
+      // A block in either direction keeps the two people apart.
+      const blocks = await read(
+        `forum_blocks?or=(user_id.eq.${actor},blocked_id.eq.${actor})&select=user_id,blocked_id&limit=500`,
+      )
+      if (Array.isArray(blocks)) {
+        const apart = new Set<string>()
+        for (const row of blocks) {
+          if (row?.blocked_id === actor && typeof row?.user_id === 'string') apart.add(row.user_id)
+          if (row?.user_id === actor && typeof row?.blocked_id === 'string') apart.add(row.blocked_id)
+        }
+        recipients = recipients.filter((id) => !apart.has(id))
+      }
+      if (recipients.length > 0) {
+        const states = await read(
+          `app_state?user_id=in.(${recipients.join(',')})&select=user_id,data`,
+        )
+        if (Array.isArray(states)) {
+          const off = new Set(
+            states
+              .filter((row: any) => row?.data?.acct?.friendsPush === false)
+              .map((row: any) => String(row?.user_id ?? '')),
+          )
+          recipients = recipients.filter((id) => !off.has(id))
+        }
+      }
+      if (recipients.length === 0) {
+        res.status(200).json({ ok: true, notified: 0, pushed: 0 })
+        return
+      }
+      const snippet = notifyText(postRow.body, 90)
+      const title = 'New post in ' + forumName
+      const text = snippet ? postAuthorName + ': “' + snippet + '”' : postAuthorName + ' shared a photo.'
+      const rows = recipients.map((userId) => ({
+        user_id: userId,
+        kind: 'group_post',
+        actor_id: actor,
+        actor_name: postAuthorName,
+        actor_ids: [actor],
+        actor_count: 1,
+        post_id: postId,
+        forum_id: forumId,
+        title,
+        body: text,
+      }))
+      const saved = await rest('notifications', {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify(rows),
+      })
+      if (!saved.ok) {
+        console.error('notify save failed', saved.status, await saved.text())
+        res.status(502).json({ error: 'could not save notifications' })
+        return
+      }
+      const pushed = await pushTo(recipients, {
+        title,
+        body: text,
+        tag: 'friends-' + postId,
+        url: notifyLink(forumId, postId),
+      })
+      res.status(200).json({ ok: true, notified: recipients.length, pushed })
+      return
+    }
+
+    if (event === 'reply') {
+      const replies = await read(
+        `forum_replies?id=eq.${encodeURIComponent(replyId)}&select=id,post_id,user_id,author,body&limit=1`,
+      )
+      const replyRow = Array.isArray(replies) ? replies[0] : null
+      if (!replyRow || String(replyRow.post_id ?? '') !== postId) {
+        res.status(404).json({ error: 'comment not found' })
+        return
+      }
+      if (!postAuthor || postAuthor === actor) {
+        res.status(200).json({ ok: true, skipped: 'self' })
+        return
+      }
+      if (!(await friendsOn(postAuthor)) || (await blockedBetween(postAuthor, actor))) {
+        res.status(200).json({ ok: true, skipped: 'prefs' })
+        return
+      }
+      const replyAuthor = notifyText(replyRow.author, 40) || 'Someone'
+      const title = 'New comment on your post'
+      const text = replyAuthor + ': “' + notifyText(replyRow.body, 90) + '”'
+      const saved = await rest('notifications', {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify([
+          {
+            user_id: postAuthor,
+            kind: 'comment',
+            actor_id: actor,
+            actor_name: replyAuthor,
+            actor_ids: [actor],
+            actor_count: 1,
+            post_id: postId,
+            forum_id: forumId,
+            title,
+            body: text,
+          },
+        ]),
+      })
+      if (!saved.ok) {
+        console.error('notify save failed', saved.status, await saved.text())
+        res.status(502).json({ error: 'could not save notifications' })
+        return
+      }
+      const pushed = await pushTo([postAuthor], {
+        title,
+        body: text,
+        tag: 'friends-' + postId,
+        url: notifyLink(forumId, postId) + '&comment=' + encodeURIComponent(replyId),
+      })
+      res.status(200).json({ ok: true, notified: 1, pushed })
+      return
+    }
+
+    // A like. Self-likes and blocked pairs send nothing, and the author's
+    // Friends switch must be on.
+    if (!postAuthor || postAuthor === actor) {
+      res.status(200).json({ ok: true, skipped: 'self' })
+      return
+    }
+    if (!(await friendsOn(postAuthor)) || (await blockedBetween(postAuthor, actor))) {
+      res.status(200).json({ ok: true, skipped: 'prefs' })
+      return
+    }
+    const actorRows = await read(`app_state?user_id=eq.${actor}&select=data&limit=1`)
+    const actorName =
+      notifyText(Array.isArray(actorRows) ? actorRows[0]?.data?.acct?.username : '', 40) || 'Someone'
+    const since = encodeURIComponent(new Date(Date.now() - LIKE_BATCH_MS).toISOString())
+    const existing = await read(
+      `notifications?user_id=eq.${postAuthor}&kind=eq.like&post_id=eq.${encodeURIComponent(postId)}&read_at=is.null&created_at=gt.${since}&select=id,actor_ids,actor_count,pushed_at&order=created_at.desc&limit=1`,
+    )
+    const row = Array.isArray(existing) ? existing[0] : null
+    const now = new Date().toISOString()
+    const link = notifyLink(forumId, postId)
+    if (row) {
+      const ids: string[] = Array.isArray(row.actor_ids) ? row.actor_ids.map(String) : []
+      if (ids.includes(actor)) {
+        res.status(200).json({ ok: true, skipped: 'counted' })
+        return
+      }
+      const nextIds = [...ids, actor]
+      const count = nextIds.length
+      const title = count === 1 ? 'New like on your post' : 'New likes on your post'
+      const text = likeWords(actorName, count)
+      const pushedAt = typeof row.pushed_at === 'string' ? Date.parse(row.pushed_at) : NaN
+      const shouldPush = canPush && (Number.isNaN(pushedAt) || Date.now() - pushedAt > LIKE_PUSH_GAP_MS)
+      const updated = await rest(`notifications?id=eq.${encodeURIComponent(String(row.id))}`, {
+        method: 'PATCH',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          actor_id: actor,
+          actor_name: actorName,
+          actor_ids: nextIds,
+          actor_count: count,
+          title,
+          body: text,
+          updated_at: now,
+          ...(shouldPush ? { pushed_at: now } : {}),
+        }),
+      })
+      if (!updated.ok) {
+        console.error('notify update failed', updated.status, await updated.text())
+        res.status(502).json({ error: 'could not save notifications' })
+        return
+      }
+      const pushed = shouldPush
+        ? await pushTo([postAuthor], { title, body: text, tag: 'friends-' + postId, url: link })
+        : 0
+      res.status(200).json({ ok: true, notified: 1, likes: count, pushed })
+      return
+    }
+    const title = 'New like on your post'
+    const text = likeWords(actorName, 1)
+    const saved = await rest('notifications', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify([
+        {
+          user_id: postAuthor,
+          kind: 'like',
+          actor_id: actor,
+          actor_name: actorName,
+          actor_ids: [actor],
+          actor_count: 1,
+          post_id: postId,
+          forum_id: forumId,
+          title,
+          body: text,
+          ...(canPush ? { pushed_at: now } : {}),
+        },
+      ]),
+    })
+    if (!saved.ok) {
+      console.error('notify save failed', saved.status, await saved.text())
+      res.status(502).json({ error: 'could not save notifications' })
+      return
+    }
+    const pushed = canPush
+      ? await pushTo([postAuthor], { title, body: text, tag: 'friends-' + postId, url: link })
+      : 0
+    res.status(200).json({ ok: true, notified: 1, likes: 1, pushed })
+  } catch (error) {
+    console.error('notify failed', String((error as Error)?.message ?? error))
+    res.status(500).json({ error: 'unavailable' })
+  }
+}
+
 export default async function handler(req: any, res: any) {
   // The list must never come from a cache: an entry closed a moment ago has to
   // read as done on the next refresh.
   res.setHeader('Cache-Control', 'no-store, max-age=0')
 
-  const { url, service, admin, resend, from, sellerTo } = env()
+  const { url, service, admin, resend, from, sellerTo, anon } = env()
 
   if (req.query?.route === 'sitter') {
     await sitterRoute(req, res, url, service)
+    return
+  }
+
+  if (req.query?.route === 'sitter-sync') {
+    await sitterSyncRoute(req, res, url, service, anon)
+    return
+  }
+
+  if (req.query?.route === 'sitter-watch') {
+    await sitterWatchRoute(req, res, url, service)
+    return
+  }
+
+  if (req.query?.route === 'notify') {
+    await notifyRoute(req, res, url, service, anon)
     return
   }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Empty } from '../../components/ui/Empty'
@@ -13,7 +13,11 @@ import { PostComposer } from './PostComposer'
 const firstName = (name: string): string => name.trim().split(/\s+/)[0] || 'there'
 
 /** The open feed. Everyone with an account can read it, like it and comment. */
-export function FriendsTimeline() {
+export function FriendsTimeline({
+  target,
+}: {
+  target?: { forumId: string; postId: string } | null
+}) {
   const { state } = usePet()
   const community = useCommunity()
 
@@ -23,6 +27,14 @@ export function FriendsTimeline() {
   const myPhoto = state.pet.photo?.data ?? null
 
   const [composing, setComposing] = useState(false)
+  const jumpId = target?.postId ?? ''
+  const jumpThere = Boolean(jumpId) && feed.some((item) => item.id === jumpId)
+
+  // A notification opens the app at its post: move it into view once it is here.
+  useEffect(() => {
+    if (!jumpId || !jumpThere) return
+    document.getElementById('post-' + jumpId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [jumpId, jumpThere, target])
 
   const home = formatAddress(state.acct.address)
   const placeIdeas = Array.from(
@@ -96,6 +108,7 @@ export function FriendsTimeline() {
           item={item}
           myUsername={username}
           myPhoto={myPhoto}
+          jump={item.id === jumpId}
         />
       ))}
 

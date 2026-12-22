@@ -43,7 +43,8 @@ begin
     'place_votes',
     'reminder_prefs',
     'reminder_sends',
-    'push_subs'
+    'push_subs',
+    'notifications'
   ] loop
     if to_regclass('public.' || tbl) is not null then
       execute format('delete from public.%I where user_id = $1', tbl) using uid;

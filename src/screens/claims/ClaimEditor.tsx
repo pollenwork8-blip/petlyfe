@@ -21,7 +21,7 @@ import {
 } from '../../lib/claimRules'
 import { claimPacketPdf, type ClaimPacket } from '../../lib/claimPdf'
 import { readFile, readImage } from '../../lib/file'
-import { age, fmt, timeAgo } from '../../lib/format'
+import { age, fmt, rand, timeAgo } from '../../lib/format'
 import { saveBlob } from '../../lib/idCard'
 import { useFileSrc } from '../../lib/useFileSrc'
 import { usePet } from '../../store/PetStore'
@@ -130,6 +130,42 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
           ? 'Saved in the cloud ' + timeAgo(sync.at) + '.'
           : 'Saved in the cloud.'
   const cloudMiss = !sync || sync.state === 'failed'
+
+  // The linked vet visit, when the owner picked one from this pet's visits.
+  const linked = draft.visitId
+    ? state.visits.find((visit) => visit.id === draft.visitId)
+    : undefined
+  const visitOptions = [...state.visits].sort((a, b) =>
+    (b.date || '').localeCompare(a.date || ''),
+  )
+
+  /** Link a visit and fill the claim from it. A typed amount is never replaced. */
+  const linkVisit = (value: string) => {
+    if (!value) {
+      commit({ ...draft, visitId: undefined })
+      notify('Vet visit unlinked')
+      return
+    }
+    const visit = state.visits.find((item) => String(item.id) === value)
+    if (!visit) return
+    const fillAmount = !draft.amount.trim() && Boolean(visit.amt && visit.amt > 0)
+    const next: Claim = {
+      ...draft,
+      visitId: visit.id,
+      treatmentDate: visit.date || draft.treatmentDate,
+      practice: draft.practice.trim() ? draft.practice : visit.doctor,
+    }
+    if (fillAmount) next.amount = (visit.amt ?? 0).toFixed(2)
+    commit(next)
+    notify(fillAmount ? 'Visit linked and claim amount filled' : 'Vet visit linked')
+  }
+
+  /** Copy the linked visit's amount paid into the claim amount. */
+  const useVisitAmount = () => {
+    if (!linked?.amt || linked.amt <= 0) return
+    commit({ ...draft, amount: linked.amt.toFixed(2) })
+    notify('Claim amount set from the visit')
+  }
 
   const set = (change: Partial<Claim>) => setDraft((current) => ({ ...current, ...change }))
 
@@ -459,6 +495,47 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
             }
           />
         </Field>
+
+        <Field label="Linked vet visit (optional)">
+          <select
+            value={draft.visitId ? String(draft.visitId) : ''}
+            onChange={(event) => linkVisit(event.target.value)}
+          >
+            <option value="">No linked visit</option>
+            {draft.visitId && !linked && (
+              <option value={String(draft.visitId)}>Linked visit (not found)</option>
+            )}
+            {visitOptions.map((visit) => (
+              <option key={visit.id} value={visit.id}>
+                {[
+                  visit.date ? fmt(visit.date) : 'No date',
+                  visit.doctor || 'Doctor visit',
+                  visit.amt && visit.amt > 0 ? rand(visit.amt) : 'No amount',
+                ].join(' · ')}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {linked ? (
+          <div className="claim-visit">
+            <Note>
+              {[
+                'From vet visit: ' + (linked.doctor || 'Doctor visit'),
+                linked.date ? fmt(linked.date) : null,
+                linked.amt && linked.amt > 0 ? rand(linked.amt) : 'No amount paid added yet',
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Note>
+            {linked.amt && linked.amt > 0 ? (
+              <Button type="button" variant="ghost" onClick={useVisitAmount}>
+                Use visit amount
+              </Button>
+            ) : null}
+          </div>
+        ) : draft.visitId ? (
+          <Note>The linked visit was deleted. The claim keeps its own amount and files.</Note>
+        ) : null}
 
         <Field label="Claim amount (Rand)">
           <Input

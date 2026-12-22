@@ -84,6 +84,7 @@ export const DEFAULT_USER_DATA: UserData = {
     geofence: true,
     reminders: true,
     haptics: true,
+    friendsPush: true,
   },
   rec: starter.rec,
   log: starter.log,
@@ -314,6 +315,7 @@ function withClaims(value: unknown): Claim[] {
       if (file && typeof file === 'object') items[key] = file
     }
     const window = Number(claim.window)
+    const visitId = Number(claim.visitId)
     return [
       {
         id,
@@ -327,6 +329,7 @@ function withClaims(value: unknown): Claim[] {
           ? (claim.visitType as ClaimVisitType)
           : 'Illness',
         amount: text(claim.amount),
+        visitId: Number.isFinite(visitId) && visitId > 0 ? visitId : undefined,
         paidBy: claim.paidBy === 'vet' ? 'vet' : 'owner',
         practice: text(claim.practice),
         vetReg: text(claim.vetReg),

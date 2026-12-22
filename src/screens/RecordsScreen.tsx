@@ -11,7 +11,7 @@ import { Icon } from '../lib/icons'
 import { recDoneKey } from '../lib/records'
 import { usePet } from '../store/PetStore'
 import type { HealthRecord, Visit } from '../types'
-import { DoctorVisits, VisitReceipt } from './profile/DoctorVisits'
+import { DoctorVisits, VisitCard } from './profile/DoctorVisits'
 import { CareReminders } from './records/CareReminders'
 import { Passport } from './records/Passport'
 import { TimelineForm } from './records/TimelineForm'
@@ -119,26 +119,7 @@ export function RecordsScreen({ onOpenProfile, target, onTargetDone }: RecordsSc
       {entries.map((entry) => {
         if (entry.kind === 'visit') {
           const visit = entry.visit
-          return (
-            <Card key={'visit-' + visit.id}>
-              <div className="row">
-                <b>{visit.doctor || 'Doctor visit'}</b>
-                <Tag>{fmt(visit.date)}</Tag>
-              </div>
-              <Note>{visit.reason ? 'Doctor visit · ' + visit.reason : 'Doctor visit'}</Note>
-              <div className="row" style={{ marginTop: 8 }}>
-                <VisitReceipt file={visit.file} />
-                <Button
-                  variant="ghost"
-                  type="button"
-                  aria-label="Delete visit"
-                  onClick={() => removeVisit(visit)}
-                >
-                  <Icon name="trash" />
-                </Button>
-              </div>
-            </Card>
-          )
+          return <VisitCard key={'visit-' + visit.id} visit={visit} onDelete={() => removeVisit(visit)} />
         }
 
         const record = entry.record

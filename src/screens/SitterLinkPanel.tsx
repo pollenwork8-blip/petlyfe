@@ -186,7 +186,7 @@ export function SitterLinkPanel({ petId, onClose }: SitterLinkPanelProps) {
           <p className="note sitter-link-lead">
             {link
               ? `Make a new link for ${nameText}’s sitter with the latest care details. The old link keeps working until the new one is saved.`
-              : `Send a private page to ${nameText}’s sitter. They do not need PetLyfe. It shows ${nameText}’s profile, care tasks, food, your note, your phone and saved vets. They can tap Done on today’s tasks, and those taps show in your Today log as “Sitter”. The link stops after ${SITTER_DAYS} days, or when you stop it.`}
+              : `Send a private page to ${nameText}’s sitter. They do not need PetLyfe. It shows ${nameText}’s profile, care tasks, food, your note, your phone and saved vets. Tasks you add or remove in your weekly plan update on the sitter page by themselves, and your sitter can turn on notifications for those changes. They can tap Done on today’s tasks, and those taps show in your Today log as “Sitter”. The link stops after ${SITTER_DAYS} days, or when you stop it.`}
           </p>
           <Field label="Note for the sitter (optional)">
             <Textarea
@@ -235,7 +235,10 @@ export function SitterLinkPanel({ petId, onClose }: SitterLinkPanelProps) {
               </Button>
             )}
           </div>
-          <Note>Make a new link after you change the plan, food or note.</Note>
+          <Note>
+            Weekly tasks stay in sync while the link is active. Make a new link after you change the
+            food plan, your note, your phone or a vet.
+          </Note>
         </>
       )}
     </Card>

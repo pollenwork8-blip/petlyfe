@@ -8,10 +8,11 @@ import { useToast } from '../components/ui/Toast'
 import { Icon } from '../lib/icons'
 import { sendSellerSignup } from '../lib/sellers'
 import {
-  SHOP_SELLERS,
+  LISTED_SELLERS,
   findSeller,
   sellerEmailLink,
   sellerWhatsApp,
+  type ShopProduct,
   type ShopSeller,
 } from '../lib/shopSellers'
 import { usePet } from '../store/PetStore'
@@ -28,8 +29,8 @@ function sellerFromUrl(): string | null {
 
 /**
  * The Shop opens soon. Pet owners see what is coming and can open each listed
- * seller's page: its products, area and a contact button. Sellers see an
- * example page and can sign up to get listed; signups go to the admin console.
+ * seller's page: its products, area and a contact button. Sellers can sign up
+ * to get listed; signups go to the admin console.
  */
 export function ShopScreen() {
   const { state } = usePet()
@@ -152,14 +153,12 @@ export function ShopScreen() {
                   className={seller.whatsapp ? 'btn ghost' : 'btn'}
                 >
                   <Icon name="comment" size={15} />
-                  {seller.example ? 'Email PetLyfe about this shop' : 'Email ' + seller.business}
+                  Email {seller.business}
                 </LinkButton>
               ) : null}
             </div>
             <p className="note shop-page-note">
-              {seller.example
-                ? 'This is an example shop page. Real sellers get their own page, with a WhatsApp button, when the Shop opens.'
-                : 'Message ' + seller.business + ' about stock, prices and delivery.'}
+              Message {seller.business} about stock, prices and delivery.
             </p>
           </div>
         </Card>
@@ -185,26 +184,20 @@ export function ShopScreen() {
         </p>
       </Card>
 
-      {SHOP_SELLERS.map((item) => (
+      {LISTED_SELLERS.map((item) => (
         <Card className="shop-mock-card" key={item.id}>
           <div className="row">
             <div className="k with-ic">
               <Icon name="store" size={12} />
-              {item.example ? 'Example shop page' : 'Shop page'}
+              Shop page
             </div>
-            <Tag>{item.example ? 'Example' : 'Listed'}</Tag>
+            <Tag>Listed</Tag>
           </div>
-          <h3 className="shop-soon-title">
-            {item.example ? 'How your shop page will look.' : item.business}
-          </h3>
+          <h3 className="shop-soon-title">{item.business}</h3>
 
           <SellerPage seller={item} onOpen={openSeller} />
 
-          <p className="note shop-mock-note">
-            {item.example
-              ? 'Tap a product to open the example shop page. Real sellers add their own logo, photos and products when the Shop opens.'
-              : 'Tap a product to open the shop page.'}
-          </p>
+          <p className="note shop-mock-note">Tap a product to open the shop page.</p>
           <div className="shop-mock-open">
             <Button type="button" onClick={() => openSeller(item.id)}>
               Open the shop page
@@ -297,6 +290,15 @@ export function ShopScreen() {
  * Shop tab the product tiles open the page; on the page itself they are plain
  * cards.
  */
+/** A product photo when the seller has one, else a flat icon tile. */
+function ProductArt({ product }: { product: ShopProduct }) {
+  return product.img ? (
+    <img src={product.img} alt="" loading="lazy" />
+  ) : (
+    <Icon name={product.icon ?? 'paw'} size={26} />
+  )
+}
+
 function SellerPage({
   seller,
   onOpen,
@@ -304,18 +306,21 @@ function SellerPage({
   seller: ShopSeller
   onOpen?: (id: string) => void
 }) {
-  const coverAlt = seller.example
-    ? 'Example feature image: shelves of pet food, toys and beds in a pet shop'
-    : seller.business + ' feature image'
   return (
     <div
       className="shop-mock"
       role="group"
-      aria-label={seller.example ? 'Example seller shop page' : seller.business + ' shop page'}
+      aria-label={seller.business + ' shop page'}
     >
       <div className="shop-mock-cover">
-        <img src={seller.cover} alt={coverAlt} loading="lazy" />
-        <span className="shop-mock-flag">{seller.example ? 'Example shop' : seller.trade}</span>
+        {seller.cover ? (
+          <img src={seller.cover} alt={seller.business + ' feature image'} loading="lazy" />
+        ) : (
+          <span className="shop-mock-cover-art" aria-hidden="true">
+            <Icon name="paw" size={46} />
+          </span>
+        )}
+        <span className="shop-mock-flag">{seller.trade}</span>
       </div>
       <div className="shop-mock-body">
         <div className="shop-mock-id">
@@ -339,14 +344,14 @@ function SellerPage({
                 aria-label={'Open the ' + seller.business + ' shop page'}
               >
                 <span className="shop-mock-thumb">
-                  <img src={product.img} alt="" loading="lazy" />
+                  <ProductArt product={product} />
                 </span>
                 <b>{product.name}</b>
               </button>
             ) : (
               <div className="shop-mock-item" key={product.name}>
                 <div className="shop-mock-thumb">
-                  <img src={product.img} alt="" loading="lazy" />
+                  <ProductArt product={product} />
                 </div>
                 <b>{product.name}</b>
               </div>

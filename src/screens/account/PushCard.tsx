@@ -220,7 +220,7 @@ export function PushCard() {
     <Card style={{ paddingTop: 4 }}>
       <Toggle
         label="Push on this phone"
-        description="Care dates, pet days, and the tap buttons still open today"
+        description="Care dates, pet days, the tap buttons still open today, and Friends updates"
         on={on}
         disabled={busy}
         onToggle={() => {
@@ -229,7 +229,9 @@ export function PushCard() {
       />
       <Note>
         Allow notifications when your phone asks. A message arrives when a date is due in the next
-        week, on a popular pet day, and in the evening when tap buttons are still open.
+        week, on a popular pet day, in the evening when tap buttons are still open, and when someone
+        posts in your estate group, comments on your post, or likes your post. Friends updates have
+        their own switch in the bell at the top of the app.
       </Note>
       {on && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>

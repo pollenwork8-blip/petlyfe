@@ -108,6 +108,33 @@ export const findForumOf = (forums: Forum[], userId: string): Forum | undefined 
 
 const uid = (): string => Date.now().toString(36) + Math.random().toString(36).slice(2, 7)
 
+/**
+ * Tell the server about a new post, comment or like. The server works out who
+ * should get an in-app notification or a push and writes the rows; this is
+ * best effort, so a failure never blocks the post itself.
+ */
+async function notifyFriends(
+  event: 'post' | 'reply' | 'like',
+  payload: { postId: string; replyId?: string },
+): Promise<void> {
+  try {
+    const { data } = await supabase.auth.getSession()
+    const token = data.session?.access_token
+    if (!token) return
+    await fetch('/api/enquiries?route=notify', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: 'Bearer ' + token,
+      },
+      body: JSON.stringify({ event, ...payload }),
+    })
+  } catch {
+    /* the post is saved; the next event catches up */
+  }
+}
+
 const timelineFallback = (): Forum => ({
   id: TIMELINE_ID,
   name: 'Friends',
@@ -563,6 +590,7 @@ export function addForumPost(
       error = retry.error
     }
     if (error) await loadCommunity()
+    else void notifyFriends('post', { postId: post.id })
   })()
 }
 
@@ -593,6 +621,7 @@ export function toggleForumLike(_forumId: string, postId: string, _email: string
       : supabase.from('forum_likes').insert({ post_id: postId, user_id: me })
     const { error } = await query
     if (error) await loadCommunity()
+    else if (!mine) void notifyFriends('like', { postId })
   })()
 }
 
@@ -627,6 +656,7 @@ export function addForumReply(
       body: input.text,
     })
     if (error) await loadCommunity()
+    else void notifyFriends('reply', { postId, replyId: reply.id })
   })()
 }
 

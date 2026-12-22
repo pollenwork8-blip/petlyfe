@@ -1,6 +1,7 @@
 import type { AppState, LogEntry } from '../types'
 import { age } from './format'
 import { PET_TYPES, petTypeOf } from './petTypes'
+import { needsInstall, pushSupported } from './push'
 import { supabase } from './supabase'
 
 /** How long a new sitter link works before it stops by itself. */
@@ -17,13 +18,16 @@ const TOKEN_PATTERN = /^[a-f0-9]{48}$/
  * What a sitter link may show. The app builds this copy when the owner makes
  * the link, so nothing else from the account ever reaches the sitter.
  */
+/** One weekly task a sitter may see: a weekday (0 is Monday) and its short name. */
+export type SitterTask = { id?: number; day: number; what: string }
+
 export type SitterSheet = {
   owner: string
   phone: string
   note: string
   pet: { name: string; type: string; breed: string; age: string; photo: string }
   food: { brand: string; g: string }
-  week: { id?: number; day: number; what: string }[]
+  week: SitterTask[]
   vets: { name: string; phone: string }[]
 }
 
@@ -69,6 +73,28 @@ export const shortDate = (iso: string): string =>
 export const sitterUrl = (token: string): string =>
   window.location.origin + '/app?share=' + token
 
+/** Keep only the weekly tasks a sitter sheet may hold: a weekday and a short task. */
+export function sitterWeek(value: unknown): SitterTask[] {
+  if (!Array.isArray(value)) return []
+  return value
+    .flatMap((task): SitterTask[] => {
+      if (!task || typeof task !== 'object') return []
+      const item = task as { id?: unknown; day?: unknown; what?: unknown }
+      const day = Number(item.day)
+      const what = typeof item.what === 'string' ? item.what.trim().slice(0, 60) : ''
+      if (!Number.isFinite(day) || day < 0 || day > 6 || !what) return []
+      const id = Number(item.id)
+      return [
+        {
+          ...(Number.isFinite(id) ? { id } : {}),
+          day: Math.round(day),
+          what,
+        },
+      ]
+    })
+    .slice(0, 60)
+}
+
 /** Copy only the fields the plan allows for a sitter, trimmed and capped. */
 export function buildSitterSheet(data: AppState, note: string, phone: string): SitterSheet {
   const kind = petTypeOf(data.pet.emoji)
@@ -76,22 +102,7 @@ export function buildSitterSheet(data: AppState, note: string, phone: string): S
     PET_TYPES.find((option) => option.value === kind)?.label ??
     kind.charAt(0).toUpperCase() + kind.slice(1)
   const photo = data.pet.photo?.data ?? ''
-  const week = (data.week ?? [])
-    .filter(
-      (task) =>
-        task &&
-        Number.isFinite(task.day) &&
-        task.day >= 0 &&
-        task.day <= 6 &&
-        typeof task.what === 'string' &&
-        task.what.trim(),
-    )
-    .slice(0, 60)
-    .map((task) => ({
-      ...(Number.isFinite(task.id) ? { id: task.id } : {}),
-      day: Math.round(task.day),
-      what: task.what.trim().slice(0, 60),
-    }))
+  const week = sitterWeek(data.week)
   const vets = (data.dir ?? [])
     .filter(
       (contact) =>
@@ -128,6 +139,106 @@ async function cloudUserId(): Promise<string | null> {
     return data.session?.user.id ?? null
   } catch {
     return null
+  }
+}
+
+/**
+ * Push the owner's latest weekly tasks to the active sitter link for this pet.
+ * The server route checks the owner's access token, updates the link, and sends
+ * a push to the sitter phones that asked for updates. Quiet when offline or
+ * when there is no active link; the next change or reconnect tries again.
+ */
+export async function syncSitterWeek(petId: string, week: unknown): Promise<boolean> {
+  try {
+    const { data } = await supabase.auth.getSession()
+    const access = data.session?.access_token
+    if (!access) return false
+    const response = await fetch('/api/enquiries?route=sitter-sync', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: 'Bearer ' + access,
+      },
+      body: JSON.stringify({ petId, week: sitterWeek(week) }),
+    })
+    return response.ok
+  } catch {
+    return false
+  }
+}
+
+export type SitterPushResult =
+  | 'on'
+  | 'denied'
+  | 'blocked'
+  | 'needs-install'
+  | 'unsupported'
+  | 'inactive'
+  | 'failed'
+
+/** Is this browser already taking plan-update pushes for a sitter page? */
+export async function sitterPushOn(): Promise<boolean> {
+  if (!pushSupported() || Notification.permission !== 'granted') return false
+  try {
+    const registration = await navigator.serviceWorker.getRegistration()
+    const sub = await registration?.pushManager.getSubscription()
+    return Boolean(sub)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Ask this phone for plan-update pushes on one sitter link. The sitter does not
+ * sign in: the link token and the phone's push address go to the server route.
+ */
+export async function enableSitterPush(token: string): Promise<SitterPushResult> {
+  if (!isSitterToken(token)) return 'inactive'
+  if (!pushSupported()) return 'unsupported'
+  if (needsInstall()) return 'needs-install'
+
+  // Ask the phone first, while the tap is still fresh.
+  let granted = Notification.permission
+  if (granted === 'denied') return 'denied'
+  if (granted !== 'granted') granted = await Notification.requestPermission()
+  if (granted === 'denied') return 'denied'
+  if (granted !== 'granted') return 'blocked'
+
+  try {
+    await navigator.serviceWorker.register('/sw.js')
+    const registration = await navigator.serviceWorker.ready
+    const response = await fetch('/api/push-key')
+    if (!response.ok) return 'failed'
+    const body = (await response.json().catch(() => null)) as { key?: unknown } | null
+    const key = typeof body?.key === 'string' ? body.key : ''
+    if (!key) return 'failed'
+    const raw = atob(key.replace(/-/g, '+').replace(/_/g, '/'))
+    const serverKey = new Uint8Array(raw.length)
+    for (let index = 0; index < raw.length; index++) serverKey[index] = raw.charCodeAt(index)
+
+    let sub = await registration.pushManager.getSubscription()
+    if (!sub) {
+      sub = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: serverKey,
+      })
+    }
+    const json = sub.toJSON()
+    const endpoint = typeof json.endpoint === 'string' ? json.endpoint : ''
+    const p256dh = json.keys?.p256dh ?? ''
+    const authKey = json.keys?.auth ?? ''
+    if (!endpoint || !p256dh || !authKey) return 'failed'
+
+    const watch = await fetch('/api/enquiries?route=sitter-watch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ token, subscription: { endpoint, keys: { p256dh, auth: authKey } } }),
+    })
+    if (watch.status === 404) return 'inactive'
+    return watch.ok ? 'on' : 'failed'
+  } catch {
+    return 'failed'
   }
 }
 

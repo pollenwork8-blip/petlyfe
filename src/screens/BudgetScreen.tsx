@@ -8,7 +8,7 @@ import { SectionTitle } from '../components/ui/SectionTitle'
 import { Note, Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { formText } from '../lib/file'
-import { dleft, fmt, today, ymd } from '../lib/format'
+import { dleft, fmt, rand, today, ymd } from '../lib/format'
 import { Icon } from '../lib/icons'
 import { usePet } from '../store/PetStore'
 import type { Expense } from '../types'
@@ -28,12 +28,6 @@ const PAGE = 8
 const catColour = (name: string): string =>
   CATEGORIES.find((category) => category.name === name)?.colour ?? OTHER_COLOUR
 
-/** R1 234.56 — cents kept, thousands spaced. */
-const rand = (value: number): string => {
-  const [whole, cents] = Math.abs(value).toFixed(2).split('.')
-  return (value < 0 ? '-R' : 'R') + whole.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + '.' + cents
-}
-
 const monthKey = (date: Date): string =>
   date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0')
 
@@ -50,7 +44,7 @@ const monthsBack = (iso: string, now: Date): number => {
   return Math.max(0, back)
 }
 
-export function BudgetScreen() {
+export function BudgetScreen({ onOpenVisit }: { onOpenVisit: (visitId: number) => void }) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const [offset, setOffset] = useState(0)
@@ -64,7 +58,16 @@ export function BudgetScreen() {
   const selected = new Date(now.getFullYear(), now.getMonth() - offset, 1)
   const key = monthKey(selected)
   const monthly = state.exp.filter((expense) => expense.date.startsWith(key))
-  const total = monthly.reduce((sum, expense) => sum + expense.amt, 0)
+  // Vet costs come from visits that have an amount paid. A visit with no
+  // amount stays out of Budget until the owner adds one.
+  const paidVisits = state.visits.filter(
+    (visit) => visit.date.startsWith(key) && typeof visit.amt === 'number' && visit.amt > 0,
+  )
+  const spent = [
+    ...monthly.map((expense) => ({ cat: expense.cat, amt: expense.amt })),
+    ...paidVisits.map((visit) => ({ cat: 'Vet', amt: visit.amt ?? 0 })),
+  ]
+  const total = spent.reduce((sum, item) => sum + item.amt, 0)
 
   // Days to average over: only the days that have happened in the current month.
   const days = offset === 0 ? now.getDate() : new Date(selected.getFullYear(), selected.getMonth() + 1, 0).getDate()
@@ -73,21 +76,25 @@ export function BudgetScreen() {
   // Any category saved by an older build still gets a row, in the fallback colour.
   const split = [
     ...CATEGORIES,
-    ...[...new Set(monthly.map((expense) => expense.cat))]
+    ...[...new Set(spent.map((item) => item.cat))]
       .filter((name) => !CATEGORIES.some((category) => category.name === name))
       .map((name) => ({ name, colour: OTHER_COLOUR })),
   ]
     .map((entry) => {
-      const spent = monthly
-        .filter((expense) => expense.cat === entry.name)
-        .reduce((sum, expense) => sum + expense.amt, 0)
-      return { ...entry, spent, share: total > 0 ? spent / total : 0 }
+      const sum = spent
+        .filter((item) => item.cat === entry.name)
+        .reduce((running, item) => running + item.amt, 0)
+      return { ...entry, spent: sum, share: total > 0 ? sum / total : 0 }
     })
     .filter((entry) => entry.spent > 0)
     .sort((a, b) => b.spent - a.spent)
 
-  const expenses = monthly.sort((a, b) => b.date.localeCompare(a.date))
-  const visible = showAll ? expenses : expenses.slice(0, PAGE)
+  // Manual expenses and paid vet visits share one list, newest first.
+  const rows = [
+    ...monthly.map((expense) => ({ kind: 'expense' as const, date: expense.date, expense })),
+    ...paidVisits.map((visit) => ({ kind: 'visit' as const, date: visit.date, visit })),
+  ].sort((a, b) => b.date.localeCompare(a.date))
+  const visible = showAll ? rows : rows.slice(0, PAGE)
 
   const food = state.food
   const foodPrices = RETAILERS.map((retailer) => ({
@@ -207,9 +214,9 @@ export function BudgetScreen() {
           {offset === 0 && total > 0 && <Tag>{rand(perDay)} / day</Tag>}
         </div>
         <Note>
-          {monthly.length === 0
+          {rows.length === 0
             ? 'Nothing logged in ' + monthName(key) + ' yet.'
-            : monthly.length + (monthly.length === 1 ? ' expense' : ' expenses') +
+            : rows.length + (rows.length === 1 ? ' expense' : ' expenses') +
               ' · about ' + rand(perDay) + ' a day'}
         </Note>
 
@@ -253,6 +260,12 @@ export function BudgetScreen() {
               </button>
             ))}
           </div>
+          {category === 'Vet' && (
+            <Note>
+              For a vet visit, add the cost under Records → Doctor visits. Then the receipt and
+              the amount stay together. Use this form for other vet costs.
+            </Note>
+          )}
           <div className="grid" style={{ marginTop: 8 }}>
             <Field label="Amount (R)">
               <Input
@@ -283,14 +296,18 @@ export function BudgetScreen() {
 
       <SectionTitle>Expenses</SectionTitle>
       <Card>
-        {expenses.length === 0 ? (
+        {rows.length === 0 ? (
           <div className="exp-empty">
             <Empty
               icon="wallet"
-              title={state.exp.length === 0 ? 'No expenses yet' : 'Nothing in ' + monthName(key)}
+              title={
+                state.exp.length === 0 && state.visits.length === 0
+                  ? 'No expenses yet'
+                  : 'Nothing in ' + monthName(key)
+              }
               hint={
-                state.exp.length === 0
-                  ? 'Log food, vet or grooming costs and the monthly split above fills in.'
+                state.exp.length === 0 && state.visits.length === 0
+                  ? 'Log food, vet or grooming costs. Vet visits with an amount paid show here too.'
                   : 'Use the arrows above to look at another month, or add an expense.'
               }
               action={
@@ -310,32 +327,61 @@ export function BudgetScreen() {
           </div>
         ) : (
           <div className="exp">
-            {visible.map((expense) => (
-              <div className="exp-row" key={expense.id}>
-                <i className="cat-dot" style={{ background: catColour(expense.cat) }} aria-hidden="true" />
-                <span className="exp-main">
-                  <b>{expense.note || expense.cat}</b>
-                  <span>
-                    {expense.note ? expense.cat + ' · ' : ''}
-                    {shortDate(expense.date)}
-                  </span>
-                </span>
-                <span className="exp-amt">{rand(expense.amt)}</span>
+            {visible.map((row) =>
+              row.kind === 'visit' ? (
                 <button
+                  key={'visit-' + row.visit.id}
                   type="button"
-                  aria-label={'Remove ' + expense.cat + ' expense of ' + rand(expense.amt)}
-                  onClick={() => remove(expense)}
+                  className="exp-row exp-row-link"
+                  onClick={() => onOpenVisit(row.visit.id)}
+                  aria-label={
+                    'Open vet visit' + (row.visit.doctor ? ' at ' + row.visit.doctor : '') + ' on ' + fmt(row.visit.date)
+                  }
                 >
-                  <Icon name="trash" size={16} />
+                  <i className="cat-dot" style={{ background: catColour('Vet') }} aria-hidden="true" />
+                  <span className="exp-main">
+                    <b>{row.visit.doctor || 'Vet visit'}</b>
+                    <span>
+                      Vet visit · {shortDate(row.visit.date)}
+                      {row.visit.file ? ' · Receipt' : ''}
+                    </span>
+                  </span>
+                  <span className="exp-amt">{rand(row.visit.amt ?? 0)}</span>
+                  <span className="exp-go" aria-hidden="true">
+                    <Icon name="arrowRight" size={16} />
+                  </span>
                 </button>
-              </div>
-            ))}
+              ) : (
+                <div className="exp-row" key={'expense-' + row.expense.id}>
+                  <i
+                    className="cat-dot"
+                    style={{ background: catColour(row.expense.cat) }}
+                    aria-hidden="true"
+                  />
+                  <span className="exp-main">
+                    <b>{row.expense.note || row.expense.cat}</b>
+                    <span>
+                      {row.expense.note ? row.expense.cat + ' · ' : ''}
+                      {shortDate(row.expense.date)}
+                    </span>
+                  </span>
+                  <span className="exp-amt">{rand(row.expense.amt)}</span>
+                  <button
+                    type="button"
+                    aria-label={'Remove ' + row.expense.cat + ' expense of ' + rand(row.expense.amt)}
+                    onClick={() => remove(row.expense)}
+                  >
+                    <Icon name="trash" size={16} />
+                  </button>
+                </div>
+              ),
+            )}
           </div>
         )}
-        {expenses.length > PAGE && (
+        {rows.length > PAGE && (
           <div className="cart-actions">
             <Button variant="ghost" type="button" onClick={() => setShowAll(!showAll)}>
-              {showAll ? 'Show recent only' : 'Show all ' + expenses.length + ' in ' + monthName(key)}
+              {showAll ? 'Show recent only' : 'Show all ' + rows.length + ' in ' + monthName(key)}
             </Button>
           </div>
         )}

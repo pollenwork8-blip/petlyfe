@@ -94,6 +94,9 @@ export type Account = {
   reminders: boolean
   /** A short buzz when a control is tapped, where the phone supports it. */
   haptics: boolean
+  /** Friends updates: estate group posts, comments and likes on your posts.
+   * Off means no bell rows and no pushes for Friends, on every device. */
+  friendsPush?: boolean
   /** The Market area this account last picked, so another account on the same
    * phone keeps its own. */
   marketArea?: string
@@ -144,6 +147,8 @@ export type Claim = {
   symptomDate: string
   visitType: ClaimVisitType
   amount: string
+  /** The doctor visit this claim comes from, when the owner linked one. */
+  visitId?: number
   /** "owner" means the owner paid the vet and now claims it back. */
   paidBy: 'owner' | 'vet'
   practice: string
@@ -166,6 +171,8 @@ export type Visit = {
   date: string
   doctor: string
   reason: string
+  /** Amount paid in Rand. Missing when the owner has not added it yet. */
+  amt?: number
   /** The receipt or invoice: a photo, or a PDF in the private store. */
   file: FileData
 }

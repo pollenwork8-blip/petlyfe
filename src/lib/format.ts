@@ -1,5 +1,11 @@
 const DASH = '—'
 
+/** R1 234.56 — cents kept, thousands spaced. */
+export const rand = (value: number): string => {
+  const [whole, cents] = Math.abs(value).toFixed(2).split('.')
+  return (value < 0 ? '-R' : 'R') + whole.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + '.' + cents
+}
+
 export const fmt = (d?: string): string =>
   d
     ? new Date(d + 'T00:00:00').toLocaleDateString(undefined, {

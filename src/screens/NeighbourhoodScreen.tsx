@@ -32,7 +32,11 @@ const members = (count: number) => count + (count === 1 ? ' member' : ' members'
 
 type Candidate = { estate: string; name: string; address: string }
 
-export function NeighbourhoodScreen() {
+export function NeighbourhoodScreen({
+  target,
+}: {
+  target?: { forumId: string; postId: string } | null
+} = {}) {
   const { state, session } = usePet()
   const { notify } = useToast()
   const community = useCommunity()
@@ -66,6 +70,8 @@ export function NeighbourhoodScreen() {
   const member = { email, name: username, address: homeAddress }
   const existing = candidate ? findForumByEstate(community.forums, candidate.estate) : undefined
   const feed = visiblePosts(community, myForum ? myForum.posts : [])
+  const jumpId = target?.postId ?? ''
+  const jumpThere = Boolean(jumpId) && feed.some((item) => item.id === jumpId)
   const fresh = visiblePosts(community, postsSince(myForum, myId, since))
   // Posts arrive newest first, so the divider sits after the last new one.
   const freshIds = new Set(fresh.map((item) => item.id))
@@ -88,6 +94,12 @@ export function NeighbourhoodScreen() {
     markForumSeen(email, forumId, visitStart)
     if (latest) markForumSeen(email, forumId, latest)
   }, [email, forumId, visitStart, latest])
+
+  // A notification opens the app at its post: move it into view once it is here.
+  useEffect(() => {
+    if (!jumpId || !jumpThere) return
+    document.getElementById('post-' + jumpId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [jumpId, jumpThere, target])
 
   const check = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -376,6 +388,7 @@ export function NeighbourhoodScreen() {
             myPhoto={myPhoto}
             nameOf={nameOf}
             groupName={myForum.name}
+            jump={item.id === jumpId}
           />
           {index === lastFresh && (
             <div className="fb-caught" role="separator">

@@ -4,19 +4,28 @@ import { Icon } from '../../lib/icons'
 import { hasPetProfile, petName } from '../../lib/pet'
 import { usePet } from '../../store/PetStore'
 import type { Tab } from '../../types'
+import { NotificationBell } from './NotificationBell'
 
 type HeaderProps = {
   active: Tab
   onOpenProfile: () => void
   onOpenBudget: () => void
   onOpenAccount: () => void
+  /** Open one Friends post from the notification bell. */
+  onOpenNotification: (target: { forumId: string; postId: string }) => void
 }
 
 /**
  * One line of chrome: the active pet on the left, the shortcuts on the right.
  * The brand only appears before a pet exists, so the bar stays quiet.
  */
-export function Header({ active, onOpenProfile, onOpenBudget, onOpenAccount }: HeaderProps) {
+export function Header({
+  active,
+  onOpenProfile,
+  onOpenBudget,
+  onOpenAccount,
+  onOpenNotification,
+}: HeaderProps) {
   const { state } = usePet()
   const pet = state.pet
   return (
@@ -39,6 +48,7 @@ export function Header({ active, onOpenProfile, onOpenBudget, onOpenAccount }: H
         )}
       </div>
       <div className="head-right">
+        <NotificationBell onOpen={onOpenNotification} />
         <button
           type="button"
           className={active === 'budget' ? 'icon-btn on' : 'icon-btn'}

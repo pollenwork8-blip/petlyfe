@@ -6,10 +6,13 @@ import { PetAvatar } from '../components/ui/PetAvatar'
 import { Note } from '../components/ui/Tag'
 import { waNum } from '../lib/format'
 import {
+  enableSitterPush,
   fetchSitterSheet,
   isSitterToken,
   shortDate,
+  sitterPushOn,
   submitSitterDone,
+  type SitterPushResult,
   type SitterSheet,
 } from '../lib/sitter'
 
@@ -49,6 +52,9 @@ export function SitterScreen({ token }: { token: string }) {
   const [done, setDone] = useState<string[]>([])
   const [saving, setSaving] = useState('')
   const [tapError, setTapError] = useState('')
+  const [push, setPush] = useState<'off' | 'on' | 'checking'>('checking')
+  const [pushBusy, setPushBusy] = useState(false)
+  const [pushMsg, setPushMsg] = useState('')
 
   // The address holds the secret token: keep search engines away and do not
   // pass the full address on to any outside link.
@@ -68,33 +74,73 @@ export function SitterScreen({ token }: { token: string }) {
     }
   }, [])
 
+  // A phone that already allowed plan-update pushes shows them as on.
   useEffect(() => {
     let cancelled = false
+    void sitterPushOn().then((on) => {
+      if (!cancelled) setPush(on ? 'on' : 'off')
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [token])
+
+  // The care sheet is read again every 15 seconds while the page is open, and
+  // when the page comes back to the front. Tasks the owner adds or removes show
+  // up without a reload; a silent check that fails keeps the page on screen.
+  useEffect(() => {
+    let cancelled = false
+    let busy = false
     if (!isSitterToken(token)) {
       setView({ state: 'inactive' })
       return
     }
     setView({ state: 'loading' })
     setTapError('')
-    void fetchSitterSheet(token).then((result) => {
-      if (cancelled) return
-      if (result.state === 'ok') {
-        setView({
-          state: 'ok',
-          sheet: result.sheet,
-          expiresAt: result.expiresAt,
-          done: result.done,
-          day: result.day,
-        })
-        setDone(result.done)
-        setDay(result.day ?? dayIndex(new Date()))
-      } else {
-        setDone([])
-        setView({ state: result.state === 'inactive' ? 'inactive' : 'failed' })
-      }
-    })
+
+    const load = (silent: boolean) => {
+      if (busy) return
+      if (silent && document.visibilityState === 'hidden') return
+      busy = true
+      void fetchSitterSheet(token).then((result) => {
+        busy = false
+        if (cancelled) return
+        if (result.state === 'ok') {
+          if (!silent) setDay(result.day ?? dayIndex(new Date()))
+          setDone(result.done)
+          setView({
+            state: 'ok',
+            sheet: result.sheet,
+            expiresAt: result.expiresAt,
+            done: result.done,
+            day: result.day,
+          })
+          return
+        }
+        if (result.state === 'inactive') {
+          setDone([])
+          setView({ state: 'inactive' })
+          return
+        }
+        if (!silent) {
+          setDone([])
+          setView({ state: 'failed' })
+        }
+      })
+    }
+
+    load(false)
+    const timer = window.setInterval(() => load(true), 15000)
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') load(true)
+    }
+    window.addEventListener('focus', onVisible)
+    document.addEventListener('visibilitychange', onVisible)
     return () => {
       cancelled = true
+      window.clearInterval(timer)
+      window.removeEventListener('focus', onVisible)
+      document.removeEventListener('visibilitychange', onVisible)
     }
   }, [token, attempt])
 
@@ -172,6 +218,32 @@ export function SitterScreen({ token }: { token: string }) {
       result === 'not-today'
         ? 'This task is not on today’s plan now. Reload the page to see the latest plan.'
         : 'Could not save this tap. Check your connection and try again.',
+    )
+  }
+  const turnOnPush = async () => {
+    if (pushBusy) return
+    setPushBusy(true)
+    setPushMsg('')
+    const result: SitterPushResult = await enableSitterPush(token)
+    setPushBusy(false)
+    if (result === 'on') {
+      setPush('on')
+      return
+    }
+    if (result === 'inactive') {
+      setView({ state: 'inactive' })
+      return
+    }
+    setPushMsg(
+      result === 'needs-install'
+        ? 'On iPhone, add this page to your Home Screen first, then turn notifications on.'
+        : result === 'denied'
+          ? 'Notifications are blocked for this page. Allow them in your browser settings.'
+          : result === 'blocked'
+            ? 'Notifications were not allowed. Try again and choose Allow.'
+            : result === 'unsupported'
+              ? 'This browser cannot turn on notifications. Reload the page to see plan changes.'
+              : 'Could not turn on notifications. Check your connection and try again.',
     )
   }
   const avatarPet = {
@@ -290,6 +362,33 @@ export function SitterScreen({ token }: { token: string }) {
               <li key={task.day + '-' + index + '-' + task.what}>{task.what}</li>
             ))}
           </ul>
+        )}
+      </Card>
+
+      <Card>
+        <h2 className="sitter-h">Plan updates</h2>
+        {push === 'on' ? (
+          <p className="sitter-note">
+            Notifications are on for this phone. You will get a message when{' '}
+            {sheet.owner || 'the owner'} adds or removes a care task.
+          </p>
+        ) : (
+          <>
+            <p className="sitter-note">
+              Turn on notifications to hear when {sheet.owner || 'the owner'} adds or removes a
+              care task. This page also checks for changes while it is open.
+            </p>
+            <div className="sitter-push-actions">
+              <Button type="button" onClick={() => void turnOnPush()} disabled={pushBusy}>
+                {pushBusy ? 'Turning on…' : 'Turn on notifications'}
+              </Button>
+            </div>
+            {pushMsg && (
+              <p className="auth-error sitter-tick-error" role="alert">
+                {pushMsg}
+              </p>
+            )}
+          </>
         )}
       </Card>
 

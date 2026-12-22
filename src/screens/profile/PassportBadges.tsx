@@ -7,7 +7,7 @@ import { activeSitterLink } from '../../lib/sitter'
 import { usePet } from '../../store/PetStore'
 
 /**
- * Pet Care Passport: a few simple badges for real care milestones. Every badge
+ * Pet Care Passport: flat badge tiles for real care milestones. Every badge
  * is read from the pet's own records, so the collection is free for everyone.
  */
 export function PassportBadges() {
@@ -57,11 +57,20 @@ export function PassportBadges() {
             className={'passport-badge' + (badge.earned ? ' is-earned' : '')}
           >
             <span className="passport-mark" aria-hidden="true">
-              <Icon name={badge.icon} size={18} />
+              <Icon name={badge.icon} size={20} />
             </span>
             <span className="passport-copy">
               <b>{badge.title}</b>
-              <span>{badge.earned ? 'Earned' : badge.hint}</span>
+              <span>
+                {badge.earned ? (
+                  <>
+                    <Icon name="check" size={10} />
+                    Earned
+                  </>
+                ) : (
+                  badge.hint
+                )}
+              </span>
             </span>
           </li>
         ))}

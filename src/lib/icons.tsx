@@ -87,6 +87,45 @@ const ICONS = {
       <path d="M20 11.6 11.6 20a4.7 4.7 0 0 1-6.6-6.6l8-8a3.3 3.3 0 0 1 4.7 4.7l-8 8a1.9 1.9 0 0 1-2.7-2.7l7.3-7.3" />
     ),
   },
+  // Care badge: a syringe for the first vaccine.
+  syringe: {
+    fill: null,
+    line: (
+      <>
+        <path d="m17.8 2.4 3.8 3.8" />
+        <path d="m16.8 7.2 3-3" />
+        <path d="M19 9 8.7 19.3a2.4 2.4 0 0 1-3.4 0l-.6-.6a2.4 2.4 0 0 1 0-3.4L15 5" />
+        <path d="m9 11 4 4" />
+        <path d="m5.2 18.8-3 3" />
+        <path d="m14 4 6 6" />
+      </>
+    ),
+  },
+  // Care badge: a microchip with pins for the microchip number.
+  chip: {
+    fill: <rect x="7" y="7" width="10" height="10" rx="2.4" />,
+    line: (
+      <>
+        <rect x="7" y="7" width="10" height="10" rx="2.4" />
+        <rect x="10.6" y="10.6" width="2.8" height="2.8" rx=".8" />
+        <path d="M9.6 7V4.2M14.4 7V4.2M9.6 17v2.8M14.4 17v2.8" />
+        <path d="M7 9.6H4.2M7 14.4H4.2M17 9.6h2.8M17 14.4h2.8" />
+      </>
+    ),
+  },
+  // Care badge: a page with a folded corner for the first document.
+  file: {
+    fill: (
+      <path d="M13.6 3.6H7.4a2 2 0 0 0-2 2v12.8a2 2 0 0 0 2 2h9.2a2 2 0 0 0 2-2V8.6l-5-5Z" />
+    ),
+    line: (
+      <>
+        <path d="M13.6 3.6H7.4a2 2 0 0 0-2 2v12.8a2 2 0 0 0 2 2h9.2a2 2 0 0 0 2-2V8.6l-5-5Z" />
+        <path d="M13.6 3.8v3.2a1.6 1.6 0 0 0 1.6 1.6h3.4" />
+        <path d="M8.8 13h6.4M8.8 16.4h4.4" />
+      </>
+    ),
+  },
   cake: {
     fill: <path d="M5.6 15h12.8v3.4a1.9 1.9 0 0 1-1.9 1.9H7.5a1.9 1.9 0 0 1-1.9-1.9V15Z" />,
     line: (

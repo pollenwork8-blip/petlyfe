@@ -30,10 +30,20 @@ type PostCardProps = {
   nameOf?: (who: string, fallback: string) => string
   /** Group name shown beside the post time. */
   groupName?: string
+  /** True when a notification sent the reader to this post. */
+  jump?: boolean
 }
 
 /** One post in a feed: author pet photo, feeling, place, photo, likes and comments. */
-export function PostCard({ forumId, item, myUsername, myPhoto, nameOf, groupName }: PostCardProps) {
+export function PostCard({
+  forumId,
+  item,
+  myUsername,
+  myPhoto,
+  nameOf,
+  groupName,
+  jump = false,
+}: PostCardProps) {
   const { session } = usePet()
   const { notify } = useToast()
   const community = useCommunity()
@@ -64,7 +74,7 @@ export function PostCard({ forumId, item, myUsername, myPhoto, nameOf, groupName
 
   return (
     <>
-      <Card className="fb-post">
+      <Card className={jump ? 'fb-post post-jump' : 'fb-post'} id={'post-' + item.id}>
         <div className="fb-post-head">
           <PostAvatar name={author} photo={authorPhoto} />
           <div className="fb-post-who">

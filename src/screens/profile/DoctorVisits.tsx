@@ -7,7 +7,7 @@ import { ImageViewer } from '../../components/ui/ImageViewer'
 import { Note, Tag } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import { formFile, formText, readFile, readImage } from '../../lib/file'
-import { fmt, today } from '../../lib/format'
+import { fmt, rand, today } from '../../lib/format'
 import { Icon } from '../../lib/icons'
 import { useFileSrc } from '../../lib/useFileSrc'
 import { usePet } from '../../store/PetStore'
@@ -39,6 +39,165 @@ export function VisitReceipt({ file }: { file: FileData }) {
   )
 }
 
+/** Reads the amount paid. A blank field means the owner has not added it yet. */
+function readAmount(raw: string): { ok: true; amt?: number } | { ok: false } {
+  const clean = raw.trim().replace(',', '.')
+  if (!clean) return { ok: true }
+  const value = Number(clean)
+  if (!Number.isFinite(value) || value <= 0) return { ok: false }
+  return { ok: true, amt: Math.round(value * 100) / 100 }
+}
+
+/** Reads a receipt as a photo or a PDF, with the same checks on add and edit. */
+async function readReceipt(
+  raw: File | null,
+): Promise<{ file: FileData; error?: undefined } | { file?: undefined; error: string }> {
+  if (!raw) return { file: null }
+  if (raw.type.startsWith('image/')) {
+    const file = await readImage(raw, 1400)
+    return file ? { file } : { error: 'Could not save that photo. Try another one.' }
+  }
+  if (raw.type === 'application/pdf') {
+    const file = await readFile(raw)
+    return file ? { file } : { error: 'Could not save that PDF. Try another one.' }
+  }
+  return { error: 'Choose a photo or a PDF for the receipt' }
+}
+
+/**
+ * One doctor visit: the doctor, the reason, the amount paid and the receipt.
+ * Edit opens the same fields, so an owner can add an amount or a receipt later.
+ */
+export function VisitCard({ visit, onDelete }: { visit: Visit; onDelete?: () => void }) {
+  const { update } = usePet()
+  const { notify } = useToast()
+  const [editing, setEditing] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  const save = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const data = new FormData(event.currentTarget)
+    const doctor = formText(data, 'doctor')
+    const reason = formText(data, 'reason')
+    if (!doctor && !reason) {
+      notify('Add the doctor or the reason')
+      return
+    }
+    const amount = readAmount(formText(data, 'amount'))
+    if (!amount.ok) {
+      notify('Enter an amount above zero, or leave it blank')
+      return
+    }
+    const raw = formFile(data, 'file')
+    let nextFile = visit.file
+    if (raw) {
+      const receipt = await readReceipt(raw)
+      if (receipt.error) {
+        notify(receipt.error)
+        return
+      }
+      nextFile = receipt.file ?? null
+    }
+
+    setBusy(true)
+    const date = formText(data, 'date') || visit.date || today()
+    update((draft) => {
+      const item = draft.visits.find((entry) => entry.id === visit.id)
+      if (!item) return
+      item.date = date
+      item.doctor = doctor
+      item.reason = reason
+      if (amount.amt === undefined) delete item.amt
+      else item.amt = amount.amt
+      item.file = nextFile
+    })
+    setBusy(false)
+    setEditing(false)
+    notify('Visit updated')
+  }
+
+  if (editing) {
+    return (
+      <Card id={'visit-' + visit.id} className="visit-card">
+        <form onSubmit={save}>
+          <div className="k">Edit doctor visit</div>
+          <div className="grid" style={{ marginTop: 8 }}>
+            <Field label="Date">
+              <Input type="date" name="date" defaultValue={visit.date || today()} />
+            </Field>
+            <Field label="Doctor">
+              <Input name="doctor" defaultValue={visit.doctor} placeholder="Dr Nkosi, Sunridge Vet" />
+            </Field>
+          </div>
+          <Field label="Reason for the visit">
+            <Textarea
+              name="reason"
+              rows={2}
+              defaultValue={visit.reason}
+              placeholder="Annual check-up and a skin rash"
+            />
+          </Field>
+          <Field label="Amount paid (R)">
+            <Input
+              name="amount"
+              type="number"
+              step="0.01"
+              min="0"
+              inputMode="decimal"
+              placeholder="Optional"
+              defaultValue={visit.amt ? String(visit.amt) : ''}
+            />
+          </Field>
+          <Field label="Receipt or invoice (photo or PDF)">
+            <Input type="file" name="file" accept="image/*,application/pdf" />
+            {visit.file && (
+              <Note>A receipt is saved. Choose a new file to replace it.</Note>
+            )}
+          </Field>
+          <FormActions onCancel={() => setEditing(false)}>
+            <Button type="submit" disabled={busy}>
+              {busy ? 'Saving…' : 'Save changes'}
+            </Button>
+          </FormActions>
+        </form>
+      </Card>
+    )
+  }
+
+  return (
+    <Card id={'visit-' + visit.id} className="visit-card">
+      <div className="row">
+        <b>{visit.doctor || 'Doctor visit'}</b>
+        <Tag>{fmt(visit.date)}</Tag>
+      </div>
+      <div className="visit-info">
+        {visit.reason && <Note>{visit.reason}</Note>}
+        {visit.amt ? (
+          <div className="visit-amt">
+            <span>Amount paid</span>
+            <b>{rand(visit.amt)}</b>
+          </div>
+        ) : (
+          <Note>No amount paid added yet.</Note>
+        )}
+      </div>
+      <div className="row" style={{ marginTop: 8 }}>
+        <VisitReceipt file={visit.file} />
+        <span className="visit-actions">
+          <Button variant="ghost" type="button" onClick={() => setEditing(true)}>
+            Edit
+          </Button>
+          {onDelete && (
+            <Button variant="ghost" type="button" aria-label="Delete visit" onClick={onDelete}>
+              <Icon name="trash" />
+            </Button>
+          )}
+        </span>
+      </div>
+    </Card>
+  )
+}
+
 /** Doctor visits for the pet on screen: the doctor, the reason and the receipt. */
 export function DoctorVisits({ formOnly = false }: { formOnly?: boolean }) {
   const { state, update } = usePet()
@@ -57,19 +216,21 @@ export function DoctorVisits({ formOnly = false }: { formOnly?: boolean }) {
       notify('Add the doctor or the reason')
       return
     }
+    const amount = readAmount(formText(data, 'amount'))
+    if (!amount.ok) {
+      notify('Enter an amount above zero, or leave it blank')
+      return
+    }
 
     const raw = formFile(data, 'file')
     let file: FileData = null
     if (raw) {
-      if (raw.type.startsWith('image/')) {
-        file = await readImage(raw, 1400)
-      } else if (raw.type === 'application/pdf') {
-        file = await readFile(raw)
-      } else {
-        notify('Choose a photo or a PDF for the receipt')
+      const receipt = await readReceipt(raw)
+      if (receipt.error) {
+        notify(receipt.error)
         return
       }
-      if (!file) return
+      file = receipt.file ?? null
     }
 
     setBusy(true)
@@ -79,6 +240,7 @@ export function DoctorVisits({ formOnly = false }: { formOnly?: boolean }) {
         date: formText(data, 'date') || today(),
         doctor,
         reason,
+        amt: amount.amt,
         file,
       })
     })
@@ -129,6 +291,16 @@ export function DoctorVisits({ formOnly = false }: { formOnly?: boolean }) {
             <Field label="Reason for the visit">
               <Textarea name="reason" rows={2} placeholder="Annual check-up and a skin rash" />
             </Field>
+            <Field label="Amount paid (R)">
+              <Input
+                name="amount"
+                type="number"
+                step="0.01"
+                min="0"
+                inputMode="decimal"
+                placeholder="Optional — add it now or later"
+              />
+            </Field>
             <Field label="Receipt or invoice (photo or PDF)">
               <Input type="file" name="file" accept="image/*,application/pdf" />
             </Field>
@@ -141,26 +313,10 @@ export function DoctorVisits({ formOnly = false }: { formOnly?: boolean }) {
         )}
       </Card>
 
-      {!formOnly && visits.map((visit, index) => (
-        <Card key={visit.id}>
-          <div className="row">
-            <b>{visit.doctor || 'Doctor visit'}</b>
-            <Tag>{fmt(visit.date)}</Tag>
-          </div>
-          {visit.reason && <Note>{visit.reason}</Note>}
-          <div className="row" style={{ marginTop: 8 }}>
-            <VisitReceipt file={visit.file} />
-            <Button
-              variant="ghost"
-              type="button"
-              aria-label="Delete visit"
-              onClick={() => remove(visit, index)}
-            >
-              <Icon name="trash" />
-            </Button>
-          </div>
-        </Card>
-      ))}
+      {!formOnly &&
+        visits.map((visit, index) => (
+          <VisitCard key={visit.id} visit={visit} onDelete={() => remove(visit, index)} />
+        ))}
     </>
   )
 }
