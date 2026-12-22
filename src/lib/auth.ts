@@ -60,35 +60,89 @@ export type CloudOutcome =
   | { ok: true; needsConfirmation?: boolean }
   | { ok: false; message: string; offline?: boolean }
 
-function failed(error: { message?: string; status?: number } | null): CloudOutcome {
+function failed(error: { message?: string; status?: number; code?: string } | null): CloudOutcome {
   const message = error?.message ?? ''
-  if (error?.status === 0 || /failed to fetch|networkerror|load failed|timed out/i.test(message)) {
+  const code = (error?.code ?? '').toLowerCase()
+  const status = error?.status ?? 0
+
+  // The request never got an answer, so the form falls back to the copy on this device.
+  if (status === 0 || /failed to fetch|networkerror|load failed|timed out/i.test(message)) {
     return { ok: false, message: OFFLINE, offline: true }
   }
-  if (/invalid login credentials/i.test(message)) {
+
+  // New accounts are switched off at the project, or email sign-in as a whole.
+  if (code === 'signup_disabled' || /signups? (not allowed|disabled|closed|are disabled)/i.test(message)) {
+    return { ok: false, message: 'New sign-ups are closed just now. Try again later.' }
+  }
+  if (
+    code === 'email_provider_disabled' ||
+    code === 'provider_disabled' ||
+    /email logins? (are|is) (disabled|not enabled)|provider is not enabled/i.test(message)
+  ) {
+    return { ok: false, message: 'Email sign-in is turned off just now. Try again later.' }
+  }
+
+  // Supabase's per-address cooldown reads "For security purposes, you can only
+  // request this after 58 seconds" — name the wait instead of hiding it.
+  const wait = message.match(/request this after\s+(\d+)\s+seconds?/i)
+  if (wait) {
+    return { ok: false, message: `Too many attempts just now. Wait ${wait[1]} seconds, then try again.` }
+  }
+  if (
+    status === 429 ||
+    code === 'over_email_send_rate_limit' ||
+    code === 'over_request_rate_limit' ||
+    code === 'over_sms_send_rate_limit' ||
+    /for security purposes|rate limit|too many|email rate/i.test(message)
+  ) {
+    return { ok: false, message: 'Too many attempts just now. Wait a minute, then try again.' }
+  }
+
+  if (/invalid login credentials/i.test(message) || code === 'invalid_credentials') {
     return { ok: false, message: 'That email and password do not match.' }
   }
-  if (/email not confirmed/i.test(message)) {
+  if (/email not confirmed/i.test(message) || code === 'email_not_confirmed') {
     return {
       ok: false,
       message: 'Confirm your email first — open the link we sent you, then sign in.',
     }
   }
-  if (/already registered|already been registered/i.test(message)) {
+  if (
+    /already registered|already been registered|already exists/i.test(message) ||
+    code === 'user_already_exists' ||
+    code === 'email_exists'
+  ) {
     return { ok: false, message: 'That email already has an account. Sign in instead.' }
   }
-  // Supabase's per-address cooldown reads "For security purposes, you can only
-  // request this after 58 seconds" — name the wait instead of hiding it behind
-  // the connection message.
-  const wait = message.match(/request this after\s+(\d+)\s+seconds?/i)
-  if (wait) {
-    return { ok: false, message: `Too many attempts just now. Wait ${wait[1]} seconds, then try again.` }
+  if (/weak password|password is too weak|password should|password must/i.test(message) || code === 'weak_password') {
+    return { ok: false, message: 'That password is too weak. Use a stronger password.' }
   }
-  if (/for security purposes|over_email_send_rate_limit|rate limit|too many|email rate/i.test(message)) {
-    return { ok: false, message: 'Too many attempts just now. Wait a minute, then try again.' }
+  if (
+    /invalid.*email|email.*invalid|unable to validate email/i.test(message) ||
+    code === 'email_address_invalid'
+  ) {
+    return { ok: false, message: 'Enter a valid email address.' }
+  }
+  if (/banned/i.test(message) || code === 'user_banned') {
+    return { ok: false, message: 'This account is blocked. Contact PetLyfe for help.' }
   }
   if (/error sending|failed to send|smtp|mailer/i.test(message)) {
     return { ok: false, message: 'The email could not be sent just now. Try again in a minute.' }
+  }
+
+  // Supabase answered, so this is not a connection problem. Do not blame the connection.
+  if (status >= 500) {
+    return { ok: false, message: 'PetLyfe had a problem just now. Try again in a minute.' }
+  }
+  if (status >= 400) {
+    // A refusal we have no friendly wording for: show what Supabase said.
+    const reason = message.trim().replace(/[.!?]+$/, '')
+    return {
+      ok: false,
+      message: reason
+        ? `${reason.charAt(0).toUpperCase()}${reason.slice(1)}.`
+        : 'PetLyfe could not do that just now. Try again in a minute.',
+    }
   }
   return { ok: false, message: 'PetLyfe could not be reached. Check your connection and try again.' }
 }
