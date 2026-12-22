@@ -22,5 +22,7 @@ alter table public.app_downloads enable row level security;
 -- count or adds a row.
 revoke all on public.app_downloads from anon, authenticated;
 
--- The server function adds one row per install with the service role.
+-- The server function adds one row per install with the service role. The
+-- bigserial key needs its id sequence too, or every insert fails with 403.
 grant insert on public.app_downloads to service_role;
+grant usage, select on sequence public.app_downloads_id_seq to service_role;

@@ -42,24 +42,45 @@ window.PETLYFE_STORES = {
   var storeUrl = stores[platform] || ''
 
   // The admin counts finished installs, so one report goes out per device. The
-  // installed app reads the same saved flag, which keeps a launch from counting
-  // the same install twice.
+  // done flag is saved only after the server confirms the row, and the app
+  // bundle uses the same flag and value. A failed report tries again next time.
   var DOWNLOADED_KEY = 'petlyfe.downloaded'
+  var DOWNLOADED_SENT = 'sent'
+  // The server accepts ios, android or desktop. The homepage's third branch is
+  // 'other' for its store lookup, so map it to desktop for the report.
+  var reportPlatform = platform === 'other' ? 'desktop' : platform
+  var reporting = false
   function reportDownload() {
     try {
-      if (localStorage.getItem(DOWNLOADED_KEY) === '1') return
-      localStorage.setItem(DOWNLOADED_KEY, '1')
+      if (localStorage.getItem(DOWNLOADED_KEY) === DOWNLOADED_SENT) return
     } catch (error) {
       /* storage blocked: send the count anyway */
     }
+    if (reporting) return
+    reporting = true
     try {
       fetch('/api/downloads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ platform: platform }),
+        body: JSON.stringify({ platform: reportPlatform }),
         keepalive: true,
       })
+        .then(function (response) {
+          if (!response.ok) return
+          try {
+            localStorage.setItem(DOWNLOADED_KEY, DOWNLOADED_SENT)
+          } catch (error) {
+            /* storage blocked: the next launch reports again */
+          }
+        })
+        .catch(function () {
+          /* no count this time; the next launch tries again */
+        })
+        .finally(function () {
+          reporting = false
+        })
     } catch (error) {
+      reporting = false
       /* the download still works without a count */
     }
   }
@@ -71,6 +92,11 @@ window.PETLYFE_STORES = {
       navigator.standalone === true
     )
   }
+
+  // Opening the installed app from the home screen is a finished install too.
+  // The homepage is the manifest's start_url, so a home-screen launch lands
+  // here rather than on /app; report it the same way.
+  if (isStandalone()) reportDownload()
 
   // A normal tab cannot report display-mode, so an install is also remembered
   // here once it happens. Chrome can additionally report this origin's web app

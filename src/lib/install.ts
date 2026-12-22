@@ -69,24 +69,42 @@ export async function promptInstall(): Promise<boolean> {
 
 /**
  * Counts one finished install on this device. The admin console reads the
- * count, so a report goes out once and only once per device: the installed app
- * shares the same saved flag, which keeps a launch from counting twice.
+ * count, so a report goes out once: the done flag is saved only after the
+ * server confirms the row. A failed report (offline or a server fault) is sent
+ * again on the next launch. The homepage script uses the same flag and value.
  */
+const DOWNLOADED_SENT = 'sent'
+let sending = false
+
 export function reportDownload(): void {
   try {
-    if (localStorage.getItem(DOWNLOADED_KEY) === '1') return
-    localStorage.setItem(DOWNLOADED_KEY, '1')
+    if (localStorage.getItem(DOWNLOADED_KEY) === DOWNLOADED_SENT) return
   } catch {
     /* storage blocked: report each visit rather than lose the install */
   }
+  if (sending) return
+  sending = true
   try {
     void fetch('/api/downloads', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ platform: platform() }),
       keepalive: true,
-    }).catch(() => undefined)
+    })
+      .then((response) => {
+        if (!response.ok) return
+        try {
+          localStorage.setItem(DOWNLOADED_KEY, DOWNLOADED_SENT)
+        } catch {
+          /* storage blocked: the next launch reports again */
+        }
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        sending = false
+      })
   } catch {
+    sending = false
     /* the app still works without a count */
   }
 }
