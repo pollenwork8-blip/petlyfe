@@ -242,6 +242,20 @@ export function clearAuthHash(): void {
   }
 }
 
+/**
+ * Ask the server to send the welcome mail for the account that was just made.
+ * The session token proves whose address it is. This runs in the background:
+ * a mail that fails must never undo a sign-up.
+ */
+function requestWelcome(accessToken: string): void {
+  if (!accessToken) return
+  void fetch('/api/welcome', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + accessToken },
+    keepalive: true,
+  }).catch(() => undefined)
+}
+
 /** Create the account, or report that the confirmation email has to be opened first. */
 export async function cloudSignUp(
   email: string,
@@ -258,6 +272,9 @@ export async function cloudSignUp(
     },
   })
   if (error) return failed(error)
+  // With email confirmation off, sign-up returns a session at once. That
+  // session is the proof the server needs to send the welcome mail.
+  if (data.session?.access_token) requestWelcome(data.session.access_token)
   return data.session ? { ok: true } : { ok: true, needsConfirmation: true }
 }
 

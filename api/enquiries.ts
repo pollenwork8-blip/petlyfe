@@ -17,6 +17,8 @@
  *                 and send a push to the sitter phones that asked for one
  *   notify  a signed-in member's new post, comment or like saves in-app
  *           notifications for the people it concerns and pushes to their phones
+ *   welcome  the welcome mail for a new account, sent to the address on that
+ *            account once, by the account's own sign-in token
  *
  * Environment:
  *   SUPABASE_URL              project URL
@@ -44,6 +46,7 @@ import {
   LAUNCH_OPEN_MAIL_TEXT,
 } from '../src/lib/launchOpenMail.js'
 import { SELLER_MAIL_HTML, SELLER_MAIL_SUBJECT, SELLER_MAIL_TEXT } from '../src/lib/sellerMail.js'
+import { WELCOME_MAIL_HTML, WELCOME_MAIL_SUBJECT, WELCOME_MAIL_TEXT } from '../src/lib/welcomeMail.js'
 
 const env = () => ({
   url: process.env.SUPABASE_URL ?? '',
@@ -1369,12 +1372,98 @@ async function notifyRoute(req: any, res: any, url: string, service: string, ano
   }
 }
 
+/**
+ * The welcome mail for a new account. The app calls this just after a sign-up
+ * that came back with a session, and proves who it is with that session's
+ * access token. The address comes from the account, never from the request,
+ * so this route cannot mail anyone else. The account is marked after the mail
+ * is sent, so a reload or a second call does not send it twice.
+ */
+async function welcomeRoute(
+  req: any,
+  res: any,
+  url: string,
+  service: string,
+  anon: string,
+  mail: { key: string; from: string },
+) {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'method not allowed' })
+    return
+  }
+  if (!url || !service || !anon) {
+    res.status(500).json({ error: 'unavailable' })
+    return
+  }
+  const header = String(req.headers?.authorization ?? '')
+  const access = header.startsWith('Bearer ') ? header.slice(7).trim() : ''
+  if (!access) {
+    res.status(401).json({ error: 'sign in first' })
+    return
+  }
+  try {
+    const who = await fetch(url + '/auth/v1/user', {
+      headers: { apikey: anon, Authorization: 'Bearer ' + access },
+    })
+    if (!who.ok) {
+      res.status(401).json({ error: 'sign in first' })
+      return
+    }
+    const user = (await who.json()) as {
+      id?: unknown
+      email?: unknown
+      app_metadata?: Record<string, unknown>
+    }
+    const id = typeof user?.id === 'string' ? user.id : ''
+    const email = typeof user?.email === 'string' ? user.email.trim().toLowerCase() : ''
+    if (!id || !EMAIL.test(email)) {
+      res.status(401).json({ error: 'sign in first' })
+      return
+    }
+    const meta =
+      user.app_metadata && typeof user.app_metadata === 'object' ? user.app_metadata : {}
+    if (meta.welcome_sent === true) {
+      res.status(200).json({ ok: true, sent: false })
+      return
+    }
+    if (!mail.key || !mail.from) {
+      res.status(500).json({ error: 'the mail sender is not set up' })
+      return
+    }
+    const sent = await sendMail(mail, email, WELCOME_MAIL_SUBJECT, WELCOME_MAIL_HTML, WELCOME_MAIL_TEXT)
+    if (!sent) {
+      res.status(502).json({ error: 'could not send the welcome email' })
+      return
+    }
+    // Mark the account, keeping the fields Supabase already keeps there.
+    await fetch(`${url}/auth/v1/admin/users/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: {
+        apikey: service,
+        Authorization: 'Bearer ' + service,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ app_metadata: { ...meta, welcome_sent: true } }),
+    }).catch(() => undefined)
+    res.status(200).json({ ok: true, sent: true })
+  } catch (error) {
+    console.error('welcome failed', String((error as Error)?.message ?? error))
+    res.status(500).json({ error: 'unavailable' })
+  }
+}
+
 export default async function handler(req: any, res: any) {
   // The list must never come from a cache: an entry closed a moment ago has to
   // read as done on the next refresh.
   res.setHeader('Cache-Control', 'no-store, max-age=0')
 
   const { url, service, admin, resend, from, sellerTo, anon } = env()
+
+  if (req.query?.route === 'welcome') {
+    await welcomeRoute(req, res, url, service, anon, { key: resend, from })
+    return
+  }
 
   if (req.query?.route === 'sitter') {
     await sitterRoute(req, res, url, service)

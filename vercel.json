@@ -5,7 +5,8 @@
     { "source": "/api/seller-signup", "destination": "/api/enquiries?route=seller" },
     { "source": "/api/launch-alerts", "destination": "/api/enquiries?route=launch-alerts" },
     { "source": "/api/launch-open", "destination": "/api/enquiries?route=launch-open" },
-    { "source": "/api/downloads", "destination": "/api/admin?route=downloads" }
+    { "source": "/api/downloads", "destination": "/api/admin?route=downloads" },
+    { "source": "/api/welcome", "destination": "/api/enquiries?route=welcome" }
   ],
   "headers": [
     {

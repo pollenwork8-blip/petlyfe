@@ -54,7 +54,7 @@ The six slots are all filled, so no Supabase email can go out in the default unb
 
 Each template opens with a comment naming its slot and subject, and the accent tone it uses. To change a tone, edit its `tone:` line in the generator (`lime`, `sage`, `sand`, `orange` or `rose`) and rerun.
 
-The two launch mails and the Shop seller confirmation are not sent by hand. The site sends them from `api/enquiries.ts`: `launch-waitlist` when someone joins the list, `launch-open` when the launch is opened, and `seller-signup` when a seller signs up for the Shop. The generator therefore writes those three templates, with their plain-text versions, into `src/lib/launchMail.ts`, `src/lib/launchOpenMail.ts` and `src/lib/sellerMail.ts`. Change the copy in the generator and rerun; never edit those files.
+The two launch mails, the Shop seller confirmation and the welcome mail are not sent by hand. The site sends them from `api/enquiries.ts`: `launch-waitlist` when someone joins the list, `launch-open` when the launch is opened, `seller-signup` when a seller signs up for the Shop, and `welcome` once when a new account is made. The generator therefore writes those four templates, with their plain-text versions, into `src/lib/launchMail.ts`, `src/lib/launchOpenMail.ts`, `src/lib/sellerMail.ts` and `src/lib/welcomeMail.ts`. Change the copy in the generator and rerun; never edit those files.
 
 ## Brand rules these templates follow
 
