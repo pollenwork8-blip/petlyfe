@@ -1108,6 +1108,9 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 .today-tick.is-done .today-tick-when{color:color-mix(in srgb,var(--acc) 82%,var(--ink))}
 @keyframes today-tick-pop{0%{transform:scale(.5)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:no-preference){.today-tick.is-pop .today-tick-check{animation:today-tick-pop .44s cubic-bezier(.22,.9,.28,1)}}
+/* Tick and flea card: one row per pet and a one-tap button to log today. */
+.tick-row{cursor:default}
+.tick-btn{flex:none;padding:7px 13px;border-radius:999px;font-size:12px;white-space:nowrap}
 /* Share preview: the milestone card and its one-tap post to Friends. */
 .moment-sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(12,18,12,.62);overflow-y:auto}
 .moment-card{width:min(420px,100%);display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:24px;background:var(--card);box-shadow:var(--shadow-pop)}
@@ -1412,34 +1415,6 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .setup-types button{min-height:56px;padding:9px 6px;gap:5px;font-size:11.5px;border-radius:13px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line)}
 .setup-types button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);box-shadow:0 6px 14px -10px color-mix(in srgb,var(--acc) 70%,transparent)}
 .setup-step .note{display:block;margin-top:12px;font-size:11.5px;line-height:1.5}
-.setup-section{margin-top:16px;padding-top:13px;border-top:1px solid var(--line)}
-.setup-section .note{display:block;margin:4px 0 0;font-size:11.5px;line-height:1.5}
-.setup-task-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 8px}
-.setup-task-count{font-size:11.5px;font-weight:700;color:var(--mute)}
-.setup-task-all{margin:0;font-size:11.5px}
-.setup-task-list{display:grid;gap:8px;margin-top:0}
-.setup-task{display:flex;align-items:center;gap:8px;min-height:52px;margin:0;padding:9px 10px 9px 12px;
-  border-radius:14px;background:var(--field);box-shadow:inset 0 0 0 1px var(--line);
-  color:var(--ink);font-size:13.5px;font-weight:700;letter-spacing:0;line-height:1.3;
-  transition:background-color .16s ease,box-shadow .16s ease}
-.setup-task.on{background:var(--acc-soft);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 35%,transparent)}
-.setup-task-main{display:flex;align-items:center;gap:10px;flex:1;min-width:0;margin:0;color:inherit;font-size:13.5px;font-weight:700;letter-spacing:0;line-height:1.3;cursor:pointer}
-.setup-task.is-custom{animation:setup-row .26s cubic-bezier(.22,.8,.2,1) both}
-@keyframes setup-row{from{opacity:0;transform:translateY(-4px) scale(.985)}to{opacity:1;transform:none}}
-.setup-task-del{flex:none;width:32px;height:32px;padding:0;border-radius:50%;background:none;color:var(--mute);font-size:17px;font-weight:600;line-height:1;display:grid;place-items:center;box-shadow:none}
-.setup-task-del:hover{background:var(--card);filter:none}
-.setup-add{display:flex;align-items:flex-end;gap:8px;margin-top:12px}
-.setup-add label{flex:1;min-width:0;margin-top:0}
-.setup-add-btn{flex:none;min-height:40px;padding:0 16px;border-radius:12px}
-.setup-task-ic{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:var(--card);color:var(--acc);box-shadow:inset 0 0 0 1px var(--line)}
-.setup-task-ic.tone-feed{background:var(--tap-feed-soft);color:var(--tap-feed)}
-.setup-task-ic.tone-meds{background:var(--tap-meds-soft);color:var(--tap-meds)}
-.setup-task-ic.tone-walk{background:var(--tap-walk-soft);color:var(--tap-walk)}
-.setup-task-what{min-width:0;overflow-wrap:anywhere}
-.setup-panel input[type=checkbox]{appearance:none;display:inline-grid;place-content:center;flex:none;
-  width:20px;height:20px;padding:0;margin:0;border:1.5px solid var(--line-strong);border-radius:6px;
-  background:var(--card);box-shadow:none;cursor:pointer}
-.setup-panel input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}
 .setup-actions{display:flex;gap:8px;margin-top:16px}
 .setup-actions button{min-height:48px}
 .setup-next{flex:1}
@@ -1460,9 +1435,7 @@ nav button.on{color:var(--brown);background:var(--butter)}
 .setup-choice:hover .setup-choice-go{transform:translateX(2px)}
 .setup-choice-note{margin:14px 2px 0;color:var(--mute);font-size:11.5px;line-height:1.5;text-align:center}
 @media (max-width:360px){
-  .setup-task{min-height:46px;padding:9px 8px 9px 10px}
   .setup-steps li{font-size:10px;letter-spacing:.03em}
-  .setup-add-btn{padding:0 12px}
   .setup-choice{min-height:76px;padding:11px 10px 11px 12px;gap:10px}
   .setup-choice-icon{width:42px;height:42px}
   .setup-choice-go{width:26px;height:26px}
@@ -1690,3 +1663,27 @@ button.shop-mock-item:active{transform:translateY(1px)}
 .vax-head-right .rem-share{width:34px;height:34px;min-height:34px}
 .appt-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:8px}
 .appt-btns{display:flex;align-items:center;gap:6px;flex:none}
+
+/* First-run hello: a short prompt on Friends after pet setup. */
+.hello-card{background:color-mix(in srgb,var(--butter) 55%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 30%,transparent)}
+.hello-title{font-family:var(--font-head);font-size:18px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:5px 0 2px}
+.hello-actions{display:flex;justify-content:flex-end;margin-top:8px}
+
+/* Friends feed: a small writing prompt above the posts, and a nearby places strip. */
+.fb-prompt{display:flex;align-items:center;gap:10px;padding:11px 12px;margin-top:10px;background:color-mix(in srgb,var(--butter) 45%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 22%,transparent)}
+.fb-prompt-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--acc);box-shadow:inset 0 0 0 1px var(--line)}
+.fb-prompt-copy{flex:1;min-width:0}
+.fb-prompt-copy p{margin:2px 0 0;font-size:12.5px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.fb-prompt-write{flex:none;padding:7px 11px;font-size:11.5px;border-radius:10px}
+.feed-places{padding-top:12px;padding-bottom:12px}
+.feed-places .places-slide{margin-top:2px}
+
+/* Home tip: one small hint for a feature the owner can add when ready. */
+.tip-card{padding-top:12px;background:color-mix(in srgb,var(--acc-soft) 44%,var(--card))}
+.tip-head{display:flex;align-items:flex-start;gap:10px}
+.tip-ic{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--acc);box-shadow:inset 0 0 0 1px var(--line)}
+.tip-copy{flex:1;min-width:0}
+.tip-title{font-family:var(--font-head);font-size:15.5px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin-top:3px}
+.tip-copy p{margin:5px 0 0;font-size:12px;font-weight:600;color:var(--mute);line-height:1.45}
+.tip-x{flex:none;border:0;background:none;color:var(--mute);font-size:20px;line-height:1;padding:0 2px;cursor:pointer}
+.tip-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px}

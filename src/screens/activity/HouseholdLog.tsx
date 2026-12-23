@@ -56,10 +56,10 @@ function Slide({ id, label, active, onEnter, contentRef, children }: SlideProps)
  * Today's tasks are ticked once, on the Today card above, so the log lists what
  * was logged and does not repeat the ticks.
  */
-export function HouseholdLog() {
+export function HouseholdLog({ initialSlide = 0 }: { initialSlide?: number }) {
   const { state, session, applySitterTicks } = usePet()
   /** Today is slide one, the calendar slide two, the weekly plan slide three. */
-  const [slide, setSlide] = useState(0)
+  const [slide, setSlide] = useState(initialSlide)
   const trackRef = useRef<HTMLDivElement | null>(null)
   const todayRef = useRef<HTMLDivElement | null>(null)
   const calendarRef = useRef<HTMLDivElement | null>(null)
@@ -97,6 +97,21 @@ export function HouseholdLog() {
       document.removeEventListener('visibilitychange', onVisible)
     }
   }, [applySitterTicks, session])
+
+  // A home tip can ask Activity to open on the Weekly plan. Place the track on
+  // that slide before first paint; later slide taps scroll through showSlide.
+  useLayoutEffect(() => {
+    const track = trackRef.current
+    if (!track || initialSlide === 0) return
+    const place = () => {
+      if (track.clientWidth > 0) track.scrollLeft = initialSlide * track.clientWidth
+    }
+    place()
+    const frame = window.requestAnimationFrame(place)
+    return () => window.cancelAnimationFrame(frame)
+    // The first slide is set once when the screen opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   useLayoutEffect(() => {
     const today = todayRef.current

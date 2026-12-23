@@ -3,10 +3,8 @@ import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { SectionTitle } from '../../components/ui/SectionTitle'
 import { Note, Tag } from '../../components/ui/Tag'
-import { PlaceMedia } from '../../components/ui/PlaceThumb'
 import { PhotoSlider } from '../../components/ui/PhotoSlider'
 import { PlaceReviews, PlaceVotes } from '../../components/ui/PlaceReviews'
-import { Stars } from '../../components/ui/Stars'
 import { PLACE_PHOTOS } from '../../lib/photos'
 import {
   KIND_OPTIONS,
@@ -15,18 +13,19 @@ import {
   formatDistance,
   type PlaceKind,
 } from '../../lib/petPlaces'
-import { loadPlaceBoard, ratingSummary, usePlaceBoard } from '../../lib/placeReviews'
+import { loadPlaceBoard, usePlaceBoard } from '../../lib/placeReviews'
 import { Icon } from '../../lib/icons'
 import { usePet } from '../../store/PetStore'
+import { PlaceCard } from './PlaceCard'
 
 /**
  * Pet friendly places live in Friends. Search, filter and open a place for
  * its details, map link and community reviews.
  */
-export function Places() {
+export function Places({ initialPlaceId = null }: { initialPlaceId?: string | null }) {
   const { state, session } = usePet()
   const board = usePlaceBoard()
-  const [reviewing, setReviewing] = useState<string | null>(null)
+  const [reviewing, setReviewing] = useState<string | null>(initialPlaceId)
   const [radius, setRadius] = useState(0)
   const [kind, setKind] = useState<'all' | PlaceKind>('all')
   const [query, setQuery] = useState('')
@@ -191,54 +190,20 @@ export function Places() {
         </div>
         <div className="places-slide" ref={railRef} onScroll={syncRail}>
           {places.map((place) => {
-            const { avg, count } = ratingSummary(board.reviews[place.id] ?? [])
-            const tally = board.votes[place.id]
             const open = reviewing === place.id
             return (
-              <button
+              <PlaceCard
                 key={place.id}
-                type="button"
-                ref={(node) => {
+                place={place}
+                reviews={board.reviews[place.id]}
+                tally={board.votes[place.id]}
+                open={open}
+                ariaExpanded={open}
+                onSelect={() => setReviewing(open ? null : place.id)}
+                cardRef={(node) => {
                   cardRefs.current[place.id] = node
                 }}
-                className={open ? 'place-card on' : 'place-card'}
-                aria-expanded={open}
-                onClick={() => setReviewing(open ? null : place.id)}
-              >
-                <span className="place-card-top">
-                  <PlaceMedia src={place.photo} alt={place.name} />
-                  {place.pick && (
-                    <span className="place-pick-chip">
-                      <Icon name="check" size={9} />
-                      PetLyfe pick
-                    </span>
-                  )}
-                  <span className="place-dist" title={'From home: ' + formatDistance(place.km)}>
-                    {formatDistance(place.km)}
-                  </span>
-                </span>
-                <span className="place-name">{place.name}</span>
-                <span className="place-sub">
-                  {place.town} · {place.fee.label}
-                </span>
-                <span className="place-rating">
-                  <Stars value={avg} size={10} />
-                  <b>{count ? avg.toFixed(1) : 'New'}</b>
-                  {count > 0 && (
-                    <span>
-                      ({count} {count === 1 ? 'review' : 'reviews'})
-                    </span>
-                  )}
-                  {tally && tally.up + tally.down > 0 && (
-                    <span className="place-rating-votes">
-                      <Icon name="thumbUp" size={9} />
-                      {tally.up}
-                      <Icon name="thumbDown" size={9} />
-                      {tally.down}
-                    </span>
-                  )}
-                </span>
-              </button>
+              />
             )
           })}
         </div>

@@ -167,6 +167,8 @@ export function App() {
   const { notify } = useToast()
   const [tab, setTab] = useState<Tab>(() => loadTab(state))
   const [tour, setTour] = useState<WalkthroughMode | null>(null)
+  // First-run hello: after pet setup, Friends opens with a short hello post.
+  const [hello, setHello] = useState(false)
   // Read before Supabase consumes the link's tokens: only a reset link needs
   // the extra step, a confirmation link goes straight into the app.
   const [recovering, setRecovering] = useState(() => isRecoveryLink())
@@ -185,6 +187,8 @@ export function App() {
   const [accountTarget, setAccountTarget] = useState<string | null>(null)
   // Set when a due row on the Today card opens Records at a section.
   const [recordsTarget, setRecordsTarget] = useState<string | null>(null)
+  // Slide of Today's log to show when Activity opens: 0 today, 2 weekly plan.
+  const [logSlide, setLogSlide] = useState(0)
   // On Friends, the top bar and bottom nav step aside while reading the feed.
   const [chromeMin, setChromeMin] = useState(false)
   // The last weekly plan sent to the sitter link, so one plan is not sent twice.
@@ -220,6 +224,7 @@ export function App() {
 
   useEffect(() => {
     if (!safetyTarget && !accountTarget && !recordsTarget) window.scrollTo(0, 0)
+    if (tab !== 'activity') setLogSlide(0)
     try {
       localStorage.setItem(TAB_KEY, tab)
     } catch {
@@ -353,8 +358,8 @@ export function App() {
   const isBusiness = state.acct.kind === 'business'
 
   // A first pet or a newly added pet starts blank. Finish setup before the main
-  // app opens, so Activity has a name and tasks from the first visit. A second
-  // pet can be cancelled: drop the blank pet and return to the first pet.
+  // app opens, so the pet has a profile from the first visit. A second pet can
+  // be cancelled: drop the blank pet and return to the first pet.
   if (!hasPetProfile(state.pet) && !isBusiness) {
     const cancelSetup = state.pets.some(
       (slot) => slot.id !== state.active && hasPetProfile(slot.pet),
@@ -377,9 +382,17 @@ export function App() {
         <main>
           <SetupScreen
             onDone={(done) => {
-              setTab('activity')
-              notify((done?.petName || 'Your pet') + ' is all set — your care tasks are ready.')
-              if (!cancelSetup) setTour('pet')
+              const pet = done?.petName || 'Your pet'
+              // First run goes to Friends for a hello post. An added pet returns
+              // to Activity with no tour and no tasks.
+              if (cancelSetup) {
+                setTab('activity')
+                notify(pet + ' is all set.')
+                return
+              }
+              setTab('neighbourhood')
+              setHello(true)
+              notify(pet + ' is all set. Say hi on Friends.')
             }}
             onCancel={cancelSetup}
           />
@@ -414,6 +427,7 @@ export function App() {
                   onOpenShop={() => setTab('shop')}
                   onOpenTab={setTab}
                   onOpenRecord={openRecord}
+                  initialSlide={logSlide}
                 />
               )}
               {tab === 'profile' && (
@@ -423,6 +437,10 @@ export function App() {
                     setTab('safety')
                   }}
                   onOpenTab={setTab}
+                  onOpenPlan={() => {
+                    setLogSlide(2)
+                    setTab('activity')
+                  }}
                   onOpenBilling={() => {
                     setAccountTarget('account-payments')
                     setTab('settings')
@@ -448,7 +466,13 @@ export function App() {
                 />
               )}
               {tab === 'market' && <MarketScreen />}
-              {tab === 'neighbourhood' && <FriendsScreen target={friendsTarget} />}
+              {tab === 'neighbourhood' && (
+                <FriendsScreen
+                  target={friendsTarget}
+                  hello={hello}
+                  onHelloDone={() => setHello(false)}
+                />
+              )}
               {tab === 'shop' && <ShopScreen />}
               {tab === 'budget' && (
                 <BudgetScreen
@@ -489,9 +513,7 @@ export function App() {
             notify(
               next === 'neighbourhood'
                 ? 'Welcome to Friends — say hello to your neighbours.'
-                : next === 'claims'
-                  ? 'Welcome to Claims — start a claim from here.'
-                  : 'Welcome to the Market.',
+                : 'Welcome to the Market.',
             )
           }}
         />

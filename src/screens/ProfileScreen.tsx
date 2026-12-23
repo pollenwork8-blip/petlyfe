@@ -21,7 +21,9 @@ import { usePet } from '../store/PetStore'
 import type { FileData, Tab } from '../types'
 import { BillingCard } from './account/BillingCard'
 import { SitterLinkPanel } from './SitterLinkPanel'
+import { TickFleaCard } from './TickFleaCard'
 import { TodayCard } from './TodayCard'
+import { HomeTip } from './profile/HomeTip'
 import { PassportBadges } from './profile/PassportBadges'
 
 const GENDERS = ['Female', 'Male']
@@ -29,6 +31,8 @@ const GENDERS = ['Female', 'Male']
 type ProfileScreenProps = {
   onOpenLostAlert: () => void
   onOpenTab: (tab: Tab) => void
+  /** Open Activity on its Weekly plan slide. */
+  onOpenPlan: () => void
   /** Open the full Billing section in Account. */
   onOpenBilling: () => void
   /** Open the screen for a due row on the Today card. */
@@ -38,6 +42,7 @@ type ProfileScreenProps = {
 export function ProfileScreen({
   onOpenLostAlert,
   onOpenTab,
+  onOpenPlan,
   onOpenBilling,
   onOpenRecord,
 }: ProfileScreenProps) {
@@ -48,6 +53,7 @@ export function ProfileScreen({
   const ready = hasPetProfile(pet)
   const [editing, setEditing] = useState(false)
   const [sitterOpen, setSitterOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [photo, setPhoto] = useState<FileData>(pet.photo ?? null)
   const [type, setType] = useState(() => petTypeOf(pet.emoji))
@@ -65,6 +71,15 @@ export function ProfileScreen({
       })
       notify('Photo updated')
     }
+  }
+
+  const openSitter = () => {
+    setSitterOpen(true)
+    window.setTimeout(() => {
+      document
+        .getElementById('sitter-link-panel')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 60)
   }
 
   const startEditing = () => {
@@ -305,6 +320,8 @@ export function ProfileScreen({
   return (
     <>
       <TodayCard onOpen={onOpenTab} onOpenRecord={onOpenRecord} />
+      <TickFleaCard />
+      <HomeTip onOpenTab={onOpenTab} onOpenPlan={onOpenPlan} onOpenSitter={openSitter} />
       <Card className="big profile-hero">
         <button
           type="button"
@@ -375,30 +392,6 @@ export function ProfileScreen({
           </Button>
         </div>
       </Card>
-      <Card className="facts">
-        <div className="fact">
-          <span className="k">Age</span>
-          <span className="fact-v">{pet.birthday ? age(pet.birthday) : '—'}</span>
-        </div>
-        <div className="fact">
-          <span className="k">Birthday</span>
-          <span className="fact-v">
-            {pet.birthday
-              ? fmt(pet.birthday) +
-                (days === null ? '' : days === 0 ? ' · today' : ' · ' + days + ' days away')
-              : 'Not set'}
-          </span>
-        </div>
-        <div className="fact">
-          <span className="k">Home</span>
-          <span className="fact-v">{address || 'Not set'}</span>
-        </div>
-        <div className="fact">
-          <span className="k">Microchip</span>
-          <span className="fact-v">{pet.microchip || 'Not set'}</span>
-        </div>
-      </Card>
-      <PassportBadges />
       <div className="row profile-actions" style={{ marginTop: 8 }}>
         <Button onClick={startEditing}>Edit profile</Button>
         <Button type="button" variant="ghost" onClick={onOpenLostAlert}>
@@ -417,10 +410,57 @@ export function ProfileScreen({
         </Button>
       </div>
       {sitterOpen && (
-        <SitterLinkPanel petId={state.active} onClose={() => setSitterOpen(false)} />
+        <div id="sitter-link-panel">
+          <SitterLinkPanel petId={state.active} onClose={() => setSitterOpen(false)} />
+        </div>
       )}
-      <BillingCard compact onManage={onOpenBilling} />
-      <IdCard />
+      <Card>
+        <div className="row">
+          <div className="k">More details</div>
+          <Button
+            type="button"
+            variant="ghost"
+            aria-expanded={moreOpen}
+            aria-controls="profile-more"
+            onClick={() => setMoreOpen((open) => !open)}
+          >
+            {moreOpen ? 'Close' : 'Open'}
+          </Button>
+        </div>
+        {!moreOpen && (
+          <Note>Age, birthday, home, microchip, ID card, badges and billing.</Note>
+        )}
+      </Card>
+      {moreOpen && (
+        <div id="profile-more">
+          <Card className="facts">
+            <div className="fact">
+              <span className="k">Age</span>
+              <span className="fact-v">{pet.birthday ? age(pet.birthday) : '—'}</span>
+            </div>
+            <div className="fact">
+              <span className="k">Birthday</span>
+              <span className="fact-v">
+                {pet.birthday
+                  ? fmt(pet.birthday) +
+                    (days === null ? '' : days === 0 ? ' · today' : ' · ' + days + ' days away')
+                  : 'Not set'}
+              </span>
+            </div>
+            <div className="fact">
+              <span className="k">Home</span>
+              <span className="fact-v">{address || 'Not set'}</span>
+            </div>
+            <div className="fact">
+              <span className="k">Microchip</span>
+              <span className="fact-v">{pet.microchip || 'Not set'}</span>
+            </div>
+          </Card>
+          <PassportBadges />
+          <IdCard />
+          <BillingCard compact onManage={onOpenBilling} />
+        </div>
+      )}
       {deletePet && (
         <Card>
           <div className="k">Delete this pet</div>

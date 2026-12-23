@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon, type IconName } from '../../lib/icons'
-import { SHOP_ENABLED } from '../../lib/shop'
 import { Button } from './Button'
 import { useToast } from './Toast'
 
 export type WalkthroughMode = 'pet' | 'business'
 
 /** The screens the tour can open for a curious tap. */
-type TourTab = 'neighbourhood' | 'market' | 'claims'
+type TourTab = 'neighbourhood' | 'market'
 
 type Step = {
   icon: IconName
@@ -75,33 +74,33 @@ function stepsFor(mode: WalkthroughMode, petName: string): Step[] {
       },
     ]
   }
-  const steps: Step[] = [
+  return [
     {
       icon: 'sparkle',
       kicker: 'Welcome',
       tone: 'party',
       title: petName + ' is ready!',
-      body: 'Your pet’s profile and care plan are set. Here is a quick look at what PetLyfe can do.',
+      body: 'Your pet’s profile is set. Here is a quick look at where things are.',
       highlights: [
-        'Care tasks and reminders',
-        'Insurance claims with a document checklist',
-        'Friends and local events',
+        'Home: profile and the Tick & flea card',
+        'Friends: say hello and share photos',
+        'Tips on the home screen as you go',
       ],
     },
     {
-      icon: 'track',
-      kicker: 'Activity',
-      title: 'Today’s care lives on Activity',
-      body: 'Tick off meals, meds and walks as you go. Ticks stay filled until midnight.',
-      target: '.today-card',
-      highlights: ['Today’s log, calendar and weekly plan', 'Care streak on the Today card'],
+      icon: 'paw',
+      kicker: 'Pet',
+      title: 'Everything about ' + petName + ' in one place',
+      body: 'Open Pet for the profile, vaccine book, health timeline and files.',
+      target: '[data-tour="pet"]',
+      highlights: ['Vaccines, records and care reminders', 'Vet and kennel passport'],
     },
     {
       icon: 'users',
       kicker: 'Friends',
       tone: 'friends',
       title: 'Meet your pet neighbours',
-      body: 'Choose a username, then post photos, like and comment. Join your estate group and find pet friendly places too.',
+      body: 'Say hello, post photos, like and comment. Join your estate group and find pet friendly places too.',
       target: '[data-tour="neighbourhood"]',
       highlights: [
         'Open timeline for every account',
@@ -111,60 +110,15 @@ function stepsFor(mode: WalkthroughMode, petName: string): Step[] {
       action: { label: 'Open Friends', tab: 'neighbourhood' },
     },
     {
-      icon: 'paw',
-      kicker: 'Pet',
-      title: 'Everything about ' + petName + ' in one place',
-      body: 'Open Pet for the profile, vaccine book, health timeline and insurance claims.',
-      target: '[data-tour="pet"]',
-      highlights: ['Vaccines, records and care reminders', 'Vet and kennel passport'],
-    },
-    {
-      icon: 'shield',
-      kicker: 'Insurance',
-      title: 'Prepare insurance claims step by step',
-      body: 'Open Claims from Pet to start a claim. Add the visit details and tick off each document the claim needs.',
-      target: '[data-tour="pet"]',
-      highlights: [
-        'A checklist of the documents a claim needs',
-        'See what is still missing and how many days are left',
-        'Export a PDF packet with your saved photos',
-      ],
-      action: { label: 'Open Claims', tab: 'claims' },
-    },
-    {
-      icon: 'shop',
-      kicker: 'Shop',
-      title: 'The PetLyfe Shop opens soon',
-      body: 'Pet food, toys and everyday care from local sellers are coming to the Shop. Sellers can sign up now to get listed.',
-      target: '[data-tour="shop"]',
-      highlights: ['Pet owners: shop here when we open', 'Sellers: sign up to get listed'],
-    },
-    {
-      icon: 'store',
-      kicker: 'Market',
-      title: 'Find mobile groomers nearby',
-      body: 'Browse mobile groomers, then message or book on WhatsApp.',
-      target: '[data-tour="market"]',
-      highlights: ['Browsing and booking are free', 'Suggest a groomer you know'],
-    },
-    {
-      icon: 'user',
-      kicker: 'Shortcuts',
-      title: 'Two handy shortcuts at the top',
-      body: 'The wallet opens your Budget. The person icon opens Account for alerts, theme and this tour.',
-      target: '.head-right',
-    },
-    {
       icon: 'sparkle',
       kicker: 'All set',
       tone: 'party',
       title: 'You’re all set!',
-      body: 'Start with Friends: choose a username, share a photo or leave a comment.',
+      body: 'Start with Friends, or open Home to see ' + petName + '’s Tick & flea card and tips.',
       highlights: ['Friends: post photos and comment', 'Account: replay this tour any time'],
       action: { label: 'Open Friends', tab: 'neighbourhood' },
     },
   ]
-  return SHOP_ENABLED ? steps : steps.filter((step) => step.kicker !== 'Shop')
 }
 
 type WalkthroughProps = {
@@ -176,8 +130,9 @@ type WalkthroughProps = {
 }
 
 /**
- * A short guided tour shown after setup. Each step keeps the part of the screen
- * it talks about bright, while a bright card sits above it with Next and Back.
+ * A short guided tour of the main screens, opened from Account. Each step keeps
+ * the part of the screen it talks about bright, while a card sits above it with
+ * Next and Back.
  */
 export function Walkthrough({ mode, petName, onDone, onOpen }: WalkthroughProps) {
   const { notify } = useToast()
@@ -312,16 +267,7 @@ export function Walkthrough({ mode, petName, onDone, onOpen }: WalkthroughProps)
           </div>
           {action && (
             <Button type="button" className="tour-go" onClick={() => onOpen(action.tab)}>
-              <Icon
-                name={
-                  action.tab === 'neighbourhood'
-                    ? 'users'
-                    : action.tab === 'claims'
-                      ? 'shield'
-                      : 'store'
-                }
-                size={16}
-              />
+              <Icon name={action.tab === 'neighbourhood' ? 'users' : 'store'} size={16} />
               {action.label}
               <Icon name="arrowRight" size={15} />
             </Button>

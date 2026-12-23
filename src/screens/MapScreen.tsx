@@ -237,9 +237,16 @@ type MapScreenProps = {
   onOpenTab: (tab: Tab) => void
   /** Open the screen for a due row on the Today card. */
   onOpenRecord: (record: FlatRecord) => void
+  /** Slide of Today's log to show first: 0 today, 1 calendar, 2 weekly plan. */
+  initialSlide?: number
 }
 
-export function MapScreen({ onOpenProfile, onOpenTab, onOpenRecord }: MapScreenProps) {
+export function MapScreen({
+  onOpenProfile,
+  onOpenTab,
+  onOpenRecord,
+  initialSlide = 0,
+}: MapScreenProps) {
   const { state } = usePet()
   const ready = hasPetProfile(state.pet)
   // Tracking is the tracker's part of the app: activating the device switches
@@ -329,7 +336,7 @@ export function MapScreen({ onOpenProfile, onOpenTab, onOpenRecord }: MapScreenP
       )}
       {/* One log, above or below the tracker: without a tracker (or before any
           entry) it leads, because care logging is what works on day one. */}
-      {logAbove && <HouseholdLog />}
+      {logAbove && <HouseholdLog initialSlide={initialSlide} />}
 
       {/* After the first care log, ask for phone reminders while push is off. */}
       {ready && state.log.length > 0 && <PushPrompt />}
@@ -480,7 +487,7 @@ export function MapScreen({ onOpenProfile, onOpenTab, onOpenRecord }: MapScreenP
         </>
       )}
 
-      {!logAbove && <HouseholdLog />}
+      {!logAbove && <HouseholdLog initialSlide={initialSlide} />}
     </>
   )
 }

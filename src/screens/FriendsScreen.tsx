@@ -18,12 +18,32 @@ const viewFor = (target?: FriendsTarget | null): View =>
  * first look. Estate groups and pet friendly places stay one tap away under
  * Groups and Places. A notification opens the feed that holds its post.
  */
-export function FriendsScreen({ target }: { target?: FriendsTarget | null }) {
+export function FriendsScreen({
+  target,
+  hello,
+  onHelloDone,
+}: {
+  target?: FriendsTarget | null
+  /** Show the first-run hello prompt after pet setup. */
+  hello?: boolean
+  onHelloDone?: () => void
+}) {
   const [view, setView] = useState<View>(() => viewFor(target))
+  const [placeId, setPlaceId] = useState<string | null>(null)
 
   useEffect(() => {
     if (target) setView(viewFor(target))
   }, [target])
+
+  const changeView = (next: View) => {
+    setPlaceId(null)
+    setView(next)
+  }
+
+  const openPlaces = (id?: string) => {
+    setPlaceId(id ?? null)
+    setView('places')
+  }
 
   return (
     <div className="friends-page">
@@ -34,11 +54,18 @@ export function FriendsScreen({ target }: { target?: FriendsTarget | null }) {
           { value: 'places', label: 'Places' },
         ]}
         value={view}
-        onChange={setView}
+        onChange={changeView}
       />
-      {view === 'timeline' && <FriendsTimeline target={target} />}
+      {view === 'timeline' && (
+        <FriendsTimeline
+          target={target}
+          hello={hello}
+          onHelloDone={onHelloDone}
+          onOpenPlaces={openPlaces}
+        />
+      )}
       {view === 'groups' && <NeighbourhoodScreen target={target} />}
-      {view === 'places' && <Places />}
+      {view === 'places' && <Places initialPlaceId={placeId} />}
     </div>
   )
 }

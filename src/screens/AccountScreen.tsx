@@ -295,7 +295,7 @@ export function AccountScreen({
         {(LISTINGS_OPEN || account.kind !== 'business') && (
           <Card>
             <div className="k">Walkthrough</div>
-            <Note>A quick tour of Friends, insurance claims and more. Open it again any time.</Note>
+            <Note>A quick tour of Home, Pet and Friends. Open it again any time.</Note>
             <div style={{ marginTop: 10 }}>
               <Button
                 variant="ghost"

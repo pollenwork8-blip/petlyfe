@@ -2,7 +2,7 @@ import { useState, type ChangeEvent, type FormEvent, type KeyboardEvent } from '
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { useToast } from '../../components/ui/Toast'
-import { addForumPost } from '../../lib/community'
+import { addForumPost, getCommunity } from '../../lib/community'
 import { readImage } from '../../lib/file'
 import { Icon } from '../../lib/icons'
 import { FEELINGS, MAX_PLACE, MAX_POST, feelingEmoji } from '../../lib/postMeta'
@@ -30,6 +30,10 @@ type PostComposerProps = {
   places: string[]
   composing: boolean
   onComposingChange: (open: boolean) => void
+  /** Text the box starts with, such as the first-run hello. */
+  initialText?: string
+  /** Runs after the post is saved. */
+  onPosted?: () => void
 }
 
 /**
@@ -49,10 +53,12 @@ export function PostComposer({
   places,
   composing,
   onComposingChange,
+  initialText = '',
+  onPosted,
 }: PostComposerProps) {
   const { session } = usePet()
   const { notify } = useToast()
-  const [text, setText] = useState('')
+  const [text, setText] = useState(initialText)
   const [photo, setPhoto] = useState<FileData>(null)
   const [feeling, setFeeling] = useState('')
   const [place, setPlace] = useState('')
@@ -105,6 +111,10 @@ export function PostComposer({
     event.preventDefault()
     const body = text.trim()
     if (!body && !photo) return
+    if (!getCommunity().userId) {
+      notify('Connect to the internet to post.')
+      return
+    }
     addForumPost(forumId, {
       author: username,
       email: session ?? '',
@@ -117,6 +127,7 @@ export function PostComposer({
     reset()
     onComposingChange(false)
     notify('Posted to ' + forumName)
+    onPosted?.()
   }
 
   const nearLimit = text.length > MAX_POST - 50
