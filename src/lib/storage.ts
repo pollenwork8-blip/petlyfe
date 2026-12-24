@@ -3,6 +3,7 @@ import type {
   Address,
   Appointment,
   AppState,
+  CalendarReminder,
   CartLine,
   Claim,
   ClaimItemId,
@@ -47,6 +48,7 @@ export function emptyPetSlot(id: string): PetData {
     rec: [],
     visits: [],
     appts: [],
+    reminders: [],
     claims: [],
     files: [],
     log: [],
@@ -71,6 +73,7 @@ export const DEFAULT_USER_DATA: UserData = {
   vax: starter.vax,
   visits: starter.visits,
   appts: starter.appts,
+  reminders: starter.reminders,
   claims: starter.claims,
   files: starter.files,
   acct: {
@@ -113,6 +116,7 @@ const petFieldsOf = (data: UserData | PetData) => ({
   rec: data.rec,
   visits: data.visits,
   appts: data.appts,
+  reminders: data.reminders,
   claims: data.claims,
   files: data.files,
   log: data.log,
@@ -368,6 +372,20 @@ function withAppts(value: unknown): Appointment[] {
   })
 }
 
+/** Calendar reminders are kept only while they name a date and a short text. */
+function withReminders(value: unknown): CalendarReminder[] {
+  if (!Array.isArray(value)) return []
+  return value.flatMap((item): CalendarReminder[] => {
+    if (!item || typeof item !== 'object') return []
+    const reminder = item as Partial<CalendarReminder>
+    const id = Number(reminder.id)
+    const date = text(reminder.date)
+    const body = text(reminder.text).trim()
+    if (!Number.isFinite(id) || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !body) return []
+    return [{ id, date, text: body }]
+  })
+}
+
 /** A plan task is kept only while it names a weekday and a task. */
 function withWeek(value: unknown): WeekTask[] {
   if (!Array.isArray(value)) return []
@@ -397,6 +415,7 @@ function withPetSlot(value: unknown, index: number): PetData {
     rec: arr(slot.rec),
     visits: arr(slot.visits),
     appts: withAppts(slot.appts),
+    reminders: withReminders(slot.reminders),
     claims: withClaims(slot.claims),
     files: arr(slot.files),
     log: arr(slot.log),
@@ -436,6 +455,7 @@ export function normalizeUserData(raw: unknown): UserData {
     vax: current.vax,
     visits: current.visits,
     appts: current.appts,
+    reminders: current.reminders,
     files: current.files,
     acct: withUsername({
       ...DEFAULT_USER_DATA.acct,

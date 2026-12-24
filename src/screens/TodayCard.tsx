@@ -361,7 +361,10 @@ export function TodayCard({ onOpen, onOpenRecord }: TodayCardProps) {
           {wx ? (
             <div className="today-wx">
               <b>{Math.round(wx.temp)}°</b>
-              <span>{weatherLabel(wx.code)}</span>
+              <span>
+                {weatherLabel(wx.code)}
+                {wx.place ? ' · ' + wx.place : ''}
+              </span>
             </div>
           ) : null}
         </div>

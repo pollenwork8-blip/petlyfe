@@ -177,6 +177,14 @@ export type Visit = {
   file: FileData
 }
 
+/** A short dated reminder the owner added from the care calendar. */
+export type CalendarReminder = {
+  id: number
+  /** yyyy-mm-dd */
+  date: string
+  text: string
+}
+
 /** A planned vet visit, shown as a reminder and shared on WhatsApp. */
 export type Appointment = {
   id: number
@@ -293,6 +301,8 @@ export type PetData = {
   visits: Visit[]
   /** Planned vet appointments, each a reminder until marked done. */
   appts: Appointment[]
+  /** Dated reminders added from the care calendar. */
+  reminders: CalendarReminder[]
   /** Insurance claims: drafts and ready packets, each with its documents. */
   claims: Claim[]
   files: PetFile[]
@@ -320,6 +330,7 @@ export type UserData = {
   vax: Vax[]
   visits: Visit[]
   appts: Appointment[]
+  reminders: CalendarReminder[]
   claims: Claim[]
   files: PetFile[]
   acct: Account

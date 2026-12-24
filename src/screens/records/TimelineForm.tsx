@@ -7,7 +7,7 @@ import { formText, readImage } from '../../lib/file'
 import { usePet } from '../../store/PetStore'
 import type { FileData } from '../../types'
 
-const RECORD_TYPES = ['Vaccine', 'Rabies', 'Deworming', 'Tick/flea', 'Vet visit', 'Medication']
+const RECORD_TYPES = ['Vaccine', 'Rabies', 'Deworming', 'Vet visit', 'Medication']
 
 export function TimelineForm({ openRequest = 0 }: { openRequest?: number }) {
   const { update } = usePet()

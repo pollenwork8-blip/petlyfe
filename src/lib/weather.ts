@@ -9,6 +9,8 @@ export type WeatherNow = {
   /** WMO weather code from Open-Meteo. */
   code: number
   isDay: boolean
+  /** City and country for the reading, e.g. "Cape Town, South Africa". Empty if unknown. */
+  place?: string
   /** When this reading was fetched, in ms. */
   at: number
 }
@@ -24,7 +26,7 @@ export type WeatherKind =
   | 'moon'
   | 'moon-cloud'
 
-type Place = { lat: number; lon: number; at: number }
+type Place = { lat: number; lon: number; place: string; at: number }
 
 const WX_KEY = 'petlyfe.wx'
 const PLACE_KEY = 'petlyfe.wx.place'
@@ -64,11 +66,11 @@ export function cachedWeather(): WeatherNow | null {
  */
 async function place(): Promise<Place> {
   const saved = read<Place>(PLACE_KEY)
-  if (saved && Date.now() - saved.at < PLACE_MAX_MS) return saved
+  if (saved && saved.place && Date.now() - saved.at < PLACE_MAX_MS) return saved
   const stop = new AbortController()
   const timer = setTimeout(() => stop.abort(), 6000)
   try {
-    const res = await fetch('https://ipwho.is/?fields=success,latitude,longitude', {
+    const res = await fetch('https://ipwho.is/?fields=success,latitude,longitude,city,country', {
       signal: stop.signal,
     })
     if (!res.ok) throw new Error('place lookup failed')
@@ -76,11 +78,17 @@ async function place(): Promise<Place> {
       success?: boolean
       latitude?: number
       longitude?: number
+      city?: string
+      country?: string
     }
     if (data.success === false || typeof data.latitude !== 'number' || typeof data.longitude !== 'number') {
       throw new Error('no place')
     }
-    const next: Place = { lat: data.latitude, lon: data.longitude, at: Date.now() }
+    const placeName = [data.city, data.country]
+      .map((part) => String(part ?? '').trim())
+      .filter(Boolean)
+      .join(', ')
+    const next: Place = { lat: data.latitude, lon: data.longitude, place: placeName, at: Date.now() }
     write(PLACE_KEY, next)
     return next
   } catch (err) {
@@ -97,10 +105,10 @@ async function place(): Promise<Place> {
  */
 export async function refreshWeather(): Promise<WeatherNow | null> {
   const old = cachedWeather()
-  if (old && Date.now() - old.at < FRESH_MS) return old
+  if (old && old.place && Date.now() - old.at < FRESH_MS) return old
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return old
   try {
-    const { lat, lon } = await place()
+    const { lat, lon, place: placeName } = await place()
     const url =
       'https://api.open-meteo.com/v1/forecast?latitude=' +
       lat.toFixed(3) +
@@ -120,6 +128,7 @@ export async function refreshWeather(): Promise<WeatherNow | null> {
       temp: cur.temperature_2m,
       code: cur.weather_code,
       isDay: cur.is_day !== 0,
+      place: placeName,
       at: Date.now(),
     }
     write(WX_KEY, now)

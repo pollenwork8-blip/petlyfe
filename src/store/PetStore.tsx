@@ -92,6 +92,7 @@ function hasContent(data: StoredUserData): boolean {
           slot.rec.length ||
           slot.visits.length ||
           slot.appts.length ||
+          slot.reminders.length ||
           slot.claims.length ||
           slot.files.length ||
           slot.log.length ||
@@ -112,6 +113,7 @@ function summaryOf(data: StoredUserData, at: string): CopySummary {
       slot.rec.length +
       slot.visits.length +
       slot.appts.length +
+      slot.reminders.length +
       slot.claims.length +
       slot.log.length,
     0,

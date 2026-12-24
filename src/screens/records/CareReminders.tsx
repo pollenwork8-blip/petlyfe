@@ -23,7 +23,9 @@ export function CareReminders({ onAdd }: { onAdd: () => void }) {
   const listLine = (record: FlatRecord) =>
     record.kind === 'appt'
       ? reminderShareText(name, record).split('\n').join(' · ')
-      : record.type + ' due ' + fmt(record.next)
+      : record.kind === 'rem'
+        ? record.type + ' on ' + fmt(record.date)
+        : record.type + ' due ' + fmt(record.next)
   const text = 'Reminders for ' + name + ':\n' + due.map(listLine).join('\n')
 
   const download = () => {
@@ -50,14 +52,14 @@ export function CareReminders({ onAdd }: { onAdd: () => void }) {
   }
 
   return (
-    <>
+    <div id="care-reminders" className="jump-target">
       <SectionTitle>Care reminders</SectionTitle>
       <Card>
         {due.length === 0 && (
           <Empty
             icon="clock"
             title="No reminders yet"
-            hint="Add a record with a next due date and it appears here."
+            hint="Add a record with a next due date, or a reminder from the care calendar."
             action={
               <Button type="button" onClick={onAdd}>
                 Add a dated record
@@ -105,6 +107,6 @@ export function CareReminders({ onAdd }: { onAdd: () => void }) {
           </Note>
         </div>
       </Card>
-    </>
+    </div>
   )
 }

@@ -1,22 +1,31 @@
-import { useState } from 'react'
+import { useState, type FormEvent } from 'react'
+import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
+import { Field, Input } from '../../components/ui/Field'
 import { SectionTitle } from '../../components/ui/SectionTitle'
 import { Note, Tag } from '../../components/ui/Tag'
+import { useToast } from '../../components/ui/Toast'
+import { dayIndex } from '../../lib/careTick'
+import { formText } from '../../lib/file'
 import { dleft, fmt, today, ymd } from '../../lib/format'
 import { CARE_KINDS, careKindsFor } from '../../lib/careLog'
 import { petDaysInMonth } from '../../lib/petDays'
-import { apptDoneKey, apptLabel, recDoneKey, vaxDoneKey } from '../../lib/records'
+import { apptDoneKey, apptLabel, recDoneKey, remDoneKey, vaxDoneKey } from '../../lib/records'
 import { usePet } from '../../store/PetStore'
 
 type CareEvent = {
   date: string
   label: string
-  kind: 'due' | 'done' | 'logged' | 'day'
+  kind: 'due' | 'done' | 'logged' | 'day' | 'task'
   /** True when this due date was marked done on the reminders or vaccines list. */
   markedDone?: boolean
 }
 
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+/** The open form under a selected day, if any. */
+type AddKind = 'vet' | 'reminder' | 'task' | null
 
 type CareCalendarProps = {
   /** Inside the household log block: no section title and no card of its own. */
@@ -25,11 +34,14 @@ type CareCalendarProps = {
 
 /** A month of care dates drawn from the records that are already stored. */
 export function CareCalendar({ embedded = false }: CareCalendarProps) {
-  const { state } = usePet()
+  const { state, update } = usePet()
+  const { notify } = useToast()
   const now = new Date()
   const current = today()
   const [cursor, setCursor] = useState({ y: now.getFullYear(), m: now.getMonth() })
   const [selected, setSelected] = useState<string | null>(current)
+  const [addKind, setAddKind] = useState<AddKind>(null)
+  const [error, setError] = useState('')
 
   // A renamed tap button shows its new name on the calendar, not the stored one.
   // A default button the owner removed keeps the name it was given, so the
@@ -41,6 +53,7 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
     }
   }
 
+  const days = new Date(cursor.y, cursor.m + 1, 0).getDate()
   const events: CareEvent[] = []
   for (const vax of state.vax) {
     if (vax.date) events.push({ date: vax.date, label: vax.name + ' given', kind: 'done' })
@@ -72,6 +85,23 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
       markedDone: Boolean(state.done[apptDoneKey(appt)]),
     })
   }
+  for (const reminder of state.reminders ?? []) {
+    events.push({
+      date: reminder.date,
+      label: reminder.text,
+      kind: 'due',
+      markedDone: Boolean(state.done[remDoneKey(reminder)]),
+    })
+  }
+  // Weekly plan tasks sit on every matching weekday, the same way the Today card
+  // shows them, so a task added here is visible on the calendar at once.
+  for (let day = 1; day <= days; day++) {
+    const date = new Date(cursor.y, cursor.m, day)
+    const weekday = dayIndex(date)
+    for (const task of state.week ?? []) {
+      if (task.day === weekday) events.push({ date: ymd(date), label: task.what, kind: 'task' })
+    }
+  }
   // The household log belongs on the same calendar: each entry sits on the day
   // it happened, with the time it was logged.
   for (const entry of state.log) {
@@ -96,7 +126,6 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
   const byDate = new Map<string, CareEvent[]>()
   for (const event of events) byDate.set(event.date, [...(byDate.get(event.date) ?? []), event])
 
-  const days = new Date(cursor.y, cursor.m + 1, 0).getDate()
   const offset = (new Date(cursor.y, cursor.m, 1).getDay() + 6) % 7
   const monthLabel = new Date(cursor.y, cursor.m, 1).toLocaleDateString(undefined, {
     month: 'long',
@@ -104,11 +133,77 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
   })
   const shown = selected ? (byDate.get(selected) ?? []) : []
   const shortMonth = new Date(cursor.y, cursor.m, 1).toLocaleDateString(undefined, { month: 'short' })
+  const selectedWeekday = selected ? dayIndex(new Date(selected + 'T00:00:00')) : 0
+
+  const clearAdd = () => {
+    setAddKind(null)
+    setError('')
+  }
 
   const move = (delta: number) => {
     const next = new Date(cursor.y, cursor.m + delta, 1)
     setCursor({ y: next.getFullYear(), m: next.getMonth() })
     setSelected(null)
+    clearAdd()
+  }
+
+  const saveVet = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!selected) return
+    const data = new FormData(event.currentTarget)
+    const date = selected
+    update((draft) => {
+      draft.appts.push({
+        id: Date.now(),
+        date,
+        time: formText(data, 'time'),
+        vet: formText(data, 'vet'),
+        reason: formText(data, 'reason'),
+      })
+    })
+    clearAdd()
+    notify('Vet visit saved for ' + fmt(date))
+  }
+
+  const saveReminder = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!selected) return
+    const data = new FormData(event.currentTarget)
+    const body = formText(data, 'text').replace(/\s+/g, ' ')
+    if (body.length < 2) {
+      setError('Type a short reminder.')
+      return
+    }
+    const date = selected
+    update((draft) => {
+      draft.reminders = [...(draft.reminders ?? []), { id: Date.now(), date, text: body }]
+    })
+    clearAdd()
+    notify('Reminder saved for ' + fmt(date))
+  }
+
+  const saveTask = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!selected) return
+    const data = new FormData(event.currentTarget)
+    const what = formText(data, 'what').replace(/\s+/g, ' ')
+    if (what.length < 2) {
+      setError('Give the task a name.')
+      return
+    }
+    const weekday = dayIndex(new Date(selected + 'T00:00:00'))
+    const duplicate = (state.week ?? []).some(
+      (task) => task.day === weekday && task.what.toLowerCase() === what.toLowerCase(),
+    )
+    if (duplicate) {
+      setError('That task is already on ' + DAY_NAMES[weekday] + '.')
+      return
+    }
+    update((draft) => {
+      draft.week = [...(draft.week ?? []), { id: Date.now(), day: weekday, what }]
+    })
+    clearAdd()
+    notify(what + ' added to ' + DAY_NAMES[weekday] + '’s plan')
   }
 
   const body = (
@@ -129,6 +224,7 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
             const day = new Date()
             setCursor({ y: day.getFullYear(), m: day.getMonth() })
             setSelected(current)
+            clearAdd()
           }}
         >
           Today
@@ -156,7 +252,10 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
               className={'cal-day' + (on ? ' on' : '') + (key === current ? ' today' : '')}
               aria-pressed={on}
               aria-label={fmt(key) + (dayEvents.length ? ', ' + dayEvents.length + ' entries' : '')}
-              onClick={() => setSelected(key)}
+              onClick={() => {
+                setSelected(key)
+                clearAdd()
+              }}
             >
               {index + 1}
               {dayEvents.length > 0 && (
@@ -190,22 +289,26 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
           <i className="cal-dot" /> Logged
         </span>
         <span>
+          <i className="cal-dot task" /> Task
+        </span>
+        <span>
           <i className="cal-dot day" /> Pet day
         </span>
       </div>
 
       <div className="cal-items">
         {selected ? (
-          shown.length > 0 ? (
-            <>
-              <div className="k">{fmt(selected)}</div>
-              {shown.map((event, index) => {
+          <>
+            <div className="k">{fmt(selected)}</div>
+            {shown.length > 0 ? (
+              shown.map((event, index) => {
                 const left = dleft(event.date)
                 return (
                   <div className="cal-item" key={event.label + index}>
                     <i className={'cal-dot ' + event.kind} />
                     <span>{event.label}</span>
                     {event.kind === 'day' && <Tag>Pet day</Tag>}
+                    {event.kind === 'task' && <Tag>Task</Tag>}
                     {event.kind === 'due' &&
                       (event.markedDone ? (
                         <Tag ok>Done</Tag>
@@ -216,11 +319,125 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
                       ))}
                   </div>
                 )
-              })}
-            </>
-          ) : (
-            <Note>Nothing on this day.</Note>
-          )
+              })
+            ) : (
+              <Note>Nothing on this day.</Note>
+            )}
+
+            {addKind === null ? (
+              <div className="cal-add" role="group" aria-label={'Add to ' + fmt(selected)}>
+                <button
+                  type="button"
+                  className="cal-add-btn"
+                  onClick={() => {
+                    setAddKind('vet')
+                    setError('')
+                  }}
+                >
+                  + Vet visit
+                </button>
+                <button
+                  type="button"
+                  className="cal-add-btn"
+                  onClick={() => {
+                    setAddKind('reminder')
+                    setError('')
+                  }}
+                >
+                  + Reminder
+                </button>
+                <button
+                  type="button"
+                  className="cal-add-btn"
+                  onClick={() => {
+                    setAddKind('task')
+                    setError('')
+                  }}
+                >
+                  + Task
+                </button>
+              </div>
+            ) : null}
+
+            {addKind === 'vet' && (
+              <form className="cal-form" onSubmit={saveVet} noValidate>
+                <div className="k">Vet visit</div>
+                <div className="grid">
+                  <Field label="Time">
+                    <Input type="time" name="time" />
+                  </Field>
+                  <Field label="Vet or clinic">
+                    <Input name="vet" placeholder="Dr Nkosi, Sunridge Vet" autoComplete="off" />
+                  </Field>
+                </div>
+                <Field label="Reason">
+                  <Input name="reason" placeholder="Annual check-up" autoComplete="off" />
+                </Field>
+                {error && (
+                  <p className="auth-error cal-err" role="alert">
+                    {error}
+                  </p>
+                )}
+                <div className="cal-actions">
+                  <Button type="button" variant="ghost" onClick={clearAdd}>
+                    Cancel
+                  </Button>
+                  <Button type="submit">Save visit</Button>
+                </div>
+              </form>
+            )}
+
+            {addKind === 'reminder' && (
+              <form className="cal-form" onSubmit={saveReminder} noValidate>
+                <div className="k">Reminder</div>
+                <Field label="What is it for?">
+                  <Input
+                    name="text"
+                    placeholder="Buy food, groomer at 10:00"
+                    maxLength={60}
+                    autoComplete="off"
+                  />
+                </Field>
+                {error && (
+                  <p className="auth-error cal-err" role="alert">
+                    {error}
+                  </p>
+                )}
+                <div className="cal-actions">
+                  <Button type="button" variant="ghost" onClick={clearAdd}>
+                    Cancel
+                  </Button>
+                  <Button type="submit">Save reminder</Button>
+                </div>
+              </form>
+            )}
+
+            {addKind === 'task' && (
+              <form className="cal-form" onSubmit={saveTask} noValidate>
+                <div className="k">Task</div>
+                <Field label="Task name">
+                  <Input
+                    name="what"
+                    placeholder="Morning walk, Brush coat…"
+                    maxLength={32}
+                    autoComplete="off"
+                  />
+                </Field>
+                <Note>This task goes on {DAY_NAMES[selectedWeekday]} in your weekly plan.</Note>
+                {error && (
+                  <p className="auth-error cal-err" role="alert">
+                    {error}
+                  </p>
+                )}
+                <div className="cal-actions">
+                  <Button type="button" variant="ghost" onClick={clearAdd}>
+                    Cancel
+                  </Button>
+                  <Button type="submit">Add task</Button>
+                </div>
+              </form>
+            )}
+          </>
         ) : (
           <Note>Tap a day to see what’s due.</Note>
         )}

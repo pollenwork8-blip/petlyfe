@@ -82,7 +82,7 @@ function stepsFor(mode: WalkthroughMode, petName: string): Step[] {
       title: petName + ' is ready!',
       body: 'Your pet’s profile is set. Here is a quick look at where things are.',
       highlights: [
-        'Home: profile and the Tick & flea card',
+        'Home: profile, Today card and tips',
         'Friends: say hello and share photos',
         'Tips on the home screen as you go',
       ],
@@ -114,7 +114,7 @@ function stepsFor(mode: WalkthroughMode, petName: string): Step[] {
       kicker: 'All set',
       tone: 'party',
       title: 'You’re all set!',
-      body: 'Start with Friends, or open Home to see ' + petName + '’s Tick & flea card and tips.',
+      body: 'Start with Friends, or open Home to see ' + petName + '’s profile and tips.',
       highlights: ['Friends: post photos and comment', 'Account: replay this tour any time'],
       action: { label: 'Open Friends', tab: 'neighbourhood' },
     },

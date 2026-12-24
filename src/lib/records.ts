@@ -8,8 +8,8 @@ import { age, fmt } from './format'
  */
 export type FlatRecord = {
   key: string
-  /** Where the reminder comes from: a vaccine, a health record or an appointment. */
-  kind: 'vax' | 'rec' | 'appt'
+  /** Where the reminder comes from: a vaccine, a health record, an appointment or the calendar. */
+  kind: 'vax' | 'rec' | 'appt' | 'rem'
   type: string
   date: string
   next?: string
@@ -31,6 +31,10 @@ export const recDoneKey = (r: { id: number; next?: string }): string =>
 /** The done-map key for one vet appointment and its date. */
 export const apptDoneKey = (a: { id: number; date: string }): string =>
   'a' + a.id + '|' + a.date
+
+/** The done-map key for one calendar reminder and its date. */
+export const remDoneKey = (r: { id: number; date: string }): string =>
+  'm' + r.id + '|' + r.date
 
 /** Name of an appointment with its clinic and time, as shown on screen. */
 export const apptLabel = (a: { vet?: string; time?: string }): string =>
@@ -62,6 +66,7 @@ export function reminderShareText(pet: string, record: FlatRecord): string {
       reason: record.reason,
     })
   }
+  if (record.kind === 'rem') return pet + ': ' + record.type + ' on ' + fmt(record.date)
   return pet + ': ' + record.type + ' due ' + fmt(record.next)
 }
 
@@ -91,12 +96,19 @@ export const allRecords = (state: AppState): FlatRecord[] => [
     time: a.time,
     reason: a.reason,
   })),
+  ...(state.reminders ?? []).map((r) => ({
+    key: remDoneKey(r),
+    kind: 'rem' as const,
+    type: r.text,
+    date: r.date,
+    next: r.date,
+  })),
 ]
 
 export function passportText(state: AppState): string {
   const { pet, extra } = state
   const lines = allRecords(state)
-    .filter((r) => r.date)
+    .filter((r) => r.date && r.kind !== 'rem')
     .sort((a, b) => a.date.localeCompare(b.date))
     .map(
       (r) =>

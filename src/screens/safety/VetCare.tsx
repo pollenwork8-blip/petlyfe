@@ -126,7 +126,9 @@ export function InsuranceReadiness({ onOpenProfile }: { onOpenProfile: () => voi
   const current = today()
   const yearAgo = ymd(new Date(Date.now() - 365 * 864e5))
   // Appointments are not vaccinations or treatments, so they leave these checks alone.
-  const records = allRecords(state).filter((record) => record.kind !== 'appt')
+  const records = allRecords(state).filter(
+    (record) => record.kind !== 'appt' && record.kind !== 'rem',
+  )
 
   const checks: [string, boolean][] = [
     [

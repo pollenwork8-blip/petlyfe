@@ -21,7 +21,6 @@ import { usePet } from '../store/PetStore'
 import type { FileData, Tab } from '../types'
 import { BillingCard } from './account/BillingCard'
 import { SitterLinkPanel } from './SitterLinkPanel'
-import { TickFleaCard } from './TickFleaCard'
 import { TodayCard } from './TodayCard'
 import { HomeTip } from './profile/HomeTip'
 import { PassportBadges } from './profile/PassportBadges'
@@ -320,7 +319,6 @@ export function ProfileScreen({
   return (
     <>
       <TodayCard onOpen={onOpenTab} onOpenRecord={onOpenRecord} />
-      <TickFleaCard />
       <HomeTip onOpenTab={onOpenTab} onOpenPlan={onOpenPlan} onOpenSitter={openSitter} />
       <Card className="big profile-hero">
         <button

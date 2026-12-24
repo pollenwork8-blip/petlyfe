@@ -288,14 +288,16 @@ export function App() {
   }
 
   /** A due row on the Today card opens its own screen: Vaccines for a shot,
-      Records for a health record, and Records at Vet appointments for a visit. */
+      and Records at the section that holds a health record, visit or reminder. */
   function openRecord(record: FlatRecord) {
     if (record.kind === 'vax') {
       setRecordsTarget(null)
       setTab('vax')
       return
     }
-    setRecordsTarget(record.kind === 'appt' ? 'vet-appointments' : null)
+    setRecordsTarget(
+      record.kind === 'appt' ? 'vet-appointments' : record.kind === 'rem' ? 'care-reminders' : null,
+    )
     setTab('wallet')
   }
 
