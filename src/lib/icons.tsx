@@ -138,6 +138,17 @@ const ICONS = {
       </>
     ),
   },
+  // Places: a fork and knife for a dog-friendly restaurant.
+  utensils: {
+    fill: null,
+    line: (
+      <>
+        <path d="M7 3.5v5a2.2 2.2 0 0 0 4.4 0v-5" />
+        <path d="M9.2 3.5V20.5" />
+        <path d="M17.4 20.5V3.8c-1.8 1.2-2.8 3-2.8 5.2 0 1.5.9 2.6 2.8 3.1" />
+      </>
+    ),
+  },
   pin: {
     fill: (
       <path d="M12 20.8c0 0-6.9-6.3-6.9-10.8a6.9 6.9 0 1 1 13.8 0c0 4.5-6.9 10.8-6.9 10.8Z" />

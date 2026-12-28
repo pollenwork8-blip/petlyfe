@@ -1,4 +1,6 @@
-type Option<T extends string> = { value: T; label: string }
+import { Icon, type IconName } from '../../lib/icons'
+
+type Option<T extends string> = { value: T; label: string; icon?: IconName }
 
 type SegmentedProps<T extends string> = {
   options: Option<T>[]
@@ -16,6 +18,7 @@ export function Segmented<T extends string>({ options, value, onChange }: Segmen
           className={option.value === value ? undefined : 'ghost'}
           onClick={() => onChange(option.value)}
         >
+          {option.icon && <Icon name={option.icon} size={13} />}
           {option.label}
         </button>
       ))}

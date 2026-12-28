@@ -47,11 +47,13 @@ export function PlaceCard({
           </span>
         )}
         <span className="place-dist" title={'From home: ' + formatDistance(place.km)}>
+          <Icon name="pin" size={9} />
           {formatDistance(place.km)}
         </span>
       </span>
       <span className="place-name">{place.name}</span>
       <span className="place-sub">
+        <Icon name={place.kind === 'park' ? 'paw' : 'utensils'} size={10} />
         {place.town} · {place.fee.label}
       </span>
       <span className="place-rating">

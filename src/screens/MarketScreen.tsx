@@ -8,7 +8,7 @@ import { Note, Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { formText } from '../lib/file'
 import { fmt } from '../lib/format'
-import { Icon } from '../lib/icons'
+import { Icon, type IconName } from '../lib/icons'
 import { GROOMER_PHOTOS } from '../lib/photos'
 import { rand } from '../lib/billing'
 import {
@@ -92,6 +92,14 @@ function ProviderProfile({
     { label: 'Qualification', value: listing.qualification },
     { label: 'Van and equipment', value: listing.vehicle },
   ].filter((fact) => fact.value)
+  const factIcon: Record<string, IconName> = {
+    Areas: 'map',
+    Services: 'sparkle',
+    Experience: 'clock',
+    Insurance: 'shield',
+    Qualification: 'star',
+    'Van and equipment': 'store',
+  }
 
   return (
     <Card className="market-profile">
@@ -129,7 +137,10 @@ function ProviderProfile({
         <div className="market-profile-facts">
           {facts.map((fact) => (
             <div key={fact.label}>
-              <span className="k">{fact.label}</span>
+              <span className="k with-ic">
+                <Icon name={factIcon[fact.label] ?? 'clip'} size={12} />
+                {fact.label}
+              </span>
               <span className="v">{fact.value}</span>
             </div>
           ))}
@@ -415,8 +426,8 @@ export function MarketScreen() {
         <div className="market-listing-link">
           <Note>
             {listing.status === 'approved'
-              ? 'Your card is in the Market. Open it on any phone to check how it looks, or send the address to customers.'
-              : 'The Market opens at petlyfe.co.za/app?tab=market. Your card shows there once PetLyfe approves it.'}
+              ? 'Your card is live. Open it on any phone, or share the link with customers.'
+              : 'PetLyfe checks it first. Your card shows once approved.'}
           </Note>
           <a className="btn ghost" href={MARKET_LINK} target="_blank" rel="noopener noreferrer">
             <Icon name="shop" size={14} />
@@ -460,14 +471,13 @@ export function MarketScreen() {
           </div>
         </div>
         <p className="market-start-lede">
-          Pet owners use the Market to find mobile groomers and message them on WhatsApp. Add
-          your business so they can find you.
+          Owners find mobile groomers here and message them on WhatsApp.
         </p>
         <ol className="market-start-steps" aria-label="Listing steps">
           {[
-            ['Choose a listing month', 'Pay for one month to open your listing.'],
-            ['Add your business details', 'Share your areas, services and photos.'],
-            ['PetLyfe reviews it', 'Your card shows in the Market once approved.'],
+            ['Pick a listing month', 'Pay for one month.'],
+            ['Add your details', 'Share your areas, services and photos.'],
+            ['PetLyfe reviews it', 'Your card shows once approved.'],
           ].map(([title, detail], index) => {
             const number = index + 1
             const current = month.active ? 2 : 1
@@ -489,9 +499,8 @@ export function MarketScreen() {
         {month.active ? (
           <>
             <Note>
-              Your listing month is on
-              {month.until ? ' until ' + fmt(month.until.slice(0, 10)) : ''}. Add your
-              business details to send them to PetLyfe.
+              Listing month on
+              {month.until ? ' until ' + fmt(month.until.slice(0, 10)) : ''}.
             </Note>
             <Button type="button" onClick={() => setShowListing(true)}>
               Add your business details
@@ -512,10 +521,7 @@ export function MarketScreen() {
               </Button>
             )}
             {payNote && <Note>{payNote}</Note>}
-            <Note>
-              A listing in the Market is its own charge, one month at a time. Browsing and
-              booking stay free for pet owners.
-            </Note>
+            <Note>Listing is a separate monthly charge. Browsing and booking are free.</Note>
           </>
         )}
       </Card>
@@ -531,9 +537,8 @@ export function MarketScreen() {
         {month.active ? (
           <>
             <Note>
-              Your listing month is on
-              {month.until ? ' until ' + fmt(month.until.slice(0, 10)) : ''}. Send your
-              business details to PetLyfe.
+              Listing month on
+              {month.until ? ' until ' + fmt(month.until.slice(0, 10)) : ''}.
             </Note>
             <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
               Ask to be listed
@@ -541,10 +546,7 @@ export function MarketScreen() {
           </>
         ) : (
           <>
-            <Note>
-              A listing in the Market is its own charge, one month at a time. Browsing and
-              booking stay free for pet owners.
-            </Note>
+            <Note>Listing is a separate monthly charge. Browsing and booking are free.</Note>
             {charge?.ready && charge.price ? (
               <Button type="button" disabled={paying} onClick={() => void payListing()}>
                 {paying ? 'Opening Ozow…' : 'Pay ' + rand(charge.price) + ' for one month'}
@@ -585,13 +587,19 @@ export function MarketScreen() {
               </span>
             )}
           </div>
-          <b className="market-headline">Mobile grooming, from independent groomers</b>
+          <b className="market-headline">Mobile groomers, near you</b>
           <div className="market-stat-row">
             <span className="market-stat">
+              <span className="market-stat-ic" aria-hidden="true">
+                <Icon name="store" size={12} />
+              </span>
               <b>{providers.length + seeds.length}</b> groomers
             </span>
             <span className="market-stat">
-              <b>WhatsApp</b> the groomer direct
+              <span className="market-stat-ic" aria-hidden="true">
+                <Icon name="comment" size={12} />
+              </span>
+              WhatsApp
             </span>
           </div>
           <Button className="market-cta" type="button" onClick={() => setShowForm(true)}>
@@ -632,7 +640,7 @@ export function MarketScreen() {
           <div className="row">
             <div className="k with-ic">
               <Icon name="users" size={12} />
-              Groomers in the Market
+              Groomers
             </div>
             {(shownProviders.length > 0 || shownSeeds.length > 0) && (
               <Tag>{shownProviders.length + shownSeeds.length}</Tag>
@@ -645,7 +653,7 @@ export function MarketScreen() {
                 <label className="market-filter-pick">
                   <span className="k with-ic">
                     <Icon name="map" size={12} />
-                    Show groomers in
+                    Area
                   </span>
                   <select value={area} onChange={(event) => chooseArea(event.target.value)}>
                     <option value="">All suburbs</option>
@@ -677,7 +685,7 @@ export function MarketScreen() {
                   <Empty
                     icon="map"
                     title={'No groomers in ' + area + ' yet'}
-                    hint="Pick another area, or suggest a groomer who travels to you."
+                    hint="Pick another area, or suggest a groomer."
                   />
                   <Button variant="ghost" type="button" onClick={() => chooseArea('')}>
                     Show all suburbs
@@ -708,7 +716,7 @@ export function MarketScreen() {
                 </span>
                 <span className="market-picks-text">
                   <b>PetLyfe picks</b>
-                  Message the groomer on WhatsApp. PetLyfe checks every pick.
+                  Message on WhatsApp. PetLyfe checks each one.
                 </span>
               </div>
             )}
@@ -754,7 +762,10 @@ export function MarketScreen() {
 
                 {groomer.services && (
                   <div className="market-facts-line">
-                    <Tag>{groomer.services}</Tag>
+                    <Tag>
+                      <Icon name="sparkle" size={11} />
+                      {groomer.services}
+                    </Tag>
                   </div>
                 )}
 
@@ -815,7 +826,7 @@ export function MarketScreen() {
                       }
                     >
                       <Icon name="comment" size={14} />
-                      Send a WhatsApp
+                      WhatsApp
                     </button>
                   </div>
                 )}
@@ -825,7 +836,7 @@ export function MarketScreen() {
                     className="link-btn market-claim"
                     onClick={() => setClaimFor(groomer)}
                   >
-                    Is this your business? Claim this profile
+                    Own this business? Claim it
                   </button>
                 )}
               </div>
@@ -875,7 +886,10 @@ export function MarketScreen() {
 
                 {groomer.services && (
                   <div className="market-facts-line">
-                    <Tag>{groomer.services}</Tag>
+                    <Tag>
+                      <Icon name="sparkle" size={11} />
+                      {groomer.services}
+                    </Tag>
                   </div>
                 )}
 
@@ -948,12 +962,12 @@ export function MarketScreen() {
         <div className="row">
           <div className="k with-ic">
             <Icon name="paw" size={12} />
-            Groomers you suggested
+            Your suggestions
           </div>
           {suggestions.length > 0 && <Tag>{suggestions.length}</Tag>}
         </div>
         {suggestions.length === 0 ? (
-          <Note>Nothing suggested yet.</Note>
+          <Note>No suggestions yet.</Note>
         ) : (
           suggestions.map((item) => (
             <div className="market-item" key={item.id}>

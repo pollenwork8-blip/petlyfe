@@ -14,6 +14,7 @@ import { SitterScreen } from './screens/SitterScreen'
 import { emailLink, isRecoveryLink, linkError } from './lib/auth'
 import { hasPetProfile } from './lib/pet'
 import { isInstalled } from './lib/install'
+import type { IconName } from './lib/icons'
 import type { FlatRecord } from './lib/records'
 import { SHOP_ENABLED } from './lib/shop'
 import { sitterWeek, syncSitterWeek } from './lib/sitter'
@@ -86,23 +87,23 @@ function ScreenSkeleton() {
   )
 }
 
-type Section = { tab: Tab; label: string }
+type Section = { tab: Tab; label: string; icon?: IconName }
 
 // A tab's label and its bottom-nav group live here. Screens in no group
 // (budget, settings) open from header shortcuts or body links, so no
 // bottom-nav item lights up.
 const SECTIONS: Record<Group, Section[]> = {
-  activity: [{ tab: 'activity', label: 'Activity' }],
+  activity: [{ tab: 'activity', label: 'Activity', icon: 'track' }],
   pet: [
-    { tab: 'profile', label: 'Profile' },
-    { tab: 'vax', label: 'Vaccines' },
-    { tab: 'wallet', label: 'Records' },
-    { tab: 'files', label: 'Files' },
-    { tab: 'claims', label: 'Claims' },
+    { tab: 'profile', label: 'Profile', icon: 'paw' },
+    { tab: 'vax', label: 'Vaccines', icon: 'syringe' },
+    { tab: 'wallet', label: 'Records', icon: 'wallet' },
+    { tab: 'files', label: 'Files', icon: 'file' },
+    { tab: 'claims', label: 'Claims', icon: 'shield' },
   ],
-  shop: SHOP_ENABLED ? [{ tab: 'shop', label: 'Shop' }] : [],
-  market: [{ tab: 'market', label: 'Market' }],
-  neighbourhood: [{ tab: 'neighbourhood', label: 'Friends' }],
+  shop: SHOP_ENABLED ? [{ tab: 'shop', label: 'Shop', icon: 'shop' }] : [],
+  market: [{ tab: 'market', label: 'Market', icon: 'store' }],
+  neighbourhood: [{ tab: 'neighbourhood', label: 'Friends', icon: 'users' }],
 }
 
 // These screens show one pet at a time, so the switcher sits above them.

@@ -274,13 +274,13 @@ export function PostComposer({
           )}
 
           <div className="fb-tools">
-            <label className="fb-tool">
+            <label className="fb-tool fb-tool-photo">
               <Icon name="camera" size={15} /> Photo
               <input type="file" accept="image/*" hidden onChange={choosePhoto} />
             </label>
             <button
               type="button"
-              className="fb-tool"
+              className="fb-tool fb-tool-feel"
               aria-expanded={picker === 'feeling'}
               onClick={() => setPicker(picker === 'feeling' ? null : 'feeling')}
             >
@@ -288,7 +288,7 @@ export function PostComposer({
             </button>
             <button
               type="button"
-              className="fb-tool"
+              className="fb-tool fb-tool-place"
               aria-expanded={picker === 'place'}
               onClick={openPlace}
             >

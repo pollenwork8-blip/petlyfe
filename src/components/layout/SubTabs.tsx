@@ -1,7 +1,8 @@
+import { Icon, type IconName } from '../../lib/icons'
 import type { Tab } from '../../types'
 
 type SubTabsProps = {
-  items: { tab: Tab; label: string }[]
+  items: { tab: Tab; label: string; icon?: IconName }[]
   value: Tab
   onChange: (tab: Tab) => void
 }
@@ -19,6 +20,7 @@ export function SubTabs({ items, value, onChange }: SubTabsProps) {
             aria-current={on ? 'page' : undefined}
             onClick={() => onChange(item.tab)}
           >
+            {item.icon && <Icon name={item.icon} size={12} />}
             {item.label}
           </button>
         )

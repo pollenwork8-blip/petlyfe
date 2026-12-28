@@ -49,9 +49,9 @@ export function FriendsScreen({
     <div className="friends-page">
       <Segmented
         options={[
-          { value: 'timeline', label: 'Timeline' },
-          { value: 'groups', label: 'Groups' },
-          { value: 'places', label: 'Places' },
+          { value: 'timeline', label: 'Timeline', icon: 'comment' },
+          { value: 'groups', label: 'Groups', icon: 'home' },
+          { value: 'places', label: 'Places', icon: 'pin' },
         ]}
         value={view}
         onChange={changeView}

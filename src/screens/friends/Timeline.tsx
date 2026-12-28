@@ -125,7 +125,7 @@ export function FriendsTimeline({
           petPhoto={myPhoto}
           prompt={'What’s new, ' + firstName(username) + '?'}
           placeholder="Share something with everyone…"
-          audience="Everyone with an account can see this."
+          audience="Everyone can see this."
           ariaLabel="Post to the Friends timeline"
           places={placeIdeas}
           composing={composing}
@@ -143,7 +143,7 @@ export function FriendsTimeline({
             <Icon name="sparkle" size={14} />
           </span>
           <div className="fb-prompt-copy">
-            <span className="k">Writing prompt</span>
+            <span className="k">Prompt</span>
             <p>{prompt}</p>
           </div>
           <Button type="button" variant="ghost" className="fb-prompt-write" onClick={() => startPost()}>
@@ -153,8 +153,12 @@ export function FriendsTimeline({
       )}
 
       <div className="fb-feed-head">
-        <b>Latest</b>
-        <span className="note">
+        <b>
+          <Icon name="sparkle" size={14} />
+          Latest
+        </b>
+        <span className="fb-count-chip">
+          <Icon name="comment" size={11} />
           {feed.length} {feed.length === 1 ? 'post' : 'posts'}
         </span>
       </div>

@@ -1807,3 +1807,112 @@ button.shop-mock-item:active{transform:translateY(1px)}
 /* Phone reminder prompt: butter tint and a sun badge, in the brand colours. */
 .push-prompt{background:color-mix(in srgb,var(--butter) 38%,var(--card))}
 .push-prompt-ic{background:var(--sun);color:var(--brown);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brown) 18%,transparent)}
+
+/* Pet, Market and Friends visuals: the same icon tiles, tone chips and warm
+   brand gradients as Activity, with shorter copy in each screen. */
+.seg button{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.seg button .ic{flex:none}
+.seg.tabs{gap:1px;padding:3px}
+.seg.tabs button{min-height:36px;padding:6px 3px;gap:3px;font-size:11px;letter-spacing:-.01em;white-space:nowrap;min-width:0}
+.friends-page .seg button{gap:5px}
+
+/* Pet profile: warm hero, tone tags, an icon on the next step, and icon facts. */
+.profile-hero{background:linear-gradient(160deg,color-mix(in srgb,var(--mint) 52%,var(--card)),var(--card) 58%)}
+.profile-tag{align-items:center;gap:5px}
+.profile-tag .ic{flex:none;opacity:.9}
+.profile-tag.gender{background:var(--butter);color:var(--brown)}
+.profile-tag.breed{background:var(--acc-soft);color:var(--acc)}
+.profile-tag.breed .k{color:color-mix(in srgb,var(--acc) 72%,var(--ink))}
+.profile-photo-link{display:inline-flex;align-items:center;gap:5px}
+.next-step{background:linear-gradient(165deg,color-mix(in srgb,var(--butter) 34%,var(--card)),var(--card) 56%)}
+.next-label{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.next-ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--butter);color:var(--brown);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brown) 14%,transparent)}
+.next-meter i{background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--sun) 70%,var(--acc)))}
+.next-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.next-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:var(--field);color:var(--mute);font-size:10px;font-weight:750;line-height:1.3}
+.next-chip .ic{flex:none}
+.next-chip.done{background:var(--acc-soft);color:var(--acc)}
+.profile-more-chips{margin-top:8px;padding-top:8px}
+.fact{align-items:center}
+.fact-label{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.fact-ic{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:var(--field);color:var(--mute)}
+.fact-ic.age{background:var(--butter);color:var(--brown)}
+.fact-ic.bday{background:var(--blush);color:var(--tap-meds)}
+.fact-ic.home{background:var(--acc-soft);color:var(--acc)}
+.fact-ic.chip{background:var(--acc-soft);color:var(--acc)}
+
+/* Friends: icon tabs, tone chips for likes and comments, warm avatars. */
+.friends-page .fb-composer{background:linear-gradient(170deg,color-mix(in srgb,var(--mint) 30%,var(--card)),var(--card) 46%)}
+.fb-write{background:color-mix(in srgb,var(--butter) 36%,var(--card))}
+.fb-write:hover{background:var(--butter);color:var(--brown)}
+.fb-av{background:linear-gradient(140deg,var(--butter),var(--blush));color:var(--brown);box-shadow:0 0 0 2px var(--card),0 0 0 3.5px color-mix(in srgb,var(--brown) 24%,transparent)}
+.fb-av.sm{box-shadow:0 0 0 1.5px var(--card),0 0 0 2.5px color-mix(in srgb,var(--brown) 24%,transparent)}
+.fb-feed-head b,.fb-section-head b{display:inline-flex;align-items:center;gap:6px}
+.fb-feed-head b .ic,.fb-section-head b .ic{flex:none;color:var(--brown)}
+.fb-count-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;background:var(--butter);color:var(--brown);font-size:10.5px;font-weight:750;line-height:1.4}
+.fb-count-chip .ic{flex:none}
+.fb-tool.fb-tool-photo,.fb-tool.fb-tool-photo:hover{background:var(--butter);color:var(--brown)}
+.fb-tool.fb-tool-feel,.fb-tool.fb-tool-feel:hover{background:var(--blush);color:var(--tap-meds)}
+.fb-tool.fb-tool-place,.fb-tool.fb-tool-place:hover{background:var(--acc-soft);color:var(--acc)}
+.fb-tool[aria-expanded="true"],.fb-tool.fb-tool-photo[aria-expanded="true"],.fb-tool.fb-tool-feel[aria-expanded="true"],.fb-tool.fb-tool-place[aria-expanded="true"]{background:var(--acc);color:var(--acc-ink)}
+.fb-post-tag.feel{background:var(--blush);color:var(--tap-meds)}
+.fb-stats{justify-content:flex-start;gap:6px}
+.fb-stat-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 6px;border-radius:999px;background:var(--field);color:var(--mute);font-size:10.5px;font-weight:800;line-height:1.4;font-variant-numeric:tabular-nums}
+.fb-stat-chip .ic{flex:none}
+.fb-stat-chip.likes{background:var(--blush);color:var(--tap-meds)}
+.fb-stat-chip.comments{background:var(--acc-soft);color:var(--acc)}
+.fb-actions button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.fb-actions button.fb-act-like:not(.on):hover{background:var(--blush);color:var(--tap-meds)}
+.fb-actions button.fb-act-like.on{background:var(--blush);color:var(--tap-meds)}
+.fb-actions button.fb-act-comment:hover{background:var(--acc-soft);color:var(--acc)}
+.fb-group-av{background:linear-gradient(140deg,var(--butter),var(--blush));color:var(--brown)}
+.fb-group-av.lg{background:var(--acc);color:var(--acc-ink)}
+.hello-card{background:linear-gradient(150deg,color-mix(in srgb,var(--butter) 72%,var(--card)),color-mix(in srgb,var(--blush) 44%,var(--card)))}
+
+/* Upcoming events: a calendar tile per event and a butter date pill. */
+.ev-head{margin-top:14px}
+.ev-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.ev-row:first-child{border-top:0;padding-top:2px}
+.ev-ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:11px;background:var(--blush);color:var(--tap-meds)}
+.ev-copy{flex:1;min-width:0}
+.ev-copy b{display:block;font-size:13.5px;font-weight:750;line-height:1.3}
+.ev-copy span{display:block;margin-top:1px;font-size:11px;font-weight:600;color:var(--mute);line-height:1.35}
+.ev-date{flex:none;padding:3px 9px;border-radius:999px;background:var(--butter);color:var(--brown);font-size:10.5px;font-weight:800;line-height:1.35;white-space:nowrap}
+
+/* Places: tinted cards, kind icons and tone chips in the detail panel. */
+.feed-places-all{display:inline-flex;align-items:center;gap:4px;margin-top:0}
+.place-card{background:linear-gradient(175deg,color-mix(in srgb,var(--mint) 34%,var(--card)),var(--card) 46%)}
+.place-dist{display:inline-flex;align-items:center;gap:3px;background:var(--butter);color:var(--brown)}
+.place-card .place-sub{display:flex;align-items:center;gap:3px}
+.place-card .place-sub .ic{flex:none;color:var(--brown);opacity:.85}
+.place-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.place-tag{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 7px;border-radius:999px;font-size:10.5px;font-weight:750;line-height:1.35}
+.place-tag .ic{flex:none}
+.place-tag.park{background:var(--acc-soft);color:var(--acc)}
+.place-tag.food{background:var(--blush);color:var(--tap-meds)}
+.place-tag.dist{background:var(--butter);color:var(--brown)}
+
+/* Market: warm brand hero, tone stat tiles, tinted cards and icon tags. */
+.market-cover-body{background:linear-gradient(135deg,var(--butter) 0%,var(--blush) 58%,color-mix(in srgb,var(--sun) 40%,var(--blush)) 100%);color:var(--ink)}
+.market-eyebrow{color:var(--brown);opacity:1}
+.market-page .market-eyebrow::before{background:var(--brown)}
+.market-where{background:color-mix(in srgb,var(--card) 78%,transparent);color:var(--brown);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brown) 16%,transparent)}
+.market-where svg{opacity:.9}
+.market-stat{display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 4px;border-radius:999px;background:color-mix(in srgb,var(--card) 84%,transparent);color:var(--brown);font-size:10.5px;font-weight:750;line-height:1.35;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brown) 14%,transparent)}
+.market-stat-ic{flex:none;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:var(--butter);color:var(--brown)}
+.market-stat b{font-size:12px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.market-cover .market-cta{background:var(--acc);color:var(--acc-ink);box-shadow:0 8px 18px -12px rgba(8,35,25,.6)}
+.market-cover .market-cta .ic{color:var(--sun)}
+.market-provider-card{background:linear-gradient(172deg,color-mix(in srgb,var(--mint) 44%,var(--card)),var(--card) 44%);box-shadow:inset 0 0 0 1px var(--line),0 1px 2px rgba(20,30,20,.04)}
+.market-provider-card.is-pick{background:linear-gradient(172deg,color-mix(in srgb,var(--butter) 52%,var(--card)),var(--card) 44%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brown) 16%,var(--line)),0 1px 2px rgba(20,30,20,.04)}
+.market-provider-sub{gap:4px;margin-top:2px;align-self:flex-start;padding:2px 8px 2px 6px;border-radius:999px;background:color-mix(in srgb,var(--card) 80%,transparent);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.market-provider-sub .ic{color:var(--brown)}
+.market-page .market-facts-line .tag{display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--mint) 70%,var(--card));color:var(--acc);font-weight:700;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 16%,transparent)}
+.market-page .market-facts-line .tag .ic{flex:none}
+.market-provider-card.is-pick .market-facts-line .tag{background:color-mix(in srgb,var(--butter) 74%,var(--card));color:var(--brown);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brown) 16%,transparent)}
+.market-profile-facts .k.with-ic{align-items:center;gap:5px}
+.market-listing-link .btn{background:var(--butter);color:var(--brown)}
+@media (max-width:380px){
+.seg.tabs button{font-size:10.5px;gap:2px;padding:6px 2px}
+.seg.tabs button .ic{width:10px;height:10px}
+}

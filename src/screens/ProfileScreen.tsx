@@ -296,36 +296,41 @@ export function ProfileScreen({
   const steps = [
     {
       done: Boolean(pet.photo?.data),
+      icon: 'camera' as const,
       title: 'Add ' + name + '’s photo',
-      note: 'A photo helps you spot ' + name + ' on the ID card and lost-pet poster.',
+      note: 'Shows on the ID card and lost-pet poster.',
       action: 'Add photo',
       run: () => photoInput.current?.click(),
     },
     {
       done: Boolean(pet.birthday),
+      icon: 'cake' as const,
       title: 'Add ' + name + '’s birthday',
-      note: 'We use it to show ' + name + '’s age and count down to the big day.',
+      note: 'Sets ' + name + '’s age and birthday countdown.',
       action: 'Add birthday',
       run: startEditing,
     },
     {
       done: Boolean(pet.microchip?.trim()),
+      icon: 'chip' as const,
       title: 'Add ' + name + '’s microchip number',
-      note: 'It goes on the ID card and helps if ' + name + ' gets lost.',
+      note: 'Goes on the ID card. Helps if ' + name + ' gets lost.',
       action: 'Add microchip',
       run: startEditing,
     },
     {
       done: state.vax.length > 0,
+      icon: 'syringe' as const,
       title: 'Add ' + name + '’s first vaccine',
-      note: 'Keep each shot and its next due date in one place.',
+      note: 'Keep each shot and the next due date.',
       action: 'Add vaccine',
       run: () => onOpenTab('vax'),
     },
     {
       done: state.files.length > 0,
+      icon: 'file' as const,
       title: 'Add a document for ' + name,
-      note: 'Keep insurance, pedigree or adoption papers ready when you need them.',
+      note: 'Insurance, pedigree or adoption papers, ready to share.',
       action: 'Add document',
       run: () => onOpenTab('files'),
     },
@@ -358,13 +363,15 @@ export function ProfileScreen({
         {(pet.gender || pet.breed) && (
           <div className="profile-tags">
             {pet.gender && (
-              <span className="profile-tag">
+              <span className="profile-tag gender">
+                <Icon name="user" size={12} />
                 <span className="k">Gender</span>
                 <b>{pet.gender}</b>
               </span>
             )}
             {pet.breed && (
-              <span className="profile-tag">
+              <span className="profile-tag breed">
+                <Icon name="paw" size={12} />
                 <span className="k">Breed</span>
                 <b>{pet.breed}</b>
               </span>
@@ -372,24 +379,26 @@ export function ProfileScreen({
           </div>
         )}
         <div>
-          <button type="button" className="link-btn" onClick={() => photoInput.current?.click()}>
+          <button type="button" className="link-btn profile-photo-link" onClick={() => photoInput.current?.click()}>
+            <Icon name="camera" size={13} />
             {pet.photo ? 'Change photo' : 'Add photo'}
           </button>
         </div>
       </Card>
       <Card className="next-step">
         <div className="next-head">
-          <span className="k">{nextStep ? 'Next best step' : 'All set'}</span>
+          <span className="next-label">
+            <span className="next-ic" aria-hidden="true">
+              <Icon name={nextStep ? nextStep.icon : 'check'} size={15} />
+            </span>
+            <span className="k">{nextStep ? 'Next step' : 'All set'}</span>
+          </span>
           <span className="next-ready">{readiness}% ready</span>
         </div>
         <div className="next-title">
           {nextStep ? nextStep.title : name + '’s profile is ready'}
         </div>
-        <Note>
-          {nextStep
-            ? nextStep.note
-            : 'All ' + steps.length + ' steps are done. Keep care going in Today’s log.'}
-        </Note>
+        <Note>{nextStep ? nextStep.note : 'All ' + steps.length + ' steps done.'}</Note>
         <div
           className="next-meter"
           role="progressbar"
@@ -400,15 +409,23 @@ export function ProfileScreen({
         >
           <i style={{ width: readiness + '%' }} />
         </div>
+        <div className="next-chips" aria-hidden="true">
+          {steps.map((step) => (
+            <span key={step.title} className={step.done ? 'next-chip done' : 'next-chip'}>
+              <Icon name={step.done ? 'check' : step.icon} size={11} />
+              {step.action.replace(/^Add /, '').replace(/^./, (letter) => letter.toUpperCase())}
+            </span>
+          ))}
+        </div>
         <div className="next-foot">
           <span>
-            {doneSteps} of {steps.length} steps done
+            {doneSteps}/{steps.length} done
           </span>
           <Button
             type="button"
             onClick={() => (nextStep ? nextStep.run() : onOpenTab('activity'))}
           >
-            {nextStep ? nextStep.action : 'Open Today’s log'}
+            {nextStep ? nextStep.action : 'Open log'}
           </Button>
         </div>
       </Card>
@@ -426,7 +443,7 @@ export function ProfileScreen({
           <Icon name="users" size={15} /> Sitter link
         </Button>
         <Button type="button" variant="ghost" onClick={addPet}>
-          Add pet
+          <Icon name="paw" size={15} /> Add pet
         </Button>
       </div>
       {sitterOpen && (
@@ -445,9 +462,12 @@ export function ProfileScreen({
           <SitterLinkPanel petId={state.active} onClose={closeSitter} highlight={sitterGuide} />
         </div>
       )}
-      <Card>
+      <Card className="profile-more">
         <div className="row">
-          <div className="k">More details</div>
+          <div className="k with-ic">
+            <Icon name="clip" size={12} />
+            More details
+          </div>
           <Button
             type="button"
             variant="ghost"
@@ -459,18 +479,32 @@ export function ProfileScreen({
           </Button>
         </div>
         {!moreOpen && (
-          <Note>Age, birthday, home, microchip, ID card, badges and billing.</Note>
+          <div className="week-foot profile-more-chips">
+            <span><Icon name="cake" size={11} /> Age</span>
+            <span><Icon name="calendar" size={11} /> Birthday</span>
+            <span><Icon name="home" size={11} /> Home</span>
+            <span><Icon name="chip" size={11} /> Chip</span>
+            <span><Icon name="clip" size={11} /> ID card</span>
+            <span><Icon name="star" size={11} /> Badges</span>
+            <span><Icon name="wallet" size={11} /> Billing</span>
+          </div>
         )}
       </Card>
       {moreOpen && (
         <div id="profile-more">
           <Card className="facts">
             <div className="fact">
-              <span className="k">Age</span>
+              <span className="fact-label">
+                <span className="fact-ic age" aria-hidden="true"><Icon name="cake" size={13} /></span>
+                <span className="k">Age</span>
+              </span>
               <span className="fact-v">{pet.birthday ? age(pet.birthday) : '—'}</span>
             </div>
             <div className="fact">
-              <span className="k">Birthday</span>
+              <span className="fact-label">
+                <span className="fact-ic bday" aria-hidden="true"><Icon name="calendar" size={13} /></span>
+                <span className="k">Birthday</span>
+              </span>
               <span className="fact-v">
                 {pet.birthday
                   ? fmt(pet.birthday) +
@@ -479,11 +513,17 @@ export function ProfileScreen({
               </span>
             </div>
             <div className="fact">
-              <span className="k">Home</span>
+              <span className="fact-label">
+                <span className="fact-ic home" aria-hidden="true"><Icon name="home" size={13} /></span>
+                <span className="k">Home</span>
+              </span>
               <span className="fact-v">{address || 'Not set'}</span>
             </div>
             <div className="fact">
-              <span className="k">Microchip</span>
+              <span className="fact-label">
+                <span className="fact-ic chip" aria-hidden="true"><Icon name="chip" size={13} /></span>
+                <span className="k">Microchip</span>
+              </span>
               <span className="fact-v">{pet.microchip || 'Not set'}</span>
             </div>
           </Card>
@@ -494,8 +534,11 @@ export function ProfileScreen({
       )}
       {deletePet && (
         <Card>
-          <div className="k">Delete this pet</div>
-          <Note>Deletes this pet’s records and files from this device.</Note>
+          <div className="k with-ic">
+            <Icon name="trash" size={12} />
+            Delete this pet
+          </div>
+          <Note>Deletes records and files from this device.</Note>
           <div style={{ marginTop: 8 }}>{deletePet}</div>
         </Card>
       )}

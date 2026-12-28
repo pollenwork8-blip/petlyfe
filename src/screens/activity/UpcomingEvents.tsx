@@ -4,6 +4,7 @@ import { Empty } from '../../components/ui/Empty'
 import { SectionTitle } from '../../components/ui/SectionTitle'
 import { Tag } from '../../components/ui/Tag'
 import { fmt } from '../../lib/format'
+import { Icon } from '../../lib/icons'
 import { upcomingEvents, useEvents } from '../../lib/events'
 
 /** Today at midnight, so an event saved for today still counts as upcoming. */
@@ -18,19 +19,20 @@ export function UpcomingEvents({ onStart }: { onStart: () => void }) {
 
   return (
     <>
-      <SectionTitle>Upcoming events</SectionTitle>
-      <Card>
+      <div className="activity-head ev-head">
+        <SectionTitle>Upcoming events</SectionTitle>
         {events.length > 0 && (
-          <div className="k">
+          <Tag>
             {events.length + (events.length === 1 ? ' event' : ' events')}
-          </div>
+          </Tag>
         )}
-
+      </div>
+      <Card>
         {events.length === 0 && (
           <Empty
-            icon="users"
+            icon="calendar"
             title="No events yet"
-            hint="Start a post in Friends while you wait for the next one."
+            hint="Start a post while you wait."
             action={
               <Button type="button" variant="ghost" onClick={onStart}>
                 Start a post
@@ -40,12 +42,15 @@ export function UpcomingEvents({ onStart }: { onStart: () => void }) {
         )}
 
         {events.map((event) => (
-          <div className="row" key={event.id} style={{ marginTop: 8 }}>
-            <span>
-              <b>{event.title}</b>
-              {event.place && <span style={{ display: 'block' }}>{event.place}</span>}
+          <div className="ev-row" key={event.id}>
+            <span className="ev-ic" aria-hidden="true">
+              <Icon name="calendar" size={14} />
             </span>
-            <Tag>{fmt(event.date)}</Tag>
+            <span className="ev-copy">
+              <b>{event.title}</b>
+              {event.place && <span>{event.place}</span>}
+            </span>
+            <span className="ev-date">{fmt(event.date)}</span>
           </div>
         ))}
       </Card>

@@ -244,9 +244,7 @@ export function Places({ initialPlaceId = null }: { initialPlaceId?: string | nu
               <div className="place-meta">
                 <span className="place-name">{selected.name}</span>
                 <span className="place-sub">
-                  {selected.town}, {selected.province} ·{' '}
-                  {selected.kind === 'park' ? 'Park' : 'Restaurant'} ·{' '}
-                  {formatDistance(selected.km)} from home
+                  {selected.town}, {selected.province}
                 </span>
               </div>
               <div className="place-tools">
@@ -269,6 +267,16 @@ export function Places({ initialPlaceId = null }: { initialPlaceId?: string | nu
                   ✕
                 </button>
               </div>
+            </div>
+            <div className="place-tags">
+              <span className={selected.kind === 'park' ? 'place-tag park' : 'place-tag food'}>
+                <Icon name={selected.kind === 'park' ? 'paw' : 'utensils'} size={11} />
+                {selected.kind === 'park' ? 'Park' : 'Restaurant'}
+              </span>
+              <span className="place-tag dist">
+                <Icon name="pin" size={11} />
+                {formatDistance(selected.km)} from home
+              </span>
             </div>
             <p className="place-sum">{selected.summary}</p>
             <div className="place-facts">

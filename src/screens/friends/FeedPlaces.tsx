@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Card } from '../../components/ui/Card'
 import { SectionTitle } from '../../components/ui/SectionTitle'
+import { Icon } from '../../lib/icons'
 import { PLACES_BY_DISTANCE } from '../../lib/petPlaces'
 import { loadPlaceBoard, usePlaceBoard } from '../../lib/placeReviews'
 import { PlaceCard } from './PlaceCard'
@@ -24,8 +25,9 @@ export function FeedPlaces({
     <>
       <div className="activity-head">
         <SectionTitle>Pet friendly places</SectionTitle>
-        <button type="button" className="link-btn" onClick={() => onOpenPlaces()}>
-          See all places
+        <button type="button" className="link-btn feed-places-all" onClick={() => onOpenPlaces()}>
+          See all
+          <Icon name="arrowRight" size={12} />
         </button>
       </div>
       <Card className="feed-places">

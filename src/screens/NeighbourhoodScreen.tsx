@@ -267,8 +267,14 @@ export function NeighbourhoodScreen({
 
         <Card>
           <div className="fb-section-head">
-            <b>Groups on PetLyfe</b>
-            <span className="note">{groups.length}</span>
+            <b>
+              <Icon name="home" size={14} />
+              Estate groups
+            </b>
+            <span className="fb-count-chip">
+              <Icon name="users" size={11} />
+              {groups.length}
+            </span>
           </div>
           {groups.length === 0 ? (
             <Empty
@@ -352,7 +358,7 @@ export function NeighbourhoodScreen({
           petPhoto={myPhoto}
           prompt={'What’s on your mind, ' + firstName(username) + '?'}
           placeholder={'Share with ' + myForum.name + '…'}
-          audience="Everyone in this group can see this."
+          audience="Members can see this."
           ariaLabel="Post to your estate group"
           places={placeIdeas}
           composing={composing}

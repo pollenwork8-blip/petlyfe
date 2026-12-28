@@ -113,7 +113,7 @@ export function PostCard({
         {(item.feeling || item.place) && (
           <div className="fb-post-tags">
             {item.feeling && (
-              <span className="fb-post-tag">
+              <span className="fb-post-tag feel">
                 {emoji && <span aria-hidden="true">{emoji}</span>}
                 {item.feeling}
               </span>
@@ -146,21 +146,26 @@ export function PostCard({
 
         {(item.likes.length > 0 || count > 0) && (
           <div className="fb-stats">
-            <span>
-              {item.likes.length > 0 && (
-                <>
-                  <Icon name="paw" size={12} /> {item.likes.length}
-                </>
-              )}
-            </span>
-            <span>{count > 0 && count + (count === 1 ? ' comment' : ' comments')}</span>
+            {item.likes.length > 0 && (
+              <span className="fb-stat-chip likes">
+                <Icon name="paw" size={12} /> {item.likes.length}
+              </span>
+            )}
+            {count > 0 && (
+              <span
+                className="fb-stat-chip comments"
+                aria-label={count + (count === 1 ? ' comment' : ' comments')}
+              >
+                <Icon name="comment" size={12} /> {count}
+              </span>
+            )}
           </div>
         )}
 
         <div className="fb-actions">
           <button
             type="button"
-            className={liked ? 'on' : undefined}
+            className={liked ? 'fb-act-like on' : 'fb-act-like'}
             aria-pressed={liked}
             onClick={() => toggleForumLike(forumId, item.id, email)}
           >
@@ -168,6 +173,7 @@ export function PostCard({
           </button>
           <button
             type="button"
+            className="fb-act-comment"
             onClick={() => document.getElementById('comment-' + item.id)?.focus()}
           >
             <Icon name="comment" size={16} /> Comment
