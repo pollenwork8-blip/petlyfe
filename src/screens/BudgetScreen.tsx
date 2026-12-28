@@ -10,8 +10,10 @@ import { useToast } from '../components/ui/Toast'
 import { formText } from '../lib/file'
 import { dleft, fmt, rand, today, ymd } from '../lib/format'
 import { Icon } from '../lib/icons'
+import { useFileSrc } from '../lib/useFileSrc'
 import { usePet } from '../store/PetStore'
-import type { Expense } from '../types'
+import type { Expense, FileData } from '../types'
+import { ReceiptSheet } from './profile/DoctorVisits'
 
 const RETAILERS = ['Checkers Sixty60', 'Petshop Science', 'Absolute Pets', 'Makro', 'Takealot']
 
@@ -44,6 +46,23 @@ const monthsBack = (iso: string, now: Date): number => {
   return Math.max(0, back)
 }
 
+/** A small preview of a receipt photo, or a file icon for a PDF. */
+function ReceiptThumb({ file }: { file: FileData }) {
+  const src = useFileSrc(file)
+  if (file && file.type.startsWith('image/')) {
+    return src ? (
+      <img className="rcpt-thumb" src={src} alt="Receipt" />
+    ) : (
+      <span className="rcpt-thumb" aria-hidden="true" />
+    )
+  }
+  return (
+    <span className="rcpt-thumb" aria-hidden="true">
+      <Icon name="file" size={17} />
+    </span>
+  )
+}
+
 export function BudgetScreen({ onOpenVisit }: { onOpenVisit: (visitId: number) => void }) {
   const { state, update } = usePet()
   const { notify } = useToast()
@@ -53,6 +72,7 @@ export function BudgetScreen({ onOpenVisit }: { onOpenVisit: (visitId: number) =
   const [amount, setAmount] = useState('')
   const [adding, setAdding] = useState(false)
   const [editingFood, setEditingFood] = useState(false)
+  const [receiptId, setReceiptId] = useState<number | null>(null)
 
   const now = new Date()
   const selected = new Date(now.getFullYear(), now.getMonth() - offset, 1)
@@ -88,6 +108,15 @@ export function BudgetScreen({ onOpenVisit }: { onOpenVisit: (visitId: number) =
     })
     .filter((entry) => entry.spent > 0)
     .sort((a, b) => b.spent - a.spent)
+
+  // Every vet visit with a receipt, newest first, so a receipt can be opened
+  // and its amount added even before it counts in Budget.
+  const receipts = state.visits
+    .filter((visit) => visit.file)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+  const receiptVisit = receiptId === null
+    ? undefined
+    : state.visits.find((visit) => visit.id === receiptId)
 
   // Manual expenses and paid vet visits share one list, newest first.
   const rows = [
@@ -387,6 +416,36 @@ export function BudgetScreen({ onOpenVisit }: { onOpenVisit: (visitId: number) =
         )}
       </Card>
 
+      <SectionTitle>Receipts</SectionTitle>
+      <Card>
+        {receipts.length === 0 ? (
+          <Note>
+            No receipts yet. Add a photo or PDF to a doctor visit under Records. Then enter the
+            amount here to add it to expenses.
+          </Note>
+        ) : (
+          <div className="rcpt-list">
+            {receipts.map((visit) => (
+              <div className="rcpt-row" key={visit.id}>
+                <ReceiptThumb file={visit.file} />
+                <span className="exp-main">
+                  <b>{visit.doctor || visit.reason || 'Vet visit'}</b>
+                  <span>
+                    {fmt(visit.date)}
+                    {typeof visit.amt === 'number' && visit.amt > 0
+                      ? ' · ' + rand(visit.amt)
+                      : ' · No amount yet'}
+                  </span>
+                </span>
+                <Button variant="ghost" type="button" onClick={() => setReceiptId(visit.id)}>
+                  View receipt
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
+
       <SectionTitle>Food restock &amp; prices</SectionTitle>
       <FormCard
         // Food is the one pet-level part of this screen; name it so a household
@@ -473,6 +532,19 @@ export function BudgetScreen({ onOpenVisit }: { onOpenVisit: (visitId: number) =
           </FormActions>
         </form>
       </FormCard>
+
+      {receiptVisit && (
+        <ReceiptSheet
+          key={receiptVisit.id}
+          visit={receiptVisit}
+          onClose={() => setReceiptId(null)}
+          onSaved={(date) => {
+            setReceiptId(null)
+            setShowAll(false)
+            setOffset(monthsBack(date, now))
+          }}
+        />
+      )}
     </>
   )
 }

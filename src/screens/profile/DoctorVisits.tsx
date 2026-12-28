@@ -1,9 +1,8 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Field, Input, Textarea } from '../../components/ui/Field'
 import { FormActions } from '../../components/ui/FormCard'
-import { ImageViewer } from '../../components/ui/ImageViewer'
 import { Note, Tag } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import { formFile, formText, readFile, readImage } from '../../lib/file'
@@ -13,24 +12,21 @@ import { useFileSrc } from '../../lib/useFileSrc'
 import { usePet } from '../../store/PetStore'
 import type { FileData, Visit } from '../../types'
 
-/** The receipt opens on screen for a photo, and in a new tab for a PDF. */
-export function VisitReceipt({ file }: { file: FileData }) {
+/** Opens the receipt: a photo in the receipt sheet, a PDF in a new tab. */
+export function VisitReceipt({ file, onView }: { file: FileData; onView: () => void }) {
   const src = useFileSrc(file)
-  const [open, setOpen] = useState(false)
 
   if (!file) return <span className="note">No receipt saved</span>
-  if (!src) return <span className="note">Opening…</span>
 
   if (file.type.startsWith('image/')) {
     return (
-      <>
-        <Button variant="ghost" type="button" onClick={() => setOpen(true)}>
-          View receipt
-        </Button>
-        <ImageViewer src={open ? src : null} alt="Visit receipt" onClose={() => setOpen(false)} />
-      </>
+      <Button variant="ghost" type="button" onClick={onView}>
+        View receipt
+      </Button>
     )
   }
+
+  if (!src) return <span className="note">Opening…</span>
 
   return (
     <a className="btn ghost" href={src} target="_blank" rel="noreferrer" download={file.name}>
@@ -46,6 +42,148 @@ function readAmount(raw: string): { ok: true; amt?: number } | { ok: false } {
   const value = Number(clean)
   if (!Number.isFinite(value) || value <= 0) return { ok: false }
   return { ok: true, amt: Math.round(value * 100) / 100 }
+}
+
+/**
+ * Shows one receipt large, with the amount, date and transaction name. Saving
+ * writes them on the visit, so the amount shows in Budget as a Vet expense.
+ */
+export function ReceiptSheet({
+  visit,
+  onClose,
+  onSaved,
+}: {
+  visit: Visit
+  onClose: () => void
+  onSaved?: (date: string) => void
+}) {
+  const { update } = usePet()
+  const { notify } = useToast()
+  const src = useFileSrc(visit.file)
+  const [amount, setAmount] = useState(visit.amt ? String(visit.amt) : '')
+  const [date, setDate] = useState(visit.date || today())
+  const [name, setName] = useState(visit.doctor || visit.reason || 'Vet visit')
+  const [busy, setBusy] = useState(false)
+  const parsed = readAmount(amount)
+  const image = Boolean(visit.file && visit.file.type.startsWith('image/'))
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.body.style.overflow = previousOverflow
+    }
+  }, [onClose])
+
+  const save = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (!parsed.ok || parsed.amt === undefined) {
+      notify('Enter an amount above zero')
+      return
+    }
+    const cleanName = name.trim() || 'Vet visit'
+    const cleanDate = date || visit.date || today()
+    setBusy(true)
+    update((draft) => {
+      const item = draft.visits.find((entry) => entry.id === visit.id)
+      if (!item) return
+      item.amt = parsed.amt
+      item.date = cleanDate
+      item.doctor = cleanName
+    })
+    setBusy(false)
+    notify(rand(parsed.amt) + ' added to expenses')
+    if (onSaved) onSaved(cleanDate)
+    else onClose()
+  }
+
+  return (
+    <div
+      className="sheet receipt-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Receipt"
+      onClick={onClose}
+    >
+      <div className="sheet-card receipt-sheet-card" onClick={(event) => event.stopPropagation()}>
+        <div className="receipt-head">
+          <b>Receipt</b>
+          <button
+            type="button"
+            className="receipt-x"
+            aria-label="Close receipt"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </div>
+        {!visit.file ? (
+          <Note>No receipt saved for this visit.</Note>
+        ) : image ? (
+          src ? (
+            <img className="receipt-img" src={src} alt="Visit receipt" />
+          ) : (
+            <Note>Opening receipt…</Note>
+          )
+        ) : src ? (
+          <a
+            className="receipt-pdf"
+            href={src}
+            target="_blank"
+            rel="noreferrer"
+            download={visit.file.name}
+          >
+            Open receipt ({visit.file.name})
+          </a>
+        ) : (
+          <Note>Opening receipt…</Note>
+        )}
+        <form onSubmit={save} style={{ marginTop: 10 }}>
+          <div className="grid">
+            <Field label="Amount (R)">
+              <Input
+                name="amount"
+                type="number"
+                step="0.01"
+                min="0"
+                inputMode="decimal"
+                placeholder="0.00"
+                value={amount}
+                onChange={(event) => setAmount(event.target.value)}
+              />
+            </Field>
+            <Field label="Date">
+              <Input
+                name="date"
+                type="date"
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+              />
+            </Field>
+          </div>
+          <Field label="Transaction name">
+            <Input
+              name="name"
+              value={name}
+              placeholder="Vet visit"
+              onChange={(event) => setName(event.target.value)}
+            />
+          </Field>
+          <Note>The amount is saved as a Vet expense in Budget with this date and name.</Note>
+          <FormActions onCancel={onClose}>
+            <Button type="submit" disabled={busy || !parsed.ok || parsed.amt === undefined}>
+              {busy ? 'Saving…' : 'Save to expenses'}
+            </Button>
+          </FormActions>
+        </form>
+      </div>
+    </div>
+  )
 }
 
 /** Reads a receipt as a photo or a PDF, with the same checks on add and edit. */
@@ -73,6 +211,7 @@ export function VisitCard({ visit, onDelete }: { visit: Visit; onDelete?: () => 
   const { notify } = useToast()
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [receiptOpen, setReceiptOpen] = useState(false)
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -182,7 +321,7 @@ export function VisitCard({ visit, onDelete }: { visit: Visit; onDelete?: () => 
         )}
       </div>
       <div className="row" style={{ marginTop: 8 }}>
-        <VisitReceipt file={visit.file} />
+        <VisitReceipt file={visit.file} onView={() => setReceiptOpen(true)} />
         <span className="visit-actions">
           <Button variant="ghost" type="button" onClick={() => setEditing(true)}>
             Edit
@@ -194,6 +333,9 @@ export function VisitCard({ visit, onDelete }: { visit: Visit; onDelete?: () => 
           )}
         </span>
       </div>
+      {receiptOpen && (
+        <ReceiptSheet key={visit.id} visit={visit} onClose={() => setReceiptOpen(false)} />
+      )}
     </Card>
   )
 }
