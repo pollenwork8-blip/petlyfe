@@ -537,7 +537,7 @@ export function joinForum(forumId: string, member: NewMember): ForumResult {
 }
 
 /** A member's display name follows their handle — including everything they posted. */
-export function renameForumMember(_forumId: string, _email: string, name: string): void {
+export function renameMember(name: string): void {
   const me = state.userId
   if (!me) return
   patchForums((forums) =>

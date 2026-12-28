@@ -1947,3 +1947,12 @@ button.shop-mock-item:active{transform:translateY(1px)}
 .founding-sample .fb-at{font-size:12px}
 .founding-card .btn{width:100%;margin-top:14px}
 .founding-card .founding-close{width:100%;margin-top:8px}
+
+/* Account: change the Pet Friends username in place. */
+.acct-rename{margin-top:10px}
+.acct-rename-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acct-rename-actions button{min-height:40px;padding:9px 14px;font-size:12.5px}
+.acct-rename .note{display:block;margin-top:8px}
+.acct-rename-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;margin-top:10px}
+.acct-rename-row .note{margin:0}
+.acct-rename-row button{flex:none;padding:8px 12px;font-size:12px}

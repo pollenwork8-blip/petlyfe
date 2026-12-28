@@ -139,6 +139,25 @@ export async function claimHandle(username: string): Promise<HandleResult | 'fai
   }
 }
 
+/** What the database said when this account offered a new handle. */
+export type ChangeHandleResult = 'changed' | 'taken' | 'invalid' | 'missing' | 'signed-out'
+
+/**
+ * Change this account's handle. The account decides, so the new handle cannot
+ * belong to anyone else, and the old username becomes free for others.
+ */
+export async function changeHandle(
+  username: string,
+): Promise<ChangeHandleResult | 'failed'> {
+  try {
+    const { data, error } = await supabase.rpc('change_handle', { p_username: username })
+    if (error) return 'failed'
+    return data as ChangeHandleResult
+  } catch {
+    return 'failed'
+  }
+}
+
 /**
  * The handle this account already owns, read from the account. A handle stays
  * on the account after it is claimed, so a new device without Care can get it

@@ -21,6 +21,7 @@ import { haptic, setHapticsEnabled } from '../lib/haptics'
 import { petName } from '../lib/pet'
 import { usePlan } from '../lib/plus'
 import { clearDeviceData } from '../lib/storage'
+import { normalizeUsername, USERNAME_HINT } from '../lib/username'
 import { usePet } from '../store/PetStore'
 import type { Address, Theme } from '../types'
 import { BackupCard } from './account/BackupCard'
@@ -70,7 +71,7 @@ export function AccountScreen({
   target,
   onTargetDone,
 }: AccountScreenProps) {
-  const { state, session, update, signOut, resetAccountOnline } = usePet()
+  const { state, session, update, signOut, resetAccountOnline, changeUsername } = usePet()
   const { notify } = useToast()
   const plan = usePlan()
   const care = plan.ready && plan.active
@@ -81,6 +82,10 @@ export function AccountScreen({
   const [resettingOnline, setResettingOnline] = useState(false)
   const [cloud, setCloud] = useState(false)
   const [address, setAddress] = useState<Address>(state.acct.address)
+  const [renaming, setRenaming] = useState(false)
+  const [nameDraft, setNameDraft] = useState('')
+  const [nameError, setNameError] = useState<string | null>(null)
+  const [nameSaving, setNameSaving] = useState(false)
 
   useEffect(() => {
     let live = true
@@ -114,6 +119,38 @@ export function AccountScreen({
   const openEdit = () => {
     setAddress(account.address)
     setEditing(true)
+  }
+
+  const openRename = () => {
+    setNameDraft(account.username)
+    setNameError(null)
+    setRenaming(true)
+  }
+
+  const saveUsername = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    if (normalizeUsername(nameDraft) === account.username) {
+      setRenaming(false)
+      return
+    }
+    setNameSaving(true)
+    const result = await changeUsername(nameDraft)
+    setNameSaving(false)
+    if (!result.ok) {
+      setNameError(
+        result.reason === 'taken'
+          ? 'That username is already taken.'
+          : result.reason === 'offline'
+            ? 'Connect to the internet to change your username.'
+            : result.reason === 'missing'
+              ? 'Choose a username in Friends first, then change it here.'
+              : 'That username isn’t valid — check the rules below.',
+      )
+      return
+    }
+    setRenaming(false)
+    setNameError(null)
+    notify('Username changed to @' + result.username)
   }
 
   const save = (event: FormEvent<HTMLFormElement>) => {
@@ -193,7 +230,58 @@ export function AccountScreen({
             </span>
           </div>
         </div>
-        {account.username ? <Note>Usernames are permanent.</Note> : null}
+        {account.username ? (
+          renaming ? (
+            <form className="acct-rename" onSubmit={saveUsername}>
+              <div className="fb-handle">
+                <span>@</span>
+                <input
+                  value={nameDraft}
+                  onChange={(event) => {
+                    setNameDraft(event.target.value.replace(/[^a-zA-Z0-9_]/g, '').slice(0, 20))
+                    setNameError(null)
+                  }}
+                  placeholder="biscuits_dad"
+                  aria-label="New Pet Friends username"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  maxLength={20}
+                  autoFocus
+                />
+              </div>
+              {nameError && (
+                <p className="fb-error" role="alert">
+                  {nameError}
+                </p>
+              )}
+              <div className="acct-rename-actions">
+                <Button
+                  variant="ghost"
+                  type="button"
+                  disabled={nameSaving}
+                  onClick={() => setRenaming(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={normalizeUsername(nameDraft).length < 3 || nameSaving}
+                >
+                  {nameSaving ? 'Saving…' : 'Save username'}
+                </Button>
+              </div>
+              <Note>{USERNAME_HINT} Your old username becomes free for others.</Note>
+            </form>
+          ) : (
+            <div className="acct-rename-row">
+              <Note>Your username shows on your posts and comments.</Note>
+              <Button variant="ghost" type="button" onClick={openRename}>
+                Change username
+              </Button>
+            </div>
+          )
+        ) : null}
       </Card>
 
       <div id="account-details" className="jump-target">

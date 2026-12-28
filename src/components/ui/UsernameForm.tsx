@@ -13,7 +13,7 @@ type UsernameFormProps = {
   onClaimed?: (username: string) => void
 }
 
-/** Claim the once-only Pet Friends handle, in place, without leaving the screen. */
+/** Claim the first Pet Friends handle, in place, without leaving the screen. */
 export function UsernameForm({ intro, onClaimed }: UsernameFormProps) {
   const { claimUsername } = usePet()
   const { notify } = useToast()
@@ -31,7 +31,7 @@ export function UsernameForm({ intro, onClaimed }: UsernameFormProps) {
         result.reason === 'taken'
           ? 'That username is already taken.'
           : result.reason === 'locked'
-            ? 'Your username is already set and can’t be changed.'
+            ? 'Your username is already set. Open Account to change it.'
             : result.reason === 'offline'
               ? 'Connect to the internet to reserve this username on every device.'
               : 'That username isn’t valid — check the rules below.',
@@ -39,11 +39,7 @@ export function UsernameForm({ intro, onClaimed }: UsernameFormProps) {
       return
     }
     onClaimed?.(result.username)
-    notify(
-      result.restored
-        ? 'Username restored — it can’t be changed'
-        : 'Username saved — it can’t be changed',
-    )
+    notify(result.restored ? 'Username restored — change it in Account if you like' : 'Username saved')
   }
 
   return (

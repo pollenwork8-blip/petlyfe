@@ -14,7 +14,7 @@ import {
   findForumOf,
   joinForum,
   leaveForum,
-  renameForumMember,
+  renameMember,
   useCommunity,
   visiblePosts,
 } from '../lib/community'
@@ -195,7 +195,7 @@ export function NeighbourhoodScreen({
     <UsernameForm
       onClaimed={(claimed) => {
         // Members are shown by their handle from now on, including past posts.
-        if (myForum) renameForumMember(myForum.id, email, claimed)
+        renameMember(claimed)
       }}
     />
   )

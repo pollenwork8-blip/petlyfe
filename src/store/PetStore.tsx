@@ -19,6 +19,7 @@ import {
 } from '../lib/auth'
 import {
   cancelQueuedPush,
+  changeHandle,
   claimHandle,
   fetchHandle,
   flushPush,
@@ -29,7 +30,7 @@ import {
   resetCloudData,
   type CloudCopy,
 } from '../lib/cloud'
-import { loadCommunity } from '../lib/community'
+import { loadCommunity, renameMember } from '../lib/community'
 import { today } from '../lib/format'
 import { refreshPlan, usePlan } from '../lib/plus'
 import { mergeSitterTicks, type SitterTick } from '../lib/sitter'
@@ -53,6 +54,10 @@ import {
 type ClaimResult =
   | { ok: true; username: string; restored?: boolean }
   | { ok: false; reason: 'invalid' | 'taken' | 'locked' | 'offline' }
+
+type RenameResult =
+  | { ok: true; username: string }
+  | { ok: false; reason: 'invalid' | 'taken' | 'offline' | 'missing' }
 
 /**
  * How the newest save stands with the account: still going up, in the account,
@@ -158,8 +163,10 @@ type PetStore = {
    * Supabase, making the local account if this device has never held it.
    */
   openCloud: (credential?: { salt: string; hash: string; name?: string }) => Promise<boolean>
-  /** Pet Friends handles are claimed once, at the account; there is no release. */
+  /** Reserve the first Pet Friends handle at the account. */
   claimUsername: (username: string) => Promise<ClaimResult>
+  /** Change the Pet Friends handle at the account; old posts follow the new one. */
+  changeUsername: (username: string) => Promise<RenameResult>
   /** Show one of the account's other pets. */
   switchPet: (id: string) => void
   /** Add a blank pet and switch to it, ready to be filled in. */
@@ -418,9 +425,10 @@ export function PetProvider({ children }: { children: ReactNode }) {
       const { users, ...data } = next
       current.users = users
       if (session) {
-        // A handle is claimed once: every later save keeps the stored one.
-        const claimed = current.data[session]?.acct.username
-        if (claimed) data.acct = { ...data.acct, username: claimed }
+        // A saved handle stays unless a change replaced it: an empty or invalid
+        // username in the new state must never wipe the one this device holds.
+        const kept = current.data[session]?.acct.username
+        if (kept && !data.acct.username) data.acct = { ...data.acct, username: kept }
         current.data[session] = storedUserData(data)
         const at = new Date().toISOString()
         markSaved(current, session, at)
@@ -658,6 +666,33 @@ export function PetProvider({ children }: { children: ReactNode }) {
     [session, update],
   )
 
+  const changeUsername = useCallback(
+    async (raw: string): Promise<RenameResult> => {
+      const current = store.current as Stored
+      const mine = session ? current.data[session] : undefined
+      if (!mine) return { ok: false, reason: 'invalid' }
+      if (!mine.acct.username) return { ok: false, reason: 'missing' }
+      const username = normalizeUsername(raw)
+      if (!USERNAME_PATTERN.test(username)) return { ok: false, reason: 'invalid' }
+      if (username === mine.acct.username) return { ok: true, username }
+
+      // The account decides, so nobody else can hold the new handle at the same
+      // time, and the old username is freed for others in the same step.
+      const changed = await changeHandle(username)
+      if (changed === 'failed' || changed === 'signed-out') return { ok: false, reason: 'offline' }
+      if (changed === 'missing') return { ok: false, reason: 'missing' }
+      if (changed !== 'changed') return { ok: false, reason: changed }
+
+      update((draft) => {
+        draft.acct.username = username
+      })
+      // Past posts, comments and group memberships follow the new handle.
+      renameMember(username)
+      return { ok: true, username }
+    },
+    [session, update],
+  )
+
   // A handle stays on the account. Without Care there is no cloud copy to bring
   // it back, so a new device reads its handle from the account and keeps it on
   // this phone. With Care, cloud sync already brings the handle back.
@@ -722,6 +757,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
       resetAccountOnline,
       openCloud,
       claimUsername,
+      changeUsername,
       switchPet,
       addPet,
     }),
@@ -739,6 +775,7 @@ export function PetProvider({ children }: { children: ReactNode }) {
       resetAccountOnline,
       openCloud,
       claimUsername,
+      changeUsername,
       switchPet,
       addPet,
     ],
