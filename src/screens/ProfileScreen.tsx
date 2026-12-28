@@ -1,10 +1,11 @@
-import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Field, Input } from '../components/ui/Field'
 import { BreedPicker } from '../components/ui/BreedPicker'
 import { IdCard } from '../components/ui/IdCard'
 import { Note } from '../components/ui/Tag'
+import { TipGuide } from '../components/ui/TipGuide'
 import { PetAvatar } from '../components/ui/PetAvatar'
 import { PetIcon } from '../components/ui/PetIcon'
 import { PET_TYPES, petTypeOf } from '../lib/petTypes'
@@ -17,6 +18,7 @@ import { formatAddress } from '../lib/address'
 import { hasPetProfile, petName } from '../lib/pet'
 import type { FlatRecord } from '../lib/records'
 import { loadPet } from '../lib/storage'
+import { TIP_GUIDE, useDismissedTips, type TipId } from '../lib/tips'
 import { usePet } from '../store/PetStore'
 import type { FileData, Tab } from '../types'
 import { BillingCard } from './account/BillingCard'
@@ -30,8 +32,8 @@ const GENDERS = ['Female', 'Male']
 type ProfileScreenProps = {
   onOpenLostAlert: () => void
   onOpenTab: (tab: Tab) => void
-  /** Open Activity on its Weekly plan slide. */
-  onOpenPlan: () => void
+  /** Open the screen for a home tip, with the tip shown there as a guide. */
+  onOpenTip: (id: TipId) => void
   /** Open the full Billing section in Account. */
   onOpenBilling: () => void
   /** Open the screen for a due row on the Today card. */
@@ -41,17 +43,19 @@ type ProfileScreenProps = {
 export function ProfileScreen({
   onOpenLostAlert,
   onOpenTab,
-  onOpenPlan,
+  onOpenTip,
   onOpenBilling,
   onOpenRecord,
 }: ProfileScreenProps) {
-  const { state, update, addPet } = usePet()
+  const { state, update, addPet, session } = usePet()
   const { notify } = useToast()
   const pet = state.pet
   const address = formatAddress(state.acct.address)
   const ready = hasPetProfile(pet)
   const [editing, setEditing] = useState(false)
   const [sitterOpen, setSitterOpen] = useState(false)
+  const [sitterGuide, setSitterGuide] = useState(false)
+  const [dismissed, dismissTip] = useDismissedTips(session)
   const [moreOpen, setMoreOpen] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [photo, setPhoto] = useState<FileData>(pet.photo ?? null)
@@ -72,7 +76,8 @@ export function ProfileScreen({
     }
   }
 
-  const openSitter = () => {
+  const openSitter = (guide = false) => {
+    setSitterGuide(guide)
     setSitterOpen(true)
     window.setTimeout(() => {
       document
@@ -80,6 +85,19 @@ export function ProfileScreen({
         ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     }, 60)
   }
+
+  const closeSitter = () => {
+    setSitterOpen(false)
+    setSitterGuide(false)
+  }
+
+  // A made or found link finishes the sitter tip, so the guide and the home tip go.
+  useEffect(() => {
+    if (sitterGuide && state.pet.sitterLinkMade) {
+      setSitterGuide(false)
+      dismissTip('sitter')
+    }
+  }, [dismissTip, sitterGuide, state.pet.sitterLinkMade])
 
   const startEditing = () => {
     setPhoto(pet.photo ?? null)
@@ -319,7 +337,11 @@ export function ProfileScreen({
   return (
     <>
       <TodayCard onOpen={onOpenTab} onOpenRecord={onOpenRecord} />
-      <HomeTip onOpenTab={onOpenTab} onOpenPlan={onOpenPlan} onOpenSitter={openSitter} />
+      <HomeTip
+        dismissed={dismissed}
+        onDismiss={dismissTip}
+        onOpen={(id) => (id === 'sitter' ? openSitter(true) : onOpenTip(id))}
+      />
       <Card className="big profile-hero">
         <button
           type="button"
@@ -399,7 +421,7 @@ export function ProfileScreen({
           type="button"
           variant="ghost"
           aria-expanded={sitterOpen}
-          onClick={() => setSitterOpen((open) => !open)}
+          onClick={() => (sitterOpen ? closeSitter() : openSitter())}
         >
           <Icon name="users" size={15} /> Sitter link
         </Button>
@@ -409,7 +431,18 @@ export function ProfileScreen({
       </div>
       {sitterOpen && (
         <div id="sitter-link-panel">
-          <SitterLinkPanel petId={state.active} onClose={() => setSitterOpen(false)} />
+          {sitterGuide && (
+            <TipGuide
+              icon="users"
+              title={TIP_GUIDE.sitter.title}
+              note={TIP_GUIDE.sitter.note}
+              onClose={() => {
+                setSitterGuide(false)
+                dismissTip('sitter')
+              }}
+            />
+          )}
+          <SitterLinkPanel petId={state.active} onClose={closeSitter} highlight={sitterGuide} />
         </div>
       )}
       <Card>

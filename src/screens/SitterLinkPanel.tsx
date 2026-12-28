@@ -17,13 +17,18 @@ import {
 } from '../lib/sitter'
 import { usePet } from '../store/PetStore'
 
-type SitterLinkPanelProps = { petId: string; onClose: () => void }
+type SitterLinkPanelProps = {
+  petId: string
+  onClose: () => void
+  /** Ring the panel while its tip guide is open. */
+  highlight?: boolean
+}
 
 /**
  * The owner's panel for one private care link. It makes the link, sends it on
  * WhatsApp or copies it, and stops it at any time.
  */
-export function SitterLinkPanel({ petId, onClose }: SitterLinkPanelProps) {
+export function SitterLinkPanel({ petId, onClose, highlight = false }: SitterLinkPanelProps) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const name = state.pet.name.trim()
@@ -115,7 +120,7 @@ export function SitterLinkPanel({ petId, onClose }: SitterLinkPanelProps) {
   }
 
   return (
-    <Card className="sitter-link">
+    <Card className={highlight ? 'sitter-link tip-target' : 'sitter-link'}>
       <div className="row">
         <div className="k">Sitter link</div>
         <Button type="button" variant="ghost" onClick={onClose}>

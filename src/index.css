@@ -813,6 +813,8 @@ a.btn:hover{filter:brightness(.97)}
 .cal-items{margin-top:7px;padding-top:7px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
 .cal-item{display:flex;align-items:center;gap:7px;font-size:11.5px}
 .cal-item>span{flex:1;min-width:0}
+.cal-del{flex:none;width:28px;height:28px;padding:0;border-radius:50%;background:none;color:var(--mute);box-shadow:none;display:grid;place-items:center}
+.cal-del:hover{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger)}
 .cal-add{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .cal-add-btn{flex:1 1 auto;min-height:34px;padding:6px 10px;border-radius:999px;background:var(--acc-soft);color:var(--acc);font-size:11px;font-weight:750;white-space:nowrap}
 .cal-add-btn:hover{filter:none;background:var(--field)}
@@ -1661,6 +1663,8 @@ button.shop-mock-item:active{transform:translateY(1px)}
 .rem-share{flex:none;width:36px;height:36px;min-height:36px;padding:0;border-radius:50%}
 .rem-share.with-text{width:auto;min-height:38px;padding:0 12px;border-radius:var(--radius-sm);gap:6px;font-size:12px}
 .rem-actions{display:flex;align-items:center;gap:6px;flex:none}
+.rem-del{flex:none;width:34px;height:34px;padding:0;border-radius:50%;background:none;color:var(--mute);box-shadow:none;display:grid;place-items:center}
+.rem-del:hover{background:color-mix(in srgb,var(--danger) 12%,transparent);color:var(--danger)}
 .rem-name{min-width:0;overflow-wrap:anywhere}
 .today-row-share{gap:8px}
 .today-row-main{flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font-weight:600;text-align:left;cursor:pointer;box-shadow:none}
@@ -1694,3 +1698,112 @@ button.shop-mock-item:active{transform:translateY(1px)}
 .tip-copy p{margin:5px 0 0;font-size:12px;font-weight:600;color:var(--mute);line-height:1.45}
 .tip-x{flex:none;border:0;background:none;color:var(--mute);font-size:20px;line-height:1;padding:0 2px;cursor:pointer}
 .tip-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px}
+/* The tip carried to the screen it opens, so it still guides after the tap. */
+.tip-guide-wrap{margin-top:12px}
+.tip-guide{margin-top:0;box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent),var(--shadow),inset 0 0 0 1px var(--card-edge)}
+.tip-target{box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 55%,transparent),var(--shadow),inset 0 0 0 1px var(--card-edge)}
+#sitter-link-panel{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 124px)}
+
+/* Activity visuals: care tones, icon tiles, charts and brand colour. Each care
+   kind keeps one tone across the log, plan, recap and Today card. */
+.tone-feed{--tone-bg:var(--butter);--tone-ink:var(--tap-feed)}
+.tone-meds{--tone-bg:var(--blush);--tone-ink:var(--tap-meds)}
+.tone-walk{--tone-bg:var(--acc-soft);--tone-ink:var(--tap-walk)}
+.tone-other{--tone-bg:var(--acc-soft);--tone-ink:var(--acc)}
+.tone-over{--tone-bg:color-mix(in srgb,var(--danger) 14%,var(--card));--tone-ink:var(--danger)}
+
+/* Today's log tabs carry an icon with the label. */
+.log-tab{display:inline-flex;align-items:center;gap:5px;padding:7px 12px}
+.log-tab .ic{flex:none}
+
+/* Today slide: a small count strip, then rows with a care icon instead of a dot. */
+.log-summary{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:9px}
+.log-tile{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 3px;border-radius:999px;background:var(--tone-bg);color:var(--tone-ink);font-size:10.5px;font-weight:750;line-height:1.2}
+.log-tile-ic{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--card) 74%,transparent);color:var(--tone-ink)}
+.log-tile b{font-family:var(--font-head);font-size:13px;font-weight:800;letter-spacing:-.01em;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}
+.log-tile small{font-size:10.5px;font-weight:750}
+.log-tile-more{display:inline-flex;align-items:center;padding:0 8px;border-radius:999px;background:var(--field);color:var(--mute);font-size:10.5px;font-weight:750}
+.log-row{grid-template-columns:30px minmax(0,1fr) auto;gap:9px;padding:9px 0}
+.log-ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:11px;background:var(--tone-bg,var(--field));color:var(--tone-ink,var(--mute))}
+.log-what b{font-size:14px}
+.log-what .log-who{display:inline-flex;width:fit-content;margin-top:3px;padding:1px 7px;border-radius:999px;background:var(--butter);color:var(--brown);font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;line-height:1.5}
+.log-when{font-size:11.5px;font-weight:800}
+/* Empty log: a warm prompt with a shortcut to the weekly plan. */
+.log-empty{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:linear-gradient(135deg,color-mix(in srgb,var(--mint) 68%,var(--card)),color-mix(in srgb,var(--butter) 56%,var(--card)))}
+.log-empty-ic{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--card);color:var(--acc);box-shadow:inset 0 0 0 1px var(--line)}
+.log-empty-copy{flex:1;min-width:0}
+.log-empty-copy b{display:block;font-size:13px;font-weight:750;line-height:1.3}
+.log-empty-copy span{display:block;margin-top:1px;font-size:11.5px;font-weight:600;color:var(--mute);line-height:1.4}
+.log-empty-btn{flex:none;min-height:34px;padding:6px 12px;border-radius:999px;font-size:11.5px;font-weight:750}
+
+/* Weekly plan: tinted days, a today progress bar, task icons and short badges. */
+.week-day.has:not(.on):not(.today){background:color-mix(in srgb,var(--butter) 64%,var(--seg));color:var(--brown)}
+.week-day:not(.on) .week-dots i{background:var(--brown)}
+.week-day.on .week-dots i{background:var(--acc-ink)}
+.week-progress{height:7px;margin:8px 0 2px;border-radius:999px;background:var(--field);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line)}
+.week-progress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--sun) 70%,var(--acc)));transition:width .25s ease}
+.week-row{gap:9px}
+.week-ic{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:var(--tone-bg,var(--field));color:var(--tone-ink,var(--mute))}
+.week-what b{font-size:14px}
+.week-empty{background:linear-gradient(135deg,color-mix(in srgb,var(--mint) 55%,var(--field)),var(--field))}
+.week-foot{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.week-foot span{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:999px;background:var(--field);color:var(--mute);font-size:10.5px;font-weight:700;line-height:1.3}
+.week-foot .ic{flex:none;color:var(--acc)}
+
+/* Care calendar: icon chips for the day list, coloured add buttons and legend. */
+.cal-legend span{gap:4px;padding:2px 7px;border-radius:999px;background:var(--field);font-size:9.5px;font-weight:700}
+.cal-days span{gap:4px;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--sun) 26%,var(--card));color:var(--brown);font-size:9.5px;font-weight:700}
+.cal-days span .ic{flex:none;color:var(--brown)}
+.cal-item{gap:8px}
+.cal-ic,.cal-item>span.cal-ic{flex:none;display:grid;place-items:center;width:23px;height:23px;min-width:0;border-radius:8px;background:var(--field);color:var(--mute)}
+.cal-ic.due{background:var(--acc-soft);color:var(--acc)}
+.cal-ic.done{background:var(--acc-soft);color:var(--acc)}
+.cal-ic.logged{background:var(--butter);color:var(--brown)}
+.cal-ic.task{background:var(--blush);color:var(--tap-feed)}
+.cal-ic.day{background:color-mix(in srgb,var(--sun) 32%,var(--card));color:var(--brown)}
+.cal-add-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-weight:750}
+.cal-add-btn .ic{flex:none}
+.cal-add-btn.vet,.cal-add-btn.vet:hover{background:var(--acc-soft);color:var(--acc)}
+.cal-add-btn.rem,.cal-add-btn.rem:hover{background:var(--butter);color:var(--brown)}
+.cal-add-btn.task,.cal-add-btn.task:hover{background:var(--blush);color:var(--tap-feed)}
+
+/* Weekly recap: a seven-day bar chart, icon stat tiles and short activity rows. */
+.recap{padding-top:16px;background:linear-gradient(165deg,color-mix(in srgb,var(--butter) 36%,var(--card)),var(--card) 58%)}
+.recap-title{margin:5px 0 10px}
+.recap-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;align-items:end;padding:10px 10px 8px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.recap-col{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.recap-bar{display:flex;align-items:flex-end;justify-content:center;width:100%;height:42px;padding:3px;border-radius:10px;background:var(--field)}
+.recap-bar i{display:block;width:100%;max-width:14px;border-radius:6px;background:var(--acc);transition:height .25s ease}
+.recap-col.has .recap-bar i{background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--sun) 55%,var(--acc)))}
+.recap-col:not(.has) .recap-bar i{min-height:4px;height:4px!important;background:var(--line-strong);border-radius:999px}
+.recap-col.today .recap-bar{background:color-mix(in srgb,var(--butter) 62%,var(--field));box-shadow:inset 0 0 0 1.5px var(--sun)}
+.recap-col small{font-size:9.5px;font-weight:800;letter-spacing:.02em;color:var(--mute)}
+.recap-col.today small{color:var(--brown)}
+.recap-stat{display:flex;align-items:center;gap:10px;padding:10px 11px;border-radius:15px;background:color-mix(in srgb,var(--mint) 72%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 18%,transparent)}
+.recap-stat.alt{background:color-mix(in srgb,var(--butter) 76%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brown) 18%,transparent)}
+.recap-stat>span.recap-stat-ic{flex:none;display:grid;place-items:center;width:32px;height:32px;margin:0;border-radius:50%;background:var(--card);color:var(--acc);font-size:inherit;font-weight:inherit}
+.recap-stat.alt>span.recap-stat-ic{color:var(--brown)}
+.recap-stat>span.recap-stat-copy{display:block;min-width:0;margin-top:0;font-size:inherit;font-weight:inherit;color:inherit}
+.recap-stat-copy b{margin:0;font-size:20px}
+.recap-stat-copy>span{display:block;margin-top:2px;font-size:10.5px;font-weight:700;line-height:1.3;color:var(--mute)}
+.recap-row{grid-template-columns:28px minmax(0,1fr) auto;gap:9px;padding:8px 0}
+.recap-ic{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:10px;background:var(--tone-bg,var(--field));color:var(--tone-ink,var(--mute))}
+.recap-count{padding:3px 8px;border-radius:999px;background:var(--field);color:var(--brown);font-size:11px;font-weight:800}
+.recap-note{margin-top:10px;background:color-mix(in srgb,var(--butter) 58%,var(--card))}
+.recap-note svg{color:var(--brown)}
+
+/* Today card: tone icons for due and plan rows, a plan bar, and a warmer age line. */
+.today-title-row{margin:13px 0 0}
+.today-progress{height:6px;margin:6px 0 2px;border-radius:999px;background:var(--field);overflow:hidden}
+.today-progress i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--sun) 68%,var(--acc)));transition:width .25s ease}
+.today-row-main{justify-content:flex-start}
+.today-ic{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:11px;background:var(--tone-bg,var(--field));color:var(--tone-ink,var(--mute))}
+.today-due-copy{flex:1}
+.today-tick-ic{background:var(--tone-bg,var(--field));color:var(--tone-ink,var(--mute));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tone-ink,var(--mute)) 20%,transparent)}
+.today-tick.is-done .today-tick-ic{background:var(--acc-soft);color:var(--acc);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc) 32%,transparent)}
+.today-age-title{display:flex;align-items:center;gap:8px}
+.today-age-ic{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--butter);color:var(--brown)}
+
+/* Phone reminder prompt: butter tint and a sun badge, in the brand colours. */
+.push-prompt{background:color-mix(in srgb,var(--butter) 38%,var(--card))}
+.push-prompt-ic{background:var(--sun);color:var(--brown);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brown) 18%,transparent)}

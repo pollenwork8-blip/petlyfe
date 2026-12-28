@@ -35,6 +35,15 @@ export function labelForEntry(acct: Account, what: string): string {
   return base ? (acct.tapEdits?.[what]?.label ?? base.label) : what
 }
 
+/** The icon an entry shows on a log row or summary tile. */
+export function logIcon(acct: Account, what: string): IconName {
+  const kind = careKindsFor(acct).find((item) => item.what === what)
+  if (kind) return kind.icon
+  const base = CARE_KINDS.find((item) => item.what === what)
+  if (base) return (acct.tapEdits?.[what]?.icon as IconName | undefined) ?? base.icon
+  return taskLook(what).icon
+}
+
 /** The icon and colour a weekly-plan task takes on the log tile. */
 export function taskLook(what: string): { icon: IconName; tone: string } {
   const key = what.trim().toLowerCase()

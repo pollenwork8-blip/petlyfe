@@ -3,9 +3,12 @@ import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Field, Input } from '../../components/ui/Field'
 import { SectionTitle } from '../../components/ui/SectionTitle'
-import { Note } from '../../components/ui/Tag'
+import { TipGuide } from '../../components/ui/TipGuide'
 import { useToast } from '../../components/ui/Toast'
 import { dayIndex, latestTaskToday } from '../../lib/careTick'
+import { taskLook } from '../../lib/careLog'
+import { Icon } from '../../lib/icons'
+import { TIP_GUIDE } from '../../lib/tips'
 import { usePet } from '../../store/PetStore'
 
 /** Monday first, so the plan reads the way a week is worked. */
@@ -28,7 +31,17 @@ const clock = (iso: string): string =>
  * tap logs one into the pet's log, so the history reads in their own words. A
  * push message asks for the next week every Sunday at 16:00.
  */
-export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
+export function WeeklyPlan({
+  embedded = false,
+  guide = false,
+  onGuideClose,
+}: {
+  embedded?: boolean
+  /** Show the tip guide above the add form. */
+  guide?: boolean
+  /** Close the tip guide. */
+  onGuideClose?: () => void
+}) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const todayIndex = dayIndex(new Date())
@@ -58,6 +71,7 @@ export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
     })
     setName('')
     notify(what + ' added to ' + DAY_NAMES[day])
+    if (guide) onGuideClose?.()
   }
 
   const remove = (id: number) => {
@@ -97,7 +111,10 @@ export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
                 aria-selected={day === index}
                 aria-label={DAY_NAMES[index] + (count ? ', ' + count + ' tasks' : '')}
                 className={
-                  'week-day' + (day === index ? ' on' : '') + (index === todayIndex ? ' today' : '')
+                  'week-day' +
+                  (day === index ? ' on' : '') +
+                  (index === todayIndex ? ' today' : '') +
+                  (count ? ' has' : '')
                 }
                 onClick={() => {
                   setDay(index)
@@ -127,6 +144,19 @@ export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
           )}
         </div>
 
+        {shown.length > 0 && day === todayIndex && (
+          <div
+            className="week-progress"
+            role="progressbar"
+            aria-label="Tasks done today"
+            aria-valuemin={0}
+            aria-valuemax={shown.length}
+            aria-valuenow={doneCount}
+          >
+            <i style={{ width: Math.round((doneCount / shown.length) * 100) + '%' }} />
+          </div>
+        )}
+
         {shown.length === 0 ? (
           <div className="week-empty">
             <span className="week-empty-ic" aria-hidden="true">
@@ -134,15 +164,19 @@ export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
             </span>
             <div>
               <b>No tasks on {DAY_NAMES[day]}</b>
-              <span>Add one below to start your plan.</span>
+              <span>Add a task below.</span>
             </div>
           </div>
         ) : (
           <div className="week-list">
             {shown.map((task) => {
               const entry = latestTaskToday(state.log, task.id)
+              const look = taskLook(task.what)
               return (
                 <div className={entry ? 'week-row is-done' : 'week-row'} key={task.id}>
+                  <span className={'week-ic ' + look.tone} aria-hidden="true">
+                    <Icon name={look.icon} size={15} />
+                  </span>
                   <span className="week-what">
                     <b>{task.what}</b>
                     {entry && (
@@ -170,6 +204,16 @@ export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
           </div>
         )}
 
+        {guide && tasks.length === 0 && (
+          <TipGuide
+            icon="check"
+            title={TIP_GUIDE.tasks.title}
+            note={TIP_GUIDE.tasks.note}
+            focus
+            onClose={() => onGuideClose?.()}
+          />
+        )}
+
         <form className="week-add" onSubmit={add} noValidate>
           <Field label={'Add to ' + DAY_NAMES[day]}>
             <Input
@@ -190,10 +234,16 @@ export function WeeklyPlan({ embedded = false }: { embedded?: boolean }) {
           )}
         </form>
 
-        <Note>
-          Tick today’s tasks on the Today card above. A push message comes every Sunday at 16:00
-          to set up the next week.
-        </Note>
+        <div className="week-foot">
+          <span>
+            <Icon name="check" size={12} />
+            Tick today’s tasks on the Today card
+          </span>
+          <span>
+            <Icon name="bell" size={12} />
+            Sunday plan reminder
+          </span>
+        </div>
     </>
   )
 

@@ -121,7 +121,14 @@ export function CareDirectory() {
   )
 }
 
-export function InsuranceReadiness({ onOpenProfile }: { onOpenProfile: () => void }) {
+export function InsuranceReadiness({
+  onOpenProfile,
+  highlight = false,
+}: {
+  onOpenProfile: () => void
+  /** Ring the score card while its tip guide is open. */
+  highlight?: boolean
+}) {
   const { state } = usePet()
   const current = today()
   const yearAgo = ymd(new Date(Date.now() - 365 * 864e5))
@@ -180,7 +187,7 @@ export function InsuranceReadiness({ onOpenProfile }: { onOpenProfile: () => voi
   return (
     <>
       <SectionTitle>Insurance readiness: {score}/100</SectionTitle>
-      <Card>
+      <Card className={highlight ? 'tip-target' : undefined}>
         {checks.map(([label, done]) => (
           <div className="row" style={{ padding: '3px 0' }} key={label}>
             <span>{label}</span>

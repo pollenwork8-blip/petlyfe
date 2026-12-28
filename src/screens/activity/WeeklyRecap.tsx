@@ -1,11 +1,13 @@
 import { Card } from '../../components/ui/Card'
 import { Icon } from '../../lib/icons'
-import { labelForEntry, logTone } from '../../lib/careLog'
+import { labelForEntry, logIcon, logTone } from '../../lib/careLog'
 import { petName } from '../../lib/pet'
 import { usePet } from '../../store/PetStore'
 
 /** The weekday the weekly plan uses: 0 is Monday and 6 is Sunday. */
 const dayIndex = (date: Date): number => (date.getDay() + 6) % 7
+
+const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
 /**
  * The week that ends today, from Monday 00:00 to next Monday 00:00.
@@ -21,10 +23,11 @@ function thisWeek(now: Date): { start: Date; end: Date } {
 }
 
 /**
- * Weekly recap: the care logged this week, plus a short note from the pet.
- * On Sunday it shows every week. After the first week (the log holds an entry
- * from before this Monday) it shows on any day. It reads the local log only,
- * so every account gets it for free, even offline.
+ * Weekly recap: the care logged this week, drawn as a seven-day chart with
+ * short stats and activity rows. On Sunday it shows every week. After the
+ * first week (the log holds an entry from before this Monday) it shows on any
+ * day. It reads the local log only, so every account gets it for free, even
+ * offline.
  */
 export function WeeklyRecap() {
   const { state } = usePet()
@@ -46,6 +49,14 @@ export function WeeklyRecap() {
     entries.map((entry) => new Date(entry.t).toDateString()),
   ).size
 
+  const perDay = [0, 0, 0, 0, 0, 0, 0]
+  for (const entry of entries) {
+    const when = new Date(entry.t)
+    if (!Number.isNaN(when.getTime())) perDay[dayIndex(when)] += 1
+  }
+  const peak = Math.max(1, ...perDay)
+  const todayIdx = dayIndex(now)
+
   const counts = new Map<string, { label: string; what: string; count: number }>()
   for (const entry of entries) {
     const label = labelForEntry(state.acct, entry.what)
@@ -63,12 +74,12 @@ export function WeeklyRecap() {
   const Who = who.charAt(0).toUpperCase() + who.slice(1)
   const note =
     entries.length === 0
-      ? 'No care logged this week yet. One tap for ' + who + ' today still counts.'
+      ? 'No care logged yet this week.'
       : days >= 6
-        ? Who + ' had a full week of care. Thank you for every tap.'
+        ? Who + ' had a full week of care.'
         : days >= 3
-          ? Who + ' had a steady week of care. Thank you for showing up.'
-          : Who + ' is grateful for the care you logged this week.'
+          ? Who + ' had a steady week of care.'
+          : Who + ' is grateful for every tap.'
 
   return (
     <Card className="recap">
@@ -78,22 +89,51 @@ export function WeeklyRecap() {
       </div>
       <h3 className="recap-title">{Who + '’s week in care'}</h3>
 
-      <p className="recap-note">
-        <Icon name="paw" size={15} />
-        <span>{note}</span>
-      </p>
+      <div
+        className="recap-chart"
+        role="img"
+        aria-label={days + ' of 7 days with care this week'}
+      >
+        {perDay.map((count, index) => (
+          <div
+            className={
+              'recap-col' + (count ? ' has' : '') + (index === todayIdx ? ' today' : '')
+            }
+            key={index}
+          >
+            <span className="recap-bar">
+              <i
+                style={{
+                  height: count ? Math.max(18, Math.round((count / peak) * 100)) + '%' : '4px',
+                }}
+              />
+            </span>
+            <small>{DAY_LETTERS[index]}</small>
+          </div>
+        ))}
+      </div>
 
       <div className="recap-stats">
         <div className="recap-stat">
-          <b>
-            {days}
-            <span> / 7</span>
-          </b>
-          <span>Days with care</span>
+          <span className="recap-stat-ic" aria-hidden="true">
+            <Icon name="calendar" size={15} />
+          </span>
+          <span className="recap-stat-copy">
+            <b>
+              {days}
+              <span> / 7</span>
+            </b>
+            <span>Days with care</span>
+          </span>
         </div>
-        <div className="recap-stat">
-          <b>{entries.length}</b>
-          <span>{entries.length === 1 ? 'Entry logged' : 'Entries logged'}</span>
+        <div className="recap-stat alt">
+          <span className="recap-stat-ic" aria-hidden="true">
+            <Icon name="paw" size={15} />
+          </span>
+          <span className="recap-stat-copy">
+            <b>{entries.length}</b>
+            <span>{entries.length === 1 ? 'Entry logged' : 'Entries logged'}</span>
+          </span>
         </div>
       </div>
 
@@ -101,13 +141,15 @@ export function WeeklyRecap() {
         <div className="recap-list">
           {shown.map((row) => (
             <div className="recap-row" key={row.label}>
-              <i
-                className={'log-dot log-dot-' + logTone(row.what)}
-                aria-hidden="true"
-              />
+              <span className={'recap-ic ' + logTone(row.what)} aria-hidden="true">
+                <Icon name={logIcon(state.acct, row.what)} size={14} />
+              </span>
               <span className="recap-what">{row.label}</span>
-              <span className="recap-count">
-                {row.count} {row.count === 1 ? 'time' : 'times'}
+              <span
+                className="recap-count"
+                aria-label={'Logged ' + row.count + (row.count === 1 ? ' time' : ' times')}
+              >
+                {row.count}×
               </span>
             </div>
           ))}
@@ -118,6 +160,11 @@ export function WeeklyRecap() {
           )}
         </div>
       )}
+
+      <p className="recap-note">
+        <Icon name="paw" size={15} />
+        <span>{note}</span>
+      </p>
     </Card>
   )
 }

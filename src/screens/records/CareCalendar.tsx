@@ -9,8 +9,16 @@ import { dayIndex } from '../../lib/careTick'
 import { formText } from '../../lib/file'
 import { dleft, fmt, today, ymd } from '../../lib/format'
 import { CARE_KINDS, careKindsFor } from '../../lib/careLog'
+import { Icon } from '../../lib/icons'
 import { petDaysInMonth } from '../../lib/petDays'
-import { apptDoneKey, apptLabel, recDoneKey, remDoneKey, vaxDoneKey } from '../../lib/records'
+import {
+  apptDoneKey,
+  apptLabel,
+  dropReminder,
+  recDoneKey,
+  remDoneKey,
+  vaxDoneKey,
+} from '../../lib/records'
 import { usePet } from '../../store/PetStore'
 
 type CareEvent = {
@@ -19,6 +27,10 @@ type CareEvent = {
   kind: 'due' | 'done' | 'logged' | 'day' | 'task'
   /** True when this due date was marked done on the reminders or vaccines list. */
   markedDone?: boolean
+  /** Set on a calendar reminder, so the day list can delete it. */
+  reminderId?: number
+  /** Set on a weekly plan task, so the day list can remove it. */
+  taskId?: number
 }
 
 const WEEK = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
@@ -91,6 +103,7 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
       label: reminder.text,
       kind: 'due',
       markedDone: Boolean(state.done[remDoneKey(reminder)]),
+      reminderId: reminder.id,
     })
   }
   // Weekly plan tasks sit on every matching weekday, the same way the Today card
@@ -99,7 +112,9 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
     const date = new Date(cursor.y, cursor.m, day)
     const weekday = dayIndex(date)
     for (const task of state.week ?? []) {
-      if (task.day === weekday) events.push({ date: ymd(date), label: task.what, kind: 'task' })
+      if (task.day === weekday) {
+        events.push({ date: ymd(date), label: task.what, kind: 'task', taskId: task.id })
+      }
     }
   }
   // The household log belongs on the same calendar: each entry sits on the day
@@ -180,6 +195,38 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
     })
     clearAdd()
     notify('Reminder saved for ' + fmt(date))
+  }
+
+  /** Delete a calendar reminder and its done mark, with Undo in case of a mistap. */
+  const removeReminder = (id: number) => {
+    const reminder = (state.reminders ?? []).find((item) => item.id === id)
+    if (!reminder) return
+    const doneAt = state.done[remDoneKey(reminder)]
+    update((draft) => dropReminder(draft, reminder))
+    notify('Reminder deleted', {
+      label: 'Undo',
+      run: () =>
+        update((draft) => {
+          draft.reminders = [...(draft.reminders ?? []), reminder]
+          if (doneAt) draft.done[remDoneKey(reminder)] = doneAt
+        }),
+    })
+  }
+
+  /** Remove a weekly task, which takes it off every matching weekday. */
+  const removeTask = (id: number) => {
+    const task = (state.week ?? []).find((item) => item.id === id)
+    if (!task) return
+    update((draft) => {
+      draft.week = (draft.week ?? []).filter((item) => item.id !== id)
+    })
+    notify(task.what + ' removed from ' + DAY_NAMES[task.day] + '’s plan', {
+      label: 'Undo',
+      run: () =>
+        update((draft) => {
+          draft.week = [...(draft.week ?? []), task]
+        }),
+    })
   }
 
   const saveTask = (event: FormEvent<HTMLFormElement>) => {
@@ -274,7 +321,7 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
         <div className="cal-days">
           {monthDays.map((entry) => (
             <span key={entry.date}>
-              <i className="cal-dot day" />
+              <Icon name="sparkle" size={11} />
               {Number(entry.date.slice(8, 10))} {shortMonth} · {entry.day.name}
             </span>
           ))}
@@ -303,9 +350,26 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
             {shown.length > 0 ? (
               shown.map((event, index) => {
                 const left = dleft(event.date)
+                const reminderId = event.kind === 'due' ? event.reminderId : undefined
+                const taskId = event.kind === 'task' ? event.taskId : undefined
                 return (
                   <div className="cal-item" key={event.label + index}>
-                    <i className={'cal-dot ' + event.kind} />
+                    <span className={'cal-ic ' + event.kind} aria-hidden="true">
+                      <Icon
+                        name={
+                          event.kind === 'due'
+                            ? 'bell'
+                            : event.kind === 'task'
+                              ? 'check'
+                              : event.kind === 'day'
+                                ? 'sparkle'
+                                : event.kind === 'done'
+                                  ? 'shield'
+                                  : 'paw'
+                        }
+                        size={12}
+                      />
+                    </span>
                     <span>{event.label}</span>
                     {event.kind === 'day' && <Tag>Pet day</Tag>}
                     {event.kind === 'task' && <Tag>Task</Tag>}
@@ -317,6 +381,26 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
                           {left === 0 ? 'Today' : left > 0 ? 'in ' + left + ' days' : 'overdue'}
                         </Tag>
                       ))}
+                    {reminderId !== undefined && (
+                      <button
+                        type="button"
+                        className="cal-del"
+                        aria-label={'Delete reminder ' + event.label}
+                        onClick={() => removeReminder(reminderId)}
+                      >
+                        <Icon name="trash" size={15} />
+                      </button>
+                    )}
+                    {taskId !== undefined && (
+                      <button
+                        type="button"
+                        className="cal-del"
+                        aria-label={'Delete task ' + event.label}
+                        onClick={() => removeTask(taskId)}
+                      >
+                        <Icon name="trash" size={15} />
+                      </button>
+                    )}
                   </div>
                 )
               })
@@ -328,33 +412,36 @@ export function CareCalendar({ embedded = false }: CareCalendarProps) {
               <div className="cal-add" role="group" aria-label={'Add to ' + fmt(selected)}>
                 <button
                   type="button"
-                  className="cal-add-btn"
+                  className="cal-add-btn vet"
                   onClick={() => {
                     setAddKind('vet')
                     setError('')
                   }}
                 >
-                  + Vet visit
+                  <Icon name="syringe" size={13} />
+                  Vet visit
                 </button>
                 <button
                   type="button"
-                  className="cal-add-btn"
+                  className="cal-add-btn rem"
                   onClick={() => {
                     setAddKind('reminder')
                     setError('')
                   }}
                 >
-                  + Reminder
+                  <Icon name="bell" size={13} />
+                  Reminder
                 </button>
                 <button
                   type="button"
-                  className="cal-add-btn"
+                  className="cal-add-btn task"
                   onClick={() => {
                     setAddKind('task')
                     setError('')
                   }}
                 >
-                  + Task
+                  <Icon name="check" size={13} />
+                  Task
                 </button>
               </div>
             ) : null}

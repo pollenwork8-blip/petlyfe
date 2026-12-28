@@ -19,6 +19,7 @@ import { SHOP_ENABLED } from './lib/shop'
 import { sitterWeek, syncSitterWeek } from './lib/sitter'
 import { setHapticsEnabled } from './lib/haptics'
 import { loadPet, TAB_KEY } from './lib/storage'
+import { dismissStoredTip, type TipId } from './lib/tips'
 import { TRACKER_ENABLED, isTrackerActive } from './lib/tracker'
 import { usePet } from './store/PetStore'
 import type { AppState, Group, Tab } from './types'
@@ -107,6 +108,14 @@ const SECTIONS: Record<Group, Section[]> = {
 // These screens show one pet at a time, so the switcher sits above them.
 const PET_TABS: Tab[] = ['activity', 'profile', 'vax', 'wallet', 'files', 'claims', 'safety']
 
+// The tab each home tip guide belongs to.
+const TIP_TAB: Record<TipId, Tab> = {
+  tasks: 'activity',
+  claims: 'claims',
+  insurance: 'safety',
+  sitter: 'profile',
+}
+
 // Saved tab ids survive renames: "map" became Activity, and Vet now lives on Safety.
 // "vet" and the retired "safety" tab now land on the Market.
 const LEGACY_TABS: Record<string, Tab> = { map: 'activity', vet: 'market', safety: 'market' }
@@ -189,6 +198,8 @@ export function App() {
   const [recordsTarget, setRecordsTarget] = useState<string | null>(null)
   // Slide of Today's log to show when Activity opens: 0 today, 2 weekly plan.
   const [logSlide, setLogSlide] = useState(0)
+  // The home tip the owner tapped, kept as a guide on the screen it opened.
+  const [tipGuide, setTipGuide] = useState<TipId | null>(null)
   // On Friends, the top bar and bottom nav step aside while reading the feed.
   const [chromeMin, setChromeMin] = useState(false)
   // The last weekly plan sent to the sitter link, so one plan is not sent twice.
@@ -232,6 +243,12 @@ export function App() {
     }
     if (group) setRecent((prev) => (prev[group] === tab ? prev : { ...prev, [group]: tab }))
   }, [tab, group])
+
+  // A guide belongs to the screen its tip opened. Leaving that screen closes
+  // the guide; the tip stays on Home until it is used or closed.
+  useEffect(() => {
+    if (tipGuide && TIP_TAB[tipGuide] !== tab) setTipGuide(null)
+  }, [tab, tipGuide])
 
   // The Friends timeline gets the full screen: scrolling down minimises the top
   // bar and bottom nav, and scrolling up or reaching the top brings them back.
@@ -299,6 +316,28 @@ export function App() {
       record.kind === 'appt' ? 'vet-appointments' : record.kind === 'rem' ? 'care-reminders' : null,
     )
     setTab('wallet')
+  }
+
+  /** Open the screen for a home tip, and keep the tip there as a guide. */
+  function openTip(id: TipId) {
+    if (id === 'tasks') {
+      setLogSlide(2)
+      setTab('activity')
+    } else if (id === 'claims') {
+      setTab('claims')
+    } else if (id === 'insurance') {
+      setSafetyTarget('safety-insurance')
+      setTab('safety')
+    } else {
+      return
+    }
+    setTipGuide(id)
+  }
+
+  /** Close the guide and retire its tip, so Home moves on to the next one. */
+  function closeTipGuide() {
+    if (tipGuide) dismissStoredTip(session, tipGuide)
+    setTipGuide(null)
   }
 
   function goToGroup(next: Group) {
@@ -430,6 +469,8 @@ export function App() {
                   onOpenTab={setTab}
                   onOpenRecord={openRecord}
                   initialSlide={logSlide}
+                  planGuide={tipGuide === 'tasks'}
+                  onGuideClose={closeTipGuide}
                 />
               )}
               {tab === 'profile' && (
@@ -439,10 +480,7 @@ export function App() {
                     setTab('safety')
                   }}
                   onOpenTab={setTab}
-                  onOpenPlan={() => {
-                    setLogSlide(2)
-                    setTab('activity')
-                  }}
+                  onOpenTip={openTip}
                   onOpenBilling={() => {
                     setAccountTarget('account-payments')
                     setTab('settings')
@@ -459,12 +497,16 @@ export function App() {
                 />
               )}
               {tab === 'files' && <PetFilesScreen onOpenCare={() => setTab('settings')} />}
-              {tab === 'claims' && <ClaimsScreen />}
+              {tab === 'claims' && (
+                <ClaimsScreen guide={tipGuide === 'claims'} onGuideClose={closeTipGuide} />
+              )}
               {tab === 'safety' && (
                 <SafetyScreen
                   onOpenProfile={() => setTab('profile')}
                   target={safetyTarget}
                   onTargetDone={() => setSafetyTarget(null)}
+                  guide={tipGuide === 'insurance'}
+                  onGuideClose={closeTipGuide}
                 />
               )}
               {tab === 'market' && <MarketScreen />}

@@ -239,6 +239,10 @@ type MapScreenProps = {
   onOpenRecord: (record: FlatRecord) => void
   /** Slide of Today's log to show first: 0 today, 1 calendar, 2 weekly plan. */
   initialSlide?: number
+  /** Show the weekly plan tip guide when Activity opens for a home tip. */
+  planGuide?: boolean
+  /** Close the weekly plan tip guide. */
+  onGuideClose?: () => void
 }
 
 export function MapScreen({
@@ -246,6 +250,8 @@ export function MapScreen({
   onOpenTab,
   onOpenRecord,
   initialSlide = 0,
+  planGuide = false,
+  onGuideClose,
 }: MapScreenProps) {
   const { state } = usePet()
   const ready = hasPetProfile(state.pet)
@@ -336,7 +342,13 @@ export function MapScreen({
       )}
       {/* One log, above or below the tracker: without a tracker (or before any
           entry) it leads, because care logging is what works on day one. */}
-      {logAbove && <HouseholdLog initialSlide={initialSlide} />}
+      {logAbove && (
+        <HouseholdLog
+          initialSlide={initialSlide}
+          planGuide={planGuide}
+          onGuideClose={onGuideClose}
+        />
+      )}
 
       {/* After the first care log, ask for phone reminders while push is off. */}
       {ready && state.log.length > 0 && <PushPrompt />}
@@ -487,7 +499,13 @@ export function MapScreen({
         </>
       )}
 
-      {!logAbove && <HouseholdLog initialSlide={initialSlide} />}
+      {!logAbove && (
+        <HouseholdLog
+          initialSlide={initialSlide}
+          planGuide={planGuide}
+          onGuideClose={onGuideClose}
+        />
+      )}
     </>
   )
 }

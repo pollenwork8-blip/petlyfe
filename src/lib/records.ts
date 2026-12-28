@@ -36,6 +36,12 @@ export const apptDoneKey = (a: { id: number; date: string }): string =>
 export const remDoneKey = (r: { id: number; date: string }): string =>
   'm' + r.id + '|' + r.date
 
+/** Delete a calendar reminder and its done mark, so it leaves every list. */
+export function dropReminder(draft: AppState, reminder: { id: number; date: string }): void {
+  draft.reminders = (draft.reminders ?? []).filter((item) => item.id !== reminder.id)
+  delete draft.done[remDoneKey(reminder)]
+}
+
 /** Name of an appointment with its clinic and time, as shown on screen. */
 export const apptLabel = (a: { vet?: string; time?: string }): string =>
   'Vet appointment' +

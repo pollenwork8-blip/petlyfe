@@ -102,7 +102,7 @@ export function PushPrompt() {
     ? 'Open the site settings in your phone browser and set Notifications to Allow.'
     : installFirst
       ? 'On iPhone, tap Share, then Add to Home Screen. Open PetLyfe from the new icon, then turn on reminders there.'
-      : 'Get a message when a care date is due and when today’s tasks are still open.'
+      : 'Get a nudge when care is due or today’s tasks are open.'
 
   return (
     <Card className="push-prompt">

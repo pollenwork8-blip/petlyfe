@@ -4,16 +4,26 @@ import { Card } from '../../components/ui/Card'
 import { Empty } from '../../components/ui/Empty'
 import { SectionTitle } from '../../components/ui/SectionTitle'
 import { Note, Tag } from '../../components/ui/Tag'
+import { TipGuide } from '../../components/ui/TipGuide'
 import { useToast } from '../../components/ui/Toast'
 import { amountOf, claimDaysLeft, claimReadiness, missingRules, newClaim } from '../../lib/claimRules'
 import { fmt } from '../../lib/format'
 import { hasPetProfile } from '../../lib/pet'
+import { TIP_GUIDE } from '../../lib/tips'
 import { usePet } from '../../store/PetStore'
 import type { Claim } from '../../types'
 import { ClaimEditor } from './ClaimEditor'
 
 /** Claims for the pet on screen: drafts to finish, and packets ready to send. */
-export function ClaimsScreen() {
+export function ClaimsScreen({
+  guide = false,
+  onGuideClose,
+}: {
+  /** Show the tip guide above the claims list. */
+  guide?: boolean
+  /** Close the tip guide. */
+  onGuideClose?: () => void
+}) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const [editing, setEditing] = useState<number | null>(null)
@@ -29,6 +39,7 @@ export function ClaimsScreen() {
       draft.claims.unshift(created)
     })
     setEditing(id)
+    if (guide) onGuideClose?.()
   }
 
   const remove = (claim: Claim) => {
@@ -53,7 +64,16 @@ export function ClaimsScreen() {
     <>
       <SectionTitle>Insurance claims</SectionTitle>
 
-      <Card>
+      {guide && claims.length === 0 && (
+        <TipGuide
+          icon="clip"
+          title={TIP_GUIDE.claims.title}
+          note={TIP_GUIDE.claims.note}
+          onClose={() => onGuideClose?.()}
+        />
+      )}
+
+      <Card className={guide && claims.length === 0 ? 'tip-target' : undefined}>
         <div className="row">
           <div className="claim-intro">
             <b>Prepare an insurance claim</b>

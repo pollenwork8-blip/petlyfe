@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Card } from '../../components/ui/Card'
 import { SectionTitle } from '../../components/ui/SectionTitle'
-import { Note } from '../../components/ui/Tag'
 import { dayIndex, sameDay } from '../../lib/careTick'
-import { labelForEntry, logTone } from '../../lib/careLog'
+import { labelForEntry, logIcon, logTone } from '../../lib/careLog'
+import { Icon } from '../../lib/icons'
 import { pullSitterTicks } from '../../lib/sitter'
 import { usePet } from '../../store/PetStore'
 import { CareCalendar } from '../records/CareCalendar'
@@ -56,7 +56,17 @@ function Slide({ id, label, active, onEnter, contentRef, children }: SlideProps)
  * Today's tasks are ticked once, on the Today card above, so the log lists what
  * was logged and does not repeat the ticks.
  */
-export function HouseholdLog({ initialSlide = 0 }: { initialSlide?: number }) {
+export function HouseholdLog({
+  initialSlide = 0,
+  planGuide = false,
+  onGuideClose,
+}: {
+  initialSlide?: number
+  /** Show the tip guide in the Weekly plan slide. */
+  planGuide?: boolean
+  /** Close the tip guide. */
+  onGuideClose?: () => void
+}) {
   const { state, session, applySitterTicks } = usePet()
   /** Today is slide one, the calendar slide two, the weekly plan slide three. */
   const [slide, setSlide] = useState(initialSlide)
@@ -146,6 +156,19 @@ export function HouseholdLog({ initialSlide = 0 }: { initialSlide?: number }) {
   const todaysLog = state.log.filter((entry) => sameDay(entry.t))
   const todayTasks = state.week.filter((task) => task.day === dayIndex(new Date()))
 
+  // One tile per care kind logged today, so the day reads at a glance.
+  const counts = new Map<string, { label: string; what: string; count: number }>()
+  for (const entry of todaysLog) {
+    const label = labelForEntry(state.acct, entry.what)
+    const row = counts.get(label) ?? { label, what: entry.what, count: 0 }
+    row.count += 1
+    counts.set(label, row)
+  }
+  const kindTiles = [...counts.values()].sort(
+    (a, b) => b.count - a.count || a.label.localeCompare(b.label),
+  )
+  const owner = String(state.acct.owner ?? '').trim()
+
   return (
     <>
       <SectionTitle>Today’s log</SectionTitle>
@@ -160,6 +183,7 @@ export function HouseholdLog({ initialSlide = 0 }: { initialSlide?: number }) {
             className={slide === 0 ? 'log-tab on' : 'log-tab'}
             onClick={() => showSlide(0)}
           >
+            <Icon name="paw" size={13} />
             Today
           </button>
           <button
@@ -170,6 +194,7 @@ export function HouseholdLog({ initialSlide = 0 }: { initialSlide?: number }) {
             className={slide === 1 ? 'log-tab on' : 'log-tab'}
             onClick={() => showSlide(1)}
           >
+            <Icon name="calendar" size={13} />
             Calendar
           </button>
           <button
@@ -180,6 +205,7 @@ export function HouseholdLog({ initialSlide = 0 }: { initialSlide?: number }) {
             className={slide === 2 ? 'log-tab on' : 'log-tab'}
             onClick={() => showSlide(2)}
           >
+            <Icon name="check" size={13} />
             Weekly plan
           </button>
         </div>
@@ -200,28 +226,58 @@ export function HouseholdLog({ initialSlide = 0 }: { initialSlide?: number }) {
             }}
           >
             {todaysLog.length === 0 ? (
-              <Note>
-                Nothing logged yet today.{' '}
-                {todayTasks.length > 0
-                  ? 'Tap a task in the Today card above to start the log.'
-                  : 'Add tasks to today in your weekly plan to start the log.'}
-              </Note>
-            ) : (
-              <div className="log-list">
-                {todaysLog.map((entry) => (
-                  <div className="log-row" key={entry.t + '-' + (entry.task ?? entry.what)}>
-                    <span
-                      className={`log-dot log-dot-${logTone(entry.what)}`}
-                      aria-hidden="true"
-                    />
-                    <div className="log-what">
-                      <b>{labelForEntry(state.acct, entry.what)}</b>
-                      <span>{entry.who}</span>
-                    </div>
-                    <span className="log-when">{clock(entry.t)}</span>
-                  </div>
-                ))}
+              <div className="log-empty">
+                <span className="log-empty-ic" aria-hidden="true">
+                  <Icon name="paw" size={18} />
+                </span>
+                <div className="log-empty-copy">
+                  <b>No care logged yet</b>
+                  <span>
+                    {todayTasks.length > 0
+                      ? 'Tick a task on the Today card.'
+                      : 'Add a task to today’s plan.'}
+                  </span>
+                </div>
+                {todayTasks.length === 0 && (
+                  <button type="button" className="log-empty-btn" onClick={() => showSlide(2)}>
+                    Plan
+                  </button>
+                )}
               </div>
+            ) : (
+              <>
+                <div className="log-summary" aria-label="Today at a glance">
+                  {kindTiles.slice(0, 4).map((row) => (
+                    <span className={'log-tile ' + logTone(row.what)} key={row.label}>
+                      <span className="log-tile-ic" aria-hidden="true">
+                        <Icon name={logIcon(state.acct, row.what)} size={13} />
+                      </span>
+                      <b>{row.count}</b>
+                      <small>{row.label}</small>
+                    </span>
+                  ))}
+                  {kindTiles.length > 4 && (
+                    <span className="log-tile-more">+{kindTiles.length - 4}</span>
+                  )}
+                </div>
+                <div className="log-list">
+                  {todaysLog.map((entry) => {
+                    const showWho = Boolean(entry.who) && entry.who !== owner && entry.who !== 'You'
+                    return (
+                      <div className="log-row" key={entry.t + '-' + (entry.task ?? entry.what)}>
+                        <span className={'log-ic ' + logTone(entry.what)} aria-hidden="true">
+                          <Icon name={logIcon(state.acct, entry.what)} size={15} />
+                        </span>
+                        <div className="log-what">
+                          <b>{labelForEntry(state.acct, entry.what)}</b>
+                          {showWho && <span className="log-who">{entry.who}</span>}
+                        </div>
+                        <span className="log-when">{clock(entry.t)}</span>
+                      </div>
+                    )
+                  })}
+                </div>
+              </>
             )}
           </Slide>
 
@@ -246,7 +302,7 @@ export function HouseholdLog({ initialSlide = 0 }: { initialSlide?: number }) {
               planRef.current = node
             }}
           >
-            <WeeklyPlan embedded />
+            <WeeklyPlan embedded guide={planGuide} onGuideClose={onGuideClose} />
           </Slide>
         </div>
       </Card>

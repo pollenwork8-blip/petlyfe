@@ -5,9 +5,10 @@ import { ShareWhatsApp } from '../components/ui/ShareWhatsApp'
 import { Tag } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { latestTaskToday, loggedTaskToday, tasksForDay, useCareTick } from '../lib/careTick'
+import { taskLook } from '../lib/careLog'
 import { TIMELINE_ID, addForumPost, getCommunity } from '../lib/community'
 import { age, dleft } from '../lib/format'
-import { Icon } from '../lib/icons'
+import { Icon, type IconName } from '../lib/icons'
 import type { PetMoment } from '../lib/momentShare'
 import { petName } from '../lib/pet'
 import { allRecords, reminderShareText, type FlatRecord } from '../lib/records'
@@ -36,8 +37,16 @@ function dueLabel(left: number): string {
     const days = Math.abs(left)
     return days + (days === 1 ? ' day overdue' : ' days overdue')
   }
-  if (left === 0) return 'Due today'
+  if (left === 0) return 'Today'
   return 'In ' + left + (left === 1 ? ' day' : ' days')
+}
+
+/** Icon and brand tone for a due row, by the kind of record. */
+function dueLook(kind: FlatRecord['kind'], left: number): { icon: IconName; tone: string } {
+  if (kind === 'vax') return { icon: 'syringe', tone: 'tone-meds' }
+  if (kind === 'appt') return { icon: 'calendar', tone: 'tone-walk' }
+  if (kind === 'rem') return { icon: 'bell', tone: left < 0 ? 'tone-over' : 'tone-feed' }
+  return { icon: 'clip', tone: 'tone-other' }
 }
 
 const SUN = '#F2C84B'
@@ -384,6 +393,7 @@ export function TodayCard({ onOpen, onOpenRecord }: TodayCardProps) {
                 item.kind === 'appt'
                   ? 'Vet appointment' + (item.vet ? ' · ' + item.vet : '')
                   : item.type
+              const look = dueLook(item.kind, item.left)
               return (
                 <div key={item.key} className="today-row today-row-share">
                   <button
@@ -391,6 +401,9 @@ export function TodayCard({ onOpen, onOpenRecord }: TodayCardProps) {
                     className="today-row-main"
                     onClick={() => onOpenRecord(item)}
                   >
+                    <span className={'today-ic ' + look.tone} aria-hidden="true">
+                      <Icon name={look.icon} size={15} />
+                    </span>
                     <span className="today-due-copy">
                       <span className="today-what">{title}</span>
                       {item.kind === 'appt' && item.time ? (
@@ -426,10 +439,21 @@ export function TodayCard({ onOpen, onOpenRecord }: TodayCardProps) {
               {doneTasks} of {tasks.length} done
             </span>
           </div>
+          <div
+            className="today-progress"
+            role="progressbar"
+            aria-label="Today’s plan done"
+            aria-valuemin={0}
+            aria-valuemax={tasks.length}
+            aria-valuenow={doneTasks}
+          >
+            <i style={{ width: Math.round((doneTasks / tasks.length) * 100) + '%' }} />
+          </div>
           <div className="today-list">
             {tasks.slice(0, MAX_ROWS).map((task) => {
               const entry = latestTaskToday(state.log, task.id, now)
               const done = Boolean(entry)
+              const look = taskLook(task.what)
               return (
                 <button
                   key={task.id}
@@ -447,8 +471,8 @@ export function TodayCard({ onOpen, onOpenRecord }: TodayCardProps) {
                   }
                   onClick={() => tick(task)}
                 >
-                  <span className="today-tick-ic" aria-hidden="true">
-                    <Icon name="paw" size={14} />
+                  <span className={'today-tick-ic ' + look.tone} aria-hidden="true">
+                    <Icon name={look.icon} size={14} />
                   </span>
                   <span className="today-tick-copy">
                     <span className="today-what">{task.what}</span>
@@ -477,7 +501,10 @@ export function TodayCard({ onOpen, onOpenRecord }: TodayCardProps) {
             'today-age' + (due.length > 0 || tasks.length > 0 ? ' has-top' : '')
           }
         >
-          <div className="today-title">
+          <div className="today-title today-age-title">
+            <span className="today-age-ic" aria-hidden="true">
+              <Icon name="cake" size={14} />
+            </span>
             {name} is {ageText} today.
           </div>
           <Button

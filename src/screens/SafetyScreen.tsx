@@ -7,6 +7,7 @@ import { Field, Input, Select } from '../components/ui/Field'
 import { FormActions, FormCard } from '../components/ui/FormCard'
 import { SectionTitle } from '../components/ui/SectionTitle'
 import { Note, Tag } from '../components/ui/Tag'
+import { TipGuide } from '../components/ui/TipGuide'
 import { useToast } from '../components/ui/Toast'
 import { formText } from '../lib/file'
 import { wa } from '../lib/format'
@@ -14,6 +15,7 @@ import { Icon } from '../lib/icons'
 import { lostText } from '../lib/records'
 import { downloadLostPoster } from '../lib/lostPoster'
 import { hasPetProfile } from '../lib/pet'
+import { TIP_GUIDE } from '../lib/tips'
 import { usePet } from '../store/PetStore'
 import { CareDirectory, InsuranceReadiness } from './safety/VetCare'
 
@@ -38,9 +40,19 @@ type SafetyScreenProps = {
   /** Section to scroll to when another screen opens Safety. */
   target?: string | null
   onTargetDone?: () => void
+  /** Show the tip guide above Insurance readiness. */
+  guide?: boolean
+  /** Close the tip guide. */
+  onGuideClose?: () => void
 }
 
-export function SafetyScreen({ onOpenProfile, target, onTargetDone }: SafetyScreenProps) {
+export function SafetyScreen({
+  onOpenProfile,
+  target,
+  onTargetDone,
+  guide = false,
+  onGuideClose,
+}: SafetyScreenProps) {
   const { state, update } = usePet()
   const ready = hasPetProfile(state.pet)
   const { notify } = useToast()
@@ -288,7 +300,15 @@ export function SafetyScreen({ onOpenProfile, target, onTargetDone }: SafetyScre
       </div>
 
       <div id="safety-insurance" className="jump-target">
-        <InsuranceReadiness onOpenProfile={onOpenProfile} />
+        {guide && (
+          <TipGuide
+            icon="shield"
+            title={TIP_GUIDE.insurance.title}
+            note={TIP_GUIDE.insurance.note}
+            onClose={() => onGuideClose?.()}
+          />
+        )}
+        <InsuranceReadiness onOpenProfile={onOpenProfile} highlight={guide} />
       </div>
     </>
   )

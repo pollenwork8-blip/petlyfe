@@ -8,8 +8,15 @@ import { useToast } from '../../components/ui/Toast'
 import { careIcs } from '../../lib/calendar'
 import { downloadText, fileSlug } from '../../lib/download'
 import { dleft, fmt, today, wa } from '../../lib/format'
+import { Icon } from '../../lib/icons'
 import { petName } from '../../lib/pet'
-import { allRecords, reminderShareText, type FlatRecord } from '../../lib/records'
+import {
+  allRecords,
+  dropReminder,
+  remDoneKey,
+  reminderShareText,
+  type FlatRecord,
+} from '../../lib/records'
 import { usePet } from '../../store/PetStore'
 
 export function CareReminders({ onAdd }: { onAdd: () => void }) {
@@ -51,6 +58,22 @@ export function CareReminders({ onAdd }: { onAdd: () => void }) {
     })
   }
 
+  /** Delete a calendar reminder, with Undo in case it was the wrong one. */
+  const removeReminder = (record: FlatRecord) => {
+    const reminder = (state.reminders ?? []).find((item) => remDoneKey(item) === record.key)
+    if (!reminder) return
+    const doneAt = state.done[record.key]
+    update((draft) => dropReminder(draft, reminder))
+    notify('Reminder deleted', {
+      label: 'Undo',
+      run: () =>
+        update((draft) => {
+          draft.reminders = [...(draft.reminders ?? []), reminder]
+          if (doneAt) draft.done[remDoneKey(reminder)] = doneAt
+        }),
+    })
+  }
+
   return (
     <div id="care-reminders" className="jump-target">
       <SectionTitle>Care reminders</SectionTitle>
@@ -88,6 +111,16 @@ export function CareReminders({ onAdd }: { onAdd: () => void }) {
                 >
                   Done
                 </Button>
+                {record.kind === 'rem' && (
+                  <button
+                    type="button"
+                    className="rem-del"
+                    aria-label={'Delete reminder ' + record.type}
+                    onClick={() => removeReminder(record)}
+                  >
+                    <Icon name="trash" size={16} />
+                  </button>
+                )}
               </span>
             </div>
           )
@@ -102,8 +135,8 @@ export function CareReminders({ onAdd }: { onAdd: () => void }) {
         )}
         <div style={{ marginTop: 8 }}>
           <Note>
-            Done hides a date until you change it. Turn on email reminders in Account to get a
-            message a week before.
+            Done hides a date until you change it. The bin deletes a calendar reminder for good.
+            Turn on email reminders in Account to get a message a week before.
           </Note>
         </div>
       </Card>
