@@ -23,14 +23,28 @@ export const today = (): string => ymd(new Date())
 export const dleft = (d: string): number =>
   Math.round((new Date(d + 'T00:00:00').getTime() - new Date(today() + 'T00:00:00').getTime()) / 864e5)
 
-export function age(birthday: string): string {
-  const n = new Date()
+export function age(birthday: string, on: Date = new Date()): string {
+  const n = on
   const d = new Date(birthday + 'T00:00:00')
   let m = (n.getFullYear() - d.getFullYear()) * 12 + n.getMonth() - d.getMonth()
-  if (n.getDate() < d.getDate()) m--
+  // A month that is shorter than the birthday day counts on its last day.
+  const lastDay = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate()
+  if (n.getDate() < Math.min(d.getDate(), lastDay)) m--
   const y = Math.floor(m / 12)
   m %= 12
   return (y ? y + ' yr ' : '') + m + ' mo'
+}
+
+/** True on the pet's monthly birthday: the same day of the month as the
+ *  birthday, or the last day in a month that has fewer days. */
+export function isMonthlyBirthday(birthday: string, on: Date = new Date()): boolean {
+  if (!birthday) return false
+  const d = new Date(birthday + 'T00:00:00')
+  if (Number.isNaN(d.getTime())) return false
+  const start = new Date(on.getFullYear(), on.getMonth(), on.getDate())
+  if (d.getTime() > start.getTime()) return false
+  const lastDay = new Date(on.getFullYear(), on.getMonth() + 1, 0).getDate()
+  return on.getDate() === Math.min(d.getDate(), lastDay)
 }
 
 export function bdayIn(birthday: string): number {

@@ -7,7 +7,7 @@ import { useToast } from '../components/ui/Toast'
 import { latestTaskToday, loggedTaskToday, tasksForDay, useCareTick } from '../lib/careTick'
 import { taskLook } from '../lib/careLog'
 import { TIMELINE_ID, addForumPost, getCommunity } from '../lib/community'
-import { age, dleft } from '../lib/format'
+import { age, dleft, isMonthlyBirthday, ymd } from '../lib/format'
 import { Icon, type IconName } from '../lib/icons'
 import type { PetMoment } from '../lib/momentShare'
 import { petName } from '../lib/pet'
@@ -204,6 +204,8 @@ type TodayCardProps = {
   onOpen: (tab: Tab) => void
   /** Open the screen for one due row: a vaccine, a health record or an appointment. */
   onOpenRecord: (record: FlatRecord) => void
+  /** Show the greeting by the owner's name. The Pet profile turns it off. */
+  showGreeting?: boolean
 }
 
 /**
@@ -212,8 +214,8 @@ type TodayCardProps = {
  * then today's plan, then the pet's age. It reads only what is already on the
  * phone, plus saved weather, so it works offline.
  */
-export function TodayCard({ onOpen, onOpenRecord }: TodayCardProps) {
-  const { state, session } = usePet()
+export function TodayCard({ onOpen, onOpenRecord, showGreeting = true }: TodayCardProps) {
+  const { state, session, update } = usePet()
   const { notify } = useToast()
   const tickTask = useCareTick()
   const [wx, setWx] = useState<WeatherNow | null>(() => cachedWeather())
@@ -276,6 +278,12 @@ export function TodayCard({ onOpen, onOpenRecord }: TodayCardProps) {
       : 'Tick a task to keep it going'
 
   const ageText = state.pet.birthday ? age(state.pet.birthday) : ''
+  // The age card shows only on the pet's monthly birthday, and goes once the
+  // owner shares it that day. It comes back on the next monthly birthday.
+  const showAge =
+    Boolean(ageText) &&
+    isMonthlyBirthday(state.pet.birthday, now) &&
+    state.pet.momentShared !== ymd(now)
 
   const headDate = now.toLocaleDateString(undefined, {
     weekday: 'short',
@@ -340,6 +348,10 @@ export function TodayCard({ onOpen, onOpenRecord }: TodayCardProps) {
         photo: { name: moment.fileName, type: 'image/jpeg', data: moment.dataUrl },
         petPhoto: state.pet.photo?.data ?? null,
       })
+      // Shared today: hide the age card until the next monthly birthday.
+      update((draft) => {
+        draft.pet.momentShared = ymd(new Date())
+      })
       setMoment(null)
       notify('Shared to Friends', {
         label: 'View',
@@ -355,7 +367,7 @@ export function TodayCard({ onOpen, onOpenRecord }: TodayCardProps) {
       <Card className="today-card">
       <div className="today-hero">
         <div className="today-hero-copy">
-          <div className="today-greet">{greeting}</div>
+          {showGreeting && <div className="today-greet">{greeting}</div>}
           <div className={'today-streak' + (streak.active ? ' is-on' : '')} role="status">
             <span className="today-streak-ic" aria-hidden="true">
               <Icon name={streak.active ? 'paw' : 'sparkle'} size={12} />
@@ -495,7 +507,7 @@ export function TodayCard({ onOpen, onOpenRecord }: TodayCardProps) {
         </>
       )}
 
-      {ageText && (
+      {showAge && (
         <div
           className={
             'today-age' + (due.length > 0 || tasks.length > 0 ? ' has-top' : '')
@@ -520,7 +532,7 @@ export function TodayCard({ onOpen, onOpenRecord }: TodayCardProps) {
         </div>
       )}
 
-      {!due.length && !tasks.length && !ageText && (
+      {!due.length && !tasks.length && !showAge && (
         <div className="today-title">Nothing due today.</div>
       )}
       </Card>

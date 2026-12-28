@@ -11,7 +11,7 @@ import { PetIcon } from '../components/ui/PetIcon'
 import { PET_TYPES, petTypeOf } from '../lib/petTypes'
 import { breedGroups, isKnownBreed } from '../lib/breeds'
 import { useToast } from '../components/ui/Toast'
-import { Icon } from '../lib/icons'
+import { Icon, type IconName } from '../lib/icons'
 import { age, bdayIn, fmt, today } from '../lib/format'
 import { formText, readImage } from '../lib/file'
 import { formatAddress } from '../lib/address'
@@ -20,7 +20,7 @@ import type { FlatRecord } from '../lib/records'
 import { loadPet } from '../lib/storage'
 import { TIP_GUIDE, useDismissedTips, type TipId } from '../lib/tips'
 import { usePet } from '../store/PetStore'
-import type { FileData, Tab } from '../types'
+import type { FileData, ProfileStepName, Tab } from '../types'
 import { BillingCard } from './account/BillingCard'
 import { SitterLinkPanel } from './SitterLinkPanel'
 import { TodayCard } from './TodayCard'
@@ -296,55 +296,93 @@ export function ProfileScreen({
   }
 
   const name = petName(pet)
-  const steps = [
+  const skipped = pet.skipped ?? []
+  const steps: {
+    id: ProfileStepName
+    done: boolean
+    icon: IconName
+    title: string
+    note: string
+    action: string
+    run: () => void
+    /** Label for the option that says the pet does not have this. */
+    none?: string
+    /** Spoken label for that option. */
+    noneAria?: string
+  }[] = [
     {
+      id: 'photo',
       done: Boolean(pet.photo?.data),
-      icon: 'camera' as const,
+      icon: 'camera',
       title: 'Add ' + name + '’s photo',
       note: 'Shows on the ID card and lost-pet poster.',
       action: 'Add photo',
       run: () => photoInput.current?.click(),
     },
     {
+      id: 'birthday',
       done: Boolean(pet.birthday),
-      icon: 'cake' as const,
+      icon: 'cake',
       title: 'Add ' + name + '’s birthday',
       note: 'Sets ' + name + '’s age and birthday countdown.',
       action: 'Add birthday',
       run: startEditing,
+      none: 'Birthday unknown',
+      noneAria: 'Mark ' + name + '’s birthday as unknown',
     },
     {
+      id: 'microchip',
       done: Boolean(pet.microchip?.trim()),
-      icon: 'chip' as const,
+      icon: 'chip',
       title: 'Add ' + name + '’s microchip number',
       note: 'Goes on the ID card. Helps if ' + name + ' gets lost.',
       action: 'Add microchip',
       run: startEditing,
+      none: 'No microchip',
+      noneAria: 'Mark that ' + name + ' has no microchip',
     },
     {
+      id: 'vax',
       done: state.vax.length > 0,
-      icon: 'syringe' as const,
+      icon: 'syringe',
       title: 'Add ' + name + '’s first vaccine',
       note: 'Keep each shot and the next due date.',
       action: 'Add vaccine',
       run: () => onOpenTab('vax'),
+      none: 'No vaccines yet',
+      noneAria: 'Mark that ' + name + ' has no vaccines yet',
     },
     {
+      id: 'files',
       done: state.files.length > 0,
-      icon: 'file' as const,
+      icon: 'file',
       title: 'Add a document for ' + name,
       note: 'Insurance, pedigree or adoption papers, ready to share.',
       action: 'Add document',
       run: () => onOpenTab('files'),
+      none: 'No documents',
+      noneAria: 'Mark that ' + name + ' has no documents',
     },
   ]
+  // A step counts toward progress when it is done, or when the owner said
+  // the pet does not have it. That step can still be added later.
+  const isSkipped = (step: (typeof steps)[number]) =>
+    !step.done && Boolean(step.none) && skipped.includes(step.id)
   const doneSteps = steps.filter((step) => step.done).length
-  const readiness = Math.round((doneSteps / steps.length) * 100)
-  const nextStep = steps.find((step) => !step.done) ?? null
+  const skippedSteps = steps.filter((step) => isSkipped(step)).length
+  const readiness = Math.round(((doneSteps + skippedSteps) / steps.length) * 100)
+  const nextStep = steps.find((step) => !step.done && !isSkipped(step)) ?? null
+
+  const setSkipped = (id: ProfileStepName, on: boolean) => {
+    update((draft) => {
+      const rest = (draft.pet.skipped ?? []).filter((item) => item !== id)
+      draft.pet.skipped = on ? [...rest, id] : rest
+    })
+  }
 
   return (
     <>
-      <TodayCard onOpen={onOpenTab} onOpenRecord={onOpenRecord} />
+      <TodayCard onOpen={onOpenTab} onOpenRecord={onOpenRecord} showGreeting={false} />
       <HomeTip
         dismissed={dismissed}
         onDismiss={dismissTip}
@@ -401,35 +439,72 @@ export function ProfileScreen({
         <div className="next-title">
           {nextStep ? nextStep.title : name + '’s profile is ready'}
         </div>
-        <Note>{nextStep ? nextStep.note : 'All ' + steps.length + ' steps done.'}</Note>
+        <Note>
+          {nextStep
+            ? nextStep.note
+            : skippedSteps > 0
+              ? 'All steps done or marked as not needed.'
+              : 'All ' + steps.length + ' steps done.'}
+        </Note>
         <div
           className="next-meter"
           role="progressbar"
           aria-label="Profile steps done"
           aria-valuemin={0}
           aria-valuemax={steps.length}
-          aria-valuenow={doneSteps}
+          aria-valuenow={doneSteps + skippedSteps}
         >
           <i style={{ width: readiness + '%' }} />
         </div>
-        <div className="next-chips" aria-hidden="true">
-          {steps.map((step) => (
-            <span key={step.title} className={step.done ? 'next-chip done' : 'next-chip'}>
-              <Icon name={step.done ? 'check' : step.icon} size={11} />
-              {step.action.replace(/^Add /, '').replace(/^./, (letter) => letter.toUpperCase())}
-            </span>
-          ))}
+        <div className="next-chips">
+          {steps.map((step) => {
+            if (isSkipped(step)) {
+              return (
+                <button
+                  key={step.id}
+                  type="button"
+                  className="next-chip none"
+                  onClick={() => setSkipped(step.id, false)}
+                  aria-label={step.none + '. Tap to undo.'}
+                >
+                  <Icon name="minus" size={11} />
+                  {step.none}
+                </button>
+              )
+            }
+            return (
+              <span key={step.id} className={step.done ? 'next-chip done' : 'next-chip'}>
+                <Icon name={step.done ? 'check' : step.icon} size={11} />
+                {step.action.replace(/^Add /, '').replace(/^./, (letter) => letter.toUpperCase())}
+              </span>
+            )
+          })}
         </div>
         <div className="next-foot">
           <span>
-            {doneSteps}/{steps.length} done
+            {skippedSteps > 0
+              ? doneSteps + ' done · ' + skippedSteps + ' not held'
+              : doneSteps + '/' + steps.length + ' done'}
           </span>
-          <Button
-            type="button"
-            onClick={() => (nextStep ? nextStep.run() : onOpenTab('activity'))}
-          >
-            {nextStep ? nextStep.action : 'Open log'}
-          </Button>
+          <div className="next-actions">
+            {nextStep?.none && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="next-none"
+                aria-label={nextStep.noneAria}
+                onClick={() => setSkipped(nextStep.id, true)}
+              >
+                {nextStep.none}
+              </Button>
+            )}
+            <Button
+              type="button"
+              onClick={() => (nextStep ? nextStep.run() : onOpenTab('activity'))}
+            >
+              {nextStep ? nextStep.action : 'Open log'}
+            </Button>
+          </div>
         </div>
       </Card>
       <div className="row profile-actions" style={{ marginTop: 8 }}>

@@ -5,6 +5,9 @@
  */
 export type FileData = { name: string; type: string; data: string; path?: string } | null
 
+/** One step on the Pet profile progress card. */
+export type ProfileStepName = 'photo' | 'birthday' | 'microchip' | 'vax' | 'files'
+
 export type Pet = {
   name: string
   emoji: string
@@ -14,6 +17,10 @@ export type Pet = {
   microchip?: string
   cardNo?: string
   photo?: FileData
+  /** Profile steps the owner marked as not held, such as no microchip. */
+  skipped?: ProfileStepName[]
+  /** Date (yyyy-mm-dd) when the age card was last shared to Friends. */
+  momentShared?: string
   /** The insurer saved with the last claim, so a new claim starts filled in. */
   insurer?: string
   /** The policy number saved with the last claim. */

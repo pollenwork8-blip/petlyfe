@@ -164,6 +164,10 @@ const ICONS = {
     fill: null,
     line: <path d="M5.8 12.6l4.2 4.3 8.4-9" />,
   },
+  minus: {
+    fill: null,
+    line: <path d="M5.5 12h13" />,
+  },
   search: {
     fill: <circle cx="10.6" cy="10.6" r="6.4" />,
     line: (

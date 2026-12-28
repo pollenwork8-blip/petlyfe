@@ -11,7 +11,7 @@ export const TIP_GUIDE: Record<TipId, { title: string; note: string }> = {
   },
   claims: {
     title: 'Start your claim here',
-    note: 'Tap Start or Prepare insurance claim. Add photos of the invoice and tick off what your insurer asks for.',
+    note: 'Tap Start a claim. Add the visit and photos of the invoice, then make the PDF for your insurer.',
   },
   insurance: {
     title: 'This is Insurance readiness',

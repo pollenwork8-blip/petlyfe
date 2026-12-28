@@ -1,4 +1,5 @@
--- Market listing: a business pays for its own listing, separate from PetLyfe Plus.
+-- Market listing: a business gets its first 3 months free, then pays for its own
+-- listing, separate from PetLyfe Plus.
 --
 -- A row is active while `until` is in the future. The app reads its own row to
 -- show or hide the listing form. Only the server writes, so a browser cannot
@@ -23,19 +24,28 @@ create table if not exists public.listing_grants (
   created timestamptz not null default now()
 );
 
-alter table public.listing_subs enable row level security;
+-- One row per account that started its free first 3 months, so the trial can
+-- never be started twice.
+create table if not exists public.listing_trials (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  started_at timestamptz not null default now()
+);
 
+alter table public.listing_subs enable row level security;
+alter table public.listing_trials enable row level security;
 grant select on public.listing_subs to authenticated;
 grant select, insert, update, delete on public.listing_subs to service_role;
 grant select, insert on public.listing_grants to service_role;
+grant select, insert, update, delete on public.listing_trials to service_role;
 
 drop policy if exists "read own listing month" on public.listing_subs;
 create policy "read own listing month" on public.listing_subs
   for select to authenticated using (user_id = auth.uid());
 
--- Whether an account has a paid listing month right now. With no argument it
--- checks the signed-in account. The public Market rules pass the listing owner,
--- so an expired listing stops showing without being deleted.
+-- Whether an account has a listing month right now (the free first 3 months or
+-- a paid month). With no argument it checks the signed-in account. The public
+-- Market rules pass the listing owner, so an expired listing stops showing
+-- without being deleted.
 create or replace function public.listing_active(p_user uuid default auth.uid())
 returns boolean
 language sql
@@ -98,6 +108,41 @@ $$;
 
 revoke all on function public.grant_listing(uuid, int, text, text) from public, anon, authenticated;
 grant execute on function public.grant_listing(uuid, int, text, text) to service_role;
+
+-- The free first 3 months of a Market listing. An account can start it once,
+-- and only when it has never had a listing month (free or paid). The account
+-- comes from the sign-in, so a browser cannot give the trial to anyone else.
+-- Returns started, used or signed-out.
+create or replace function public.start_listing_trial()
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then
+    return 'signed-out';
+  end if;
+  if exists (select 1 from public.listing_subs where user_id = me) then
+    return 'used';
+  end if;
+  insert into public.listing_trials (user_id)
+  values (me)
+  on conflict (user_id) do nothing;
+  if not found then
+    return 'used';
+  end if;
+  insert into public.listing_subs (user_id, since, until, source)
+  values (me, now(), now() + interval '3 months', 'trial')
+  on conflict (user_id) do nothing;
+  return 'started';
+end;
+$$;
+
+revoke all on function public.start_listing_trial() from public, anon;
+grant execute on function public.start_listing_trial() to authenticated, service_role;
 
 -- To open one listing month by hand for a business:
 --   select public.grant_listing('<user uuid here>', 1, 'manual', null);

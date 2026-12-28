@@ -16,6 +16,7 @@ import {
   listingInfo,
   refreshListing,
   startListing,
+  startListingTrial,
   useListing,
   type ListingInfo,
 } from '../lib/listing'
@@ -160,6 +161,8 @@ export function MarketScreen() {
   const [charge, setCharge] = useState<ListingInfo | null>(null)
   const [paying, setPaying] = useState(false)
   const [payNote, setPayNote] = useState('')
+  const [trialBusy, setTrialBusy] = useState(false)
+  const [trialNote, setTrialNote] = useState('')
   const [returning] = useState(
     () =>
       typeof window !== 'undefined' &&
@@ -299,6 +302,24 @@ export function MarketScreen() {
             ? 'Could not start the payment: ' + result.detail
             : 'Could not start the payment. Check your connection and try again.',
     )
+  }
+
+  /** Start the free first 3 months of the listing. */
+  const startTrial = async () => {
+    if (trialBusy) return
+    setTrialBusy(true)
+    setTrialNote('')
+    const result = await startListingTrial()
+    setTrialBusy(false)
+    if (result === 'failed') {
+      setTrialNote('Could not start the free months. Check your connection and try again.')
+      return
+    }
+    if (result === 'used') {
+      setTrialNote('The free first 3 months have already been used on this account.')
+      return
+    }
+    notify('Your first 3 months are free')
   }
 
   const suggest = (event: FormEvent<HTMLFormElement>) => {
@@ -475,7 +496,9 @@ export function MarketScreen() {
         </p>
         <ol className="market-start-steps" aria-label="Listing steps">
           {[
-            ['Pick a listing month', 'Pay for one month.'],
+            month.trialAvailable || (month.active && month.source === 'trial')
+              ? ['Start your 3 free months', 'Free for your first 3 months.']
+              : ['Pick a listing month', 'Pay for one month.'],
             ['Add your details', 'Share your areas, services and photos.'],
             ['PetLyfe reviews it', 'Your card shows once approved.'],
           ].map(([title, detail], index) => {
@@ -499,12 +522,26 @@ export function MarketScreen() {
         {month.active ? (
           <>
             <Note>
-              Listing month on
+              {month.source === 'trial' ? 'Free listing on' : 'Listing month on'}
               {month.until ? ' until ' + fmt(month.until.slice(0, 10)) : ''}.
             </Note>
             <Button type="button" onClick={() => setShowListing(true)}>
               Add your business details
             </Button>
+          </>
+        ) : month.trialAvailable ? (
+          <>
+            <Button type="button" disabled={trialBusy} onClick={() => void startTrial()}>
+              {trialBusy ? 'Starting…' : 'Start 3 free months'}
+            </Button>
+            <Note>
+              Your first 3 months are free
+              {charge?.ready && charge.price
+                ? ', then ' + rand(charge.price) + ' a month.'
+                : '.'}{' '}
+              Browsing and booking are free.
+            </Note>
+            {trialNote && <Note>{trialNote}</Note>}
           </>
         ) : (
           <>
@@ -537,12 +574,20 @@ export function MarketScreen() {
         {month.active ? (
           <>
             <Note>
-              Listing month on
+              {month.source === 'trial' ? 'Free listing on' : 'Listing month on'}
               {month.until ? ' until ' + fmt(month.until.slice(0, 10)) : ''}.
             </Note>
             <Button variant="ghost" type="button" onClick={() => setShowListing(true)}>
               Ask to be listed
             </Button>
+          </>
+        ) : month.trialAvailable ? (
+          <>
+            <Note>Your first 3 months are free. Browsing and booking are free.</Note>
+            <Button type="button" disabled={trialBusy} onClick={() => void startTrial()}>
+              {trialBusy ? 'Starting…' : 'Start 3 free months'}
+            </Button>
+            {trialNote && <Note>{trialNote}</Note>}
           </>
         ) : (
           <>

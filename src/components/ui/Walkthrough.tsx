@@ -42,7 +42,7 @@ function stepsFor(mode: WalkthroughMode, petName: string): Step[] {
         icon: 'store',
         kicker: 'Market',
         title: 'List your business in the Market',
-        body: 'Pay for a listing month, then add your services, areas and photos. PetLyfe reviews your card before it goes live.',
+        body: 'Your first 3 months are free. Add your services, areas and photos, and PetLyfe reviews your card before it goes live.',
         target: '[data-tour="market"]',
         highlights: ['Pet owners browse and book for free', 'PetLyfe checks every listing'],
       },

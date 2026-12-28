@@ -3,7 +3,7 @@ import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
 import { Field, Input, Select } from '../../components/ui/Field'
 import { ImageViewer } from '../../components/ui/ImageViewer'
-import { Note, Tag } from '../../components/ui/Tag'
+import { Note } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import {
   CLAIM_RULES,
@@ -22,6 +22,7 @@ import {
 import { claimPacketPdf, type ClaimPacket } from '../../lib/claimPdf'
 import { readFile, readImage } from '../../lib/file'
 import { age, fmt, rand, timeAgo } from '../../lib/format'
+import { Icon, type IconName } from '../../lib/icons'
 import { saveBlob } from '../../lib/idCard'
 import { useFileSrc } from '../../lib/useFileSrc'
 import { usePet } from '../../store/PetStore'
@@ -32,18 +33,45 @@ type ClaimEditorProps = { claim: Claim; onBack: () => void }
 const fileName = (claim: Claim) =>
   'petlyfe-claim-' + claim.visitType.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + claim.treatmentDate
 
-/** The badge on a checklist item: missing, uploaded, or checked by the owner. */
+/** Icon and tone for one checklist item, by what it is. */
+function ruleLook(rule: ClaimRule): { icon: IconName; tone: string } {
+  switch (rule.id) {
+    case 'invoice':
+      return { icon: 'clip', tone: 'tone-feed' }
+    case 'payment':
+      return { icon: 'wallet', tone: 'tone-walk' }
+    case 'notes':
+      return { icon: 'file', tone: 'tone-meds' }
+    case 'details':
+      return { icon: 'user', tone: 'tone-other' }
+    case 'preauth':
+      return { icon: 'shield', tone: 'tone-feed' }
+    case 'approval':
+      return { icon: 'check', tone: 'tone-walk' }
+    case 'history':
+      return { icon: 'clock', tone: 'tone-other' }
+    case 'prescription':
+      return { icon: 'syringe', tone: 'tone-meds' }
+  }
+  return { icon: 'file', tone: 'tone-other' }
+}
+
+/** The badge on a checklist item: still needed, added, or checked by the owner. */
 function ItemBadge({ claim, rule }: { claim: Claim; rule: ClaimRule }) {
   if (!ruleReady(claim, rule)) {
     // A recommended item is not missing: the claim can go without it.
     return rule.required(claim) ? (
-      <span className="tag warn">Missing</span>
+      <span className="tag warn">Still needed</span>
     ) : (
-      <span className="tag">Not added</span>
+      <span className="tag">Optional</span>
     )
   }
-  if (claim.checked.includes(rule.id)) return <span className="tag ok">Verified</span>
-  return <span className="tag">Uploaded</span>
+  return (
+    <span className="tag ok">
+      <Icon name="check" size={11} />
+      {claim.checked.includes(rule.id) ? 'Checked' : 'Added'}
+    </span>
+  )
 }
 
 /** One saved claim file: a photo opens on screen, a PDF in a new tab. */
@@ -76,28 +104,44 @@ function ClaimFileView({ file }: { file: FileData }) {
 function Section({
   title,
   summary,
+  icon,
+  tone,
   open,
   onToggle,
+  id,
   children,
 }: {
   title: string
   summary: string
+  icon: IconName
+  tone: string
   open: boolean
   onToggle: () => void
+  id?: string
   children: ReactNode
 }) {
   return (
-    <Card>
-      <button type="button" className="sec-head" aria-expanded={open} onClick={onToggle}>
-        <span>
-          <b>{title}</b>
-          <Note>{summary}</Note>
+    <Card id={id}>
+      <button
+        type="button"
+        className="sec-head claim-sec-head"
+        aria-expanded={open}
+        onClick={onToggle}
+      >
+        <span className="claim-sec-title">
+          <span className={'claim-sec-ic ' + tone} aria-hidden="true">
+            <Icon name={icon} size={15} />
+          </span>
+          <span className="claim-sec-copy">
+            <b>{title}</b>
+            <Note>{summary}</Note>
+          </span>
         </span>
         <span className="sec-arrow" aria-hidden="true">
           {open ? '▴' : '▾'}
         </span>
       </button>
-      {open && <div style={{ marginTop: 6 }}>{children}</div>}
+      {open && <div className="claim-sec-body">{children}</div>}
     </Card>
   )
 }
@@ -115,9 +159,18 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
   const pet = state.pet
   const readiness = claimReadiness(draft)
   const missing = missingRules(draft)
+  const nextRule = missing[0] ?? null
   const left = claimDaysLeft(draft)
   const due = claimDueDate(draft)
   const pct = readiness.total ? Math.round((readiness.ready / readiness.total) * 100) : 100
+
+  /** Open the list of needed items and bring it into view. */
+  const goToDocs = () => {
+    setOpenDocs(true)
+    window.setTimeout(() => {
+      document.getElementById('claim-docs')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 60)
+  }
 
   /** One short line: did the newest save reach the cloud, or stay on this phone? */
   const cloudLine = !sync
@@ -276,9 +329,14 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
   const ruleRow = (rule: ClaimRule) => {
     const file = draft.itemFiles[rule.id]
     const required = rule.required(draft)
+    const look = ruleLook(rule)
+    const ready = ruleReady(draft, rule)
     return (
-      <div key={rule.id} className="claim-item">
-        <div className="row">
+      <div key={rule.id} className={'claim-item' + (ready ? ' is-ready' : ' is-needed')}>
+        <div className="claim-item-head">
+          <span className={'claim-item-ic ' + look.tone} aria-hidden="true">
+            <Icon name={look.icon} size={14} />
+          </span>
           <b>{rule.label}</b>
           <ItemBadge claim={draft} rule={rule} />
         </div>
@@ -288,7 +346,7 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
         </Note>
 
         {rule.kind === 'input' && rule.id === 'details' && (
-          <div className="grid" style={{ marginTop: 6 }}>
+          <div className="grid" style={{ marginTop: 7 }}>
             <Field label="Practice name">
               <Input
                 value={draft.practice}
@@ -319,14 +377,28 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
           </Field>
         )}
 
-        {rule.kind === 'file' && (
-          <div className="row" style={{ marginTop: 6 }}>
-            <span className="claim-file-name">
-              {file ? file.name : 'No file yet'}
-            </span>
-            <span>
-              <label className="file-btn">
-                {file ? 'Replace' : 'Add file'}
+        {rule.kind === 'file' && !file && (
+          <label className="claim-drop">
+            <Icon name="camera" size={14} />
+            Add photo or PDF
+            <input
+              type="file"
+              accept="image/*,application/pdf"
+              hidden
+              onChange={(event) => void pick(rule.id, event)}
+            />
+          </label>
+        )}
+
+        {rule.kind === 'file' && file && (
+          <>
+            <div className="claim-file-row">
+              <span className="claim-file-ic" aria-hidden="true">
+                <Icon name={file.type.startsWith('image/') ? 'camera' : 'file'} size={13} />
+              </span>
+              <span className="claim-file-name">{file.name}</span>
+              <label className="claim-file-replace">
+                Replace
                 <input
                   type="file"
                   accept="image/*,application/pdf"
@@ -334,22 +406,17 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
                   onChange={(event) => void pick(rule.id, event)}
                 />
               </label>
-            </span>
-          </div>
-        )}
-
-        {rule.kind === 'file' && file && (
-          <div className="row" style={{ marginTop: 6 }}>
-            <ClaimFileView file={file} />
-            <span className="claim-file-actions">
+            </div>
+            <div className="claim-file-actions">
+              <ClaimFileView file={file} />
               <Button variant="ghost" type="button" onClick={() => toggleChecked(rule.id)}>
                 {draft.checked.includes(rule.id) ? 'Checked' : 'Looks right'}
               </Button>
               <Button variant="ghost" type="button" onClick={() => setFile(rule.id, null)}>
                 Remove
               </Button>
-            </span>
-          </div>
+            </div>
+          </>
         )}
       </div>
     )
@@ -357,41 +424,153 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
 
   return (
     <>
-      <div className="row">
-        <Button variant="ghost" type="button" onClick={onBack}>
-          ‹ All claims
+      <div className="claim-top">
+        <Button variant="ghost" type="button" className="claim-back" onClick={onBack}>
+          <Icon name="arrowLeft" size={14} />
+          All claims
         </Button>
-        <Tag>{draft.status === 'ready' ? 'Ready' : 'Draft'}</Tag>
+        <span className={'claim-status ' + (draft.status === 'ready' ? 'is-ready' : 'is-draft')}>
+          {draft.status === 'ready' ? 'Ready' : 'Draft'}
+        </span>
       </div>
       <small className={cloudMiss ? 'note claim-cloud miss' : 'note claim-cloud'}>
         {cloudLine}
       </small>
 
-      <Card>
-        <div className="row">
+      <Card className="claim-progress">
+        <div className="claim-progress-head">
+          <span className="claim-progress-ic" aria-hidden="true">
+            <Icon name="shield" size={16} />
+          </span>
           <div className="claim-intro">
-            <b>Claim readiness</b>
+            <b>Claim progress</b>
             <Note>
-              {readiness.ready} of {readiness.total} required items ready
+              {readiness.ready} of {readiness.total} items ready
             </Note>
           </div>
           <b className="claim-pct">{pct}%</b>
         </div>
-        <div className="prog" role="progressbar" aria-valuenow={readiness.ready} aria-valuemin={0} aria-valuemax={readiness.total}>
+        <div
+          className="prog claim-prog"
+          role="progressbar"
+          aria-label="Claim items ready"
+          aria-valuenow={readiness.ready}
+          aria-valuemin={0}
+          aria-valuemax={readiness.total}
+        >
           <i style={{ width: pct + '%' }} />
         </div>
         <div className="claim-chips">
-          <span className={'tag' + (left !== null && left < 0 ? ' warn' : '')}>
+          <span className={'claim-chip ' + (left !== null && left < 0 ? 'late' : 'time')}>
+            <Icon name="clock" size={11} />
             {left === null
               ? 'Add the treatment date'
               : left < 0
                 ? 'Window closed ' + Math.abs(left) + ' days ago'
                 : left + (left === 1 ? ' day left to submit' : ' days left to submit')}
           </span>
-          {due && <Tag>{'By ' + fmt(due)}</Tag>}
+          {due && (
+            <span className="claim-chip plain">
+              <Icon name="calendar" size={11} />
+              Send by {fmt(due)}
+            </span>
+          )}
+        </div>
+        {nextRule ? (
+          <div className="claim-next">
+            <span className="claim-next-ic" aria-hidden="true">
+              <Icon name="arrowRight" size={13} />
+            </span>
+            <span className="claim-next-copy">
+              <b>Next:</b> {nextRule.label}
+            </span>
+            <Button type="button" variant="ghost" className="claim-next-go" onClick={goToDocs}>
+              Show
+            </Button>
+          </div>
+        ) : (
+          <div className="claim-next is-done">
+            <span className="claim-next-ic" aria-hidden="true">
+              <Icon name="check" size={13} />
+            </span>
+            <span className="claim-next-copy">
+              <b>All items ready.</b> Make the PDF at the bottom.
+            </span>
+          </div>
+        )}
+      </Card>
+
+      {!draft.tipDismissed && (
+        <Card className="claim-tip">
+          <div className="claim-tip-head">
+            <span className="claim-tip-ic" aria-hidden="true">
+              <Icon name="sparkle" size={15} />
+            </span>
+            <b>At the vet</b>
+            <Button
+              variant="ghost"
+              type="button"
+              className="claim-tip-x"
+              aria-label="Dismiss the tip"
+              onClick={() => commit({ ...draft, tipDismissed: true })}
+            >
+              ×
+            </Button>
+          </div>
+          <Note>
+            Ask for the itemized invoice and clinical notes before you pay. They are harder to get
+            later.
+          </Note>
+        </Card>
+      )}
+
+      <Section
+        id="claim-visit"
+        icon="clip"
+        tone="tone-feed"
+        title="Visit details"
+        summary={
+          draft.visitType + ' · ' + (draft.treatmentDate ? fmt(draft.treatmentDate) : 'No date')
+        }
+        open={openContext}
+        onToggle={() => setOpenContext((value) => !value)}
+      >
+        {state.pets.length > 1 && (
+          <Field label="For pet">
+            <select
+              value={state.active}
+              onChange={(event) => {
+                const slot = state.pets.find((item) => item.id === event.target.value)
+                if (slot && slot.id !== state.active) {
+                  commit(draft)
+                  switchPet(slot.id)
+                  notify('The claim list now shows ' + (slot.pet.name.trim() || 'that pet'))
+                }
+              }}
+            >
+              {state.pets.map((slot) => (
+                <option key={slot.id} value={slot.id}>
+                  {slot.pet.name.trim() || 'Unnamed pet'}
+                </option>
+              ))}
+            </select>
+          </Field>
+        )}
+        <div className="claim-pet-line">
+          <Icon name="paw" size={12} />
+          <span>
+            {[
+              pet.name.trim() || 'Pet',
+              pet.breed,
+              pet.birthday ? age(pet.birthday) : '',
+              pet.microchip ? 'Chip ' + pet.microchip : '',
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
         </div>
 
-        <div className="grid" style={{ marginTop: 8 }}>
+        <div className="grid">
           <Field label="Treatment date">
             <Input
               type="date"
@@ -399,7 +578,7 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
               onChange={(event) => commit({ ...draft, treatmentDate: event.target.value })}
             />
           </Field>
-          <Field label="Submit window (days)">
+          <Field label="Days to send the claim">
             <Input
               type="number"
               min={1}
@@ -410,81 +589,7 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
             />
           </Field>
         </div>
-      </Card>
-
-      {!draft.tipDismissed && (
-        <Card>
-          <div className="row">
-            <b>At the vet</b>
-            <Button
-              variant="ghost"
-              type="button"
-              aria-label="Dismiss the tip"
-              onClick={() => commit({ ...draft, tipDismissed: true })}
-            >
-              ×
-            </Button>
-          </div>
-          <Note>
-            Ask reception for the itemized invoice and the clinical notes before you pay. It is
-            much harder to get them later.
-          </Note>
-        </Card>
-      )}
-
-      <Section
-        title="Visit & claim context"
-        summary={draft.visitType + ' · ' + (draft.treatmentDate ? fmt(draft.treatmentDate) : 'No date')}
-        open={openContext}
-        onToggle={() => setOpenContext((value) => !value)}
-      >
-        <Field label="Pet">
-          <Select
-            value={state.active}
-            options={state.pets.map((slot) => slot.pet.name.trim() || 'Unnamed pet')}
-            onChange={(event) => {
-              const slot = state.pets[Number(event.target.value)]
-              if (slot && slot.id !== state.active) {
-                commit(draft)
-                switchPet(slot.id)
-                notify('The claim list now shows ' + (slot.pet.name.trim() || 'that pet'))
-              }
-            }}
-          />
-        </Field>
-        <Note>
-          {[pet.name.trim() || 'Pet', pet.breed, pet.birthday ? age(pet.birthday) : '', pet.microchip ? 'Chip ' + pet.microchip : '']
-            .filter(Boolean)
-            .join(' · ')}
-        </Note>
-
-        <div className="grid">
-          <Field label="Insurer">
-            <Input
-              value={draft.insurer}
-              placeholder="Insurer name"
-              onChange={(event) => set({ insurer: event.target.value })}
-              onBlur={() => commit(draft)}
-            />
-          </Field>
-          <Field label="Policy number">
-            <Input
-              value={draft.policy}
-              placeholder="Policy no."
-              onChange={(event) => set({ policy: event.target.value })}
-              onBlur={() => commit(draft)}
-            />
-          </Field>
-        </div>
-
-        <Field label="First date symptoms appeared">
-          <Input
-            type="date"
-            value={draft.symptomDate}
-            onChange={(event) => commit({ ...draft, symptomDate: event.target.value })}
-          />
-        </Field>
-        <Note>Used by insurers to check waiting periods and pre-existing conditions.</Note>
+        <Note>Your insurer sets this limit. The default is 90 days.</Note>
 
         <Field label="Visit type">
           <Select
@@ -495,47 +600,6 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
             }
           />
         </Field>
-
-        <Field label="Linked vet visit (optional)">
-          <select
-            value={draft.visitId ? String(draft.visitId) : ''}
-            onChange={(event) => linkVisit(event.target.value)}
-          >
-            <option value="">No linked visit</option>
-            {draft.visitId && !linked && (
-              <option value={String(draft.visitId)}>Linked visit (not found)</option>
-            )}
-            {visitOptions.map((visit) => (
-              <option key={visit.id} value={visit.id}>
-                {[
-                  visit.date ? fmt(visit.date) : 'No date',
-                  visit.doctor || 'Doctor visit',
-                  visit.amt && visit.amt > 0 ? rand(visit.amt) : 'No amount',
-                ].join(' · ')}
-              </option>
-            ))}
-          </select>
-        </Field>
-        {linked ? (
-          <div className="claim-visit">
-            <Note>
-              {[
-                'From vet visit: ' + (linked.doctor || 'Doctor visit'),
-                linked.date ? fmt(linked.date) : null,
-                linked.amt && linked.amt > 0 ? rand(linked.amt) : 'No amount paid added yet',
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </Note>
-            {linked.amt && linked.amt > 0 ? (
-              <Button type="button" variant="ghost" onClick={useVisitAmount}>
-                Use visit amount
-              </Button>
-            ) : null}
-          </div>
-        ) : draft.visitId ? (
-          <Note>The linked visit was deleted. The claim keeps its own amount and files.</Note>
-        ) : null}
 
         <Field label="Claim amount (Rand)">
           <Input
@@ -591,42 +655,145 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
             </button>
           </div>
         </div>
+
+        <div className="grid">
+          <Field label="Insurer">
+            <Input
+              value={draft.insurer}
+              placeholder="Insurer name"
+              onChange={(event) => set({ insurer: event.target.value })}
+              onBlur={() => commit(draft)}
+            />
+          </Field>
+          <Field label="Policy number">
+            <Input
+              value={draft.policy}
+              placeholder="Policy no."
+              onChange={(event) => set({ policy: event.target.value })}
+              onBlur={() => commit(draft)}
+            />
+          </Field>
+        </div>
+
+        {(visitOptions.length > 0 || draft.visitId) && (
+          <>
+            <Field label="Use a saved vet visit">
+              <select
+                value={draft.visitId ? String(draft.visitId) : ''}
+                onChange={(event) => linkVisit(event.target.value)}
+              >
+                <option value="">No linked visit</option>
+                {draft.visitId && !linked && (
+                  <option value={String(draft.visitId)}>Linked visit (not found)</option>
+                )}
+                {visitOptions.map((visit) => (
+                  <option key={visit.id} value={visit.id}>
+                    {[
+                      visit.date ? fmt(visit.date) : 'No date',
+                      visit.doctor || 'Doctor visit',
+                      visit.amt && visit.amt > 0 ? rand(visit.amt) : 'No amount',
+                    ].join(' · ')}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            {linked ? (
+              <div className="claim-visit">
+                <Note>
+                  {[
+                    'From vet visit: ' + (linked.doctor || 'Doctor visit'),
+                    linked.date ? fmt(linked.date) : null,
+                    linked.amt && linked.amt > 0 ? rand(linked.amt) : 'No amount paid added yet',
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </Note>
+                {linked.amt && linked.amt > 0 ? (
+                  <Button type="button" variant="ghost" onClick={useVisitAmount}>
+                    Use visit amount
+                  </Button>
+                ) : null}
+              </div>
+            ) : draft.visitId ? (
+              <Note>The linked visit was deleted. The claim keeps its own amount and files.</Note>
+            ) : null}
+          </>
+        )}
+
+        <Field label="First date symptoms appeared">
+          <Input
+            type="date"
+            value={draft.symptomDate}
+            onChange={(event) => commit({ ...draft, symptomDate: event.target.value })}
+          />
+        </Field>
+        <Note>Insurers use this to check waiting periods and pre-existing conditions.</Note>
       </Section>
 
       <Section
-        title="Document checklist"
-        summary={readiness.ready + ' of ' + readiness.total + ' ready · ' + activeRules(draft).length + ' items'}
+        id="claim-docs"
+        icon="file"
+        tone="tone-walk"
+        title="What your insurer needs"
+        summary={
+          readiness.ready +
+          ' of ' +
+          readiness.total +
+          ' ready · ' +
+          activeRules(draft).length +
+          ' items'
+        }
         open={openDocs}
         onToggle={() => setOpenDocs((value) => !value)}
       >
         {activeRules(draft).map(ruleRow)}
         {activeRules(draft).length < CLAIM_RULES.length && (
           <Note>
-            Only the items this claim needs are shown. A surgery, a scan, medicine or an amount over
-            R{HISTORY_LIMIT.toLocaleString('en-ZA')} adds more.
+            Only what this claim needs is shown. Surgery, a scan, medicine or an amount over R
+            {HISTORY_LIMIT.toLocaleString('en-ZA')} adds more.
           </Note>
         )}
       </Section>
 
-      <Card>
-        <div className="row">
-          <Button type="button" variant="ghost" onClick={() => commit({ ...draft, status: 'draft' })}>
-            Save draft
+      <Card className="claim-finish">
+        <div className="claim-finish-head">
+          <span className="claim-finish-ic" aria-hidden="true">
+            <Icon name="file" size={16} />
+          </span>
+          <div className="claim-intro">
+            <b>Make the claim PDF</b>
+            <Note>One PDF with your claim and papers. You send it to your insurer.</Note>
+          </div>
+        </div>
+        <div className="claim-finish-actions">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => commit({ ...draft, status: 'draft' })}
+          >
+            Save as draft
           </Button>
           <Button type="button" disabled={busy} onClick={() => void startExport()}>
-            {busy ? 'Building…' : 'Export packet'}
+            {busy ? 'Building…' : 'Make PDF'}
           </Button>
         </div>
-        <Note>
-          The packet is a PDF with this summary and every photo you saved. Call it ready when all
-          required items are in.
-        </Note>
       </Card>
 
       {packet && (
-        <Card>
-          <b>Claim summary</b>
-          <div className="facts" style={{ marginTop: 6 }}>
+        <Card className="claim-ready">
+          <div className="claim-ready-head">
+            <span className="claim-ready-ic" aria-hidden="true">
+              <Icon name="check" size={16} />
+            </span>
+            <div className="claim-intro">
+              <b>Your claim PDF is ready</b>
+              <Note>
+                Send it to {draft.insurer.trim() || 'your insurer'} yourself. PetLyfe does not send
+                it.
+              </Note>
+            </div>
+          </div>
+          <div className="facts claim-facts">
             <div className="fact">
               <span className="k">Pet</span>
               <span className="fact-v">{pet.name.trim() || 'Pet'}</span>
@@ -651,15 +818,15 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
           {packet.separate.length > 0 && (
             <Note>Send these too, beside the PDF: {packet.separate.join(', ')}.</Note>
           )}
-          <div className="row" style={{ marginTop: 8 }}>
+          <div className="claim-ready-actions">
             <Button type="button" variant="ghost" onClick={download}>
               Download PDF
             </Button>
             <Button type="button" onClick={() => void share()}>
-              Share
+              Share PDF
             </Button>
           </div>
-          <div style={{ marginTop: 8 }}>
+          <div className="claim-ready-mail">
             <Button type="button" variant="ghost" onClick={email}>
               Email the insurer
             </Button>
@@ -668,20 +835,35 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
       )}
 
       {showMissing && (
-        <div className="sheet" role="dialog" aria-modal="true" aria-label="Items still missing">
-          <div className="sheet-card">
-            <b>Not ready yet</b>
-            <Note>
-              {missing.length === 1
-                ? 'One required item is still missing.'
-                : missing.length + ' required items are still missing.'}
-            </Note>
-            <ul className="sheet-list">
-              {missing.map((rule) => (
-                <li key={rule.id}>{rule.label}</li>
-              ))}
+        <div className="sheet" role="dialog" aria-modal="true" aria-label="Items still needed">
+          <div className="sheet-card claim-missing-card">
+            <div className="claim-missing-head">
+              <span className="claim-missing-ic" aria-hidden="true">
+                <Icon name="clip" size={16} />
+              </span>
+              <div className="claim-intro">
+                <b>A few items still to add</b>
+                <Note>
+                  {missing.length === 1
+                    ? 'Add one more item, then make the PDF.'
+                    : 'Add ' + missing.length + ' more items, then make the PDF.'}
+                </Note>
+              </div>
+            </div>
+            <ul className="claim-missing-list">
+              {missing.map((rule) => {
+                const look = ruleLook(rule)
+                return (
+                  <li key={rule.id}>
+                    <span className={'claim-item-ic ' + look.tone} aria-hidden="true">
+                      <Icon name={look.icon} size={13} />
+                    </span>
+                    {rule.label}
+                  </li>
+                )
+              })}
             </ul>
-            <div className="row" style={{ marginTop: 8 }}>
+            <div className="row" style={{ marginTop: 10 }}>
               <Button type="button" variant="ghost" onClick={() => setShowMissing(false)}>
                 Close
               </Button>
@@ -689,10 +871,10 @@ export function ClaimEditor({ claim, onBack }: ClaimEditorProps) {
                 type="button"
                 onClick={() => {
                   setShowMissing(false)
-                  setOpenDocs(true)
+                  goToDocs()
                 }}
               >
-                Fix now
+                Show me where
               </Button>
             </div>
           </div>

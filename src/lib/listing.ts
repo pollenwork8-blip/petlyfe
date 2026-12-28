@@ -8,11 +8,18 @@ import { supabase } from './supabase'
 export const LISTINGS_OPEN = true
 
 /**
- * The paid month of a Market business listing on this account. This is its own
- * charge, not PetLyfe Care. The database holds the end date; this file reads it
- * and keeps one copy for the Market screen.
+ * A Market business listing on this account: the free first 3 months, or a paid
+ * month. This is its own charge, not PetLyfe Care. The database holds the end
+ * date; this file reads it and keeps one copy for the Market screen.
  */
-export type ListingMonth = { active: boolean; until: string | null }
+export type ListingMonth = {
+  active: boolean
+  until: string | null
+  /** 'trial' for the free first 3 months, 'ozow' for a paid month, 'manual'. */
+  source: string
+  /** True when this account never had a listing month and can start the 3 free months. */
+  trialAvailable: boolean
+}
 
 /** The month, and whether the first read has finished. */
 export type ListingState = ListingMonth & { ready: boolean }
@@ -22,7 +29,13 @@ export type ListingInfo = { ready: boolean; price: number | null; test: boolean 
 
 const CACHE_KEY = 'petlyfe.listing.'
 
-let state: ListingState = { ready: false, active: false, until: null }
+let state: ListingState = {
+  ready: false,
+  active: false,
+  until: null,
+  source: '',
+  trialAvailable: false,
+}
 const listeners = new Set<() => void>()
 let loading: Promise<void> | null = null
 
@@ -68,22 +81,24 @@ export function refreshListing(): Promise<void> {
       const { data } = await supabase.auth.getSession()
       const id = data.session?.user.id
       if (!id) {
-        set({ ready: true, active: false, until: null })
+        set({ ready: true, active: false, until: null, source: '', trialAvailable: false })
         return
       }
       const { data: row, error } = await supabase
         .from('listing_subs')
-        .select('until')
+        .select('until, source')
         .eq('user_id', id)
         .maybeSingle()
       if (error) {
         const until = cached(id)
-        set({ ready: true, active: isOn(until), until })
+        set({ ready: true, active: isOn(until), until, source: '', trialAvailable: false })
         return
       }
       const until = typeof row?.until === 'string' ? row.until : null
+      const source = typeof row?.source === 'string' ? row.source : ''
       keep(id, until)
-      set({ ready: true, active: isOn(until), until })
+      // No listing row yet: the account can start its first 3 months free.
+      set({ ready: true, active: isOn(until), until, source, trialAvailable: !row })
     } catch {
       set({ ...state, ready: true })
     } finally {
@@ -115,6 +130,32 @@ export async function listingInfo(): Promise<ListingInfo | null> {
     }
   } catch {
     return null
+  }
+}
+
+export type TrialResult = 'started' | 'used' | 'failed'
+
+/**
+ * Start the free first 3 months of a Market listing. The database decides: one
+ * trial per account, and only before the account ever had a listing month. On
+ * success the listing state is read again, so the listing form opens at once.
+ */
+export async function startListingTrial(): Promise<TrialResult> {
+  try {
+    const { data, error } = await supabase.rpc('start_listing_trial')
+    if (error) return 'failed'
+    const answer = String(data ?? '')
+    if (answer === 'started') {
+      await refreshListing()
+      return 'started'
+    }
+    if (answer === 'used') {
+      await refreshListing()
+      return 'used'
+    }
+    return 'failed'
+  } catch {
+    return 'failed'
   }
 }
 

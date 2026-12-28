@@ -2,7 +2,6 @@
 -- Paste this whole file into the Supabase SQL editor and run it once.
 -- Every part is safe to run again. Base tables (app_state, launch_waitlist, waitlist) must already exist.
 
-
 -- =====================================================================
 -- FILE: db/plus.sql
 -- =====================================================================
@@ -134,10 +133,12 @@ grant execute on function public.start_care_trial() to authenticated, service_ro
 -- To switch the plan on by hand for one account (for example a test account):
 --   select public.grant_plus('<user uuid here>', 1, 'manual', null);
 
+
 -- =====================================================================
 -- FILE: db/listing.sql
 -- =====================================================================
--- Market listing: a business pays for its own listing, separate from PetLyfe Plus.
+-- Market listing: a business gets its first 3 months free, then pays for its own
+-- listing, separate from PetLyfe Plus.
 --
 -- A row is active while `until` is in the future. The app reads its own row to
 -- show or hide the listing form. Only the server writes, so a browser cannot
@@ -162,19 +163,28 @@ create table if not exists public.listing_grants (
   created timestamptz not null default now()
 );
 
-alter table public.listing_subs enable row level security;
+-- One row per account that started its free first 3 months, so the trial can
+-- never be started twice.
+create table if not exists public.listing_trials (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  started_at timestamptz not null default now()
+);
 
+alter table public.listing_subs enable row level security;
+alter table public.listing_trials enable row level security;
 grant select on public.listing_subs to authenticated;
 grant select, insert, update, delete on public.listing_subs to service_role;
 grant select, insert on public.listing_grants to service_role;
+grant select, insert, update, delete on public.listing_trials to service_role;
 
 drop policy if exists "read own listing month" on public.listing_subs;
 create policy "read own listing month" on public.listing_subs
   for select to authenticated using (user_id = auth.uid());
 
--- Whether an account has a paid listing month right now. With no argument it
--- checks the signed-in account. The public Market rules pass the listing owner,
--- so an expired listing stops showing without being deleted.
+-- Whether an account has a listing month right now (the free first 3 months or
+-- a paid month). With no argument it checks the signed-in account. The public
+-- Market rules pass the listing owner, so an expired listing stops showing
+-- without being deleted.
 create or replace function public.listing_active(p_user uuid default auth.uid())
 returns boolean
 language sql
@@ -238,8 +248,44 @@ $$;
 revoke all on function public.grant_listing(uuid, int, text, text) from public, anon, authenticated;
 grant execute on function public.grant_listing(uuid, int, text, text) to service_role;
 
+-- The free first 3 months of a Market listing. An account can start it once,
+-- and only when it has never had a listing month (free or paid). The account
+-- comes from the sign-in, so a browser cannot give the trial to anyone else.
+-- Returns started, used or signed-out.
+create or replace function public.start_listing_trial()
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then
+    return 'signed-out';
+  end if;
+  if exists (select 1 from public.listing_subs where user_id = me) then
+    return 'used';
+  end if;
+  insert into public.listing_trials (user_id)
+  values (me)
+  on conflict (user_id) do nothing;
+  if not found then
+    return 'used';
+  end if;
+  insert into public.listing_subs (user_id, since, until, source)
+  values (me, now(), now() + interval '3 months', 'trial')
+  on conflict (user_id) do nothing;
+  return 'started';
+end;
+$$;
+
+revoke all on function public.start_listing_trial() from public, anon;
+grant execute on function public.start_listing_trial() to authenticated, service_role;
+
 -- To open one listing month by hand for a business:
 --   select public.grant_listing('<user uuid here>', 1, 'manual', null);
+
 
 -- =====================================================================
 -- FILE: db/care.sql
@@ -409,6 +455,7 @@ create policy "care doc change" on storage.objects
     and (public.care_active() or public.listing_active())
   );
 
+
 -- =====================================================================
 -- FILE: db/push.sql
 -- =====================================================================
@@ -453,6 +500,7 @@ create policy "update own push phone" on public.push_subs
 drop policy if exists "remove own push phone" on public.push_subs;
 create policy "remove own push phone" on public.push_subs
   for delete to authenticated using (user_id = auth.uid());
+
 
 -- =====================================================================
 -- FILE: db/market.sql
@@ -621,6 +669,7 @@ grant select, insert, update, delete on public.market_listing_private to authent
 grant select, insert, update, delete on public.market_listings to service_role;
 grant select, insert, update, delete on public.market_listing_private to service_role;
 
+
 -- =====================================================================
 -- FILE: db/ozow.sql
 -- =====================================================================
@@ -661,6 +710,7 @@ grant all on public.ozow_payments to service_role;
 drop policy if exists "read own payments" on public.ozow_payments;
 create policy "read own payments" on public.ozow_payments
   for select to authenticated using (user_id = auth.uid());
+
 
 -- =====================================================================
 -- FILE: db/launch.sql
@@ -851,6 +901,7 @@ alter table public.launch_waitlist add column if not exists mailed_at timestampt
 alter table public.launch_push add column if not exists pushed_at timestamptz;
 grant update on public.launch_waitlist to service_role;
 
+
 -- =====================================================================
 -- FILE: db/community.sql
 -- =====================================================================
@@ -1024,6 +1075,7 @@ do $$ begin
   alter publication supabase_realtime add table public.forum_replies;
 exception when duplicate_object then null; end $$;
 
+
 -- =====================================================================
 -- FILE: db/handles.sql
 -- =====================================================================
@@ -1139,6 +1191,7 @@ $$;
 revoke all on function public.my_handle() from public;
 grant execute on function public.my_handle() to authenticated, service_role;
 
+
 -- =====================================================================
 -- FILE: db/events.sql
 -- =====================================================================
@@ -1196,6 +1249,7 @@ do $$ begin
   alter publication supabase_realtime add table public.events;
 exception when duplicate_object then null; end $$;
 
+
 -- =====================================================================
 -- FILE: db/downloads.sql
 -- =====================================================================
@@ -1227,6 +1281,7 @@ revoke all on public.app_downloads from anon, authenticated;
 -- bigserial key needs its id sequence too, or every insert fails with 403.
 grant insert on public.app_downloads to service_role;
 grant usage, select on sequence public.app_downloads_id_seq to service_role;
+
 
 -- =====================================================================
 -- FILE: db/sitter.sql
@@ -1339,6 +1394,7 @@ revoke all on public.sitter_push_subs from anon, authenticated;
 grant select, insert, update, delete on public.sitter_push_subs to service_role;
 grant usage, select on sequence public.sitter_push_subs_id_seq to service_role;
 
+
 -- =====================================================================
 -- FILE: db/reset.sql
 -- =====================================================================
@@ -1415,6 +1471,7 @@ $$;
 revoke all on function public.reset_app_state(text, jsonb) from public, anon;
 grant execute on function public.reset_app_state(text, jsonb) to authenticated;
 
+
 -- =====================================================================
 -- FILE: db/admin.sql
 -- =====================================================================
@@ -1435,13 +1492,14 @@ grant select on public.launch_waitlist to service_role;
 -- The shop's tracker waitlist: the admin reads it, no browser can.
 grant select on public.waitlist to service_role;
 grant select, insert, delete on public.events to service_role;
-grant select on public.market_enquiries to service_role;
+grant select, insert on public.market_enquiries to service_role;
 
 -- A manual plan month uses the same function the payment notification uses.
 grant execute on function public.grant_plus(uuid, int, text, text) to service_role;
 
 -- To end a plan from the dashboard, the delete must be allowed.
 grant delete on public.plus_subs to service_role;
+
 
 -- =====================================================================
 -- FILE: db/notifications.sql
@@ -1456,6 +1514,7 @@ grant delete on public.plus_subs to service_role;
 -- Each account reads only its own rows and can mark them read. The server
 -- route (api/enquiries.ts, route=notify) writes the rows and sends the push to
 -- the saved phones. No browser can insert a row.
+-- Run this file in the Supabase SQL editor. Safe to run again.
 
 create table if not exists public.notifications (
   id bigserial primary key,
@@ -1501,7 +1560,6 @@ grant usage, select on sequence public.notifications_id_seq to service_role;
 do $$ begin
   alter publication supabase_realtime add table public.notifications;
 exception when duplicate_object then null; end $$;
-
 
 
 -- =====================================================================
@@ -1761,6 +1819,7 @@ drop trigger if exists on_auth_user_created_member_profile on auth.users;
 create trigger on_auth_user_created_member_profile
   after insert on auth.users
   for each row execute function public.member_profile_new_user();
+
 
 -- =====================================================================
 -- FILE: db/care-cloud.sql
@@ -2129,6 +2188,7 @@ begin
 end
 $guard$;
 
+
 -- =====================================================================
 -- FILE: db/shop.sql
 -- =====================================================================
@@ -2384,3 +2444,4 @@ on conflict (id) do update
   set public = true,
       file_size_limit = 3145728,
       allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
+
