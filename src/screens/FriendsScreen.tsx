@@ -1,10 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Card } from '../components/ui/Card'
-import { CareLock } from '../components/ui/CareLock'
 import { Segmented } from '../components/ui/Segmented'
-import { Note } from '../components/ui/Tag'
-import { TIMELINE_ID, refreshCommunity } from '../lib/community'
-import { usePlan } from '../lib/plus'
+import { TIMELINE_ID } from '../lib/community'
 import { FriendsTimeline } from './friends/Timeline'
 import { Places } from './friends/Places'
 import { NeighbourhoodScreen } from './NeighbourhoodScreen'
@@ -21,53 +17,24 @@ const viewFor = (target?: FriendsTarget | null): View =>
  * Friends opens on the open timeline, so a new account has a feed from the
  * first look. Estate groups and pet friendly places stay one tap away under
  * Groups and Places. A notification opens the feed that holds its post.
+ * Friends is free for every signed-in account.
  */
 export function FriendsScreen({
   target,
   hello,
   onHelloDone,
-  onOpenCare,
 }: {
   target?: FriendsTarget | null
   /** Show the first-run hello prompt after pet setup. */
   hello?: boolean
   onHelloDone?: () => void
-  /** Open the PetLyfe Care card in Account. */
-  onOpenCare?: () => void
 }) {
-  const plan = usePlan()
   const [view, setView] = useState<View>(() => viewFor(target))
   const [placeId, setPlaceId] = useState<string | null>(null)
 
   useEffect(() => {
     if (target) setView(viewFor(target))
   }, [target])
-
-  // Friends lives in the cloud. Once Care is on (including the free 3 months),
-  // read the feeds again so they show at once.
-  useEffect(() => {
-    if (plan.ready && plan.active) refreshCommunity()
-  }, [plan.ready, plan.active])
-
-  if (!plan.ready) {
-    return (
-      <Card>
-        <Note>Checking PetLyfe Care…</Note>
-      </Card>
-    )
-  }
-
-  if (!plan.active) {
-    return (
-      <div className="friends-page">
-        <CareLock title="Friends is part of PetLyfe Care" onOpenCare={onOpenCare}>
-          Posts, groups, comments, likes and place reviews are saved in the cloud. With PetLyfe
-          Care you can join in on any phone. Your first 3 months are free. Phone-only features stay
-          free.
-        </CareLock>
-      </div>
-    )
-  }
 
   const changeView = (next: View) => {
     setPlaceId(null)

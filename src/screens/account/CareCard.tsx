@@ -12,11 +12,10 @@ const PERKS = [
   'The same account on more than one phone',
   'Photos and documents saved in the cloud',
   'Reminders by email, 7 days before a date is due',
-  'Friends posts, groups, comments and likes',
-  'Sitter links and notifications on your phone',
+  'Sitter links, and push updates on your phone',
 ]
 
-/** PetLyfe Care: every cloud feature for this account, and the way to start it. */
+/** PetLyfe Care: the cloud plan for this account, and the way to start it. */
 export function CareCard() {
   const plan = usePlan()
   const { notify } = useToast()
@@ -88,9 +87,9 @@ export function CareCard() {
       <Note>
         {plan.active
           ? trial
-            ? 'Your free 3 months are on until ' + until + '. Every cloud feature is included.'
-            : 'Care is on until ' + until + '. Every cloud feature is included.'
-          : 'PetLyfe Care keeps all your cloud features in one plan: cloud records and files, email reminders, Friends, sitter links and notifications. Everything that stays on this phone is free.'}
+            ? 'Your free 3 months are on until ' + until + '.'
+            : 'Care is on until ' + until + '.'
+          : 'PetLyfe Care keeps your cloud features in one plan: cloud records and files, email reminders, sitter links and push. Friends and everything that stays on this phone are free.'}
       </Note>
 
       {!plan.active && !plan.trialAvailable && info?.price ? (

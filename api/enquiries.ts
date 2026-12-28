@@ -38,9 +38,10 @@
  *   VAPID_SUBJECT             contact for the push service
  *   OZOW_*                    the Ozow keys and APP_URL, for the shop payment
  *
- * Friends, sitter links and notifications are cloud features: they need
- * PetLyfe Care (the free first 3 months count). Each route checks Care itself,
- * because it runs with the service key, which is allowed past row-level security.
+ * Sitter links, push and email reminders are cloud features: they need PetLyfe
+ * Care (the free first 3 months count). Friends is free. Each route checks Care
+ * itself, because it runs with the service key, which is allowed past row-level
+ * security.
  *
  * The launch mails are generated: scripts/build-emails.mjs writes them to
  * src/lib/launchMail.ts and src/lib/launchOpenMail.ts, so their design lives in
@@ -1085,12 +1086,6 @@ async function notifyRoute(req: any, res: any, url: string, service: string, ano
     res.status(401).json({ error: 'sign in first' })
     return
   }
-  // Friends is a cloud feature and part of PetLyfe Care.
-  if (!(await careOn(url, service, actor))) {
-    res.status(403).json({ error: 'PetLyfe Care is needed for Friends' })
-    return
-  }
-
   const headers = {
     apikey: service,
     Authorization: 'Bearer ' + service,
@@ -1233,21 +1228,6 @@ async function notifyRoute(req: any, res: any, url: string, service: string, ano
         res.status(200).json({ ok: true, notified: 0, pushed: 0 })
         return
       }
-      // Notifications are part of PetLyfe Care: only recipients with Care get a
-      // row or a push.
-      const plans = await read(
-        `plus_subs?until=gt.${encodeURIComponent(new Date().toISOString())}&select=user_id&limit=2000`,
-      )
-      if (!Array.isArray(plans)) {
-        res.status(200).json({ ok: true, notified: 0, pushed: 0, skipped: 'plans' })
-        return
-      }
-      const withCare = new Set(plans.map((row: any) => String(row?.user_id ?? '')))
-      recipients = recipients.filter((id) => withCare.has(id))
-      if (recipients.length === 0) {
-        res.status(200).json({ ok: true, notified: 0, pushed: 0 })
-        return
-      }
       const snippet = notifyText(postRow.body, 90)
       const title = 'New post in ' + forumName
       const text = snippet ? postAuthorName + ': “' + snippet + '”' : postAuthorName + ' shared a photo.'
@@ -1300,10 +1280,6 @@ async function notifyRoute(req: any, res: any, url: string, service: string, ano
         res.status(200).json({ ok: true, skipped: 'prefs' })
         return
       }
-      if (!(await careOn(url, service, postAuthor))) {
-        res.status(200).json({ ok: true, skipped: 'care' })
-        return
-      }
       const replyAuthor = notifyText(replyRow.author, 40) || 'Someone'
       const title = 'New comment on your post'
       const text = replyAuthor + ': “' + notifyText(replyRow.body, 90) + '”'
@@ -1348,10 +1324,6 @@ async function notifyRoute(req: any, res: any, url: string, service: string, ano
     }
     if (!(await friendsOn(postAuthor)) || (await blockedBetween(postAuthor, actor))) {
       res.status(200).json({ ok: true, skipped: 'prefs' })
-      return
-    }
-    if (!(await careOn(url, service, postAuthor))) {
-      res.status(200).json({ ok: true, skipped: 'care' })
       return
     }
     const actorRows = await read(`app_state?user_id=eq.${actor}&select=data&limit=1`)

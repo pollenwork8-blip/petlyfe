@@ -3,9 +3,9 @@ import { supabase } from './supabase'
 
 /**
  * PetLyfe Care on this account. The database holds the end date; this file
- * reads it and keeps one copy for every screen. Care covers every cloud
- * feature: cloud saving, cloud files, email reminders, Friends, sitter links and
- * notifications. Each account gets its first 3 months free once (source
+ * reads it and keeps one copy for every screen. Care covers cloud saving, cloud
+ * files, email reminders, sitter links and push phones. Friends is free. Each
+ * account gets its first 3 months free once (source
  * 'trial'); after that Care is bought by the month. The server checks the plan
  * again before it accepts anything in the cloud, so this copy decides what the
  * screens show and when a save or upload goes to the cloud.

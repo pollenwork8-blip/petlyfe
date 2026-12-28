@@ -555,10 +555,6 @@ export function App() {
                   target={friendsTarget}
                   hello={hello}
                   onHelloDone={() => setHello(false)}
-                  onOpenCare={() => {
-                    setAccountTarget('care')
-                    setTab('settings')
-                  }}
                 />
               )}
               {tab === 'shop' && <ShopScreen />}

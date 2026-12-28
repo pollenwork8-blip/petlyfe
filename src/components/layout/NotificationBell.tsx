@@ -27,9 +27,8 @@ export function NotificationBell({ onOpen }: NotificationBellProps) {
   const { notify } = useToast()
   const { userId } = useCommunity()
   const plan = usePlan()
-  const { items, unread, markRead, markAllRead } = useNotifications(
-    plan.ready && plan.active ? userId : null,
-  )
+  const careOn = plan.ready && plan.active
+  const { items, unread, markRead, markAllRead } = useNotifications(userId)
   const [open, setOpen] = useState(false)
   const boxRef = useRef<HTMLDivElement>(null)
 
@@ -51,8 +50,8 @@ export function NotificationBell({ onOpen }: NotificationBellProps) {
     }
   }, [open])
 
-  // Notifications are part of PetLyfe Care, so the bell only shows while Care is on.
-  if (!userId || !plan.ready || !plan.active) return null
+  // Friends notifications are free, so the bell shows for every signed-in account.
+  if (!userId) return null
 
   const friendsOn = state.acct.friendsPush !== false
 
@@ -96,20 +95,22 @@ export function NotificationBell({ onOpen }: NotificationBellProps) {
             </button>
           </div>
 
-          <div className="notif-switch">
-            <Toggle
-              label="Friends updates"
-              description="Estate group posts, comments and likes on your posts"
-              on={friendsOn}
-              onToggle={() => {
-                const next = !friendsOn
-                update((draft) => {
-                  draft.acct.friendsPush = next
-                })
-                notify(next ? 'Friends updates are on' : 'Friends updates are off')
-              }}
-            />
-          </div>
+          {careOn && (
+            <div className="notif-switch">
+              <Toggle
+                label="Friends updates"
+                description="Estate group posts, comments and likes on your posts"
+                on={friendsOn}
+                onToggle={() => {
+                  const next = !friendsOn
+                  update((draft) => {
+                    draft.acct.friendsPush = next
+                  })
+                  notify(next ? 'Friends updates are on' : 'Friends updates are off')
+                }}
+              />
+            </div>
+          )}
 
           {items.length === 0 ? (
             <p className="notif-empty">
