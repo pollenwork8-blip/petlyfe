@@ -6,11 +6,12 @@
 -- =====================================================================
 -- FILE: db/plus.sql
 -- =====================================================================
--- PetLyfe Plus: one paid plan per account.
+-- PetLyfe Plus: one paid plan per account (PetLyfe Care).
 --
 -- A row is active while `until` is in the future. The app reads its own row to
 -- show or hide a paid feature. Only the server writes, so a browser cannot give
--- itself the plan. Run this file in the Supabase SQL editor.
+-- itself the plan. An account gets its first 3 months free once, through
+-- start_care_trial() below. Run this file in the Supabase SQL editor.
 
 create table if not exists public.plus_subs (
   user_id uuid primary key references auth.users (id) on delete cascade,
@@ -81,6 +82,54 @@ $$;
 
 revoke all on function public.grant_plus(uuid, int, text, text) from public, anon, authenticated;
 grant execute on function public.grant_plus(uuid, int, text, text) to service_role;
+
+-- One row per account that started its free first 3 months of PetLyfe Care, so
+-- the trial can never be started twice.
+create table if not exists public.plus_trials (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  started_at timestamptz not null default now()
+);
+
+alter table public.plus_trials enable row level security;
+grant select, insert, update, delete on public.plus_trials to service_role;
+
+-- The free first 3 months of PetLyfe Care. An account can start it once, and
+-- only when it has never had a Care month (free or paid). The account comes
+-- from the sign-in, so a browser cannot give the trial to anyone else.
+-- Returns started, used or signed-out.
+create or replace function public.start_care_trial()
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+begin
+  if me is null then
+    return 'signed-out';
+  end if;
+  if exists (select 1 from public.plus_subs where user_id = me) then
+    return 'used';
+  end if;
+  insert into public.plus_trials (user_id)
+  values (me)
+  on conflict (user_id) do nothing;
+  if not found then
+    return 'used';
+  end if;
+  insert into public.plus_subs (user_id, since, until, source)
+  values (me, now(), now() + interval '3 months', 'trial')
+  on conflict (user_id) do nothing;
+  if not found then
+    return 'used';
+  end if;
+  return 'started';
+end;
+$$;
+
+revoke all on function public.start_care_trial() from public, anon;
+grant execute on function public.start_care_trial() to authenticated, service_role;
 
 -- To switch the plan on by hand for one account (for example a test account):
 --   select public.grant_plus('<user uuid here>', 1, 'manual', null);
@@ -1712,3 +1761,520 @@ drop trigger if exists on_auth_user_created_member_profile on auth.users;
 create trigger on_auth_user_created_member_profile
   after insert on auth.users
   for each row execute function public.member_profile_new_user();
+
+-- =====================================================================
+-- FILE: db/care-cloud.sql
+-- =====================================================================
+-- PetLyfe Care covers every cloud feature.
+--
+-- Run this file after the feature files (or just run db/run-all.sql, which
+-- includes it at the end). Safe to run again.
+--
+-- Care is on while the account has a plus_subs row whose `until` is in the
+-- future (including the free first 3 months). When Care is off:
+--   * Friends feeds, groups, posts, comments, likes and place reviews are locked.
+--   * Notifications, push phones and email reminders are locked.
+--   * Sitter links stop opening and cannot be made or changed.
+--   * Cloud saves and uploads stay blocked by db/care.sql.
+-- Features that stay on the phone (records, cards, poster, phone files, phone
+-- reminders) stay free. The Market listing has its own free 3 months and its own
+-- monthly charge, so listing uploads still work through listing_active().
+--
+-- These rules run in the database, so an old app or a direct call cannot skip
+-- them. The server routes use the service key, so they keep working; they check
+-- Care themselves where a person opens or changes a cloud feature.
+
+-- 1. Friends, estate groups and place reviews --------------------------------
+
+drop policy if exists "forums are readable" on public.forums;
+drop policy if exists "care forums read" on public.forums;
+create policy "care forums read" on public.forums
+  for select to authenticated using (public.care_active());
+
+drop policy if exists "start a group" on public.forums;
+drop policy if exists "care start a group" on public.forums;
+create policy "care start a group" on public.forums
+  for insert to authenticated with check (not is_timeline and public.care_active());
+
+drop policy if exists "members are readable" on public.forum_members;
+drop policy if exists "care members read" on public.forum_members;
+create policy "care members read" on public.forum_members
+  for select to authenticated using (public.care_active());
+
+drop policy if exists "join a group" on public.forum_members;
+drop policy if exists "care join a group" on public.forum_members;
+create policy "care join a group" on public.forum_members
+  for insert to authenticated with check (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "change own membership" on public.forum_members;
+drop policy if exists "care change own membership" on public.forum_members;
+create policy "care change own membership" on public.forum_members
+  for update to authenticated
+  using (user_id = auth.uid() and public.care_active())
+  with check (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "leave a group" on public.forum_members;
+drop policy if exists "care leave a group" on public.forum_members;
+create policy "care leave a group" on public.forum_members
+  for delete to authenticated using (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "posts are readable" on public.forum_posts;
+drop policy if exists "care posts read" on public.forum_posts;
+create policy "care posts read" on public.forum_posts
+  for select to authenticated using (public.care_active());
+
+drop policy if exists "write own post" on public.forum_posts;
+drop policy if exists "care write own post" on public.forum_posts;
+create policy "care write own post" on public.forum_posts
+  for insert to authenticated with check (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "edit own post" on public.forum_posts;
+drop policy if exists "care edit own post" on public.forum_posts;
+create policy "care edit own post" on public.forum_posts
+  for update to authenticated
+  using (user_id = auth.uid() and public.care_active())
+  with check (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "delete own post" on public.forum_posts;
+drop policy if exists "care delete own post" on public.forum_posts;
+create policy "care delete own post" on public.forum_posts
+  for delete to authenticated using (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "likes are readable" on public.forum_likes;
+drop policy if exists "care likes read" on public.forum_likes;
+create policy "care likes read" on public.forum_likes
+  for select to authenticated using (public.care_active());
+
+drop policy if exists "like a post" on public.forum_likes;
+drop policy if exists "care like a post" on public.forum_likes;
+create policy "care like a post" on public.forum_likes
+  for insert to authenticated with check (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "unlike a post" on public.forum_likes;
+drop policy if exists "care unlike a post" on public.forum_likes;
+create policy "care unlike a post" on public.forum_likes
+  for delete to authenticated using (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "replies are readable" on public.forum_replies;
+drop policy if exists "care replies read" on public.forum_replies;
+create policy "care replies read" on public.forum_replies
+  for select to authenticated using (public.care_active());
+
+drop policy if exists "write own reply" on public.forum_replies;
+drop policy if exists "care write own reply" on public.forum_replies;
+create policy "care write own reply" on public.forum_replies
+  for insert to authenticated with check (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "edit own reply" on public.forum_replies;
+drop policy if exists "care edit own reply" on public.forum_replies;
+create policy "care edit own reply" on public.forum_replies
+  for update to authenticated
+  using (user_id = auth.uid() and public.care_active())
+  with check (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "delete own reply" on public.forum_replies;
+drop policy if exists "care delete own reply" on public.forum_replies;
+create policy "care delete own reply" on public.forum_replies
+  for delete to authenticated using (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "send a report" on public.forum_reports;
+drop policy if exists "care send a report" on public.forum_reports;
+create policy "care send a report" on public.forum_reports
+  for insert to authenticated with check (reporter = auth.uid() and public.care_active());
+
+drop policy if exists "see own blocks" on public.forum_blocks;
+drop policy if exists "care see own blocks" on public.forum_blocks;
+create policy "care see own blocks" on public.forum_blocks
+  for select to authenticated using (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "add a block" on public.forum_blocks;
+drop policy if exists "care add a block" on public.forum_blocks;
+create policy "care add a block" on public.forum_blocks
+  for insert to authenticated with check (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "remove a block" on public.forum_blocks;
+drop policy if exists "care remove a block" on public.forum_blocks;
+create policy "care remove a block" on public.forum_blocks
+  for delete to authenticated using (user_id = auth.uid() and public.care_active());
+
+-- Feed faces (first names and Founding badges) are read by the feeds only.
+drop policy if exists "member profiles are readable by signed-in people" on public.member_profiles;
+drop policy if exists "care member profiles read" on public.member_profiles;
+create policy "care member profiles read" on public.member_profiles
+  for select to authenticated using (public.care_active());
+
+-- 2. Notifications, push phones and email reminders ---------------------------
+
+drop policy if exists "people read their own notifications" on public.notifications;
+drop policy if exists "care read notifications" on public.notifications;
+create policy "care read notifications" on public.notifications
+  for select to authenticated using (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "people mark their own notifications read" on public.notifications;
+drop policy if exists "care change notifications" on public.notifications;
+create policy "care change notifications" on public.notifications
+  for update to authenticated
+  using (user_id = auth.uid() and public.care_active())
+  with check (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "read own push phones" on public.push_subs;
+drop policy if exists "care read push phones" on public.push_subs;
+create policy "care read push phones" on public.push_subs
+  for select to authenticated using (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "add own push phone" on public.push_subs;
+drop policy if exists "care add push phone" on public.push_subs;
+create policy "care add push phone" on public.push_subs
+  for insert to authenticated with check (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "update own push phone" on public.push_subs;
+drop policy if exists "care update push phone" on public.push_subs;
+create policy "care update push phone" on public.push_subs
+  for update to authenticated
+  using (user_id = auth.uid() and public.care_active())
+  with check (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "remove own push phone" on public.push_subs;
+drop policy if exists "care remove push phone" on public.push_subs;
+create policy "care remove push phone" on public.push_subs
+  for delete to authenticated using (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "see own reminder prefs" on public.reminder_prefs;
+drop policy if exists "care read reminder prefs" on public.reminder_prefs;
+create policy "care read reminder prefs" on public.reminder_prefs
+  for select to authenticated using (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "set own reminder prefs" on public.reminder_prefs;
+drop policy if exists "care set reminder prefs" on public.reminder_prefs;
+create policy "care set reminder prefs" on public.reminder_prefs
+  for insert to authenticated with check (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "change own reminder prefs" on public.reminder_prefs;
+drop policy if exists "care change reminder prefs" on public.reminder_prefs;
+create policy "care change reminder prefs" on public.reminder_prefs
+  for update to authenticated
+  using (user_id = auth.uid() and public.care_active())
+  with check (user_id = auth.uid() and public.care_active());
+
+-- 3. Sitter links -------------------------------------------------------------
+-- Reading an active link and making a new one need Care. Removing a link stays
+-- open, so an owner can always revoke one. The server routes (api/enquiries.ts)
+-- also check the owner's Care before serving or changing a sitter page.
+
+drop policy if exists "owners read their own sitter links" on public.sitter_links;
+drop policy if exists "care read sitter links" on public.sitter_links;
+create policy "care read sitter links" on public.sitter_links
+  for select to authenticated using (user_id = auth.uid() and public.care_active());
+
+drop policy if exists "owners add their own sitter links" on public.sitter_links;
+drop policy if exists "care add sitter links" on public.sitter_links;
+create policy "care add sitter links" on public.sitter_links
+  for insert to authenticated
+  with check (
+    user_id = auth.uid()
+    and public.care_active()
+    and expires_at > now()
+    and expires_at <= now() + interval '8 days'
+  );
+
+drop policy if exists "owners read their own sitter ticks" on public.sitter_ticks;
+drop policy if exists "care read sitter ticks" on public.sitter_ticks;
+create policy "care read sitter ticks" on public.sitter_ticks
+  for select to authenticated using (user_id = auth.uid() and public.care_active());
+
+-- 4. Place reviews and votes --------------------------------------------------
+-- These tables live on the project from an earlier launch step, so they are
+-- touched only when they exist.
+
+do $$
+declare
+  tbl text;
+  pol record;
+begin
+  foreach tbl in array array['place_reviews', 'place_votes'] loop
+    if to_regclass('public.' || tbl) is not null then
+      for pol in
+        select policyname
+        from pg_policies
+        where schemaname = 'public' and tablename = tbl
+      loop
+        execute format('drop policy %I on public.%I', pol.policyname, tbl);
+      end loop;
+      execute format('alter table public.%I enable row level security', tbl);
+      execute format('revoke all on public.%I from anon', tbl);
+      execute format('grant select, insert, update, delete on public.%I to authenticated', tbl);
+      execute format(
+        'create policy "care read %s" on public.%I for select to authenticated using (public.care_active())',
+        tbl, tbl
+      );
+      execute format(
+        'create policy "care add %s" on public.%I for insert to authenticated with check (user_id = auth.uid() and public.care_active())',
+        tbl, tbl
+      );
+      execute format(
+        'create policy "care change %s" on public.%I for update to authenticated using (user_id = auth.uid() and public.care_active()) with check (user_id = auth.uid() and public.care_active())',
+        tbl, tbl
+      );
+      execute format(
+        'create policy "care remove %s" on public.%I for delete to authenticated using (user_id = auth.uid() and public.care_active())',
+        tbl, tbl
+      );
+    end if;
+  end loop;
+end $$;
+
+-- =====================================================================
+-- FILE: db/shop.sql
+-- =====================================================================
+-- PetLyfe Shop: products the owner adds in the admin console, and the orders
+-- pet owners place and pay for through Ozow.
+--
+-- Run this file in the Supabase SQL editor, or run db/run-all.sql. Safe to run
+-- again.
+--
+-- Products are public to read, so the Shop screen works for any signed-in
+-- account. Only the server (service key, admin console route) writes products.
+-- Orders are created only by place_shop_order(), which uses the product prices
+-- in the database, never a price sent by the browser. An order is paid only
+-- when Ozow confirms the payment and api/ozow-notify.ts calls pay_shop_order().
+
+create sequence if not exists public.shop_order_no_seq
+  as bigint minvalue 1001 start with 1001 increment by 1 cache 1;
+
+-- One product in the shop. `stock` empty (null) means no limit is tracked;
+-- 0 means sold out. `photo` holds the public address of the product photo.
+create table if not exists public.shop_products (
+  id uuid primary key default gen_random_uuid(),
+  name text not null check (char_length(name) between 1 and 80),
+  description text not null default '' check (char_length(description) <= 1000),
+  price numeric(10,2) not null check (price > 0 and price <= 1000000),
+  category text not null default '' check (char_length(category) <= 40),
+  photo text not null default '',
+  stock integer check (stock is null or stock >= 0),
+  active boolean not null default true,
+  sort integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists shop_products_order
+  on public.shop_products (active, sort, created_at desc);
+
+-- One order. `items` is a copy of what was bought at the price of that moment,
+-- so a later price change never changes an old order. `status` is the payment
+-- state; `fulfilment` is the owner's packing and sending progress.
+create table if not exists public.shop_orders (
+  id uuid primary key default gen_random_uuid(),
+  order_no text not null unique,
+  user_id uuid not null references auth.users (id) on delete cascade,
+  name text not null default '',
+  email text not null default '',
+  phone text not null default '',
+  address jsonb not null default '{}'::jsonb,
+  note text not null default '',
+  items jsonb not null default '[]'::jsonb,
+  total numeric(10,2) not null check (total >= 0),
+  status text not null default 'pending' check (status in ('pending', 'paid', 'cancelled')),
+  fulfilment text not null default 'new' check (fulfilment in ('new', 'packed', 'sent', 'done')),
+  reference text unique,
+  paid_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists shop_orders_by_user
+  on public.shop_orders (user_id, created_at desc);
+
+alter table public.shop_products enable row level security;
+alter table public.shop_orders enable row level security;
+
+revoke all on public.shop_products from anon, authenticated;
+grant select on public.shop_products to anon, authenticated;
+grant select, insert, update, delete on public.shop_products to service_role;
+
+revoke all on public.shop_orders from anon, authenticated;
+grant select on public.shop_orders to authenticated;
+grant select, insert, update, delete on public.shop_orders to service_role;
+
+revoke all on sequence public.shop_order_no_seq from public, anon, authenticated;
+grant usage, select on sequence public.shop_order_no_seq to service_role;
+
+drop policy if exists "shop products are public" on public.shop_products;
+create policy "shop products are public" on public.shop_products
+  for select to anon, authenticated using (true);
+
+drop policy if exists "people read their own shop orders" on public.shop_orders;
+create policy "people read their own shop orders" on public.shop_orders
+  for select to authenticated using (user_id = auth.uid());
+
+-- Place an order for the signed-in account. The browser sends only product ids
+-- and amounts. Prices, names and totals come from shop_products here. Returns
+--   { ok: true, id, order_no, total }
+-- or { ok: false, error: signed-out | empty | items | details | unavailable | stock }.
+create or replace function public.place_shop_order(
+  p_items jsonb,
+  p_name text default '',
+  p_email text default '',
+  p_phone text default '',
+  p_address jsonb default '{}'::jsonb,
+  p_note text default ''
+) returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  v_name text := left(trim(coalesce(p_name, '')), 80);
+  v_email text := left(lower(trim(coalesce(p_email, ''))), 120);
+  v_phone text := left(trim(coalesce(p_phone, '')), 40);
+  v_note text := left(trim(coalesce(p_note, '')), 400);
+  v_address jsonb := case when jsonb_typeof(coalesce(p_address, '{}'::jsonb)) = 'object'
+    then p_address else '{}'::jsonb end;
+  v_items jsonb := '[]'::jsonb;
+  v_total numeric(10,2) := 0;
+  v_row record;
+  v_id uuid;
+  v_no text;
+begin
+  if me is null then
+    return jsonb_build_object('ok', false, 'error', 'signed-out');
+  end if;
+  if p_items is null
+    or jsonb_typeof(p_items) <> 'array'
+    or jsonb_array_length(p_items) = 0
+    or jsonb_array_length(p_items) > 30 then
+    return jsonb_build_object('ok', false, 'error', 'empty');
+  end if;
+  if v_name = '' or (v_email = '' and v_phone = '') then
+    return jsonb_build_object('ok', false, 'error', 'details');
+  end if;
+
+  -- Every line must name a product id and a whole amount from 1 to 20.
+  if exists (
+    select 1
+    from jsonb_to_recordset(p_items) as i(id text, qty int)
+    where i.id is null
+      or i.id !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+      or i.qty is null
+      or i.qty < 1
+      or i.qty > 20
+  ) then
+    return jsonb_build_object('ok', false, 'error', 'items');
+  end if;
+
+  -- Every line must name an active product.
+  if (
+    select count(distinct i.id)
+    from jsonb_to_recordset(p_items) as i(id text, qty int)
+  ) <> (
+    select count(*)
+    from public.shop_products p
+    where p.active
+      and p.id::text in (select i.id from jsonb_to_recordset(p_items) as i(id text, qty int))
+  ) then
+    return jsonb_build_object('ok', false, 'error', 'unavailable');
+  end if;
+
+  -- Prices come from the database. A missing stock number means no limit.
+  for v_row in
+    select p.id, p.name, p.price, p.stock, sum(i.qty)::int as qty
+    from jsonb_to_recordset(p_items) as i(id text, qty int)
+    join public.shop_products p on p.id = i.id::uuid
+    where p.active
+    group by p.id, p.name, p.price, p.stock
+  loop
+    if v_row.stock is not null and v_row.stock < v_row.qty then
+      return jsonb_build_object('ok', false, 'error', 'stock', 'name', v_row.name);
+    end if;
+    v_total := v_total + (v_row.price * v_row.qty);
+    v_items := v_items || jsonb_build_array(
+      jsonb_build_object(
+        'id', v_row.id,
+        'name', v_row.name,
+        'price', v_row.price,
+        'qty', v_row.qty
+      )
+    );
+  end loop;
+
+  if jsonb_array_length(v_items) = 0 then
+    return jsonb_build_object('ok', false, 'error', 'empty');
+  end if;
+
+  v_no := 'PL-' || to_char(now(), 'YYYY') || '-' || nextval('public.shop_order_no_seq');
+
+  insert into public.shop_orders (order_no, user_id, name, email, phone, address, note, items, total)
+  values (v_no, me, v_name, v_email, v_phone, v_address, v_note, v_items, round(v_total, 2))
+  returning id into v_id;
+
+  return jsonb_build_object('ok', true, 'id', v_id, 'order_no', v_no, 'total', round(v_total, 2));
+end;
+$$;
+
+revoke all on function public.place_shop_order(jsonb, text, text, text, jsonb, text) from public, anon;
+grant execute on function public.place_shop_order(jsonb, text, text, text, jsonb, text) to authenticated, service_role;
+
+-- Mark an order paid when Ozow confirms the payment. Called only by the server
+-- (api/ozow-notify.ts) with the service key. A repeated call for the same
+-- reference adds nothing. Stock numbers go down once, and never below zero.
+create or replace function public.pay_shop_order(
+  p_reference text
+) returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_order public.shop_orders%rowtype;
+  v_item jsonb;
+  v_qty int;
+begin
+  if p_reference is null or p_reference = '' then
+    return false;
+  end if;
+  select * into v_order
+  from public.shop_orders
+  where reference = p_reference
+  limit 1
+  for update;
+  if not found then
+    return false;
+  end if;
+  if v_order.status = 'paid' then
+    return true;
+  end if;
+  if v_order.status <> 'pending' then
+    return false;
+  end if;
+
+  update public.shop_orders
+  set status = 'paid', paid_at = now(), updated_at = now()
+  where id = v_order.id;
+
+  for v_item in select jsonb_array_elements(v_order.items)
+  loop
+    v_qty := coalesce((v_item ->> 'qty')::int, 0);
+    if v_qty > 0 then
+      update public.shop_products
+      set stock = greatest(stock - v_qty, 0), updated_at = now()
+      where id = (v_item ->> 'id')::uuid
+        and stock is not null;
+    end if;
+  end loop;
+
+  return true;
+end;
+$$;
+
+revoke all on function public.pay_shop_order(text) from public, anon, authenticated;
+grant execute on function public.pay_shop_order(text) to service_role;
+
+-- Product photos in a public bucket. The admin console uploads through
+-- api/admin.ts with the service key, so the browser never holds that key.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('shop', 'shop', true, 3145728, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update
+  set public = true,
+      file_size_limit = 3145728,
+      allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];

@@ -3,6 +3,7 @@ import { Icon, type IconName } from '../../lib/icons'
 import { timeAgo } from '../../lib/format'
 import { useCommunity } from '../../lib/community'
 import { useNotifications, type AppNotification } from '../../lib/notifications'
+import { usePlan } from '../../lib/plus'
 import { usePet } from '../../store/PetStore'
 import { useToast } from '../ui/Toast'
 import { Toggle } from '../ui/Toggle'
@@ -25,7 +26,10 @@ export function NotificationBell({ onOpen }: NotificationBellProps) {
   const { state, update } = usePet()
   const { notify } = useToast()
   const { userId } = useCommunity()
-  const { items, unread, markRead, markAllRead } = useNotifications(userId)
+  const plan = usePlan()
+  const { items, unread, markRead, markAllRead } = useNotifications(
+    plan.ready && plan.active ? userId : null,
+  )
   const [open, setOpen] = useState(false)
   const boxRef = useRef<HTMLDivElement>(null)
 
@@ -47,8 +51,8 @@ export function NotificationBell({ onOpen }: NotificationBellProps) {
     }
   }, [open])
 
-  // Notifications live in the cloud, so the bell only shows for a cloud account.
-  if (!userId) return null
+  // Notifications are part of PetLyfe Care, so the bell only shows while Care is on.
+  if (!userId || !plan.ready || !plan.active) return null
 
   const friendsOn = state.acct.friendsPush !== false
 

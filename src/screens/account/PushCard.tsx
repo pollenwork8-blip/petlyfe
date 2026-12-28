@@ -4,6 +4,7 @@ import { Card } from '../../components/ui/Card'
 import { Note } from '../../components/ui/Tag'
 import { useToast } from '../../components/ui/Toast'
 import { Toggle } from '../../components/ui/Toggle'
+import { usePlan } from '../../lib/plus'
 import {
   disablePush,
   enablePush,
@@ -73,9 +74,11 @@ const savedWords = (count: number | null, signedIn: boolean): string => {
  * is the other setting that leaves the browser: a daily job sends the message,
  * so it arrives with the app closed.
  */
-export function PushCard() {
+export function PushCard({ onOpenCare }: { onOpenCare?: () => void }) {
   const { session } = usePet()
   const { notify } = useToast()
+  const plan = usePlan()
+  const locked = plan.ready && !plan.active
   const [ready, setReady] = useState(false)
   const [on, setOn] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -104,6 +107,10 @@ export function PushCard() {
 
   const change = async () => {
     if (busy) return
+    if (locked) {
+      onOpenCare?.()
+      return
+    }
     if (!session) {
       notify('Sign in to get push messages')
       return
@@ -220,20 +227,37 @@ export function PushCard() {
     <Card style={{ paddingTop: 4 }}>
       <Toggle
         label="Push on this phone"
-        description="Care dates, pet days, the tap buttons still open today, and Friends updates"
-        on={on}
+        description={
+          locked
+            ? 'Part of PetLyfe Care'
+            : 'Care dates, pet days, the tap buttons still open today, and Friends updates'
+        }
+        on={locked ? false : on}
         disabled={busy}
         onToggle={() => {
           void change()
         }}
       />
-      <Note>
-        Allow notifications when your phone asks. A message arrives when a date is due in the next
-        week, on a popular pet day, in the evening when tap buttons are still open, and when someone
-        posts in your estate group, comments on your post, or likes your post. Friends updates have
-        their own switch in the bell at the top of the app.
-      </Note>
-      {on && (
+      {locked ? (
+        <>
+          <Note>Push messages are part of PetLyfe Care. Your phone reminders stay free.</Note>
+          {onOpenCare && (
+            <div style={{ marginTop: 8 }}>
+              <Button type="button" variant="ghost" onClick={onOpenCare}>
+                See PetLyfe Care
+              </Button>
+            </div>
+          )}
+        </>
+      ) : (
+        <Note>
+          Allow notifications when your phone asks. A message arrives when a date is due in the next
+          week, on a popular pet day, in the evening when tap buttons are still open, and when
+          someone posts in your estate group, comments on your post, or likes your post. Friends
+          updates have their own switch in the bell at the top of the app.
+        </Note>
+      )}
+      {on && !locked && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
           <Button
             variant="ghost"
@@ -264,7 +288,7 @@ export function PushCard() {
           </Button>
         </div>
       )}
-      {on && (
+      {on && !locked && (
         <div style={{ marginTop: 8 }}>
           <Note>{savedWords(saved, Boolean(session))}</Note>
           {last ? <Note>{last}</Note> : null}

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { careActive } from './plus'
 import { supabase } from './supabase'
 import type { FileData, Forum, ForumMember, ForumPost, ForumReply } from '../types'
 
@@ -345,8 +346,15 @@ export async function loadCommunity(): Promise<void> {
   if (loading) return
   loading = true
   try {
+    const careOn = await careActive()
     const session = await supabase.auth.getSession()
     const userId = session.data.session?.user.id ?? null
+    // Friends lives in the cloud and is part of PetLyfe Care. Without Care the
+    // cached feed stays on this phone and nothing is read or written.
+    if (!careOn) {
+      commit({ ...state, userId, ready: true })
+      return
+    }
     const [forums, members, posts, likes, replies, blocks] = await Promise.all([
       supabase.from('forums').select('*').order('created_at'),
       supabase.from('forum_members').select('*'),

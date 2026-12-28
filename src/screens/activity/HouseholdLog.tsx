@@ -4,6 +4,7 @@ import { SectionTitle } from '../../components/ui/SectionTitle'
 import { dayIndex, sameDay } from '../../lib/careTick'
 import { labelForEntry, logIcon, logTone } from '../../lib/careLog'
 import { Icon } from '../../lib/icons'
+import { usePlan } from '../../lib/plus'
 import { pullSitterTicks } from '../../lib/sitter'
 import { usePet } from '../../store/PetStore'
 import { CareCalendar } from '../records/CareCalendar'
@@ -68,6 +69,8 @@ export function HouseholdLog({
   onGuideClose?: () => void
 }) {
   const { state, session, applySitterTicks } = usePet()
+  const plan = usePlan()
+  const careOn = plan.ready && plan.active
   /** Today is slide one, the calendar slide two, the weekly plan slide three. */
   const [slide, setSlide] = useState(initialSlide)
   const trackRef = useRef<HTMLDivElement | null>(null)
@@ -80,7 +83,7 @@ export function HouseholdLog({
   // Sitter Done taps are saved at the server. Pull them while Today's log is on
   // screen, so a tap made on the care page joins the owner's log as Sitter.
   useEffect(() => {
-    if (!session) return
+    if (!session || !careOn) return
     let cancelled = false
     let busy = false
     const sync = async () => {
@@ -106,7 +109,7 @@ export function HouseholdLog({
       window.removeEventListener('focus', onVisible)
       document.removeEventListener('visibilitychange', onVisible)
     }
-  }, [applySitterTicks, session])
+  }, [applySitterTicks, session, careOn])
 
   // A home tip can ask Activity to open on the Weekly plan. Place the track on
   // that slide before first paint; later slide taps scroll through showSlide.

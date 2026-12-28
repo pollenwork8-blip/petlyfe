@@ -182,29 +182,47 @@ export default async function handler(req: any, res: any) {
     }
 
     // A paid month is added once per payment reference, so a repeated
-    // notification cannot add the same month twice. PLP is PetLyfe Care and
-    // MKL is a Market business listing; they are two separate charges.
-    // The grant runs on every Complete message, even when the row already says
-    // Complete, so a grant that failed is done again when Ozow resends it.
-    const grant = reference.startsWith('PLP')
-      ? 'grant_plus'
-      : reference.startsWith('MKL')
-        ? 'grant_listing'
-        : ''
-    if (status === 'Complete' && grant && before?.user_id) {
-      const granted = await fetch(`${url}/rest/v1/rpc/${grant}`, {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
-          p_user: before.user_id,
-          p_months: 1,
-          p_source: 'ozow',
-          p_reference: reference,
-        }),
-      })
-      if (!granted.ok) {
-        console.error('grant', grant, granted.status, await granted.text())
-        res.status(500).json({ error: 'could not open the plan' })
+    // notification cannot add the same month twice. PLP is PetLyfe Care,
+    // MKL is a Market business listing, and SHP is a Shop order; they are
+    // separate charges. The grant runs on every Complete message, even when
+    // the row already says Complete, so a grant that failed is done again when
+    // Ozow resends it. Each step below can be run twice without adding twice.
+    if (status === 'Complete' && before?.user_id) {
+      let done = true
+      if (reference.startsWith('SHP')) {
+        const paid = await fetch(`${url}/rest/v1/rpc/pay_shop_order`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({ p_reference: reference }),
+        })
+        if (!paid.ok) {
+          console.error('pay_shop_order', paid.status, await paid.text())
+          res.status(500).json({ error: 'could not mark the shop order paid' })
+          return
+        }
+        const marked = await paid.json().catch(() => false)
+        done = marked === true
+      } else if (reference.startsWith('PLP') || reference.startsWith('MKL')) {
+        const grant = reference.startsWith('PLP') ? 'grant_plus' : 'grant_listing'
+        const granted = await fetch(`${url}/rest/v1/rpc/${grant}`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            p_user: before.user_id,
+            p_months: 1,
+            p_source: 'ozow',
+            p_reference: reference,
+          }),
+        })
+        if (!granted.ok) {
+          console.error('grant', grant, granted.status, await granted.text())
+          res.status(500).json({ error: 'could not open the plan' })
+          return
+        }
+      }
+      if (!done) {
+        console.error('shop order not found for', reference)
+        res.status(500).json({ error: 'could not mark the shop order paid' })
         return
       }
     }

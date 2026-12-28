@@ -7,7 +7,8 @@
     { "source": "/api/launch-open", "destination": "/api/enquiries?route=launch-open" },
     { "source": "/api/downloads", "destination": "/api/admin?route=downloads" },
     { "source": "/api/welcome", "destination": "/api/enquiries?route=welcome" },
-    { "source": "/api/founding", "destination": "/api/enquiries?route=founding" }
+    { "source": "/api/founding", "destination": "/api/enquiries?route=founding" },
+    { "source": "/api/shop", "destination": "/api/enquiries?route=shop" }
   ],
   "headers": [
     {

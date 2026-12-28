@@ -20,6 +20,8 @@
  *   downloads add one install report (no key), or read the list (with the key)
  *   waitlist  every sign-up from the launch page
  *   shop-waitlist  the shop's tracker waitlist (email and colour)
+ *   shop      products and orders: read, add or change a product, upload a
+ *             product photo, and move an order along
  *
  * Environment:
  *   SUPABASE_URL              project URL
@@ -379,6 +381,220 @@ async function shopWaitlist(res: any, url: string, service: string) {
   res.status(200).json(Array.isArray(body) ? body : [])
 }
 
+/* ---- Shop: products and orders ------------------------------------------ */
+
+const SHOP_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+const SHOP_PHOTO_TYPES: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+}
+
+/** Read every product and the latest orders for the admin console. */
+async function shopRead(res: any, url: string, service: string) {
+  const headers = headersOf(service)
+  const [productsRes, ordersRes] = await Promise.all([
+    fetch(`${url}/rest/v1/shop_products?select=*&order=sort.asc,created_at.desc&limit=500`, { headers }),
+    fetch(`${url}/rest/v1/shop_orders?select=*&order=created_at.desc&limit=200`, { headers }),
+  ])
+  if (!productsRes.ok || !ordersRes.ok) {
+    res.status(502).json({ error: 'could not read the shop' })
+    return
+  }
+  const products = await productsRes.json().catch(() => [])
+  const orders = await ordersRes.json().catch(() => [])
+  res.status(200).json({
+    products: Array.isArray(products) ? products : [],
+    orders: Array.isArray(orders) ? orders : [],
+  })
+}
+
+/** Store one product photo in the public shop bucket and return its address. */
+async function shopPhoto(req: any, res: any, url: string, service: string) {
+  const raw = String(req.body?.data ?? '')
+  const match = /^data:([a-z/+.-]+);base64,([\s\S]+)$/i.exec(raw)
+  const type = (match ? match[1] : String(req.body?.type ?? '')).toLowerCase()
+  const ext = SHOP_PHOTO_TYPES[type] ?? ''
+  if (!ext) {
+    res.status(400).json({ error: 'choose a JPEG, PNG or WebP image' })
+    return
+  }
+  const base64 = (match ? match[2] : raw).replace(/\s+/g, '')
+  const bytes = Buffer.from(base64, 'base64')
+  if (bytes.length === 0 || bytes.length > 3 * 1024 * 1024) {
+    res.status(400).json({ error: 'the photo must be under 3 MB' })
+    return
+  }
+  const path =
+    'products/' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext
+  const upload = await fetch(`${url}/storage/v1/object/shop/${path}`, {
+    method: 'POST',
+    headers: {
+      apikey: service,
+      Authorization: 'Bearer ' + service,
+      'Content-Type': type === 'image/jpg' ? 'image/jpeg' : type,
+      'x-upsert': 'true',
+    },
+    body: new Uint8Array(bytes),
+  })
+  if (!upload.ok) {
+    console.error('shop photo upload failed', upload.status, (await upload.text()).slice(0, 200))
+    res.status(502).json({ error: 'could not upload the photo' })
+    return
+  }
+  res.status(200).json({ ok: true, url: `${url}/storage/v1/object/public/shop/${path}` })
+}
+
+/** Add a product, or change one by id. The price is checked here and in SQL. */
+async function shopProduct(req: any, res: any, url: string, service: string) {
+  const body = req.body ?? {}
+  const id = typeof body.id === 'string' ? body.id.trim() : ''
+  if (id && !SHOP_UUID.test(id)) {
+    res.status(400).json({ error: 'bad product id' })
+    return
+  }
+  const name = String(body.name ?? '').trim().slice(0, 80)
+  const description = String(body.description ?? '').trim().slice(0, 1000)
+  const category = String(body.category ?? '').trim().slice(0, 40)
+  const photo = String(body.photo ?? '').trim().slice(0, 600)
+  const price = Math.round(Number(body.price) * 100) / 100
+  const stockRaw = body.stock
+  const stock =
+    stockRaw === null || stockRaw === undefined || stockRaw === ''
+      ? null
+      : Math.round(Number(stockRaw))
+  const sort = Math.round(Number(body.sort ?? 0)) || 0
+  const active = body.active !== false
+  if (!name) {
+    res.status(400).json({ error: 'a product name is required' })
+    return
+  }
+  if (!Number.isFinite(price) || price <= 0 || price > 1000000) {
+    res.status(400).json({ error: 'a price above zero is required' })
+    return
+  }
+  if (stock !== null && (!Number.isFinite(stock) || stock < 0)) {
+    res.status(400).json({ error: 'stock must be zero or more' })
+    return
+  }
+  if (photo && !/^https?:\/\//i.test(photo)) {
+    res.status(400).json({ error: 'the photo address must start with http' })
+    return
+  }
+  const row = {
+    name,
+    description,
+    category,
+    photo,
+    price,
+    stock,
+    sort,
+    active,
+    updated_at: new Date().toISOString(),
+  }
+  const headers = headersOf(service)
+  const response = id
+    ? await fetch(`${url}/rest/v1/shop_products?id=eq.${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        headers: { ...headers, Prefer: 'return=representation' },
+        body: JSON.stringify(row),
+      })
+    : await fetch(`${url}/rest/v1/shop_products`, {
+        method: 'POST',
+        headers: { ...headers, Prefer: 'return=representation' },
+        body: JSON.stringify([row]),
+      })
+  if (!response.ok) {
+    console.error('shop product save failed', response.status, (await response.text()).slice(0, 200))
+    res.status(502).json({ error: 'could not save the product' })
+    return
+  }
+  const saved = await response.json().catch(() => [])
+  const product = Array.isArray(saved) ? saved[0] : null
+  if (!product) {
+    res.status(404).json({ error: 'product not found' })
+    return
+  }
+  res.status(200).json({ ok: true, product })
+}
+
+/** One route for the admin Shop panel: read, upload, save, remove, order step. */
+async function shopAdmin(req: any, res: any, url: string, service: string) {
+  if (req.method === 'GET') {
+    await shopRead(res, url, service)
+    return
+  }
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'method not allowed' })
+    return
+  }
+  const action = String(req.body?.action ?? '')
+  if (action === 'upload') {
+    await shopPhoto(req, res, url, service)
+    return
+  }
+  if (action === 'save') {
+    await shopProduct(req, res, url, service)
+    return
+  }
+  const headers = headersOf(service)
+  if (action === 'remove') {
+    const id = String(req.body?.id ?? '')
+    if (!SHOP_UUID.test(id)) {
+      res.status(400).json({ error: 'a product id is required' })
+      return
+    }
+    const response = await fetch(`${url}/rest/v1/shop_products?id=eq.${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+      headers: { ...headers, Prefer: 'return=minimal' },
+    })
+    res.status(response.ok ? 200 : 502).json({ ok: response.ok })
+    return
+  }
+  if (action === 'order') {
+    const id = String(req.body?.id ?? '')
+    if (!SHOP_UUID.test(id)) {
+      res.status(400).json({ error: 'an order id is required' })
+      return
+    }
+    const now = new Date().toISOString()
+    const cancel = req.body?.cancel === true
+    let patch: Record<string, unknown>
+    if (cancel) {
+      patch = { status: 'cancelled', updated_at: now }
+    } else {
+      const fulfilment = String(req.body?.fulfilment ?? '')
+      if (!['new', 'packed', 'sent', 'done'].includes(fulfilment)) {
+        res.status(400).json({ error: 'unknown order step' })
+        return
+      }
+      patch = { fulfilment, updated_at: now }
+    }
+    const filter = cancel
+      ? `id=eq.${encodeURIComponent(id)}&status=eq.pending`
+      : `id=eq.${encodeURIComponent(id)}`
+    const response = await fetch(`${url}/rest/v1/shop_orders?${filter}`, {
+      method: 'PATCH',
+      headers: { ...headers, Prefer: 'return=representation' },
+      body: JSON.stringify(patch),
+    })
+    if (!response.ok) {
+      res.status(502).json({ error: 'could not change the order' })
+      return
+    }
+    const saved = await response.json().catch(() => [])
+    const order = Array.isArray(saved) ? saved[0] : null
+    if (!order) {
+      res.status(409).json({ error: 'the order did not change' })
+      return
+    }
+    res.status(200).json({ ok: true, order })
+    return
+  }
+  res.status(400).json({ error: 'unknown action' })
+}
+
 export default async function handler(req: any, res: any) {
   // A closed enquiry or a fresh count must never come from a cache.
   res.setHeader('Cache-Control', 'no-store, max-age=0')
@@ -455,6 +671,10 @@ export default async function handler(req: any, res: any) {
     }
     if (route === 'shop-waitlist') {
       await shopWaitlist(res, url, service)
+      return
+    }
+    if (route === 'shop') {
+      await shopAdmin(req, res, url, service)
       return
     }
     res.status(404).json({ error: 'unknown route' })

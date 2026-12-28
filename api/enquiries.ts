@@ -17,6 +17,8 @@
  *                 and send a push to the sitter phones that asked for one
  *   notify  a signed-in member's new post, comment or like saves in-app
  *           notifications for the people it concerns and pushes to their phones
+ *   shop    the PetLyfe Shop payment: GET says if online payment is ready,
+ *           POST starts one Ozow payment for a pending order of the caller
  *   welcome  the welcome mail for a new account, sent to the address on that
  *            account once, by the account's own sign-in token
  *   founding  the Founding member mail, sent once to a Founding member's own
@@ -34,6 +36,11 @@
  *   VAPID_PUBLIC_KEY          the push key pair, for the launch alert
  *   VAPID_PRIVATE_KEY
  *   VAPID_SUBJECT             contact for the push service
+ *   OZOW_*                    the Ozow keys and APP_URL, for the shop payment
+ *
+ * Friends, sitter links and notifications are cloud features: they need
+ * PetLyfe Care (the free first 3 months count). Each route checks Care itself,
+ * because it runs with the service key, which is allowed past row-level security.
  *
  * The launch mails are generated: scripts/build-emails.mjs writes them to
  * src/lib/launchMail.ts and src/lib/launchOpenMail.ts, so their design lives in
@@ -542,6 +549,22 @@ async function joinSellerSignup(
   }
 }
 
+/** True while the account has PetLyfe Care (free first 3 months or a paid month). */
+async function careOn(url: string, service: string, userId: string): Promise<boolean> {
+  if (!url || !service || !userId) return false
+  try {
+    const response = await fetch(
+      `${url}/rest/v1/plus_subs?user_id=eq.${encodeURIComponent(userId)}&until=gt.${encodeURIComponent(new Date().toISOString())}&select=user_id&limit=1`,
+      { headers: { apikey: service, Authorization: 'Bearer ' + service } },
+    )
+    if (!response.ok) return false
+    const rows = await response.json().catch(() => [])
+    return Array.isArray(rows) && rows.length > 0
+  } catch {
+    return false
+  }
+}
+
 const SITTER_TOKEN = /^[a-f0-9]{48}$/
 
 type SitterLinkRow = {
@@ -611,6 +634,11 @@ async function sitterRoute(req: any, res: any, url: string, service: string) {
           headers,
         }).catch(() => undefined)
       }
+      res.status(404).json({ error: 'inactive' })
+      return
+    }
+    // Sitter links are a cloud feature: no Care, no care page.
+    if (!(await careOn(url, service, link.user_id))) {
       res.status(404).json({ error: 'inactive' })
       return
     }
@@ -797,6 +825,10 @@ async function sitterSyncRoute(
       res.status(401).json({ error: 'sign in first' })
       return
     }
+    if (!(await careOn(url, service, user.id))) {
+      res.status(200).json({ ok: true, synced: false, changed: false, pushed: 0 })
+      return
+    }
 
     const now = encodeURIComponent(new Date().toISOString())
     const found = await fetch(
@@ -921,17 +953,19 @@ async function sitterWatchRoute(req: any, res: any, url: string, service: string
   }
   try {
     const found = await fetch(
-      `${url}/rest/v1/sitter_links?token=eq.${encodeURIComponent(token)}&select=token,expires_at`,
+      `${url}/rest/v1/sitter_links?token=eq.${encodeURIComponent(token)}&select=token,expires_at,user_id`,
       { headers },
     )
     if (!found.ok) {
       res.status(500).json({ error: 'unavailable' })
       return
     }
-    const rows = (await found.json().catch(() => [])) as { expires_at?: unknown }[]
+    const rows = (await found.json().catch(() => [])) as { expires_at?: unknown; user_id?: unknown }[]
     const row = Array.isArray(rows) ? rows[0] : null
     const expires = typeof row?.expires_at === 'string' ? new Date(row.expires_at).getTime() : NaN
-    if (!row || !Number.isFinite(expires) || expires <= Date.now()) {
+    const ownerId = typeof row?.user_id === 'string' ? row.user_id : ''
+    const ownerCare = ownerId ? await careOn(url, service, ownerId) : false
+    if (!row || !Number.isFinite(expires) || expires <= Date.now() || !ownerCare) {
       if (row) {
         await fetch(`${url}/rest/v1/sitter_links?token=eq.${encodeURIComponent(token)}`, {
           method: 'DELETE',
@@ -1049,6 +1083,11 @@ async function notifyRoute(req: any, res: any, url: string, service: string, ano
   const actor = await accessUserId(req, url, anon)
   if (!actor) {
     res.status(401).json({ error: 'sign in first' })
+    return
+  }
+  // Friends is a cloud feature and part of PetLyfe Care.
+  if (!(await careOn(url, service, actor))) {
+    res.status(403).json({ error: 'PetLyfe Care is needed for Friends' })
     return
   }
 
@@ -1194,6 +1233,21 @@ async function notifyRoute(req: any, res: any, url: string, service: string, ano
         res.status(200).json({ ok: true, notified: 0, pushed: 0 })
         return
       }
+      // Notifications are part of PetLyfe Care: only recipients with Care get a
+      // row or a push.
+      const plans = await read(
+        `plus_subs?until=gt.${encodeURIComponent(new Date().toISOString())}&select=user_id&limit=2000`,
+      )
+      if (!Array.isArray(plans)) {
+        res.status(200).json({ ok: true, notified: 0, pushed: 0, skipped: 'plans' })
+        return
+      }
+      const withCare = new Set(plans.map((row: any) => String(row?.user_id ?? '')))
+      recipients = recipients.filter((id) => withCare.has(id))
+      if (recipients.length === 0) {
+        res.status(200).json({ ok: true, notified: 0, pushed: 0 })
+        return
+      }
       const snippet = notifyText(postRow.body, 90)
       const title = 'New post in ' + forumName
       const text = snippet ? postAuthorName + ': “' + snippet + '”' : postAuthorName + ' shared a photo.'
@@ -1246,6 +1300,10 @@ async function notifyRoute(req: any, res: any, url: string, service: string, ano
         res.status(200).json({ ok: true, skipped: 'prefs' })
         return
       }
+      if (!(await careOn(url, service, postAuthor))) {
+        res.status(200).json({ ok: true, skipped: 'care' })
+        return
+      }
       const replyAuthor = notifyText(replyRow.author, 40) || 'Someone'
       const title = 'New comment on your post'
       const text = replyAuthor + ': “' + notifyText(replyRow.body, 90) + '”'
@@ -1290,6 +1348,10 @@ async function notifyRoute(req: any, res: any, url: string, service: string, ano
     }
     if (!(await friendsOn(postAuthor)) || (await blockedBetween(postAuthor, actor))) {
       res.status(200).json({ ok: true, skipped: 'prefs' })
+      return
+    }
+    if (!(await careOn(url, service, postAuthor))) {
+      res.status(200).json({ ok: true, skipped: 'care' })
       return
     }
     const actorRows = await read(`app_state?user_id=eq.${actor}&select=data&limit=1`)
@@ -1544,6 +1606,254 @@ async function foundingRoute(
   }
 }
 
+/* ---- Shop payments ------------------------------------------------------- */
+
+const OZOW_LIVE = { token: 'https://one.ozow.com/v1/token', api: 'https://one.ozow.com/v1' }
+const OZOW_TEST = { token: 'https://stagingone.ozow.com/v1/token', api: 'https://stagingone.ozow.com/v1' }
+
+/** The Ozow settings for the shop. Values never leave the server. */
+function shopOzow() {
+  const test = (process.env.OZOW_ENV ?? '').toLowerCase() === 'staging'
+  const values = {
+    site: process.env.OZOW_SITE_CODE ?? '',
+    id: process.env.OZOW_CLIENT_ID ?? '',
+    secret: process.env.OZOW_CLIENT_SECRET ?? '',
+    key: process.env.OZOW_PRIVATE_KEY ?? '',
+    app: (process.env.APP_URL ?? '').replace(/\/+$/, ''),
+    url: process.env.SUPABASE_URL ?? '',
+    service: process.env.SUPABASE_SERVICE_ROLE_KEY ?? '',
+  }
+  const missing = Object.entries({
+    OZOW_SITE_CODE: values.site,
+    OZOW_CLIENT_ID: values.id,
+    OZOW_CLIENT_SECRET: values.secret,
+    OZOW_PRIVATE_KEY: values.key,
+    APP_URL: values.app,
+    SUPABASE_URL: values.url,
+    SUPABASE_SERVICE_ROLE_KEY: values.service,
+  })
+    .filter(([, value]) => !value)
+    .map(([name]) => name)
+  return { ...values, test, base: test ? OZOW_TEST : OZOW_LIVE, missing }
+}
+
+// One Ozow token lasts four hours; the safety margin stops a call at the edge.
+let shopTokenCache: { token: string; until: number } | null = null
+
+async function shopOzowToken(e: ReturnType<typeof shopOzow>): Promise<string> {
+  if (shopTokenCache && shopTokenCache.until > Date.now()) return shopTokenCache.token
+  const response = await fetch(e.base.token, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Accept: 'application/json',
+      'User-Agent': 'PetLyfe/1.0',
+    },
+    body: new URLSearchParams({
+      client_id: e.id,
+      client_secret: e.secret,
+      scope: 'payments',
+      grant_type: 'client_credentials',
+    }),
+  })
+  const raw = await response.text().catch(() => '')
+  let body: { access_token?: string; expires_in?: string | number } = {}
+  try {
+    body = JSON.parse(raw)
+  } catch {
+    body = {}
+  }
+  if (!response.ok || !body.access_token) {
+    throw new Error('ozow token refused: HTTP ' + response.status)
+  }
+  const seconds = Number(body.expires_in ?? 14400)
+  const life = Number.isFinite(seconds) ? Math.max(60, seconds - 300) : 13800
+  shopTokenCache = { token: body.access_token, until: Date.now() + life * 1000 }
+  return body.access_token
+}
+
+/** Letters and numbers only. SHP keeps shop payments apart from Care and listings. */
+function shopReference(): string {
+  return (
+    'SHP' +
+    Date.now().toString(36).toUpperCase() +
+    Math.random().toString(36).slice(2, 6).toUpperCase()
+  )
+}
+
+/**
+ * The PetLyfe Shop payment. GET says whether online payment is ready (no key or
+ * account details). POST starts one Ozow payment for a pending order of the
+ * signed-in caller: the amount comes from the order in the database, never from
+ * the browser. Ozow's notification (api/ozow-notify.ts) marks the order paid.
+ */
+async function shopRoute(req: any, res: any, url: string, service: string, anon: string) {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+  const e = shopOzow()
+  if (req.method === 'GET') {
+    res.status(200).json({ ready: e.missing.length === 0, test: e.test })
+    return
+  }
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'method not allowed' })
+    return
+  }
+  if (!url || !service || !anon) {
+    res.status(500).json({ error: 'unavailable' })
+    return
+  }
+  const userId = await accessUserId(req, url, anon)
+  if (!userId) {
+    res.status(401).json({ error: 'sign in first' })
+    return
+  }
+  try {
+    let body: any = req.body
+    if (typeof body === 'string') {
+      try {
+        body = JSON.parse(body)
+      } catch {
+        body = null
+      }
+    }
+    const orderId = typeof body?.orderId === 'string' ? body.orderId.trim() : ''
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderId)) {
+      res.status(400).json({ error: 'an order id is required' })
+      return
+    }
+    const headers = {
+      apikey: service,
+      Authorization: 'Bearer ' + service,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    }
+
+    const found = await fetch(
+      `${url}/rest/v1/shop_orders?id=eq.${encodeURIComponent(orderId)}&user_id=eq.${encodeURIComponent(userId)}&select=id,order_no,total,status&limit=1`,
+      { headers },
+    )
+    if (!found.ok) {
+      res.status(502).json({ error: 'could not read the order' })
+      return
+    }
+    const rows = (await found.json().catch(() => [])) as {
+      id?: string
+      order_no?: string
+      total?: number | string
+      status?: string
+    }[]
+    const order = Array.isArray(rows) ? rows[0] : undefined
+    if (!order?.id) {
+      res.status(404).json({ error: 'order not found' })
+      return
+    }
+    if (order.status === 'paid') {
+      res.status(409).json({ error: 'this order is already paid' })
+      return
+    }
+    if (order.status !== 'pending') {
+      res.status(409).json({ error: 'this order is closed' })
+      return
+    }
+    if (e.missing.length) {
+      res.status(503).json({ error: 'shop payment is not open yet' })
+      return
+    }
+    const amount = Math.round(Number(order.total) * 100) / 100
+    if (!Number.isFinite(amount) || amount <= 0) {
+      res.status(400).json({ error: 'this order has no amount to pay' })
+      return
+    }
+
+    const reference = shopReference()
+    const orderNo = String(order.order_no ?? '')
+    // Tie the order to this payment reference first, so the Ozow notification
+    // can find the order when the payment completes.
+    const linked = await fetch(
+      `${url}/rest/v1/shop_orders?id=eq.${encodeURIComponent(orderId)}&status=eq.pending`,
+      {
+        method: 'PATCH',
+        headers: { ...headers, Prefer: 'return=minimal' },
+        body: JSON.stringify({ reference, updated_at: new Date().toISOString() }),
+      },
+    )
+    if (!linked.ok) {
+      res.status(502).json({ error: 'could not start the payment' })
+      return
+    }
+    const started = await fetch(`${url}/rest/v1/ozow_payments`, {
+      method: 'POST',
+      headers: { ...headers, Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        reference,
+        amount,
+        detail: 'Shop order ' + orderNo,
+        status: 'New',
+        user_id: userId,
+      }),
+    })
+    if (!started.ok) {
+      console.error('shop payment write failed', started.status, (await started.text()).slice(0, 200))
+      res.status(502).json({ error: 'could not record the payment' })
+      return
+    }
+
+    let redirectUrl = ''
+    let refused = ''
+    try {
+      const access = await shopOzowToken(e)
+      const response = await fetch(`${e.base.api}/payments`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + access, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          siteCode: e.site,
+          // The server runs outside South Africa, so the region must be named.
+          region: 'ZA',
+          amount: { currency: 'ZAR', value: amount },
+          merchantReference: reference,
+          beneficiaryReference: 'PETLYFE',
+          expireAt: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+          returnUrl: `${e.app}/app?tab=shop&order=${encodeURIComponent(orderNo)}&ozow=${encodeURIComponent(reference)}`,
+          notifyUrl: `${e.app}/api/ozow-notify`,
+        }),
+      })
+      const raw = await response.text().catch(() => '')
+      let answer: { redirectUrl?: string } = {}
+      try {
+        answer = JSON.parse(raw)
+      } catch {
+        answer = {}
+      }
+      if (response.ok && answer.redirectUrl) {
+        redirectUrl = answer.redirectUrl
+      } else {
+        refused = 'HTTP ' + response.status
+      }
+    } catch (error) {
+      refused = error instanceof Error ? error.message : 'could not reach Ozow'
+    }
+
+    if (!redirectUrl) {
+      console.error('shop payment refused', reference, refused.slice(0, 240))
+      await fetch(`${url}/rest/v1/ozow_payments?reference=eq.${encodeURIComponent(reference)}`, {
+        method: 'PATCH',
+        headers: { ...headers, Prefer: 'return=minimal' },
+        body: JSON.stringify({
+          status: 'Error',
+          status_message: refused.slice(0, 500),
+          updated_at: new Date().toISOString(),
+        }),
+      }).catch(() => undefined)
+      res.status(502).json({ error: 'Ozow did not start the payment' })
+      return
+    }
+    res.status(200).json({ url: redirectUrl })
+  } catch (error) {
+    console.error('shop pay failed', String((error as Error)?.message ?? error))
+    res.status(500).json({ error: 'unavailable' })
+  }
+}
+
 export default async function handler(req: any, res: any) {
   // The list must never come from a cache: an entry closed a moment ago has to
   // read as done on the next refresh.
@@ -1558,6 +1868,11 @@ export default async function handler(req: any, res: any) {
 
   if (req.query?.route === 'founding') {
     await foundingRoute(req, res, url, service, anon, { key: resend, from })
+    return
+  }
+
+  if (req.query?.route === 'shop') {
+    await shopRoute(req, res, url, service, anon)
     return
   }
 

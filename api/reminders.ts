@@ -52,6 +52,28 @@ const WEEK_SCHEDULE = '0 14 * * 0' // the Sunday plan run, also in vercel.json
 const WEEK_HOUR_UTC = 14 // 16:00 in South Africa
 const APP_URL = 'https://www.petlyfe.co.za/app'
 
+/** True while the account has PetLyfe Care (free first 3 months or a paid month). */
+async function careSet(url: string, headers: Record<string, string>): Promise<Set<string> | null> {
+  try {
+    const response = await fetch(
+      url +
+        '/rest/v1/plus_subs?select=user_id&until=gt.' +
+        encodeURIComponent(new Date().toISOString()) +
+        '&limit=2000',
+      { headers },
+    )
+    if (!response.ok) return null
+    const rows = (await response.json()) as { user_id?: unknown }[]
+    return new Set(
+      (Array.isArray(rows) ? rows : [])
+        .map((row) => String(row?.user_id ?? ''))
+        .filter(Boolean),
+    )
+  } catch {
+    return null
+  }
+}
+
 type Row = { user_id: string; email: string }
 
 const esc = (value: string): string =>
@@ -161,9 +183,8 @@ async function reminderRun(req: any, res: any) {
     const accounts = (await prefs.json()) as Row[]
     const mailTo = new Map(accounts.map((row) => [row.user_id, row.email || '']))
 
-    // Email reminders are a PetLyfe Care feature. Push stays free, so a phone
-    // still gets the care message without the plan. A failed read sends no
-    // email: the push still goes out, and the next daily run tries again.
+    // Email reminders and push are both PetLyfe Care features. A failed read
+    // sends nothing, and the next daily run tries again.
     const plans = await fetch(
       (url as string) +
         '/rest/v1/plus_subs?select=user_id&until=gt.' +
@@ -196,6 +217,8 @@ async function reminderRun(req: any, res: any) {
 
     for (const userId of users) {
       report.checked++
+      // Email and push are both part of PetLyfe Care.
+      if (!plus.has(userId)) continue
       const stateRes = await fetch(
         (url as string) +
           '/rest/v1/app_state?select=data&user_id=eq.' +
@@ -238,8 +261,8 @@ async function reminderRun(req: any, res: any) {
         pet + ': ' + (items.length === 1 ? 'a date is due soon' : items.length + ' dates are due soon')
 
       // The email and the push are separate: an account can want one or both.
-      // The email needs the paid plan; the push does not.
-      if (to && plus.has(userId)) {
+      // Both need PetLyfe Care.
+      if (to) {
         const sent = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + resend, 'Content-Type': 'application/json' },
@@ -312,6 +335,11 @@ async function weekRun(req: any, res: any) {
   }
   const report = { today, phones: 0, pushed: 0, skipped: 0, failed: 0 }
   const dead: number[] = []
+  const plus = await careSet(url as string, headers)
+  if (!plus) {
+    res.status(502).json({ error: 'could not read the paid plans' })
+    return
+  }
 
   try {
     const subRes = await fetch(
@@ -332,6 +360,10 @@ async function weekRun(req: any, res: any) {
     }
 
     for (const [userId, userPhones] of phones) {
+      if (!plus.has(userId)) {
+        report.skipped++
+        continue
+      }
       const claim = await fetch(
         (url as string) + '/rest/v1/reminder_sends?on_conflict=user_id,item_key,sent_on',
         {
@@ -430,6 +462,11 @@ async function petDayRun(req: any, res: any) {
   }
   const report = { today, day: day.name, phones: 0, pushed: 0, skipped: 0, failed: 0 }
   const dead: number[] = []
+  const plus = await careSet(url as string, headers)
+  if (!plus) {
+    res.status(502).json({ error: 'could not read the paid plans' })
+    return
+  }
 
   try {
     const subRes = await fetch(
@@ -450,6 +487,10 @@ async function petDayRun(req: any, res: any) {
     }
 
     for (const [userId, userPhones] of phones) {
+      if (!plus.has(userId)) {
+        report.skipped++
+        continue
+      }
       const claim = await fetch(
         (url as string) + '/rest/v1/reminder_sends?on_conflict=user_id,item_key,sent_on',
         {

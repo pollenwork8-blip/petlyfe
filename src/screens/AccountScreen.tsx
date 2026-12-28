@@ -170,7 +170,7 @@ export function AccountScreen({
       draft.acct.address = nextAddress
     })
     // Keep the estate group's membership in step with the account address.
-    setForumMemberAddress(session ?? '', formatAddress(nextAddress))
+    if (care) setForumMemberAddress(session ?? '', formatAddress(nextAddress))
     setEditing(false)
     notify('Account saved')
   }
@@ -357,12 +357,12 @@ export function AccountScreen({
           />
         </Card>
 
-        <PushCard />
+        <PushCard onOpenCare={() => jumpTo('care')} />
 
         <ReminderEmailCard onOpenCare={() => jumpTo('care')} />
       </div>
 
-      <BlockedPeople />
+      {care && <BlockedPeople />}
 
       <div id="account-app" className="jump-target">
         <SectionTitle>App</SectionTitle>

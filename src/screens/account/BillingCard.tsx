@@ -71,10 +71,11 @@ export function BillingCard({ compact = false, onManage }: BillingCardProps) {
         year: 'numeric',
       })
     : ''
+  const trial = plan.active && plan.source === 'trial'
   const planText = !plan.ready
     ? 'Checking your plan…'
     : plan.active
-      ? 'On until ' + until
+      ? (trial ? 'Free trial until ' : 'On until ') + until
       : 'Not on'
   const pending = (payments ?? []).filter(
     (payment) => payment.status === 'New' || payment.status === 'Pending',
@@ -88,7 +89,7 @@ export function BillingCard({ compact = false, onManage }: BillingCardProps) {
           <div className="k">PetLyfe Care</div>
           <b>{planText}</b>
         </div>
-        <Tag>{plan.active ? 'Active' : 'Inactive'}</Tag>
+        <Tag>{plan.active ? (trial ? 'Free trial' : 'Active') : 'Inactive'}</Tag>
       </div>
 
       {failed && (

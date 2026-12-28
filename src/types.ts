@@ -37,8 +37,8 @@ export type Address = {
   postal: string
 }
 
-/** One line in the shop cart: a product in one colourway. */
-export type CartLine = { id: string; product: string; colour: string; qty: number }
+/** One line in the shop cart: a shop product and how many. */
+export type CartLine = { productId: string; qty: number }
 
 /** A cart line frozen into an order, while pricing is still to be set. */
 export type OrderLine = { product: string; name: string; colour: string; qty: number }

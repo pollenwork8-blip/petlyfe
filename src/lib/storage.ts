@@ -199,24 +199,20 @@ function withAddress(value: unknown, legacy = ''): Address {
   }
 }
 
-/** A saved cart is kept only while every line still names a product and a colour. */
+/** A saved cart is kept only while every line names a shop product and a whole amount. */
 function withCart(value: unknown): CartLine[] {
   if (!Array.isArray(value)) return []
-  return value.flatMap((item): CartLine[] => {
-    if (!item || typeof item !== 'object') return []
-    const line = item as Partial<CartLine>
+  const merged = new Map<string, number>()
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue
+    const line = item as { productId?: unknown; qty?: unknown }
+    const id = typeof line.productId === 'string' ? line.productId : ''
     const qty = Number(line.qty)
-    if (
-      typeof line.id !== 'string' ||
-      typeof line.product !== 'string' ||
-      typeof line.colour !== 'string' ||
-      !Number.isFinite(qty) ||
-      qty < 1
-    ) {
-      return []
-    }
-    return [{ id: line.id, product: line.product, colour: line.colour, qty: Math.min(9, Math.round(qty)) }]
-  })
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) continue
+    if (!Number.isFinite(qty) || qty < 1) continue
+    merged.set(id, Math.min(20, (merged.get(id) ?? 0) + Math.round(qty)))
+  }
+  return [...merged].map(([productId, qty]) => ({ productId, qty }))
 }
 
 const text = (value: unknown): string => (typeof value === 'string' ? value : '')

@@ -149,6 +149,22 @@ export default async function handler(req: any, res: any) {
       return
     }
 
+    // Push messages are part of PetLyfe Care.
+    const planRes = await fetch(
+      url +
+        '/rest/v1/plus_subs?user_id=eq.' +
+        encodeURIComponent(user.id) +
+        '&until=gt.' +
+        encodeURIComponent(new Date().toISOString()) +
+        '&select=user_id&limit=1',
+      { headers },
+    )
+    const planRows = planRes.ok ? await planRes.json().catch(() => []) : []
+    if (!Array.isArray(planRows) || planRows.length === 0) {
+      res.status(403).json({ error: 'PetLyfe Care is needed for push' })
+      return
+    }
+
     let message: PushMessage = { title: 'PetLyfe test', body: 'Push works on this phone.', tag: 'test' }
     let sample = false
     if (kind === 'care') {

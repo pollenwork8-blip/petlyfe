@@ -3,22 +3,33 @@ import { supabase } from './supabase'
 
 /**
  * PetLyfe Care on this account. The database holds the end date; this file
- * reads it and keeps one copy for every screen. Care covers cloud saving,
- * cloud files and email reminders. The server checks the plan again before it
- * sends an email, so this copy decides what the screens show and when a save
- * or upload goes to the cloud.
+ * reads it and keeps one copy for every screen. Care covers every cloud
+ * feature: cloud saving, cloud files, email reminders, Friends, sitter links and
+ * notifications. Each account gets its first 3 months free once (source
+ * 'trial'); after that Care is bought by the month. The server checks the plan
+ * again before it accepts anything in the cloud, so this copy decides what the
+ * screens show and when a save or upload goes to the cloud.
  */
-export type Plan = { active: boolean; until: string | null }
+export type Plan = { active: boolean; until: string | null; source: string }
 
-/** The plan, and whether the first read has finished. */
-export type PlanState = Plan & { ready: boolean }
+/** The plan, whether the first read has finished, and whether the free trial can start. */
+export type PlanState = Plan & { ready: boolean; trialAvailable: boolean }
 
 /** Whether one month can be bought now, and for how much. */
 export type PlusInfo = { ready: boolean; price: number | null; test: boolean }
 
+/** The answer from the free 3-month trial request. */
+export type CareTrialResult = 'started' | 'used' | 'failed'
+
 const CACHE_KEY = 'petlyfe.plus.'
 
-let state: PlanState = { ready: false, active: false, until: null }
+let state: PlanState = {
+  ready: false,
+  active: false,
+  until: null,
+  source: '',
+  trialAvailable: false,
+}
 const listeners = new Set<() => void>()
 let loading: Promise<void> | null = null
 
@@ -64,22 +75,24 @@ export function refreshPlan(): Promise<void> {
       const { data } = await supabase.auth.getSession()
       const id = data.session?.user.id
       if (!id) {
-        set({ ready: true, active: false, until: null })
+        set({ ready: true, active: false, until: null, source: '', trialAvailable: false })
         return
       }
       const { data: row, error } = await supabase
         .from('plus_subs')
-        .select('until')
+        .select('until, source')
         .eq('user_id', id)
         .maybeSingle()
       if (error) {
         const until = cached(id)
-        set({ ready: true, active: isOn(until), until })
+        set({ ready: true, active: isOn(until), until, source: '', trialAvailable: false })
         return
       }
       const until = typeof row?.until === 'string' ? row.until : null
+      const source = typeof row?.source === 'string' ? row.source : ''
       keep(id, until)
-      set({ ready: true, active: isOn(until), until })
+      // No row yet means the free first 3 months can still be started.
+      set({ ready: true, active: isOn(until), until, source, trialAvailable: !row })
     } catch {
       set({ ...state, ready: true })
     } finally {
@@ -105,6 +118,23 @@ export function usePlan(): PlanState {
 export async function careActive(): Promise<boolean> {
   await refreshPlan()
   return state.active
+}
+
+/**
+ * Start the free first 3 months of PetLyfe Care. The database allows it once
+ * per account and only when the account never had a Care month. On success the
+ * plan is read again so every screen shows Care as on.
+ */
+export async function startCareTrial(): Promise<CareTrialResult> {
+  try {
+    const { data, error } = await supabase.rpc('start_care_trial')
+    const answer = typeof data === 'string' ? data : ''
+    if (error || (answer !== 'started' && answer !== 'used')) return 'failed'
+    await refreshPlan()
+    return answer
+  } catch {
+    return 'failed'
+  }
 }
 
 /** Whether a month can be bought now, and the price the server set. */

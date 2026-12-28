@@ -9,11 +9,13 @@ import { LaunchPanel } from './panels/LaunchPanel'
 import { MarketPanel } from './panels/MarketPanel'
 import { PaymentsPanel } from './panels/PaymentsPanel'
 import { PushPanel } from './panels/PushPanel'
+import { ShopPanel } from './panels/ShopPanel'
 
 type Tab =
   | 'overview'
   | 'accounts'
   | 'market'
+  | 'shop'
   | 'enquiries'
   | 'payments'
   | 'push'
@@ -25,6 +27,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'overview', label: 'Overview' },
   { id: 'accounts', label: 'Accounts' },
   { id: 'market', label: 'Market' },
+  { id: 'shop', label: 'Shop' },
   { id: 'enquiries', label: 'Enquiries' },
   { id: 'payments', label: 'Payments' },
   { id: 'push', label: 'Push' },
@@ -247,6 +250,7 @@ export function AdminConsole() {
       {tab === 'overview' && <OverviewPanel adminKey={adminKey} onOpen={show} />}
       {tab === 'accounts' && <AccountsPanel adminKey={adminKey} />}
       {tab === 'market' && <MarketPanel adminKey={adminKey} />}
+      {tab === 'shop' && <ShopPanel adminKey={adminKey} />}
       {tab === 'enquiries' && <EnquiriesPanel adminKey={adminKey} />}
       {tab === 'payments' && <PaymentsPanel adminKey={adminKey} />}
       {tab === 'push' && <PushPanel adminKey={adminKey} />}

@@ -36,6 +36,8 @@ type ProfileScreenProps = {
   onOpenTip: (id: TipId) => void
   /** Open the full Billing section in Account. */
   onOpenBilling: () => void
+  /** Open the PetLyfe Care card in Account. */
+  onOpenCare?: () => void
   /** Open the screen for a due row on the Today card. */
   onOpenRecord: (record: FlatRecord) => void
 }
@@ -45,6 +47,7 @@ export function ProfileScreen({
   onOpenTab,
   onOpenTip,
   onOpenBilling,
+  onOpenCare,
   onOpenRecord,
 }: ProfileScreenProps) {
   const { state, update, addPet, session } = usePet()
@@ -459,7 +462,12 @@ export function ProfileScreen({
               }}
             />
           )}
-          <SitterLinkPanel petId={state.active} onClose={closeSitter} highlight={sitterGuide} />
+          <SitterLinkPanel
+            petId={state.active}
+            onClose={closeSitter}
+            highlight={sitterGuide}
+            onOpenCare={onOpenCare}
+          />
         </div>
       )}
       <Card className="profile-more">

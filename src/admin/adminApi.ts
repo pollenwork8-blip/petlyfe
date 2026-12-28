@@ -117,6 +117,86 @@ export const loadWaitlist = (key: string): Promise<WaitlistRow[] | null> =>
 export const loadShopWaitlist = (key: string): Promise<ShopWaitlistRow[] | null> =>
   call<ShopWaitlistRow[]>(key, 'shop-waitlist')
 
+/** One product in the shop, as the owner edits it. */
+export type AdminProduct = {
+  id: string
+  name: string
+  description: string
+  price: number | string
+  category: string
+  photo: string
+  /** Null means no stock limit is tracked; 0 means sold out. */
+  stock: number | null
+  active: boolean
+  sort: number
+  created_at: string
+  updated_at: string
+}
+
+export type AdminOrderItem = {
+  id: string
+  name: string
+  price: number | string
+  qty: number
+}
+
+export type AdminOrder = {
+  id: string
+  order_no: string
+  user_id: string
+  name: string
+  email: string
+  phone: string
+  address: Record<string, string> | null
+  note: string
+  items: AdminOrderItem[]
+  total: number | string
+  status: 'pending' | 'paid' | 'cancelled'
+  fulfilment: 'new' | 'packed' | 'sent' | 'done'
+  reference: string | null
+  paid_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type ShopAdminData = { products: AdminProduct[]; orders: AdminOrder[] }
+
+export type ProductInput = {
+  id?: string
+  name: string
+  description: string
+  price: number
+  category: string
+  photo: string
+  stock: number | null
+  sort: number
+  active: boolean
+}
+
+export const loadShopAdmin = (key: string): Promise<ShopAdminData | null> =>
+  call<ShopAdminData>(key, 'shop')
+
+export const saveShopProduct = (key: string, product: ProductInput) =>
+  call<{ ok: boolean; product?: AdminProduct }>(key, 'shop', {
+    method: 'POST',
+    body: { action: 'save', ...product },
+  })
+
+export const removeShopProduct = (key: string, id: string) =>
+  call<{ ok: boolean }>(key, 'shop', { method: 'POST', body: { action: 'remove', id } })
+
+export const uploadShopPhoto = (key: string, data: string) =>
+  call<{ ok: boolean; url?: string }>(key, 'shop', {
+    method: 'POST',
+    body: { action: 'upload', data },
+  })
+
+export const updateShopOrder = (
+  key: string,
+  id: string,
+  change: { fulfilment?: string; cancel?: boolean },
+) => call<{ ok: boolean; order?: AdminOrder }>(key, 'shop', { method: 'POST', body: { action: 'order', id, ...change } })
+
 export const loadPushInfo = (key: string): Promise<PushInfo | null> =>
   call<PushInfo>(key, 'push')
 

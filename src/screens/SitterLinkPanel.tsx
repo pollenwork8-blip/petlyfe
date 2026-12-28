@@ -5,6 +5,7 @@ import { Field, Input, Textarea } from '../components/ui/Field'
 import { Note } from '../components/ui/Tag'
 import { useToast } from '../components/ui/Toast'
 import { wa } from '../lib/format'
+import { usePlan } from '../lib/plus'
 import {
   activeSitterLink,
   createSitterLink,
@@ -22,15 +23,23 @@ type SitterLinkPanelProps = {
   onClose: () => void
   /** Ring the panel while its tip guide is open. */
   highlight?: boolean
+  /** Open the PetLyfe Care card in Account. */
+  onOpenCare?: () => void
 }
 
 /**
  * The owner's panel for one private care link. It makes the link, sends it on
  * WhatsApp or copies it, and stops it at any time.
  */
-export function SitterLinkPanel({ petId, onClose, highlight = false }: SitterLinkPanelProps) {
+export function SitterLinkPanel({
+  petId,
+  onClose,
+  highlight = false,
+  onOpenCare,
+}: SitterLinkPanelProps) {
   const { state, update } = usePet()
   const { notify } = useToast()
+  const plan = usePlan()
   const name = state.pet.name.trim()
   const nameText = name || 'your pet'
   const [ready, setReady] = useState(false)
@@ -43,6 +52,13 @@ export function SitterLinkPanel({ petId, onClose, highlight = false }: SitterLin
   const [error, setError] = useState('')
 
   useEffect(() => {
+    if (!plan.ready) return
+    // Sitter links live in the cloud and are part of PetLyfe Care.
+    if (!plan.active) {
+      setLink(null)
+      setReady(true)
+      return
+    }
     let cancelled = false
     void activeSitterLink(petId).then((found) => {
       if (cancelled) return
@@ -57,7 +73,7 @@ export function SitterLinkPanel({ petId, onClose, highlight = false }: SitterLin
     return () => {
       cancelled = true
     }
-  }, [petId])
+  }, [petId, plan.ready, plan.active])
 
   const create = async () => {
     if (busy) return
@@ -128,7 +144,21 @@ export function SitterLinkPanel({ petId, onClose, highlight = false }: SitterLin
         </Button>
       </div>
 
-      {!ready ? (
+      {plan.ready && !plan.active ? (
+        <>
+          <Note>
+            Sitter links are part of PetLyfe Care. A sitter link is saved in the cloud and stays in
+            step with your weekly plan. Your first 3 months are free.
+          </Note>
+          {onOpenCare && (
+            <div style={{ marginTop: 8 }}>
+              <Button type="button" variant="ghost" onClick={onOpenCare}>
+                See PetLyfe Care
+              </Button>
+            </div>
+          )}
+        </>
+      ) : !ready ? (
         <Note>Checking your sitter link…</Note>
       ) : link && !editing ? (
         <>

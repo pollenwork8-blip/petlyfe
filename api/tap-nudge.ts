@@ -104,6 +104,24 @@ export default async function handler(req: any, res: any) {
   const dead: number[] = []
 
   try {
+    // Push messages are part of PetLyfe Care: only accounts with Care get one.
+    const plansRes = await fetch(
+      (url as string) +
+        '/rest/v1/plus_subs?select=user_id&until=gt.' +
+        encodeURIComponent(new Date().toISOString()) +
+        '&limit=2000',
+      { headers },
+    )
+    if (!plansRes.ok) {
+      res.status(502).json({ error: 'could not read the paid plans', status: plansRes.status })
+      return
+    }
+    const planRows = (await plansRes.json()) as { user_id?: unknown }[]
+    const plus = new Set(
+      (Array.isArray(planRows) ? planRows : [])
+        .map((row) => String(row?.user_id ?? ''))
+        .filter(Boolean),
+    )
     const subRes = await fetch(
       (url as string) + '/rest/v1/push_subs?select=id,user_id,endpoint,p256dh,auth&limit=2000',
       { headers },
@@ -122,6 +140,10 @@ export default async function handler(req: any, res: any) {
     report.phones = subs.length
 
     for (const [userId, userPhones] of phones) {
+      if (!plus.has(userId)) {
+        report.skipped++
+        continue
+      }
       const stateRes = await fetch(
         (url as string) +
           '/rest/v1/app_state?select=data&user_id=eq.' +

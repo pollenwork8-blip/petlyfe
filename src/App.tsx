@@ -15,6 +15,7 @@ import { SitterScreen } from './screens/SitterScreen'
 import { emailLink, isRecoveryLink, linkError } from './lib/auth'
 import { firstNameOf, markFoundingSeen, requestFoundingMail, syncFounding } from './lib/founding'
 import { hasPetProfile } from './lib/pet'
+import { usePlan } from './lib/plus'
 import { isInstalled } from './lib/install'
 import type { IconName } from './lib/icons'
 import type { FlatRecord } from './lib/records'
@@ -177,6 +178,8 @@ function groupOf(tab: Tab): Group | null {
 export function App() {
   const { state, session, signOut, update } = usePet()
   const { notify } = useToast()
+  const plan = usePlan()
+  const careOn = plan.ready && plan.active
   const [tab, setTab] = useState<Tab>(() => loadTab(state))
   const [tour, setTour] = useState<WalkthroughMode | null>(null)
   // First-run hello: after pet setup, Friends opens with a short hello post.
@@ -252,7 +255,7 @@ export function App() {
   // Every task the owner adds or removes in the weekly plan updates the active
   // sitter link, so the sitter page follows the plan without a new link.
   useEffect(() => {
-    if (!session) return
+    if (!session || !careOn) return
     const push = () => {
       if (document.visibilityState === 'hidden') return
       void syncSitterWeek(state.active, state.week ?? [])
@@ -264,7 +267,7 @@ export function App() {
     }
     window.addEventListener('online', push)
     return () => window.removeEventListener('online', push)
-  }, [session, state.active, state.week])
+  }, [session, state.active, state.week, careOn])
 
   useEffect(() => {
     if (!safetyTarget && !accountTarget && !recordsTarget) window.scrollTo(0, 0)
@@ -518,6 +521,10 @@ export function App() {
                     setAccountTarget('account-payments')
                     setTab('settings')
                   }}
+                  onOpenCare={() => {
+                    setAccountTarget('care')
+                    setTab('settings')
+                  }}
                   onOpenRecord={openRecord}
                 />
               )}
@@ -548,6 +555,10 @@ export function App() {
                   target={friendsTarget}
                   hello={hello}
                   onHelloDone={() => setHello(false)}
+                  onOpenCare={() => {
+                    setAccountTarget('care')
+                    setTab('settings')
+                  }}
                 />
               )}
               {tab === 'shop' && <ShopScreen />}
