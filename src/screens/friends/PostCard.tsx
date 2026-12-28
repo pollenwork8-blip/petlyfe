@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
+import { FoundingBadge } from '../../components/ui/FoundingBadge'
 import { ImageViewer } from '../../components/ui/ImageViewer'
 import { useToast } from '../../components/ui/Toast'
 import {
@@ -52,7 +53,12 @@ export function PostCard({
   const [preview, setPreview] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
 
-  const author = nameOf ? nameOf(item.email, item.author) : item.author
+  // Feeds show the first name from the member profile, then the @ handle. A
+  // person without a profile yet keeps the handle the post carries.
+  const profile = item.email ? community.profiles[item.email] : undefined
+  const handle = nameOf ? nameOf(item.email, item.author) : item.author
+  const author = profile?.name || handle
+  const showHandle = Boolean(profile?.name && handle)
   const mine = Boolean(myId) && item.email === myId
   const authorPhoto = mine ? (myPhoto ?? item.petPhoto ?? null) : (item.petPhoto ?? null)
   const liked = item.likes.includes(myId)
@@ -80,9 +86,16 @@ export function PostCard({
           <div className="fb-post-who">
             <div className="fb-post-name-row">
               <b>{author}</b>
+              {profile?.founding && <FoundingBadge />}
               {mine && <span className="fb-you">You</span>}
             </div>
             <span>
+              {showHandle && (
+                <>
+                  <span className="fb-at">@{handle}</span>
+                  <i className="fb-dot">·</i>
+                </>
+              )}
               {timeAgo(item.t)}
               {groupName && (
                 <>
@@ -183,9 +196,14 @@ export function PostCard({
         {count > 0 && (
           <div className="fb-comments">
             {replies.map((itemReply) => {
-              const replyAuthor = nameOf
+              const replyProfile = itemReply.email
+                ? community.profiles[itemReply.email]
+                : undefined
+              const replyHandle = nameOf
                 ? nameOf(itemReply.email, itemReply.author)
                 : itemReply.author
+              const replyAuthor = replyProfile?.name || replyHandle
+              const replyShowHandle = Boolean(replyProfile?.name && replyHandle)
               const replyMine = Boolean(myId) && itemReply.email === myId
               return (
                 <div className="fb-comment" key={itemReply.id}>
@@ -195,8 +213,10 @@ export function PostCard({
                     photo={replyMine ? myPhoto : undefined}
                   />
                   <div className="fb-bubble">
-                    <div className="row" style={{ justifyContent: 'flex-start', gap: 6 }}>
+                    <div className="row fb-comment-head">
                       <b>{replyAuthor}</b>
+                      {replyShowHandle && <span className="fb-at">@{replyHandle}</span>}
+                      {replyProfile?.founding && <FoundingBadge />}
                       {replyMine && (
                         <button
                           type="button"

@@ -1916,3 +1916,34 @@ button.shop-mock-item:active{transform:translateY(1px)}
 .seg.tabs button{font-size:10.5px;gap:2px;padding:6px 2px}
 .seg.tabs button .ic{width:10px;height:10px}
 }
+
+/* Founding members: gold badge after names on feeds, the second-day sheet,
+   and the member line in Account (the only place the number shows). */
+.founding-badge{display:inline-flex;align-items:center;gap:3px;flex:none;padding:1px 6px;border-radius:999px;
+  background:var(--butter);color:var(--brown);font-size:9.5px;font-weight:800;letter-spacing:.04em;line-height:1.55;
+  text-transform:uppercase;white-space:nowrap;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brown) 16%,transparent)}
+.founding-badge .ic{flex:none;color:var(--star)}
+.fb-at{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--mute)}
+.fb-post-who>span .fb-at{flex:0 1 auto;font-size:10.5px}
+.fb-comment-head .fb-at{flex:0 1 auto;font-size:11px;line-height:1.35}
+.fb-comment-head{justify-content:flex-start;flex-wrap:wrap;gap:2px 6px}
+.acct-founding{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 0;font-size:11.5px;font-weight:700;color:var(--mute)}
+.founding-wrap{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px}
+.founding-card{width:min(400px,100%);max-height:calc(100dvh - 32px);overflow-y:auto;scrollbar-width:none;padding:22px 20px 20px;
+  border-radius:26px;background:var(--card);outline:none;text-align:center;
+  box-shadow:0 24px 60px rgba(0,0,0,.34),inset 0 0 0 1px var(--card-edge);
+  animation:tour-in .3s cubic-bezier(.22,.9,.3,1.12) both}
+.founding-card::-webkit-scrollbar{display:none}
+.founding-medal{width:74px;height:74px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;
+  background:linear-gradient(135deg,var(--butter),color-mix(in srgb,var(--butter) 55%,var(--blush)));
+  color:var(--star);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brown) 18%,transparent),0 10px 24px -12px color-mix(in srgb,var(--brown) 45%,transparent)}
+.founding-kicker{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;
+  background:var(--butter);color:var(--brown);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.founding-card h2{font-family:var(--font-head);font-size:25px;font-weight:800;letter-spacing:-.03em;line-height:1.12;margin:10px 0 8px}
+.founding-card p{margin:0;color:var(--mute);font-size:13px;line-height:1.55}
+.founding-sample{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding:12px;
+  border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.founding-sample b{font-size:13.5px;font-weight:800}
+.founding-sample .fb-at{font-size:12px}
+.founding-card .btn{width:100%;margin-top:14px}
+.founding-card .founding-close{width:100%;margin-top:8px}

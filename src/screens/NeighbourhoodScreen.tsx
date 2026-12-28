@@ -45,7 +45,7 @@ export function NeighbourhoodScreen({
   const username = state.acct.username
   // Posts carry the account id, so ownership never depends on an email address.
   const myId = community.userId ?? ''
-  // Everything below shows the handle, never the account's owner name.
+  // Members are stored by handle; the first name and badge come from member profiles.
   const myForum = findForumOf(community.forums, myId)
 
   // Opening the group clears its Friends badge, so the moment of arrival is

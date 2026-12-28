@@ -3,6 +3,7 @@ import { AddressFields } from '../components/ui/AddressFields'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
 import { Field, Input } from '../components/ui/Field'
+import { FoundingBadge } from '../components/ui/FoundingBadge'
 import { FormActions, FormCard } from '../components/ui/FormCard'
 import { Logo } from '../components/ui/Logo'
 import { Segmented } from '../components/ui/Segmented'
@@ -12,6 +13,7 @@ import { useToast } from '../components/ui/Toast'
 import { Toggle } from '../components/ui/Toggle'
 import { formatAddress } from '../lib/address'
 import { cloudUser } from '../lib/auth'
+import { useFounding } from '../lib/founding'
 import { setForumMemberAddress } from '../lib/community'
 import { LISTINGS_OPEN } from '../lib/listing'
 import { formText } from '../lib/file'
@@ -72,6 +74,7 @@ export function AccountScreen({
   const { notify } = useToast()
   const plan = usePlan()
   const care = plan.ready && plan.active
+  const founding = useFounding()
   const [editing, setEditing] = useState(false)
   const [confirming, setConfirming] = useState(false)
   const [confirmingOnline, setConfirmingOnline] = useState(false)
@@ -176,6 +179,12 @@ export function AccountScreen({
             Sign out
           </Button>
         </div>
+        {founding.no !== null && (
+          <p className="acct-founding">
+            <FoundingBadge label="Founding member" />
+            <span>No. {founding.no} of 30</span>
+          </p>
+        )}
         <div className="facts acct-meta">
           <div className="fact">
             <span className="k">Pet Friends</span>

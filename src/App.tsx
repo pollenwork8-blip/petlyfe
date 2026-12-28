@@ -3,6 +3,7 @@ import { Header } from './components/layout/Header'
 import { Nav } from './components/layout/Nav'
 import { PetSwitcher } from './components/layout/PetSwitcher'
 import { SubTabs } from './components/layout/SubTabs'
+import { FoundingSheet } from './components/ui/FoundingSheet'
 import { useToast } from './components/ui/Toast'
 import { Walkthrough, type WalkthroughMode } from './components/ui/Walkthrough'
 import { AuthScreen } from './screens/AuthScreen'
@@ -12,6 +13,7 @@ import { ResetPasswordScreen } from './screens/ResetPasswordScreen'
 import { SetupScreen } from './screens/SetupScreen'
 import { SitterScreen } from './screens/SitterScreen'
 import { emailLink, isRecoveryLink, linkError } from './lib/auth'
+import { firstNameOf, markFoundingSeen, requestFoundingMail, syncFounding } from './lib/founding'
 import { hasPetProfile } from './lib/pet'
 import { isInstalled } from './lib/install'
 import type { IconName } from './lib/icons'
@@ -205,6 +207,8 @@ export function App() {
   const [chromeMin, setChromeMin] = useState(false)
   // The last weekly plan sent to the sitter link, so one plan is not sent twice.
   const weekSync = useRef('')
+  // The one-time Founding member sheet, shown on the second day the app opens.
+  const [foundingSheet, setFoundingSheet] = useState(false)
   // A post opened from the notification bell or a push link.
   const [friendsTarget, setFriendsTarget] = useState<{ forumId: string; postId: string } | null>(() =>
     postTarget(),
@@ -216,6 +220,34 @@ export function App() {
   useEffect(() => {
     setHapticsEnabled(state.acct.haptics !== false)
   }, [state.acct.haptics])
+
+  // Founding members: count today's app open, keep the first name on posts in
+  // step with the owner name, and show the one-time sheet from the second day.
+  const ownerName = state.acct.owner
+  useEffect(() => {
+    if (!session || share !== null) return
+    let live = true
+    const count = () => {
+      void syncFounding(ownerName).then((result) => {
+        if (!live || !result?.celebrate) return
+        setFoundingSheet(true)
+        // The first time the sheet shows, send the Founding member mail once.
+        void requestFoundingMail()
+      })
+    }
+    count()
+    // A phone can keep the app open overnight; a new day counts when it wakes.
+    const wake = () => {
+      if (document.visibilityState === 'visible') count()
+    }
+    document.addEventListener('visibilitychange', wake)
+    window.addEventListener('online', count)
+    return () => {
+      live = false
+      document.removeEventListener('visibilitychange', wake)
+      window.removeEventListener('online', count)
+    }
+  }, [session, share, ownerName])
 
   // Every task the owner adds or removes in the weekly plan updates the active
   // sitter link, so the sitter page follows the plan without a new link.
@@ -560,6 +592,17 @@ export function App() {
                 ? 'Welcome to Friends — say hello to your neighbours.'
                 : 'Welcome to the Market.',
             )
+          }}
+        />
+      )}
+      {foundingSheet && (
+        <FoundingSheet
+          name={firstNameOf(ownerName) || state.acct.username}
+          handle={state.acct.username}
+          onClose={(openAccount) => {
+            setFoundingSheet(false)
+            void markFoundingSeen()
+            if (openAccount) setTab('settings')
           }}
         />
       )}

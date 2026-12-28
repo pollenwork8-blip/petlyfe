@@ -19,6 +19,8 @@
  *           notifications for the people it concerns and pushes to their phones
  *   welcome  the welcome mail for a new account, sent to the address on that
  *            account once, by the account's own sign-in token
+ *   founding  the Founding member mail, sent once to a Founding member's own
+ *            address when the founding sheet first shows
  *
  * Environment:
  *   SUPABASE_URL              project URL
@@ -39,6 +41,7 @@
  */
 
 import { dropDead, pushReady, saToday, sendPush, type PushSub } from '../lib/push-shared.js'
+import { FOUNDING_MAIL_HTML, FOUNDING_MAIL_SUBJECT, FOUNDING_MAIL_TEXT } from '../src/lib/foundingMail.js'
 import { LAUNCH_MAIL_HTML, LAUNCH_MAIL_SUBJECT, LAUNCH_MAIL_TEXT } from '../src/lib/launchMail.js'
 import {
   LAUNCH_OPEN_MAIL_HTML,
@@ -1453,6 +1456,94 @@ async function welcomeRoute(
   }
 }
 
+/**
+ * The Founding member mail. The app calls this the first time the founding
+ * sheet shows for a signed-in member, and proves who it is with that session's
+ * access token. The address comes from the account, never from the request,
+ * so this route cannot mail anyone else. The profile row is claimed before the
+ * send, so a reload or a second call cannot send it twice; a failed send gives
+ * the claim back so a later call can try again.
+ */
+async function foundingRoute(
+  req: any,
+  res: any,
+  url: string,
+  service: string,
+  anon: string,
+  mail: { key: string; from: string },
+) {
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow')
+  if (req.method !== 'POST') {
+    res.status(405).json({ error: 'method not allowed' })
+    return
+  }
+  if (!url || !service || !anon) {
+    res.status(500).json({ error: 'unavailable' })
+    return
+  }
+  const header = String(req.headers?.authorization ?? '')
+  const access = header.startsWith('Bearer ') ? header.slice(7).trim() : ''
+  if (!access) {
+    res.status(401).json({ error: 'sign in first' })
+    return
+  }
+  if (!mail.key || !mail.from) {
+    res.status(500).json({ error: 'the mail sender is not set up' })
+    return
+  }
+  try {
+    const who = await fetch(url + '/auth/v1/user', {
+      headers: { apikey: anon, Authorization: 'Bearer ' + access },
+    })
+    if (!who.ok) {
+      res.status(401).json({ error: 'sign in first' })
+      return
+    }
+    const user = (await who.json()) as { id?: unknown; email?: unknown }
+    const id = typeof user?.id === 'string' ? user.id : ''
+    const email = typeof user?.email === 'string' ? user.email.trim().toLowerCase() : ''
+    if (!id || !EMAIL.test(email)) {
+      res.status(401).json({ error: 'sign in first' })
+      return
+    }
+    const filter = `user_id=eq.${encodeURIComponent(id)}`
+    // Claim the one send: Founding member, sheet has shown (day 2 or later),
+    // and the mail has not gone out yet.
+    const claim = await fetch(
+      `${url}/rest/v1/member_profiles?${filter}&founding_no=not.is.null&open_days=gte.2&founding_mailed_at=is.null`,
+      {
+        method: 'PATCH',
+        headers: { ...serviceHeaders(service), Prefer: 'return=representation' },
+        body: JSON.stringify({ founding_mailed_at: new Date().toISOString() }),
+      },
+    )
+    if (!claim.ok) {
+      res.status(502).json({ error: 'could not send the founding email' })
+      return
+    }
+    const claimed = (await claim.json().catch(() => [])) as unknown
+    if (!Array.isArray(claimed) || claimed.length === 0) {
+      res.status(200).json({ ok: true, sent: false })
+      return
+    }
+    const sent = await sendMail(mail, email, FOUNDING_MAIL_SUBJECT, FOUNDING_MAIL_HTML, FOUNDING_MAIL_TEXT)
+    if (!sent) {
+      // Give the claim back so another call can try again.
+      await fetch(`${url}/rest/v1/member_profiles?${filter}`, {
+        method: 'PATCH',
+        headers: serviceHeaders(service),
+        body: JSON.stringify({ founding_mailed_at: null }),
+      }).catch(() => undefined)
+      res.status(502).json({ error: 'could not send the founding email' })
+      return
+    }
+    res.status(200).json({ ok: true, sent: true })
+  } catch (error) {
+    console.error('founding mail failed', String((error as Error)?.message ?? error))
+    res.status(500).json({ error: 'unavailable' })
+  }
+}
+
 export default async function handler(req: any, res: any) {
   // The list must never come from a cache: an entry closed a moment ago has to
   // read as done on the next refresh.
@@ -1462,6 +1553,11 @@ export default async function handler(req: any, res: any) {
 
   if (req.query?.route === 'welcome') {
     await welcomeRoute(req, res, url, service, anon, { key: resend, from })
+    return
+  }
+
+  if (req.query?.route === 'founding') {
+    await foundingRoute(req, res, url, service, anon, { key: resend, from })
     return
   }
 

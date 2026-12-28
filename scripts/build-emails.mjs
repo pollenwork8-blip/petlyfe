@@ -220,7 +220,7 @@ const escapeAttr = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;
 function preview(built) {
   const groups = [
     ['supabase', 'Supabase Auth', 'Six account emails. Paste each body into Authentication → Emails.'],
-    ['resend', 'Resend', 'Four transactional sends and one launch Broadcast.'],
+    ['resend', 'Resend', 'Five sends from the API, plus templates to paste and one launch Broadcast.'],
   ]
 
   const cards = (area) =>
@@ -334,7 +334,7 @@ function preview(built) {
 </header>
 <main>
   <div class="intro">
-    <h1>Nine emails, one brand.</h1>
+    <h1>Thirteen emails, one brand.</h1>
     <p>Every frame is a real viewport, not a screenshot. Switch between 600px and 390px to see the layout a mail client will use — 390px is what turns on each template's own mobile styles. “Copy HTML” puts the whole email on your clipboard, ready to paste into Supabase or Resend; “Open” shows a single template full-window.</p>
   </div>
   ${groups
@@ -610,6 +610,42 @@ const templates = [
       'Everything you save is there when you open PetLyfe on another device.',
       '',
       'You’re receiving this because you created a PetLyfe account.',
+      'PetLyfe Group (Pty) Ltd - Gauteng, South Africa',
+    ],
+  },
+  {
+    area: 'resend',
+    file: 'founding.html',
+    slot: 'Template',
+    tone: 'sand',
+    api: 'foundingMail',
+    apiNote: 'api/enquiries.ts sends this when a Founding member sees the founding sheet.',
+    place: 'Resend → Templates, and sent by api/enquiries.ts when a Founding member sees the founding sheet',
+    subject: 'You’re a PetLyfe Founding member',
+    preheader: 'One of our first 30. Your Founding badge now shows next to your name.',
+    kicker: 'Founding',
+    eyebrow: 'Founding member',
+    heading: 'You’re one of our first 30.',
+    content:
+      p('Thank you for joining PetLyfe at the start. You are one of our first 30 members.') +
+      p(
+        `Your ${strong('Founding badge')} now shows after your name on every post and comment. Your member number is in Account.`,
+      ),
+    cta: { label: 'Open PetLyfe', href: SITE + '/app' },
+    note: 'Your member number is private. It shows in Account only.',
+    footer: 'You’re receiving this because you are one of PetLyfe’s first 30 members.',
+    text: [
+      'You’re one of our first 30.',
+      '',
+      'Thank you for joining PetLyfe at the start. You are one of our first 30 members.',
+      '',
+      'Your Founding badge now shows after your name on every post and comment. Your member number is in Account.',
+      '',
+      'Open PetLyfe: ' + SITE + '/app',
+      '',
+      'Your member number is private. It shows in Account only.',
+      '',
+      'You’re receiving this because you are one of PetLyfe’s first 30 members.',
       'PetLyfe Group (Pty) Ltd - Gauteng, South Africa',
     ],
   },

@@ -41,11 +41,12 @@ The six slots are all filled, so no Supabase email can go out in the default unb
 
 ### Resend
 
-**Templates → New template → paste → publish.** `welcome`, `waitlist-joined`, `launch-waitlist` and `launch-open` have no variables and can be sent as HTML or as a published template. `tracker-launch` is written for a **Broadcast**: it uses `{{{RESEND_UNSUBSCRIBE_URL}}}`, which Resend only resolves for Audience sends. Sending it as a plain `emails.send` call would leave that tag on the page.
+**Templates → New template → paste → publish.** `welcome`, `founding`, `waitlist-joined`, `launch-waitlist` and `launch-open` have no variables and can be sent as HTML or as a published template. `tracker-launch` is written for a **Broadcast**: it uses `{{{RESEND_UNSUBSCRIBE_URL}}}`, which Resend only resolves for Audience sends. Sending it as a plain `emails.send` call would leave that tag on the page.
 
 | File | Use | Subject | Variables |
 |---|---|---|---|
 | `resend/welcome.html` | New account greeting | Welcome to PetLyfe | none |
+| `resend/founding.html` | Founding member greeting when the sheet first shows | You’re a PetLyfe Founding member | none |
 | `resend/waitlist-joined.html` | Confirmation after joining the tracker waitlist | You’re on the PetLyfe tracker waitlist | none |
 | `resend/launch-waitlist.html` | Confirmation after joining the launch waitlist | You are on the PetLyfe launch waitlist | none |
 | `resend/launch-open.html` | Sent to the whole launch list at launch | PetLyfe is open | none |
@@ -54,7 +55,7 @@ The six slots are all filled, so no Supabase email can go out in the default unb
 
 Each template opens with a comment naming its slot and subject, and the accent tone it uses. To change a tone, edit its `tone:` line in the generator (`lime`, `sage`, `sand`, `orange` or `rose`) and rerun.
 
-The two launch mails, the Shop seller confirmation and the welcome mail are not sent by hand. The site sends them from `api/enquiries.ts`: `launch-waitlist` when someone joins the list, `launch-open` when the launch is opened, `seller-signup` when a seller signs up for the Shop, and `welcome` once when a new account is made. The generator therefore writes those four templates, with their plain-text versions, into `src/lib/launchMail.ts`, `src/lib/launchOpenMail.ts`, `src/lib/sellerMail.ts` and `src/lib/welcomeMail.ts`. Change the copy in the generator and rerun; never edit those files.
+The two launch mails, the Shop seller confirmation, the welcome mail and the Founding member mail are not sent by hand. The site sends them from `api/enquiries.ts`: `launch-waitlist` when someone joins the list, `launch-open` when the launch is opened, `seller-signup` when a seller signs up for the Shop, `welcome` once when a new account is made, and `founding` once when a Founding member first sees the founding sheet. The generator therefore writes those five templates, with their plain-text versions, into `src/lib/launchMail.ts`, `src/lib/launchOpenMail.ts`, `src/lib/sellerMail.ts`, `src/lib/welcomeMail.ts` and `src/lib/foundingMail.ts`. Change the copy in the generator and rerun; never edit those files.
 
 ## Brand rules these templates follow
 

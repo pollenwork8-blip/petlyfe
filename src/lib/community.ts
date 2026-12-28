@@ -23,6 +23,9 @@ export const TIMELINE_ID = 'petlyfe-timeline'
 /** A person this account has blocked: their posts and comments are hidden. */
 export type BlockedUser = { id: string; name: string }
 
+/** The public face a feed shows for an account: first name and Founding badge. */
+export type MemberProfile = { id: string; name: string; founding: boolean }
+
 export type Community = {
   forums: Forum[]
   /** The signed-in account's id, or null when there is no cloud session. */
@@ -31,6 +34,8 @@ export type Community = {
   ready: boolean
   /** People this account has blocked, newest last. */
   blocked: BlockedUser[]
+  /** First names and Founding badges by account id, for posts and comments. */
+  profiles: Record<string, MemberProfile>
 }
 
 export type NewMember = { email: string; name: string; address: string }
@@ -69,6 +74,8 @@ type PostRow = {
 type LikeRow = { post_id: string; user_id: string }
 
 type BlockRow = { blocked_id: string; blocked_name: string }
+
+type ProfileRow = { user_id: string; display_name: string | null; founding_no: number | null }
 
 type ReplyRow = {
   id: string
@@ -149,12 +156,16 @@ const timelineFallback = (): Forum => ({
 function readCache(): Community {
   try {
     const raw = localStorage.getItem(COMMUNITY_KEY)
-    if (!raw) return { forums: [], userId: null, ready: false, blocked: [] }
+    if (!raw) return { forums: [], userId: null, ready: false, blocked: [], profiles: {} }
     const parsed = JSON.parse(raw) as Partial<Community>
     const blocked = (Array.isArray(parsed.blocked) ? parsed.blocked : []).filter(
       (entry): entry is BlockedUser =>
         Boolean(entry) && typeof entry.id === 'string' && entry.id.length > 0,
     )
+    const profiles =
+      parsed.profiles && typeof parsed.profiles === 'object'
+        ? (parsed.profiles as Record<string, MemberProfile>)
+        : {}
     const forums = (Array.isArray(parsed.forums) ? parsed.forums : []).map((forum) => ({
       ...forum,
       members: Array.isArray(forum.members) ? forum.members : [],
@@ -164,9 +175,9 @@ function readCache(): Community {
         replies: Array.isArray(post.replies) ? post.replies : [],
       })),
     }))
-    return { forums, userId: null, ready: false, blocked }
+    return { forums, userId: null, ready: false, blocked, profiles }
   } catch {
-    return { forums: [], userId: null, ready: false, blocked: [] }
+    return { forums: [], userId: null, ready: false, blocked: [], profiles: {} }
   }
 }
 
@@ -179,6 +190,7 @@ function writeCache(next: Community): void {
         userId: next.userId,
         ready: true,
         blocked: next.blocked,
+        profiles: next.profiles,
       }),
     )
   } catch {
@@ -280,6 +292,54 @@ function build(
 
 let loading = false
 
+/**
+ * Public feed faces for the accounts in the loaded feed, in chunks so a long
+ * feed never makes a URL longer than the server takes. Null when unreadable
+ * (offline, or the founding SQL has not been run yet), so the cached copy stays.
+ */
+async function loadProfiles(ids: string[]): Promise<Record<string, MemberProfile> | null> {
+  const unique = Array.from(new Set(ids.filter(Boolean)))
+  const out: Record<string, MemberProfile> = {}
+  for (let start = 0; start < unique.length; start += 100) {
+    const chunk = unique.slice(start, start + 100)
+    const { data, error } = await supabase
+      .from('member_profiles')
+      .select('user_id, display_name, founding_no')
+      .in('user_id', chunk)
+    if (error) return null
+    for (const row of (data ?? []) as ProfileRow[]) {
+      out[row.user_id] = {
+        id: row.user_id,
+        name: typeof row.display_name === 'string' ? row.display_name : '',
+        founding: typeof row.founding_no === 'number',
+      }
+    }
+  }
+  return out
+}
+
+/**
+ * Keeps the signed-in account's own feed face in step right after a name
+ * change. Returns true when the stored face changed, so the feeds can be read
+ * again from the database now that the new name is saved there.
+ */
+export function rememberProfile(displayName: string, foundingNo: number | null): boolean {
+  const me = state.userId
+  if (!me) return false
+  const prev = state.profiles[me]
+  const name = displayName.trim() || prev?.name || ''
+  const founding = foundingNo !== null
+  if (prev && prev.name === name && prev.founding === founding) return false
+  if (!prev && !name && !founding) return false
+  commit({ ...state, profiles: { ...state.profiles, [me]: { id: me, name, founding } } })
+  return true
+}
+
+/** Reads the feeds again soon; a load already running is followed by one more. */
+export function refreshCommunity(): void {
+  scheduleReload()
+}
+
 /** Reads the whole community from the database and swaps the cache for it. */
 export async function loadCommunity(): Promise<void> {
   if (loading) return
@@ -303,13 +363,23 @@ export async function loadCommunity(): Promise<void> {
       commit({ ...state, userId, ready: true })
       return
     }
+    const postRows = (posts.data ?? []) as PostRow[]
+    const memberRows = (members.data ?? []) as MemberRow[]
+    const replyRows = (replies.data ?? []) as ReplyRow[]
+    // Names and Founding badges sit beside the posts, so one lookup covers the feed.
+    const profiles = await loadProfiles([
+      userId ?? '',
+      ...postRows.map((row) => row.user_id ?? ''),
+      ...replyRows.map((row) => row.user_id ?? ''),
+      ...memberRows.map((row) => row.user_id),
+    ])
     commit({
       forums: build(
         (forums.data ?? []) as ForumRow[],
-        (members.data ?? []) as MemberRow[],
-        (posts.data ?? []) as PostRow[],
+        memberRows,
+        postRows,
         (likes.data ?? []) as LikeRow[],
-        (replies.data ?? []) as ReplyRow[],
+        replyRows,
       ),
       userId,
       ready: true,
@@ -319,6 +389,7 @@ export async function loadCommunity(): Promise<void> {
             id: row.blocked_id,
             name: row.blocked_name,
           })),
+      profiles: profiles ?? state.profiles,
     })
   } catch {
     /* no signal: keep the cached copy */
