@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react'
 
 type PostAvatarProps = {
-  /** The Friends handle, used for the initial when there is no pet photo. */
+  /** The Friends handle, used for the initial when there is no photo. */
   name: string
-  /** The pet's profile photo, carried by the post or the active pet. */
+  /** The member's profile picture, else the pet's photo carried by the post. */
   photo?: string | null
   /** Smaller size for comments and comment forms. */
   sm?: boolean
 }
 
-/** A circular author avatar: the pet's profile photo, or the handle's initial. */
+/** A circular author avatar: the profile picture, else a pet photo, else the initial. */
 export function PostAvatar({ name, photo, sm = false }: PostAvatarProps) {
   const [failed, setFailed] = useState(false)
 

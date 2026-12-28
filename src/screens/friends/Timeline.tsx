@@ -44,7 +44,8 @@ export function FriendsTimeline({
   const username = state.acct.username
   const forum = community.forums.find((item) => item.id === TIMELINE_ID)
   const feed = visiblePosts(community, forum?.posts ?? [])
-  const myPhoto = state.pet.photo?.data ?? null
+  // Your own profile picture comes first; the pet photo stays as the fallback.
+  const myPhoto = community.profiles[community.userId ?? '']?.photo || state.pet.photo?.data || null
 
   const [composing, setComposing] = useState(false)
   const jumpId = target?.postId ?? ''

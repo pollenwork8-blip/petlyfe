@@ -936,6 +936,9 @@ a, button, .btn, .link-btn, .file-btn, label, input, select, textarea { touch-ac
 /* Account: who is signed in, and the card that wipes this device. */
 .acct-id{display:flex;align-items:center;gap:11px}
 .acct-av{width:46px;height:46px;font-size:22px;background:var(--acc);color:var(--acc-ink);box-shadow:none}
+.acct-photo-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.acct-photo-row .note{margin:2px 0 0}
+.acct-photo-actions{display:flex;gap:6px;flex-wrap:wrap}
 .acct-who{flex:1;min-width:0}
 .acct-who b{display:block;font-family:var(--font-head);font-size:16px;font-weight:750;letter-spacing:-.015em;line-height:1.25;overflow-wrap:anywhere}
 .acct-who .note{display:block;margin-top:1px;overflow-wrap:anywhere}

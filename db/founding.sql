@@ -3,6 +3,7 @@
 --
 -- Every account gets one row in public.member_profiles. It holds:
 --   display_name      the first name shown on posts and comments (max 24 chars)
+--   photo             the member's own profile picture (a small data address)
 --   founding_no       1..30 for the first 30 accounts, else null
 --   open_days         days the app was opened (at most once per local day)
 --   last_open_on      the local day last counted
@@ -15,6 +16,7 @@
 create table if not exists public.member_profiles (
   user_id uuid primary key references auth.users (id) on delete cascade,
   display_name text not null default '',
+  photo text not null default '',
   founding_no smallint unique,
   open_days integer not null default 0,
   last_open_on date,
@@ -28,6 +30,9 @@ create table if not exists public.member_profiles (
 -- A run before this marker existed keeps its rows and gains the column.
 alter table public.member_profiles
   add column if not exists founding_mailed_at timestamptz;
+
+alter table public.member_profiles
+  add column if not exists photo text not null default '';
 
 -- One number per founding account. Numbers come from the sequence, so a number
 -- is never handed out twice and a deleted account does not free its spot.
@@ -153,8 +158,43 @@ as $$
     and founding_seen_at is null;
 $$;
 
--- Feeds read only the public fields: account id, first name and founding badge.
--- Email, open count and dates stay private; nobody writes this table directly.
+-- Save or clear the signed-in account's own profile picture. p_photo is a
+-- small square JPEG data address (data:image/jpeg;base64,...), or empty text to
+-- remove the picture. The account comes from the sign-in, so nobody can change
+-- someone else's picture, and Friends stays free (no Care check here).
+create or replace function public.set_member_photo(p_photo text)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  v_photo text := coalesce(p_photo, '');
+begin
+  if me is null then
+    return false;
+  end if;
+  if v_photo <> '' and (
+    char_length(v_photo) > 120000
+    or v_photo !~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'
+  ) then
+    return false;
+  end if;
+  insert into public.member_profiles (user_id, photo)
+  values (me, v_photo)
+  on conflict (user_id) do update
+    set photo = v_photo;
+  return true;
+end;
+$$;
+
+revoke all on function public.set_member_photo(text) from public, anon;
+grant execute on function public.set_member_photo(text) to authenticated, service_role;
+
+-- Feeds read only the public fields: account id, first name, founding badge and
+-- profile picture. Email, open count and dates stay private; the only write is
+-- set_member_photo() above.
 alter table public.member_profiles enable row level security;
 
 drop policy if exists "member profiles are readable by signed-in people" on public.member_profiles;
@@ -162,7 +202,7 @@ create policy "member profiles are readable by signed-in people" on public.membe
   for select to authenticated using (true);
 
 revoke all on public.member_profiles from anon, authenticated;
-grant select (user_id, display_name, founding_no) on public.member_profiles to authenticated;
+grant select (user_id, display_name, founding_no, photo) on public.member_profiles to authenticated;
 grant select, insert, update, delete on public.member_profiles to service_role;
 
 revoke all on sequence public.founding_no_seq from public, anon, authenticated;

@@ -23,8 +23,8 @@ export const TIMELINE_ID = 'petlyfe-timeline'
 /** A person this account has blocked: their posts and comments are hidden. */
 export type BlockedUser = { id: string; name: string }
 
-/** The public face a feed shows for an account: first name and Founding badge. */
-export type MemberProfile = { id: string; name: string; founding: boolean }
+/** The public face a feed shows for an account: first name, Founding badge and profile picture. */
+export type MemberProfile = { id: string; name: string; founding: boolean; photo: string }
 
 export type Community = {
   forums: Forum[]
@@ -75,7 +75,12 @@ type LikeRow = { post_id: string; user_id: string }
 
 type BlockRow = { blocked_id: string; blocked_name: string }
 
-type ProfileRow = { user_id: string; display_name: string | null; founding_no: number | null }
+type ProfileRow = {
+  user_id: string
+  display_name: string | null
+  founding_no: number | null
+  photo?: string | null
+}
 
 type ReplyRow = {
   id: string
@@ -162,10 +167,17 @@ function readCache(): Community {
       (entry): entry is BlockedUser =>
         Boolean(entry) && typeof entry.id === 'string' && entry.id.length > 0,
     )
-    const profiles =
-      parsed.profiles && typeof parsed.profiles === 'object'
-        ? (parsed.profiles as Record<string, MemberProfile>)
-        : {}
+    const profiles: Record<string, MemberProfile> = {}
+    if (parsed.profiles && typeof parsed.profiles === 'object') {
+      for (const [id, face] of Object.entries(parsed.profiles as Record<string, MemberProfile>)) {
+        profiles[id] = {
+          id,
+          name: typeof face?.name === 'string' ? face.name : '',
+          founding: Boolean(face?.founding),
+          photo: typeof face?.photo === 'string' ? face.photo : '',
+        }
+      }
+    }
     const forums = (Array.isArray(parsed.forums) ? parsed.forums : []).map((forum) => ({
       ...forum,
       members: Array.isArray(forum.members) ? forum.members : [],
@@ -302,16 +314,30 @@ async function loadProfiles(ids: string[]): Promise<Record<string, MemberProfile
   const out: Record<string, MemberProfile> = {}
   for (let start = 0; start < unique.length; start += 100) {
     const chunk = unique.slice(start, start + 100)
-    const { data, error } = await supabase
+    // Before the profile picture column exists, read the older fields so names
+    // and badges still load.
+    const full = await supabase
       .from('member_profiles')
-      .select('user_id, display_name, founding_no')
+      .select('user_id, display_name, founding_no, photo')
       .in('user_id', chunk)
-    if (error) return null
-    for (const row of (data ?? []) as ProfileRow[]) {
+    let rows: ProfileRow[] | null = null
+    if (full.error) {
+      if (!/photo/i.test(full.error.message ?? '')) return null
+      const older = await supabase
+        .from('member_profiles')
+        .select('user_id, display_name, founding_no')
+        .in('user_id', chunk)
+      if (older.error) return null
+      rows = (older.data ?? []) as ProfileRow[]
+    } else {
+      rows = (full.data ?? []) as ProfileRow[]
+    }
+    for (const row of rows) {
       out[row.user_id] = {
         id: row.user_id,
         name: typeof row.display_name === 'string' ? row.display_name : '',
         founding: typeof row.founding_no === 'number',
+        photo: typeof row.photo === 'string' ? row.photo : '',
       }
     }
   }
@@ -331,8 +357,42 @@ export function rememberProfile(displayName: string, foundingNo: number | null):
   const founding = foundingNo !== null
   if (prev && prev.name === name && prev.founding === founding) return false
   if (!prev && !name && !founding) return false
-  commit({ ...state, profiles: { ...state.profiles, [me]: { id: me, name, founding } } })
+  commit({
+    ...state,
+    profiles: { ...state.profiles, [me]: { id: me, name, founding, photo: prev?.photo ?? '' } },
+  })
   return true
+}
+
+/**
+ * Save or clear the signed-in account's own profile picture. The database
+ * checks the size and shape and takes the account from the session. On success
+ * the cached face changes at once, so posts and comments show it without a
+ * reload.
+ */
+export async function setMemberPhoto(photo: string): Promise<boolean> {
+  const me = state.userId
+  if (!me) return false
+  try {
+    const { data, error } = await supabase.rpc('set_member_photo', { p_photo: photo })
+    if (error || data !== true) return false
+    const prev = state.profiles[me]
+    commit({
+      ...state,
+      profiles: {
+        ...state.profiles,
+        [me]: {
+          id: me,
+          name: prev?.name ?? '',
+          founding: prev?.founding ?? false,
+          photo,
+        },
+      },
+    })
+    return true
+  } catch {
+    return false
+  }
 }
 
 /** Reads the feeds again soon; a load already running is followed by one more. */

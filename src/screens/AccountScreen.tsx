@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { AddressFields } from '../components/ui/AddressFields'
 import { Button } from '../components/ui/Button'
 import { Card } from '../components/ui/Card'
@@ -14,9 +14,9 @@ import { Toggle } from '../components/ui/Toggle'
 import { formatAddress } from '../lib/address'
 import { cloudUser } from '../lib/auth'
 import { useFounding } from '../lib/founding'
-import { setForumMemberAddress } from '../lib/community'
+import { setForumMemberAddress, setMemberPhoto, useCommunity } from '../lib/community'
 import { LISTINGS_OPEN } from '../lib/listing'
-import { formText } from '../lib/file'
+import { formText, readAvatar } from '../lib/file'
 import { haptic, setHapticsEnabled } from '../lib/haptics'
 import { petName } from '../lib/pet'
 import { usePlan } from '../lib/plus'
@@ -73,6 +73,7 @@ export function AccountScreen({
 }: AccountScreenProps) {
   const { state, session, update, signOut, resetAccountOnline, changeUsername } = usePet()
   const { notify } = useToast()
+  const community = useCommunity()
   const plan = usePlan()
   const care = plan.ready && plan.active
   const founding = useFounding()
@@ -86,6 +87,10 @@ export function AccountScreen({
   const [nameDraft, setNameDraft] = useState('')
   const [nameError, setNameError] = useState<string | null>(null)
   const [nameSaving, setNameSaving] = useState(false)
+  const [photoBusy, setPhotoBusy] = useState(false)
+  const photoInput = useRef<HTMLInputElement>(null)
+  const myProfile = community.userId ? community.profiles[community.userId] : undefined
+  const myPhoto = myProfile?.photo ?? ''
 
   useEffect(() => {
     let live = true
@@ -125,6 +130,36 @@ export function AccountScreen({
     setNameDraft(account.username)
     setNameError(null)
     setRenaming(true)
+  }
+
+  const savePhoto = async (file: File | null) => {
+    if (!file || photoBusy) return
+    setPhotoBusy(true)
+    const photo = await readAvatar(file)
+    if (!photo) {
+      setPhotoBusy(false)
+      notify('Could not read that picture. Choose a JPG or PNG image and try again.')
+      return
+    }
+    const ok = await setMemberPhoto(photo)
+    setPhotoBusy(false)
+    notify(
+      ok
+        ? 'Profile picture saved'
+        : 'Could not save your profile picture. Check your connection and try again.',
+    )
+  }
+
+  const removePhoto = async () => {
+    if (photoBusy || !myPhoto) return
+    setPhotoBusy(true)
+    const ok = await setMemberPhoto('')
+    setPhotoBusy(false)
+    notify(
+      ok
+        ? 'Profile picture removed'
+        : 'Could not remove your profile picture. Check your connection and try again.',
+    )
   }
 
   const saveUsername = async (event: FormEvent<HTMLFormElement>) => {
@@ -206,7 +241,7 @@ export function AccountScreen({
       <Card className="acct-hero">
         <div className="acct-id">
           <span className="av acct-av" aria-hidden="true">
-            {initial || '?'}
+            {myPhoto ? <img src={myPhoto} alt="" /> : initial || '?'}
           </span>
           <div className="acct-who">
             <b>{account.owner || 'Your account'}</b>
@@ -216,6 +251,45 @@ export function AccountScreen({
             Sign out
           </Button>
         </div>
+        {community.userId && (
+          <div className="acct-photo-row">
+            <div>
+              <b>Profile picture</b>
+              <Note>Shows beside your Friends posts and comments.</Note>
+            </div>
+            <div className="acct-photo-actions">
+              <input
+                ref={photoInput}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0] ?? null
+                  event.target.value = ''
+                  void savePhoto(file)
+                }}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                disabled={photoBusy}
+                onClick={() => photoInput.current?.click()}
+              >
+                {photoBusy ? 'Saving…' : myPhoto ? 'Change photo' : 'Add photo'}
+              </Button>
+              {myPhoto && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  disabled={photoBusy}
+                  onClick={() => void removePhoto()}
+                >
+                  Remove
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
         {founding.no !== null && (
           <p className="acct-founding">
             <FoundingBadge label="Founding member" />

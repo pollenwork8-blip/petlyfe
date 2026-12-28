@@ -19,6 +19,7 @@ type PostComposerProps = {
   /** Shown in the confirmation toast, e.g. Friends or the group name. */
   forumName: string
   username: string
+  /** The writer's profile picture, or the pet photo when none is set. */
   petPhoto?: string | null
   /** Text on the closed composer button. */
   prompt: string
@@ -38,7 +39,7 @@ type PostComposerProps = {
 
 /**
  * The post box shared by the Friends timeline and estate groups. It takes text,
- * a photo, a feeling and a place, and carries the writer's pet profile photo.
+ * a photo, a feeling and a place, and shows the writer's profile picture.
  */
 export function PostComposer({
   id,

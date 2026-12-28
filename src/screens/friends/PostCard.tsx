@@ -25,7 +25,7 @@ type PostCardProps = {
   item: ForumPost
   /** The signed-in account's handle, for the comment form avatar and replies. */
   myUsername: string
-  /** The active pet's photo, used for your own avatar. */
+  /** Your own profile picture, or the active pet's photo when none is set. */
   myPhoto?: string | null
   /** Groups show the member's current handle, even on older posts. */
   nameOf?: (who: string, fallback: string) => string
@@ -60,7 +60,8 @@ export function PostCard({
   const author = profile?.name || handle
   const showHandle = Boolean(profile?.name && handle)
   const mine = Boolean(myId) && item.email === myId
-  const authorPhoto = mine ? (myPhoto ?? item.petPhoto ?? null) : (item.petPhoto ?? null)
+  const authorPhoto =
+    profile?.photo || (mine ? (myPhoto ?? item.petPhoto ?? null) : (item.petPhoto ?? null))
   const liked = item.likes.includes(myId)
   const replies = item.replies.filter((reply) => !isBlocked(community, reply.email))
   const count = replies.length
@@ -210,7 +211,7 @@ export function PostCard({
                   <PostAvatar
                     sm
                     name={replyAuthor}
-                    photo={replyMine ? myPhoto : undefined}
+                    photo={replyProfile?.photo || (replyMine ? myPhoto : undefined)}
                   />
                   <div className="fb-bubble">
                     <div className="row fb-comment-head">

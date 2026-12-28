@@ -63,7 +63,8 @@ export function NeighbourhoodScreen({
 
   // Composer
   const [composing, setComposing] = useState(false)
-  const myPhoto = state.pet.photo?.data ?? null
+  // Your own profile picture comes first; the pet photo stays as the fallback.
+  const myPhoto = community.profiles[myId]?.photo || state.pet.photo?.data || null
 
   const homeAddress = formatAddress(state.acct.address)
   const addressReady = Boolean(homeAddress)
